@@ -1,5 +1,136 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF45: Dan's playthrough list, part 5 (Europa onward) (Dan, 2026-11-28) — to do AFTER QF44 + Trailer T1 (Dan is still adding items — wait for the prompt)
+
+1. **Europa, EUR_03_09: "Tell me." gets no answer** (7 says "I wish you could see this." and then says nothing). Replace Panther's line with
+    a dry joke (proposed, Dan to confirm; use it unless he changes it): **EUR_03_09 Panther** (aboard, perfectly content): "I'm sure it's
+    lovely. I'm also sure it's wet. I'll admire it from up here." A cut to him curled up warm and dry aboard (the real interior, QF23),
+    then back to her under the ice with a small smile. Re-voice; update `EUROPA-LINES.md` / `CHAPTER_EUROPA.md`.
+2. **Europa: the Keeper should face 7 when they talk** (screenshot `Docs/Previews/qf44/dan_europa_keeper_blobs.png`: "He promised to take only
+    what we would not miss." while the Keeper swims overhead with its back / belly to her). In every Keeper conversation (and other
+    Cetaceans' lines), the speaker **turns to face her**: it slows, banks round and holds in front of her at eye level (a gentle hover,
+    tail and flippers moving), the camera framing both (the speaker-visible rule; for "follow the keeper" moments it can lead, then turn
+    its head back to her on each line). Its face, not its underside, toward her.
+3. **The dark blobs in Europa too** (same screenshot: clusters of black, lumpy, rock-like shapes floating in the water / around the
+    pillars, like the Moon's (QF40 8)). Find their generator (name it) and make them something that reads under the ice: e.g. **ice-and-rock
+    debris** with sharp, frosty faces settled on the seabed / ledges (not floating), **coral-like mineral growths** or **kelp / glowing
+    plant clusters** on the pillars, **drifting bubbles or plankton motes** in the water. Never floating lumps. Same check across every
+    chapter for any leftover "blob" props (the approved prop kinds per area, QF40 8). Before / after captures from this camera.
+4. **Europa, EUR_06_12 "Show me the way in." gets no answer.** Add the Keeper's reply (proposed, Dan to confirm; use it unless he changes it),
+    facing her (item 2): **EUR_06_13 Keeper:** "Not through his doors. There is an old intake pipe below the shelf. His machines
+    forgot it; we did not. Follow me." Then the Keeper leads her there (the objective from the story, the guide light), and the camera
+    shows the pipe's mouth when they reach it. Make sure this matches the real route into the base (the service entrance 7 mentions in
+    EUR_07_03: if the way in is that service entrance, say "an old service tunnel" instead of a pipe, so the Keeper's words and the place
+    agree). Voice with `Keeper`.
+5. **Europa's base: the monitor showing Tunneler hangs over the hallway, taking up much of the space** (EUR_08). Mount it properly: **on the
+   wall** of the room / a wall-mounted screen bank at the side (or the end wall the corridor faces), sized for a wall screen, never
+   blocking the passage or the camera's view down it; she stops facing it to talk. The same check for every screen / monitor in every
+   chapter (Chapter 1's new Tunneler screen, the Cat-a-tron, the saucer's displays): mounted on a surface, not in the walking space, not
+   covering the path. Captures from the gameplay camera walking up to it.
+   **On the screen itself** (Dan): Tunneler appears upside down, which Dan is fine with (keep it if deliberate, e.g. hanging from his
+   rig / a ceiling camera; if it's an accident, say so and he can decide). But **behind him it's just black**: show where he is: his
+   control room / command center (Kyle's `kyle_command_center.jpg` style: consoles, lit monitors, mining schematics, machinery, a Scree
+   worker passing in the background), lit from below like him, slightly hazy through the screen (scanlines / a soft vignette), so the
+   feed reads as a live view of a real place. Same for Chapter 1's Tunneler screen.
+6. **Europa's base: the terminals are blocky rectangles with square lights on top.** Redesign them in Tunneler's industrial style (the base's
+   1960s-spy-lair look, `europa_base` music): a sloped console desk on a pedestal / bolted frame, a curved CRT-style screen with a bezel
+   and readable glowing content (schematics, flow readouts, a waveform), rows of toggle switches, dials and knurled knobs, chunky
+   keys, cable runs into the floor, a handle / grab bar, rivets and wear, a small lamp on a gooseneck; lit states (on / off / the one she
+   uses glowing as the objective). Make 2–3 variants (wall-mounted, desk, tall cabinet) so the rooms don't repeat. No plain boxes (the
+   standing rule: say why these got through the checks). Before / after captures.
+7. **Europa's base: Tunneler's escape ship is visible too early** (screenshot `Docs/Previews/qf45/dan_europa_escape_ship_early.png`:
+   during "Wait by the transports until everyone is clear", his lit craft is already sitting in plain view through the opening on the
+   right). Per the spec (CHAPTER_EUROPA §11 "Tunneler escapes"), the player first sees it when she **confronts him across the sealed
+   observation window** on her way back to the bike. Until then keep it out of sight: his docking chamber is separate and sealed (a
+   closed blast door / shutter over that opening, or the opening walled to a solid bulkhead so the transport bay doesn't look into his
+   bay), and the ship itself is hidden or not spawned before §11. At §11 the shutter / window reveals it, lit, with him boarding;
+   "You think this changes anything?" then the craft powers up and leaves. Check every camera before §11 (gameplay, the transports
+   leaving, Panther's lines) can't see it. Captures: the transport bay before (opening closed, no ship) and the §11 reveal.
+   **Also at §11 (Dan): Tunneler is standing there and then just vanishes into the ship.** Fix it one of two ways: show him actually
+   **boarding** (he turns, walks up the ramp / through the hatch, the hatch closes behind him, then the craft powers up), or, if a
+   boarding animation isn't possible, **close the door / shutter** between her and the craft before he leaves, so we never see him
+   pop out of existence. No character may disappear on camera anywhere (the same check across all chapters: exits use a door, a ramp,
+   a cut or leave the frame).
+
+## Quick fix QF44: Dan's playthrough list, part 4 (Dan, 2026-11-28) — to do (items 1–9; then Trailer T1)
+
+1. **After every warp, go straight to the arrival scene** (Dan): today, after choosing a destination at the console and the warp, the
+   game cuts back to the console / control panel where she clicked it, then on to the arrival. Remove that cut: **star map choice →
+   the warp → fade / cut directly into the arrival cutscene** at the new place (the egg chair arrival talk with the destination in the
+   window, per the arrival rule), for every destination, first visit and revisit. Check every chapter's departure / arrival path in
+   every progression order.
+2. **Mars: the supply transport stays level going up the slope, then clips through the wall at the top** (MAR_03, after she opens the gate /
+   service passage). The transport must **follow the ground**: pitch and roll to the ramp's angle (align to the surface normal under its
+   front and back, smoothed, wheels / skids touching), level out at the top, and drive a path that clears every wall (widen the opening or
+   re-route the path so its whole body fits, never through geometry). Same for the transport crossing on the ride back (MAR_13). Add a
+   check for every moving vehicle / NPC vehicle in every chapter: no intersection with level geometry along its whole path, and its
+   pitch follows slopes. Captures: on the ramp from the side, at the top, through the passage.
+3. **Mars, `MAR_04_04`: "The people carrying them seemed quite determined."** (Dan flagged it) → **"The workers carrying them seemed quite
+   determined."** (they are the transport's workers; it's more specific and avoids "people" for the Reptilians). Re-voice 7 with the same
+   delivery; update `CHAPTER_MARS.md` / `MARS-LINES.md`.
+4. **Mars: move the climbing to where the story needs it: "the power stops under the bridge"** (MAR_06, the power chain). Dan: this is the
+   perfect, necessary spot; cut the drawbridge-winch climb QF43 added (the crumbled fortress wall south of the span), the drawbridge going
+   back to how it worked before (no invented climb). Today she walks down carved steps to a ledge walk under the span; make **the way to
+   the knocked-loose conduit a real traversal** under the old bridge (QF40 3's rules: the camera never blocked, chalk-glow lips, the
+   guide light, two bots incl. human timing, a fall puts her back at the section start, ~1–2 min): the carved steps end in a broken stair
+   → hang and drop to a ledge, shimmy along the bridge's underside beam / a carved frieze above the drop, a jump across a gap where the
+   ledge has fallen away, a climb up a pier's handholds to the conduit; she **lifts the conduit section back with telekinesis** from the
+   pier, the light runs along it up to the worker's control (as written). The way back up is short (a ladder / steps that open from below).
+   Panther's MAR_06_P1 line sets it up; one encouragement mid-way.
+5. **Mars, MAR_06_D1 Viper: "You've been busy. Let's see how you manage several things at once." shows something random, not him.** Show
+   **Viper**: the line comes from his loudspeaker horn on a mast by the control (as written), so cut to **him** (watching from his vantage
+   point / the fortress above, his model, a low angle, his voice on the line) or, if he isn't there yet, to the horn with his image on
+   a screen beside it, then his three sentries dropping in. The speaker must be in frame for every line (the "speaker visible" check:
+   say why it missed this one, and re-run it over Viper's lines).
+6. **Mars, MAR_06_H4 "Not that one!" doesn't make sense** (Dan; he knows she has to turn the bridge section with telekinesis). Make the
+   moment read: as the power surges, **one span section jams out of line** (grinding, stuck at an angle, the others locking into place
+   around it), the camera shows it clearly, then (proposed from Dan's idea, Dan to confirm):
+   - **MAR_06_H4 7** (seeing it, quick and practical): "That section's stuck. Let me fix it."
+   - **MAR_06_H5 Panther** (replacing "Specificity. Always helpful."): "Gently. Everyone's watching."
+   She raises her hand and turns it into line with telekinesis (the telekinesis prompt only while she looks at it), it locks with a
+   satisfying clunk, then MAR_06_H6 "Now!" as written. Re-voice; update `CHAPTER_MARS.md` / `MARS-LINES.md`.
+7. **Mars, before the Viper fight: make 7's "It goes both ways." clearer** (Dan approved): → **"It goes both ways. Your people can cross
+   too."** (calm, pointed), so Viper's "That is what concerns me." lands as the reveal (he fears losing control of his own people, not
+   the other side coming over). Re-voice 7 with the same delivery; update `CHAPTER_MARS.md` / `MARS-LINES.md`.
+8. **Mars, the temple (MAR_08): make it clear they mean two different symbols** (Dan thought both claimed the same one). Stage it: the
+   worker **walks to and points at one symbol** (his kingdom's mark) and it **lights up** as he says "That's ours."; the caretaker turns
+   and points at **a different symbol** on the other side of the design, which lights up as they say **"And that one is ours."** (was
+   "And that is ours."); then on 7's "They're part of the same design." the camera **pulls back** to show both lit marks as parts of one
+   complete pattern, the lines between them lighting to join them. Re-voice the caretaker's line; update `CHAPTER_MARS.md` / `MARS-LINES.md`.
+9. **Choosing the next destination (after Mars → Europa, the pilot's chair): her hand pets the air, far from Panther** (Dan; maybe from an
+   older recording: check it on the current build first and say). If it still happens: the stroke only plays when he's in her lap /
+   within reach, and the hand rides his fur (P2 8's `FurPalm` / petting check, palm within ~1 cm); otherwise no stroke, her hand rests on
+   the armrest / the console. Check every destination-choice scene at the console in every progression order (he must actually be in
+   her lap there, per the staging rule). Captures.
+
+## Trailer T1: a short movie-style trailer (Dan, 2026-11-28) — to do after QF44 (Dan may adjust the script)
+Dan's posters are in `Art/Promo/poster_wide.png` (1672×941) and `Art/Promo/poster_tall.png` (1024×1536). Make a **~75–90 s trailer**,
+`Art/Promo/trailer_7_the_observer.mp4` (1920×1080, h264, stereo), cut from **real in-game footage** recorded from the current build (the
+capture tools at 1920×1080, 30 / 60 fps, clean frames: no HUD, prompts or subtitles), Kyle's art, and the wide poster as the end title.
+**Voice:** a new ElevenLabs voice designed for it, `Trailer_Announcer`: "a deep, gravelly, booming epic movie-trailer announcer, slow and
+dramatic, huge presence, every phrase weighted, classic 'in a world…' delivery". Music: `main_theme` for the opening → `moon_tunneler`
+(or `biaveh_ratwing`) for the action build → back to `main_theme`'s swell / `credits_theme` for the title; trailer-style impacts (booms,
+risers, whooshes, a hard cut to silence before the title) from ElevenLabs Sound Effects. **No spoilers:** nothing from the finale's chamber,
+Panther's sacrifice, the ascent, heaven, the credits or Kyle's quote.
+Script (proposed, Dan to adjust; shots in brackets):
+1. [black; a low drone] **VO:** "From Dan Moll Studios… the studio that brought you *Woodstock Rush*… *Chastain Rush*… *Hostile Horizon*…
+   and *Tee'd Off*…" (each title fades in white on black as it's named)
+2. [a slow push in on Kyle's art, two or three pieces dissolving] **VO:** "…comes a classic space adventure… based on the art of the
+   legendary Kyle G Anderson."
+3. [the Moon: the prison cell, 7 behind the laser field] **VO:** "On a hollow Moon… a prisoner who doesn't remember who she is."
+4. [the cat outside the cell, mouth still] **Panther (in-game line):** "That would make rescuing you considerably harder."
+5. [the city reveal, the saucer lifting off] **VO:** "Seven worlds."
+6. [fast cuts: Venus's gardens, Mars's canyon and bridge, Europa under the ice, the asteroid foundry, the mothership's iris, Cattalus]
+   **VO:** "Seven ancient runes." [the seven shapes glowing in turn, as on the poster]
+7. [a rune touch → a flash of a vision] **VO:** "And a memory… older than all of them."
+8. [the action build, music driving: the bike at speed, Ratwing's swoop, Wormmaster above his machines, Viper's sentries, Tunneler on
+   his screen, telekinesis, a climb, the Grand Circuit loop] **7 (in-game):** "Then I'll find him."
+9. [a beat of fun: the tractor beam] **Panther:** "That's what they all say right before an abduction." **7:** (her laugh)
+10. [hard cut to black, silence] **VO:** "Every age… had a witness."
+11. [the wide poster, the logo glowing] **VO:** "*7: The Observer.*" [hold; small text: "Dan Moll Studios"]
+Also a 30 s cut (`trailer_30s.mp4`: beats 1, 3, 5–6, 8, 10–11) and a vertical cut for phones (`trailer_vertical.mp4`, 1080×1920, ending on
+`poster_tall.png`). Send Dan the three files' paths in the status.
+
 ## QF43 — in plain words (Code, 2026-11-28): 1.1.0-rc7 (build 2014, `game-2014`) PUBLISHED, Latest (every earlier release kept)
 - **Your take picks ship** ("Go on!" take_1, the two laughs). Lines about the people in her visions now say "others"
   (and the Cetacean line is "I think it's who we came to meet."); one more was found in Cattalus.
