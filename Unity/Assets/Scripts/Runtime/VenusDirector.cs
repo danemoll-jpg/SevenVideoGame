@@ -69,9 +69,13 @@ namespace Seven
         public string ObjectiveNow => _objective;
 
         // ------------------------------------------------------------------------------------------ setup
+        void OnDestroy() { if (I == this) DialogueFraming.Speaker = null; }
         void Start()
         {
             I = this;
+            // QF44 (5): the shared speaker check knows Venus's speakers (it never found the guardian: his lines were checked only by Venus's own
+            // coverage measure - the new SPEAKER NOT IN THE SCENE count showed 33 of them unchecked)
+            DialogueFraming.Speaker = id => id == "guardian" ? (Guardian != null ? Guardian.transform : null) : id == "attendant" ? (Attendant != null ? Attendant.transform : null) : null;
             // QF12 (9): arriving on Venus, the very first frame is already black (the title card fades in over it) and 7
             // is not there yet - she appears only when the arrival scene brings her out of the saucer
             if (!VenusState.SceneDone("VEN_C01") && !DemoBoot.VenusSelectTest)

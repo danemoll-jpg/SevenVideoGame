@@ -144,7 +144,7 @@ On the opposite side, she meets a Reptilian caretaker responsible for maintainin
 
 **CARETAKER:** Hm. We were told nobody over there would let them leave.
 
-**7:** The people carrying them seemed quite determined.
+**7:** The workers carrying them seemed quite determined.
 
 The caretaker looks toward the opposite settlement.
 
@@ -228,8 +228,18 @@ old bridge, where a section of the conduit hangs knocked out of line, sparking.
 | --- | --- | --- | --- |
 | MAR_06_P1 | Panther | The power stops under the bridge. Something down there's knocked loose. | telepathic |
 
-She goes down the carved steps to the ledge walk under the span and lifts the section back with telekinesis: the light runs
-through it, along the wall and up to the worker's control, which lights up.
+(QF44 4) The shot shows the empty sockets on the bank wall and the section lying on the old pier under the bridge. The way there
+is a climb: the carved steps end broken - she hangs and drops onto a ledge, jumps up to a carved frieze and shimmies along it over
+the stretch where the ledge has fallen away, lets go onto the next ledge, jumps the gap to the old pier's foot and climbs its
+handholds to the cap. Mid-way:
+
+| id | who | line | direction |
+| --- | --- | --- | --- |
+| MAR_06_P2 | Panther | Good. Now the pier - the loose section's on top of it. | telepathic, encouraging |
+
+From the pier she lifts the section back with telekinesis: it rises, floats back into its sockets and the light runs through it,
+along the wall and up to the worker's control, which lights up. The old steps from the pier up to the bank (their grille opens
+from below) are the short way back.
 
 **Viper's sentries** - his voice from a loudspeaker horn on a mast by the control, then three of his machines drop in:
 
@@ -250,14 +260,15 @@ through it, along the wall and up to the worker's control, which lights up.
 | MAR_06_H2 | 7 | The other side is ready. Hold until I say. | to the worker beside her |
 | MAR_06_H3 | Worker | Holding. | hands on the wheel |
 
-The power surges - a loose span section swings out of line.
+(QF44 6) The power surges - the span sections grind and lock part-way into line round one that jams out of line, stuck at an
+angle, grinding. The camera holds on it.
 
 | id | who | line | direction |
 | --- | --- | --- | --- |
-| MAR_06_H4 | 7 | Not that one! | a startled breath |
-| MAR_06_H5 | Panther | Specificity. Always helpful. | dry |
+| MAR_06_H4 | 7 | That section's stuck. Let me fix it. | quick and practical, seeing it |
+| MAR_06_H5 | Panther | Gently. Everyone's watching. | dry, quiet |
 
-She catches the section with telekinesis and holds it.
+She raises her hand and turns it into line with telekinesis; it locks with a clunk.
 
 | id | who | line | direction |
 | --- | --- | --- | --- |
@@ -285,7 +296,7 @@ He blocks 7’s path.
 
 **VIPER:** A way for them to come through.
 
-**7:** It goes both ways.
+**7:** It goes both ways. Your people can cross too.
 
 **VIPER:** That is what concerns me.
 
@@ -321,13 +332,17 @@ Inside, the temple’s markings incorporate symbols now used separately by the t
 
 **INSERT — THE SYMBOLS TOGETHER**
 
+(QF44 8) The worker walks to one symbol - his kingdom's mark - and points; it lights up.
+
 **WORKER:** That’s ours.
 
-**CARETAKER:** And that is ours.
+The caretaker turns and points at a different symbol on the other side of the design; it lights up.
+
+**CARETAKER:** And that one is ours.
 
 **7:** They’re part of the same design.
 
-Hold on the complete pattern.
+The camera pulls back: both lit marks, and the lines between them light up, joining them into one complete pattern. Hold on it.
 
 They approach Mars’s geometric rune.
 

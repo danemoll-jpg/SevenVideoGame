@@ -326,6 +326,7 @@ namespace Seven
         /// <summary>QF23 (11): the stroke's strength right now (0..1) - the purr swells with it.</summary>
         public float StrokeNow => _ik != null ? _ik.LeftW * _stroke : 0f;
         Vector3 _backSm, _backVel, _hipSm, _hipVel, _fingSm; float _backSmT = -9f, _hipSmT = -9f, _alongSm = 0.48f, _alongV;
+        string _strokeWithheldFor; public static int _strokeFrames, _strokeWithheld;
         IEnumerator Stroke()
         {
             float phaseT = 0f; int phase = 0, strokes = 0; float pause = 1f;     // 0 stroke, 1 lift + return, 2 rest, 3 ear scratch
@@ -362,7 +363,14 @@ namespace Seven
                 _ik.LeftPos = back + n * (0.022f + lift) - fingers * 0.05f;   // the wrist: behind the palm, a hand's thickness up
                 _ik.LeftPalmN = n; _ik.LeftFingerDir = fingers; _ik.LeftPalmW = 1f;
                 _ik.LeftHint = PilotHips - PilotRight * 0.30f + Up * 0.16f - PilotFwd * 0.06f; _ik.LeftHintW = 1f;
-                bool onLap = !_staged || Seated(CurrentStage);
+                // QF44 (9): seated is not enough - the stroke only plays when he is really in her lap (on the lap / within reach of
+                // her hand); at the console staging (MAR_13 / C13 / AST_11 / BIA_13: Panther sits on the console) her hand reached for
+                // him across the console and stroked the air. Out of reach = no stroke: her hands stay on her lap / the armrests.
+                bool seatedHere = !_staged || Seated(CurrentStage);
+                bool inReach = Cat != null && (Cat.Current == CatCompanion.Mode.OnLap || Vector3.Distance(Cat.BackTop(Neck, len), PilotHips + Up * 0.2f) < 0.55f);
+                bool onLap = seatedHere && inReach;
+                if (seatedHere && !inReach && _stroke > 0.05f && _strokeWithheldFor != (StagedScene ?? "chair")) { _strokeWithheldFor = StagedScene ?? "chair"; if (DemoBoot.CaptureDir != null) Cap?.Log($"STROKE REACH (QF44 9): {StagedScene ?? "the chair"} ({CurrentStage}) - Panther is not in her lap ({(Cat != null ? Vector3.Distance(Cat.transform.position, PilotHips).ToString("0.00") : "-")} m from her hips): no stroke, her hands rest"); }
+                if (onLap && _stroke > 0.05f) _strokeFrames++; else if (seatedHere && _stroke > 0.05f) _strokeWithheld++;
                 _ik.LeftW = Mathf.MoveTowards(_ik.LeftW, onLap ? _stroke : 0f, Time.deltaTime * 2f);   // QF16: the rest poses keep her hand on him
                 // the other hand: lightly on his side by his hip, on top of her thigh (NavHand takes it for the console)
                 if (!_navHand)

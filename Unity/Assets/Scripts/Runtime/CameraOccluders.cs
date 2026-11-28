@@ -109,6 +109,13 @@ namespace Seven
             SyncAll();
             return _ps.OverlapSphere(p, r, buf, mask, QueryTriggerInteraction.Ignore);
         }
+        /// <summary>QF44 (2): the level meshes overlapping an oriented box (vehicle paths).</summary>
+        public static int OverlapBox(Vector3 c, Vector3 half, Quaternion q, Collider[] buf, int mask = SolidMask)
+        {
+            if (!Ready) return 0;
+            SyncAll();
+            return _ps.OverlapBox(c, half, buf, q, mask, QueryTriggerInteraction.Ignore);
+        }
         /// <summary>Move a helper object into the occluder scene (gone with it when the scene changes).</summary>
         public static bool Adopt(GameObject go) { if (!Ready) return false; SceneManager.MoveGameObjectToScene(go, _scene); return true; }
         static readonly Collider[] _obuf = new Collider[32];

@@ -1130,8 +1130,18 @@ namespace Seven
             SaucerLocation.System = StarMap.SystemOf(id); SaucerLocation.Set(id);   // the windows show where she is now
             yield return UI.Fade(1f, 0.8f);
             yield return UI.Title(card, 0.5f, 1.6f, 0.5f);
-            Director.Cam.Hold = false;
-            yield return UI.Fade(0f, 1.0f);
+            // QF44 (1): a revisit opens on the place itself - the front window with the world outside - never on the console
+            // where she set course; then the camera eases back to her and control returns
+            if (ShipConsole.I != null && ShipConsole.I.PilotSeat != null)
+            {
+                Director.Cam.Hold = true;
+                Cut(PilotHips - PilotFwd * 1.7f + Up * 0.95f, PilotHips + PilotFwd * 30f + Up * 0.6f, 58f);
+                yield return UI.Fade(0f, 1.0f);
+                if (DemoBoot.CaptureDir != null) { Cap?.Log($"WARP -> ARRIVAL (QF44 1): revisit of {id} opens on the front window (the saucer at '{SaucerLocation.Current}')"); yield return Cap?.Shot($"qf44_01_revisit_window_{id}"); }
+                yield return Wait(1.8f);
+                Director.Cam.Hold = false;
+            }
+            else { Director.Cam.Hold = false; yield return UI.Fade(0f, 1.0f); }
             Seven.Frozen = false; _settingCourse = false; CourseSetCount++;
             if (DemoBoot.CaptureDir != null) Cap?.Log($"REVISIT (QF23 24): {id} - passage + '{card}', back to exploring; story scenes played: none; SaucerLocation {SaucerLocation.Current}");
         }

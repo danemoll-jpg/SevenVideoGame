@@ -131,11 +131,17 @@ namespace Seven
         static IEnumerator Record(ChapterCapture cap, Camera cam, string name, float secs)
         {
             Recording = true;
-            var dir = Path.Combine(DemoBoot.CaptureDir, "memclips", name); Directory.CreateDirectory(dir);
-            var hdr = ImageGate.NewRT(1920, 1044); var ldr = new RenderTexture(1920, 1044, 0, RenderTextureFormat.ARGB32); var tex = new Texture2D(1920, 1044, TextureFormat.RGB24, false);
+            // T1 (the trailer): "<name>@tr" = the scene's own camera (what the player sees in that moment), 1920x1080 at 30 fps, no screen
+            // text and no guide light, into <capture dir>/trailer/<name>/ (Tools/Video/make_trailer.py cuts them)
+            bool trailer = name.EndsWith("@tr"); int W = 1920, H = trailer ? 1080 : 1044; float fps = trailer ? 30f : 25f;
+            if (trailer) name = name.Substring(0, name.Length - 3);
+            var dir = Path.Combine(DemoBoot.CaptureDir, trailer ? "trailer" : "memclips", name); Directory.CreateDirectory(dir);
+            var hdr = ImageGate.NewRT(W, H); var ldr = new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32); var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            var guideOff = new List<Renderer>();
+            if (trailer) foreach (var g in Object.FindObjectsByType<GuideOrb>(FindObjectsSortMode.None)) foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; guideOff.Add(r); }
             // QF34 (2): the memory camera (a copy of the player's camera's look, its own placement); the player's camera is untouched
             // "<name>@scene": a tight place (the galley nook: its walls are neither occluders nor colliders) - the scene's own two-shot records it
-            bool useScene = name.EndsWith("@scene"); if (useScene) { name = name.Substring(0, name.Length - 6); dir = Path.Combine(DemoBoot.CaptureDir, "memclips", name); Directory.CreateDirectory(dir); }
+            bool useScene = trailer || name.EndsWith("@scene"); if (!trailer && useScene) { name = name.Substring(0, name.Length - 6); dir = Path.Combine(DemoBoot.CaptureDir, "memclips", name); Directory.CreateDirectory(dir); }
             var seven = FindSeven(); var cat = FindCat(); Camera mc = null; GameObject mgo = null;
             if (seven != null && cat != null && cam != null && !useScene)
             {
@@ -154,17 +160,18 @@ namespace Seven
                 if (mc != null && seven != null && cat != null) TwoShot(mc, seven, cat, (Time.time - t0) / secs, false);
                 yield return new WaitForEndOfFrame();
                 if (Time.time - t0 + 1e-4f < next) continue;
-                next += 1f / 25f;
+                next += 1f / fps;
                 bool both = CatVisible(rec, cat) && CatVisible(rec, seven); if (CatVisible(rec, cat)) catSeen++; if (both) bothSeen++; vis.Append(both ? '1' : '0');
-                if (!gated && Time.time - t0 > secs * 0.5f && cat != null) { gated = true; ImageGate.Expect(cat, "7 and Panther together (memory " + name + ")", 0.5f); cap.Log(ImageGate.Save(hdr, rec, DemoBoot.CaptureDir, $"memclip_{name}.png")); }
+                if (!trailer && !gated && Time.time - t0 > secs * 0.5f && cat != null) { gated = true; ImageGate.Expect(cat, "7 and Panther together (memory " + name + ")", 0.5f); cap.Log(ImageGate.Save(hdr, rec, DemoBoot.CaptureDir, $"memclip_{name}.png")); }
                 Graphics.Blit(hdr, ldr);
-                var prev = RenderTexture.active; RenderTexture.active = ldr; tex.ReadPixels(new Rect(0, 0, 1920, 1044), 0, 0); tex.Apply(false); RenderTexture.active = prev;
+                var prev = RenderTexture.active; RenderTexture.active = ldr; tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(false); RenderTexture.active = prev;
                 File.WriteAllBytes(Path.Combine(dir, $"f{++n:0000}.jpg"), tex.EncodeToJPG(93));
             }
             foreach (var c in canv) if (c != null) c.enabled = true;
+            foreach (var r in guideOff) if (r != null) r.enabled = true;
             rec.targetTexture = was; hdr.Release(); ldr.Release(); Object.Destroy(tex); if (mgo != null) Object.Destroy(mgo);
             File.WriteAllText(Path.Combine(dir, "both_visible.txt"), vis.ToString());   // per frame: 1 = 7 AND Panther in view (the montage picks from these)
-            cap.Log($"MEMORY CLIP (QF34 2): {name} - {n} frames ({n / 25f:0.0} s at 25 fps, 1920x1044, no screen text) from {(mc != null ? "the memory camera (a two-shot of 7 and Panther)" : useScene ? "the scene's own two-shot camera" : "the player's camera (7 or Panther not found!)")} - Panther visible in {catSeen} / {n} frames, both of them in {bothSeen} / {n} -> memclips/{name}/");
+            cap.Log($"{(trailer ? "TRAILER CLIP (T1)" : "MEMORY CLIP (QF34 2)")}: {name} - {n} frames ({n / fps:0.0} s at {fps:0} fps, {W}x{H}, no screen text) from {(mc != null ? "the memory camera (a two-shot of 7 and Panther)" : useScene ? "the scene's own two-shot camera" : "the player's camera (7 or Panther not found!)")} - Panther visible in {catSeen} / {n} frames, both of them in {bothSeen} / {n} -> {(trailer ? "trailer" : "memclips")}/{name}/");
             Recording = false;
         }
 

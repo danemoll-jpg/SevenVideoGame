@@ -45,9 +45,8 @@ namespace Seven
         // Venus's is the way down to the Wormmaster (VenusDirectorDescent). The finale's (the old route's retaining wall) stays.
         public static readonly Spec[] Specs =
         {
-            new Spec { Scene = "Mars", Layout = "Seven.MarsLayout", Theme = "the crumbled fortress wall", Seed = new Vector3(-24f, -22f, -86f), View = new Vector3(0f, -10f, -67f), Radius = 8f,
-                Lever = true, LeverLabel = "Pull the winch lever", Avoid = 3.5f, FrontMargin = 2.4f,
-                IdA = "CLB_MAR_A", LineA = "The drawbridge is up - chained from that old wall. Its winch lever is on top. You'll have to climb.", IdB = "CLB_MAR_B", LineB = "There it comes. Ride across." },
+            // QF44 (4): Mars's drawbridge-winch climb is gone (Dan: the climb belongs where the story needs it - under the old bridge to the
+            // knocked-loose conduit, MarsDirectorConduit); the drawbridge is back to its lock + telekinesis.
             new Spec { Scene = "Asteroid", Layout = "Seven.AsteroidLayout", Theme = "the stalled service gantry", Seed = new Vector3(-183.5f, 0f, 75.5f), View = new Vector3(-176f, 0f, 52f), Radius = 6f,
                 Lever = true, LeverLabel = "Throw the junction lever", Avoid = 5f, FrontMargin = 2.0f,
                 IdA = "CLB_AST_A", LineA = "That junction's lever is jammed. Its control cab is up on the stalled gantry - you'll have to climb to it.", IdB = "CLB_AST_B", LineB = "It's turning. Back on the bike." },

@@ -245,6 +245,7 @@ namespace Seven.EditorTools
                     foreach (var sx in new[] { -1f, 1f })
                     {
                         if (z > 134f && z < 184f) continue;                              // the span heads, the pier walk
+                        if (z > -6f && z < 10f) { rnd.NextDouble(); rnd.NextDouble(); rnd.Next(1000); continue; }   // QF44 (2): clear of the main crossing (the transport went through these by the bridge heads); the same random draws, so every other lump stays as it was
                         Lump(v, t, new Vector3(sx * (M.RavineX + 0.6f), fy + 6f + (float)rnd.NextDouble() * 8f, z), new Vector3(2.4f, 9f + (float)rnd.NextDouble() * 6f, 4.5f), 0.5f, rnd.Next(1000));
                     }
                 }
@@ -640,20 +641,63 @@ namespace Seven.EditorTools
             // walk along the wall under the west span, the conduit along the wall with its displaced section
             {
                 var v = new List<Vector3>(); var t = new List<int>(); var lv = new List<Vector3>(); var lt = new List<int>();
-                int steps = 10; float z0 = M.PierStairZ0, z1 = M.PierStairZ1;
+                int steps = 5; float z0 = M.PierStairZ0, z1 = M.PierStairZ1;
                 for (int i = 0; i < steps; i++)
                 {
                     float za = Mathf.Lerp(z0, z1, i / (float)steps), zb = Mathf.Lerp(z0, z1, (i + 1) / (float)steps);
-                    float ytop = Mathf.Lerp(-4f, 0f, (i + 1) / (float)steps);
+                    float ytop = Mathf.Lerp(M.PierStairBotY, 0f, (i + 1) / (float)steps);
                     MBox(v, t, new Vector3(-48.8f, (ytop - 4.6f) * 0.5f, (za + zb) * 0.5f), new Vector3(2.4f, ytop + 4.6f, zb - za + 0.02f), 0f, 0f);
                 }
                 MBox(v, t, new Vector3(-48.8f, -2.3f, z1 + 1.3f), new Vector3(2.4f, 4.6f, 2.6f), 0f, 0f);                         // the landing at the top
-                for (float z = M.PierWalkZ0 + 1.5f; z < z0; z += 3f) MBox(lv, lt, new Vector3(-48.5f, -5.6f, z), new Vector3(1.4f, 2f, 0.6f), 0f, 0.03f);   // corbels under the walk
-                for (float z = M.PierWalkZ0; z < z1 + 2.4f; z += 2.2f) MBox(lv, lt, new Vector3(-47.35f, z < z0 ? -3.55f : Mathf.Lerp(-4f, 0f, Mathf.InverseLerp(z0, z1, z)) + 0.45f, z + 1f), new Vector3(0.3f, 0.9f, 1.9f), 0f, 0.02f);   // the low parapet
+                for (float z = z0 + 0.2f; z < z1 - 2.0f; z += 2.2f) MBox(lv, lt, new Vector3(-47.35f, Mathf.Lerp(M.PierStairBotY, 0f, Mathf.InverseLerp(z0, z1, z)) + 0.45f, z + 1f), new Vector3(0.3f, 0.9f, 1.9f), 0f, 0.02f);   // the low parapet (the stair only)
                 MeshObject("PierStairs", SaveMesh(Finish(v, t), "Mars_PierStairs"), m.stone, anc);
                 MeshObject("PierParapet", SaveMesh(Finish(lv, lt), "Mars_PierParapet"), m.stoneDark, anc);
-                MGround("PierWalkDeck", new Vector3(-50f, -4.6f, M.PierWalkZ0), new Vector3(-47.2f, -4f, z0 + 0.02f), m.stone, anc);
-                foreach (var z in new[] { 156.4f, 159.6f, 163f, 167f }) MarsLamp($"PierLamp{(int)z}", new Vector3(-49.75f, z < z0 ? -1.9f : Mathf.Lerp(-4f, 0f, Mathf.InverseLerp(z0, z1, z)) + 2.1f, z), 9f, 1.1f, m.glow, anc, new Vector3(0.24f, 0.24f, 0.24f));
+                // QF44 (4): the traversal under the old bridge - the two surviving ledges (corbelled, broken ends), the carved frieze over
+                // the fallen-away stretch, the old pier standing in the ravine (its foot ledge, its handholds, its cap) and the old steps up
+                // from the cap (a grille that opens from below)
+                {
+                    var kv = new List<Vector3>(); var kt = new List<int>(); var rv = new List<Vector3>(); var rt = new List<int>(); var prnd = new System.Random(4404);
+                    MGround("PierLedge1Deck", new Vector3(-50.2f, M.LedgeY - 0.7f, M.Ledge1Z0), new Vector3(-47.4f, M.LedgeY, z0 + 0.02f), m.stone, anc);
+                    MGround("PierLedge2Deck", new Vector3(-50.2f, M.LedgeY - 0.7f, M.PierWalkZ0 - 0.4f), new Vector3(-47.4f, M.LedgeY, M.Ledge2Z1), m.stone, anc);
+                    foreach (var z in new[] { 163.1f, 164.5f, 157.9f, 159.4f }) MBox(kv, kt, new Vector3(-48.6f, M.LedgeY - 1.7f, z), new Vector3(1.6f, 2.0f, 0.6f), 0f, 0.03f);   // corbels under the ledges
+                    // the broken ends: ragged lips and fallen chunks just under them (the stretch between has fallen into the ravine)
+                    for (int i = 0; i < 6; i++) { float s0 = 0.18f + (float)prnd.NextDouble() * 0.2f; MBox(rv, rt, new Vector3(-49.6f + i * 0.4f, M.LedgeY - 0.25f - (float)prnd.NextDouble() * 0.3f, M.Ledge1Z0 - 0.12f - (float)prnd.NextDouble() * 0.15f), new Vector3(s0 * 1.4f, s0, s0), (float)prnd.NextDouble() * 50f, 0.02f); }
+                    for (int i = 0; i < 6; i++) { float s0 = 0.18f + (float)prnd.NextDouble() * 0.2f; MBox(rv, rt, new Vector3(-49.6f + i * 0.4f, M.LedgeY - 0.25f - (float)prnd.NextDouble() * 0.3f, M.Ledge2Z1 + 0.12f + (float)prnd.NextDouble() * 0.15f), new Vector3(s0 * 1.4f, s0, s0), (float)prnd.NextDouble() * 50f, 0.02f); }
+                    // the bank wall behind the frieze stretch and the carved frieze on it (proud 0.6 m: her handhold over the drop)
+                    MBox(kv, kt, new Vector3(-50.75f, M.LedgeY - 1.6f, 161.6f), new Vector3(0.5f, 7.2f, 3.6f), 0f, 0f);
+                    MBox(kv, kt, new Vector3(-50.2f, M.LedgeY + 2.31f, 161.85f), new Vector3(0.62f, 0.18f, 3.3f), 0f, 0f);
+                    for (float z = 160.4f; z < 163.4f; z += 0.55f) MBox(kv, kt, new Vector3(-50.15f, M.LedgeY + 2.05f, z), new Vector3(0.5f, 0.34f, 0.32f), 0f, 0.04f);   // its carved dentils
+                    // the old pier: from deep in the ravine up to its foot ledge, then the upper block to the cap
+                    MBox(kv, kt, new Vector3((M.PierX0 + M.PierX1) * 0.5f, (M.LedgeY - 30f) * 0.5f, (M.PierZ0 + M.PierZ1) * 0.5f), new Vector3(M.PierX1 - M.PierX0, M.LedgeY + 30f, M.PierZ1 - M.PierZ0), 0f, 0f);
+                    MBox(kv, kt, new Vector3((M.PierFaceX + M.PierX1) * 0.5f, (M.LedgeY + M.PierCapY) * 0.5f, (M.PierZ0 + M.PierZ1) * 0.5f), new Vector3(M.PierX1 - M.PierFaceX, M.PierCapY - M.LedgeY, M.PierZ1 - M.PierZ0), 0f, 0f);
+                    MBox(kv, kt, new Vector3((M.PierFaceX + M.PierX1) * 0.5f, M.PierCapY - 0.09f, (M.PierZ0 + M.PierZ1) * 0.5f), new Vector3(M.PierX1 - M.PierFaceX + 0.24f, 0.18f, M.PierZ1 - M.PierZ0 + 0.24f), 0f, 0f);   // the cap stone
+                    // the old steps from the cap up to the bank (north along the pier line), on their own wall
+                    int bs = 9;
+                    for (int i = 0; i < bs; i++)
+                    {
+                        float za = Mathf.Lerp(M.PierZ1, M.BackStairZ1, i / (float)bs), zb = Mathf.Lerp(M.PierZ1, M.BackStairZ1, (i + 1) / (float)bs);
+                        float ytop = Mathf.Lerp(M.PierCapY, 0f, (i + 1) / (float)bs);
+                        MBox(kv, kt, new Vector3((M.PierFaceX + M.PierX1) * 0.5f, (ytop - 8f) * 0.5f, (za + zb) * 0.5f), new Vector3(M.PierX1 - M.PierFaceX, ytop + 8f, zb - za + 0.02f), 0f, 0f);
+                    }
+                    MeshObject("PierOldStone", SaveMesh(Finish(kv, kt), "Mars_PierOldStone"), m.wall, anc);
+                    MeshObject("PierRubble", SaveMesh(Finish(rv, rt), "Mars_PierRubble"), m.stoneDark, anc);
+                    MGround("PierBackTopDeck", new Vector3(-47.6f, -1.2f, M.BackStairZ1 - 0.6f), new Vector3(M.PierX1, 0f, M.PierStairZ1 + 2.6f), m.stone, anc);
+                    // chalk-glow strips on the faces just under every lip she uses (Chapter 1's handhold language) + the pier's handholds
+                    var cv = new List<Vector3>(); var ct = new List<int>();
+                    MBox(cv, ct, new Vector3(-48.7f, M.PierStairBotY - 0.12f, z0 - 0.015f), new Vector3(1.6f, 0.035f, 0.02f), 0f, 0f);                   // the broken stair's end
+                    MBox(cv, ct, new Vector3(-49.875f, M.LedgeY + 2.28f, 161.85f), new Vector3(0.02f, 0.035f, 3.2f), 0f, 0f);                            // the frieze
+                    MBox(cv, ct, new Vector3(-47.39f, M.LedgeY - 0.06f, 158.8f), new Vector3(0.02f, 0.035f, 1.8f), 0f, 0f);                              // ledge 2's jumping edge
+                    MBox(cv, ct, new Vector3(M.PierFaceX - 0.015f, M.PierCapY - 0.12f, 159.0f), new Vector3(0.02f, 0.035f, 2.0f), 0f, 0f);               // the pier cap's lip
+                    for (int i = 0; i < 4; i++) MBox(cv, ct, new Vector3(M.PierFaceX - 0.02f, M.LedgeY + 0.6f + i * 0.55f, 159.0f + ((i % 2) - 0.5f) * 0.5f), new Vector3(0.03f, 0.03f, 0.24f), 0f, 0f);   // the pier's handholds
+                    MeshObject("PierChalk", SaveMesh(Finish(cv, ct), "Mars_PierChalk"), GlowMat("Mars_pier_chalk"), anc, false);
+                    // the grille at the foot of the old steps: bolted from the cap side, it opens from below
+                    var grille = new GameObject("PierGrille").transform; grille.SetParent(anc, false); grille.position = new Vector3(M.PierFaceX + 0.05f, M.PierCapY, M.PierZ1 - 0.2f);
+                    var gv = new List<Vector3>(); var gt = new List<int>();
+                    for (float x = 0.15f; x < M.PierX1 - M.PierFaceX - 0.05f; x += 0.3f) MBox(gv, gt, new Vector3(x, 1.05f, 0f), new Vector3(0.05f, 2.1f, 0.05f), 0f, 0f);
+                    foreach (var y in new[] { 0.15f, 1.0f, 1.95f }) MBox(gv, gt, new Vector3((M.PierX1 - M.PierFaceX) * 0.5f, y, 0f), new Vector3(M.PierX1 - M.PierFaceX - 0.15f, 0.06f, 0.06f), 0f, 0f);
+                    var gm = MeshObject("PierGrilleBars", SaveMesh(Finish(gv, gt), "Mars_PierGrille"), m.metalDark, grille, true); gm.transform.localPosition = Vector3.zero;
+                }
+                foreach (var (lx, ly, lz) in new[] { (-49.75f, M.LedgeY + 1.6f, 158.2f), (-49.75f, M.LedgeY + 1.6f, 164.2f), (-49.75f, 1.0f, 167.6f), (M.PierX1 - 0.3f, M.PierCapY + 2.1f, 158.0f), (M.PierX1 - 0.3f, -0.3f, 165.5f) }) MarsLamp($"PierLamp{(int)lz}", new Vector3(lx, ly, lz), 9f, 1.1f, m.glow, anc, new Vector3(0.24f, 0.24f, 0.24f));
                 // the abutments that join the bank to the spans (a 3 m hole in the walkway before)
                 MGround("SpanAbutW", new Vector3(-50f, -1.2f, M.SpanZ0 - 1f), new Vector3(-46.3f, 0f, M.SpanZ1 + 1f), m.temple, anc);
                 MGround("SpanAbutE", new Vector3(46.3f, -1.2f, M.SpanZ0 - 1f), new Vector3(50f, 0f, M.SpanZ1 + 1f), m.temple, anc);
@@ -819,19 +863,31 @@ namespace Seven.EditorTools
                 }
                 PointLight("TempleLight", new Vector3(0f, 8f, 182f), 26f, 1.6f, tem);
             }
-            // the symbols now used separately by the two kingdoms - here halves of one design (a ring split by a wave)
+            // the symbols now used separately by the two kingdoms. QF44 (8): two clearly SEPARATE marks, each on its own side of the
+            // design (2.6 m either side of its centre: before, the two halves touched in the middle and read as one symbol), each
+            // lighting as it is claimed; the joining lines (an outer ring round both + the line through their centres) light on
+            // "They're part of the same design." and make them one pattern
             Renderer SymbolHalf(string n, float sx)
             {
                 var v = new List<Vector3>(); var t = new List<int>();
-                var c = M.SymbolWall + Vector3.back * 0.05f;
-                var ring = new List<Vector3>(); for (int i = 0; i <= 16; i++) { float a = (sx < 0 ? 90f : -90f) + i / 16f * 180f; ring.Add(c + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 1.6f, Mathf.Sin(a * Mathf.Deg2Rad) * 1.6f, 0f)); }
+                var c = M.SymbolWall + Vector3.back * 0.05f + Vector3.right * (sx * M.SymbolApart);
+                var ring = new List<Vector3>(); for (int i = 0; i <= 16; i++) { float a = (sx < 0 ? 90f : -90f) + i / 16f * 180f; ring.Add(c + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 1.3f, Mathf.Sin(a * Mathf.Deg2Rad) * 1.3f, 0f)); }
                 Sweep(v, t, ring, 0.07f, false, 6);
-                var wave = new List<Vector3>(); for (int i = 0; i <= 10; i++) { float y = -1.6f + i * 0.32f; wave.Add(c + new Vector3(Mathf.Sin(i * 0.9f) * 0.42f * sx + sx * 0.06f, y, 0f)); }
+                var wave = new List<Vector3>(); for (int i = 0; i <= 10; i++) { float y = -1.3f + i * 0.26f; wave.Add(c + new Vector3(Mathf.Sin(i * 0.9f) * 0.36f * sx + sx * 0.06f, y, 0f)); }
                 Sweep(v, t, wave, 0.06f, false, 6);
-                for (int k = 0; k < 3; k++) { var p = c + new Vector3(sx * (0.7f + k * 0.22f), 0.9f - k * 0.9f, 0f); Ellipsoid(v, t, p, new Vector3(0.12f, 0.12f, 0.04f), 4, 8); }
+                for (int k = 0; k < 3; k++) { var p = c + new Vector3(sx * (0.6f + k * 0.18f), 0.75f - k * 0.75f, 0f); Ellipsoid(v, t, p, new Vector3(0.11f, 0.11f, 0.04f), 4, 8); }
                 return MeshObject(n, SaveMesh(SmoothFinish(v, t), "Mars_" + n), GlowMat("Mars_" + n + "_glow"), tem, false).GetComponent<Renderer>();
             }
             var symW = SymbolHalf("SymbolWestKingdom", -1f); var symE = SymbolHalf("SymbolEastKingdom", 1f);
+            Renderer symJ;
+            {
+                var v = new List<Vector3>(); var t = new List<int>(); var c = M.SymbolWall + Vector3.back * 0.06f;
+                var outer = new List<Vector3>(); for (int i = 0; i <= 48; i++) { float a = i / 48f * Mathf.PI * 2f; outer.Add(c + new Vector3(Mathf.Cos(a) * (M.SymbolApart + 1.75f), Mathf.Sin(a) * 2.25f, 0f)); }
+                Sweep(v, t, outer, 0.05f, false, 6);
+                Sweep(v, t, new List<Vector3> { c + Vector3.left * (M.SymbolApart - 0.1f), c + Vector3.right * (M.SymbolApart - 0.1f) }, 0.045f, false, 6);
+                foreach (var sx in new[] { -1f, 1f }) Sweep(v, t, new List<Vector3> { c + new Vector3(sx * M.SymbolApart, 1.35f, 0f), c + new Vector3(sx * M.SymbolApart * 0.6f, 2.2f, 0f) }, 0.04f, false, 6);
+                symJ = MeshObject("SymbolJoin", SaveMesh(SmoothFinish(v, t), "Mars_SymbolJoin"), GlowMat("Mars_SymbolJoin_glow"), tem, false).GetComponent<Renderer>();
+            }
             // the rune: a tetrahedron (generated in code like the others) on its pedestal; its small counterpart for 7
             var em2 = ElarimMaterials(false);
             var rune = BuildTetrahedronShape("MarsRune", tem, 0.9f, em2, "Mars_Rune").transform; rune.position = M.RuneAt;
@@ -951,7 +1007,7 @@ namespace Seven.EditorTools
             d.GateLine = gateLine; d.GateFeed = feedLine; d.CableEndUpper = endUp; d.CableEndLower = endLo; d.Drawbridge = slab.GetComponent<Seven.MarsDrawbridge>(); d.ViperHorn = horn;
             d.Conduit = conduit; d.SwingSeg = swing; d.SpanW = spanW; d.SpanE = spanE; d.Jammers = jammers.ToArray();
             d.Pylons = pylons.ToArray(); d.PylonObjs = pylonObjs.ToArray(); d.BarrierWC = bWC; d.BarrierCE = bCE; d.BarrierCentre = bC; d.SlideBlock = slide; d.FallenWalk = fallen; d.Restraint = restraint; d.Dais = dais;
-            d.SymbolW = symW; d.SymbolE = symE; d.Display = disp; d.Rune = rune; d.RecordTet = recordTet; d.DisplayLeads = leads;
+            d.SymbolW = symW; d.SymbolE = symE; d.SymbolJoin = symJ; d.Display = disp; d.Rune = rune; d.RecordTet = recordTet; d.DisplayLeads = leads;
             d.Vision4 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_04_mars.mp4");
             AddProbe(new Vector3(-110f, 6f, 0f), new Vector3(240f, 30f, 120f), Vector3.zero);
             AddProbe(new Vector3(0f, -8f, 80f), new Vector3(140f, 40f, 300f), Vector3.zero);

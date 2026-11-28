@@ -50,7 +50,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_04_01` | Caretaker | You brought the filters through? |  |
 | `MAR_04_02` | 7 | Helped them through. |  |
 | `MAR_04_03` | Caretaker | Hm. We were told nobody over there would let them leave. |  |
-| `MAR_04_04` | 7 | The people carrying them seemed quite determined. |  |
+| `MAR_04_04` | 7 | The workers carrying them seemed quite determined. |  |
 | `MAR_04_05` | Caretaker | That is not what we’ve been hearing. |  |
 
 ## MAR_05 — The shared door
@@ -78,6 +78,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_06_V5` | 7 | Thank you. | warmly |
 | `MAR_06_V6` | Panther | Two volunteers. Practically a treaty. | dry |
 | `MAR_06_P1` | Panther | The power stops under the bridge. Something down there's knocked loose. |  |
+| `MAR_06_P2` | Panther | Good. Now the pier - the loose section's on top of it. |  |
 | `MAR_06_D1` | Viper | You've been busy. Let's see how you manage several things at once. | cold, amused |
 | `MAR_06_D2` | Worker | Those are his sentries — they'll wreck the control! | alarmed |
 | `MAR_06_D3` | Panther | Three of them. All heading for the worker. | quick |
@@ -87,8 +88,8 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_06_H1` | Panther | The caretaker's at the far control. They've raised a lamp — they're ready. |  |
 | `MAR_06_H2` | 7 | The other side is ready. Hold until I say. |  |
 | `MAR_06_H3` | Worker | Holding. |  |
-| `MAR_06_H4` | 7 | Not that one! | a startled breath |
-| `MAR_06_H5` | Panther | Specificity. Always helpful. | dry |
+| `MAR_06_H4` | 7 | That section's stuck. Let me fix it. | quick and practical |
+| `MAR_06_H5` | Panther | Gently. Everyone's watching. | dry, quiet |
 | `MAR_06_H6` | 7 | Now! | relieved laugh |
 
 ## MAR_07 — Viper’s intervention
@@ -98,7 +99,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_07_01` | Viper | Do you know what you’ve opened? |  |
 | `MAR_07_02` | 7 | A bridge. |  |
 | `MAR_07_03` | Viper | A way for them to come through. |  |
-| `MAR_07_04` | 7 | It goes both ways. |  |
+| `MAR_07_04` | 7 | It goes both ways. Your people can cross too. |  |
 | `MAR_07_05` | Viper | That is what concerns me. |  |
 | `MAR_07_06` | Viper | They’ll turn on each other again. |  |
 | `MAR_07_07` | 7 | That’s their choice. You don’t get to make it for them. |  |
@@ -108,7 +109,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | id | speaker | line | direction |
 |---|---|---|---|
 | `MAR_08_01` | Worker | That’s ours. |  |
-| `MAR_08_02` | Caretaker | And that is ours. |  |
+| `MAR_08_02` | Caretaker | And that one is ours. |  |
 | `MAR_08_03` | 7 | They’re part of the same design. |  |
 
 ## MAR_09 — Mars’s vision — proposed

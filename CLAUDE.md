@@ -592,6 +592,21 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF44 + Trailer T1 (2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest - Dan's playthrough list part 4 (9 items) + the trailer.
+Status, decisions and "For Dan to check (QF44 / T1)" in `TODO.md`.**
+- **Shared:** `TravelPassage.Fold` fades to black on the destination before the camera goes back (warp -> arrival, `WARP -> ARRIVAL (QF44 1)`);
+  `VehicleProbe` (an NPC vehicle's pose on the ground + `VEHICLE PATH (QF44 2)`: its body vs the level, its pitch vs the slope);
+  `DialogueFraming` counts lines whose speaker is not in the scene (`SPEAKER NOT IN THE SCENE (QF44 5)`) and never treats the speaker's own model
+  as another big body; Venus registers its speakers; the lap stroke only with Panther really in her lap (`STROKE REACH (QF44 9)`).
+- **Mars:** the climb under the old bridge (`MarsDirectorConduit.cs`, `MarsLayout.Pier*` / `Frieze` / `BrokenStair*`, the drawbridge-winch climb
+  gone from `ClimbSection.Specs`), Viper on his platform for MAR_06_D1 (`ShowViperWatching`), the jammed span section (`HoldAndSwing`, TK
+  prompt only while looked at: `Telekinesis(..., lookOnly)`), the temple's two separate symbols + `SymbolJoin`.
+- **Trailer:** `python Tools/Video/make_trailer_audio.py` (the `Trailer_Announcer` voice + impacts -> `Art/Promo/trailer_audio/`),
+  `powershell -File Tools/Run-TrailerCaptures.ps1` (`ClipRecorder` "<name>@tr": the scene camera at 1920x1080 / 30 fps, `-trailerfps`) ->
+  `Builds/Trailer/clips/`, `python Tools/Video/make_trailer.py [--only full|30|vertical]` -> `Art/Promo/trailer_7_the_observer.mp4`,
+  `trailer_30s.mp4`, `trailer_vertical.mp4` + `edl_<cut>.txt`.
+- **Rule learned:** `Tools/Run-Check.ps1` starts the exe in its own folder - give `-Out` an ABSOLUTE path (a relative one wrote the run into the
+  game folder, which would ship with the release).
 **QF43 (2026-11-28): 1.1.0-rc7 (build 2014, `game-2014`) PUBLISHED, Latest - Dan's playthrough list part 3 (23 items). Status, decisions and "For Dan to check
 (QF43)" in `TODO.md`.**
 - **Venus:** `VenusDirectorQF43.cs` (the pulse clock `AmbientPulses` / `PulseNow`, the holding cell `EnsureCell` / `LiftIntoCell` /

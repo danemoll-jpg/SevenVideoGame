@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using L = Seven.MarsLayout;
@@ -43,6 +44,7 @@ namespace Seven
             SetZone("SpanW", spans); SetZone("SpanE", spans);
             if (spans) { AlignSpan(SpanW, 1f); AlignSpan(SpanE, 1f); } else { AlignSpan(SpanW, 0f); AlignSpan(SpanE, 0f); }
             if (Conduit != null && cp >= L.CpViper) Conduit.SetPositionAndRotation(L.PierConduit, Quaternion.identity);
+            RestorePier(cp >= L.CpViper || MarsState.SceneDone("MAR_06"));   // QF44 (4): the old steps' grille open once the conduit is back
             SetEncounter(viperDone);
             SetZone("TempleHall", viperDone);
             SetZone("Bridge", back);
@@ -248,6 +250,26 @@ namespace Seven
                 Shoot(cam, look, medium ? 36f : 28f, 0.01f); return;
             }
             Shoot(h + toHer * 3f + Vector3.down * 0.9f, h, 34f, 0.01f);
+        }
+        /// <summary>QF44 (5): Viper watching from his raised platform at the checkpoint (for his loudspeaker lines) / gone again.</summary>
+        bool ShowViperWatching(bool on)
+        {
+            if (Viper == null || ViperPlatform == null) return false;
+            if (on)
+            {
+                ViperPlatform.position = L.PlatformAt + Vector3.up * L.PlatformTop;
+                Viper.gameObject.SetActive(true); Viper.transform.SetParent(ViperPlatform, true);
+                Viper.transform.SetPositionAndRotation(ViperPlatform.position + Vector3.up * 0.4f, Quaternion.LookRotation(Flat(L.WestControl - L.PlatformAt)));
+                Viper.EyeGlow = true; Viper.Play("idle");
+                if (PlatformLight != null) PlatformLight.enabled = true;
+            }
+            else
+            {
+                Viper.transform.SetParent(null, true); Viper.gameObject.SetActive(false); Viper.EyeGlow = false;
+                ViperPlatform.position = L.PlatformAt + Vector3.down * 3f;
+                if (PlatformLight != null) PlatformLight.enabled = false;
+            }
+            return true;
         }
         /// <summary>QF18 (8): 7's replies - over her shoulder, looking up at him.</summary>
         void OverHerShoulderUp(Vector3 at)
@@ -626,6 +648,39 @@ namespace Seven
             yield return Cutscene(false);
         }
 
+        /// <summary>QF44 (2): the transport's body box (local centre / half extents) for the geometry check - hull, racks, cab, nose,
+        /// from just above the hover pads.</summary>
+        static readonly Vector3 TransportBoxC = new Vector3(0f, 1.45f, 0.4f), TransportBoxH = new Vector3(1.15f, 0.85f, 3.2f);
+        /// <summary>A Catmull-Rom path through the points (flat; heights come from the ground), dense every ~0.5 m.</summary>
+        static List<Vector3> SmoothPath(Vector3[] c)
+        {
+            var o = new List<Vector3>();
+            for (int i = 0; i < c.Length - 1; i++)
+            {
+                Vector3 p0 = c[Mathf.Max(0, i - 1)], p1 = c[i], p2 = c[i + 1], p3 = c[Mathf.Min(c.Length - 1, i + 2)];
+                int n = Mathf.Max(2, Mathf.CeilToInt(Vector3.Distance(p1, p2) / 0.5f));
+                for (int k = 0; k < n; k++)
+                {
+                    float t = k / (float)n, t2 = t * t, t3 = t2 * t;
+                    o.Add(0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3));
+                }
+            }
+            o.Add(c[c.Length - 1]);
+            return o;
+        }
+        static float PathLength(List<Vector3> p) { float l = 0f; for (int i = 1; i < p.Count; i++) l += Vector3.Distance(Flat(p[i]), Flat(p[i - 1])); return l; }
+        static Vector3 PathAt(List<Vector3> p, float d)
+        {
+            if (d <= 0f) return p[0] + (p[0] - p[1]).normalized * -d;
+            for (int i = 1; i < p.Count; i++)
+            {
+                float l = Vector3.Distance(Flat(p[i]), Flat(p[i - 1]));
+                if (d <= l) return Vector3.Lerp(p[i - 1], p[i], l > 1e-4f ? d / l : 0f);
+                d -= l;
+            }
+            var e = p[p.Count - 1]; return e + (e - p[p.Count - 2]).normalized * d;
+        }
+
         /// <summary>The supply transport (its two drivers walking beside it) comes up the ramp and through the gate she opened;
         /// a driver raises a hand to her (the payoff).</summary>
         IEnumerator TransportThrough()
@@ -637,28 +692,36 @@ namespace Seven
             Seven.Place(new Vector3(52.6f, 0f, -24f), Vector3.right); Seven.Lock(true);
             if (Riding) Bike.DismountTo(new Vector3(52.6f, 0f, -24f), Vector3.right);
             Bike.Place(new Vector3(52.6f, 0f, -20f), 0f);
-            var path = new[] { new Vector3(57f, L.FloorY, -64f), new Vector3(57f, -10f, -34f), new Vector3(56f, 0f, -14f), L.CaretakerAt + new Vector3(4f, 0f, -6f) };
-            Transport.position = path[0]; Transport.gameObject.SetActive(true);
+            // QF44 (2): the path runs straight up the middle of the ramp and straight through the gateway, and only turns once the
+            // whole 6.6 m body is through (it used to turn toward the caretaker while still inside the 1.8 m deep gateway - the
+            // rear swept through the east jamb - and it stayed level: a yaw-only rotation on a 27 deg ramp); the pose now follows the
+            // ground under its front / back / sides (VehicleProbe.Pose), smoothed
+            var path = new[] { new Vector3(56f, L.FloorY, -66.5f), new Vector3(56f, L.FloorY, -58f), new Vector3(56.3f, -10f, -34f), new Vector3(56.6f, 0f, -12.6f), new Vector3(56.8f, 0f, -5.0f), new Vector3(61.0f, 0f, -3.6f), L.CaretakerAt + new Vector3(4f, 0f, -6f) };
+            var dense = SmoothPath(path);
+            Transport.position = dense[0]; Transport.rotation = Quaternion.LookRotation(Flat(dense[1] - dense[0])); Transport.gameObject.SetActive(true);
             var hum = AudioKit.Loop("mars_transport_hum", Transport, null, 0.6f, AudioKit.Bus.Sfx, 4f, 60f);
             var camAt = new Vector3(51.8f, Ground.Height(51.8f, -18f) + 2.2f, -18f);
-            Shoot(camAt, path[1] + Vector3.up, 50f, 0.01f);
+            Shoot(camAt, path[2] + Vector3.up, 50f, 0.01f);
             yield return UI.Fade(0f, 0.5f);
-            bool s = false, waved = false;
-            for (int i = 0; i < path.Length - 1; i++)
+            bool s = false, waved = false, sideShot = false, topShot = false;
+            float total = PathLength(dense);
+            for (float d = 0f; d < total; d += 6f * Time.deltaTime)
             {
-                var a = path[i]; var b = path[i + 1]; float len = Vector3.Distance(a, b);
-                for (float d = 0f; d < len; d += 6f * Time.deltaTime)
-                {
-                    var p = Vector3.Lerp(a, b, d / len); p.y = Ground.Height(p.x, p.z);
-                    Transport.SetPositionAndRotation(p, Quaternion.Slerp(Transport.rotation, Quaternion.LookRotation(Flat(b - a)), Time.deltaTime * 3f));
-                    if (Drivers != null) for (int k = 0; k < Drivers.Length; k++) if (Drivers[k] != null) { Drivers[k].gameObject.SetActive(true); var dp = Transport.TransformPoint(new Vector3(k == 0 ? -0.45f : 0.45f, 1.25f, -2.3f)); Drivers[k].transform.SetPositionAndRotation(dp, Transport.rotation); NpcGlideProbe.Riding.Add(Drivers[k].transform); }   // P3 (3): they RIDE on the rear deck (they used to slide along the ground beside it at 6 m/s)
-                    // as it passes her, the driver raises a hand to her
-                    if (!waved && Drivers != null && Drivers.Length > 0 && Drivers[0] != null && Flat(Drivers[0].transform.position - P7).magnitude < 6f) { waved = true; Drivers[0].Face(P7); Drivers[0].Play("wave", 0.2f); StartCoroutine(Shot("m11d_the_driver_raises_a_hand")); }
-                    Cam.Shot(camAt, p + Vector3.up * 1.5f, 1.0f, false, 50f);
-                    if (!s && i == 2) { s = true; StartCoroutine(Shot("m11e_the_transport_comes_through_the_gate")); }
-                    yield return null;
-                }
+                var p = PathAt(dense, d); var heading = PathAt(dense, d + 1.6f) - PathAt(dense, d - 1.6f);
+                var q = VehicleProbe.Pose(p, heading, 2.9f, 1.1f, out float gy); p.y = gy;
+                Transport.SetPositionAndRotation(p, d < 0.01f ? q : Quaternion.Slerp(Transport.rotation, q, Time.deltaTime * 7f));
+                VehicleProbe.Sample("Mars MAR_03 the transport up the ramp + through the service gate", Transport, TransportBoxC, TransportBoxH);
+                var upright = Quaternion.LookRotation(Flat(Transport.forward));
+                if (Drivers != null) for (int k = 0; k < Drivers.Length; k++) if (Drivers[k] != null) { Drivers[k].gameObject.SetActive(true); var dp = Transport.TransformPoint(new Vector3(k == 0 ? -0.45f : 0.45f, 1.25f, -2.3f)); Drivers[k].transform.SetPositionAndRotation(dp, upright); NpcGlideProbe.Riding.Add(Drivers[k].transform); }   // P3 (3): they RIDE on the rear deck; QF44 (2): upright on a pitched deck
+                // as it passes her, the driver raises a hand to her
+                if (!waved && Drivers != null && Drivers.Length > 0 && Drivers[0] != null && Flat(Drivers[0].transform.position - P7).magnitude < 6f) { waved = true; Drivers[0].Face(P7); Drivers[0].Play("wave", 0.2f); StartCoroutine(Shot("m11d_the_driver_raises_a_hand")); }
+                Cam.Shot(camAt, p + Vector3.up * 1.5f, 1.0f, false, 50f);
+                if (DemoBoot.CaptureDir != null && !sideShot && p.z > -36f) { sideShot = true; ImageGate.Expect(Transport, "the transport on the ramp"); StartCoroutine(Cap.ShotFrom("qf44_02a_transport_on_the_ramp_side", p + new Vector3(-13f, 3f, 0f), p + Vector3.up, 46f)); }
+                if (DemoBoot.CaptureDir != null && !topShot && p.z > -14.5f) { topShot = true; ImageGate.Expect(Transport, "the transport at the top"); StartCoroutine(Cap.ShotFrom("qf44_02b_transport_at_the_top", p + new Vector3(-9f, 3.5f, 7f), p + Vector3.up, 48f)); }
+                if (!s && p.z > -11.5f) { s = true; StartCoroutine(Shot("m11e_the_transport_comes_through_the_gate")); if (DemoBoot.CaptureDir != null) StartCoroutine(Cap.ShotFrom("qf44_02c_transport_through_the_passage", L.ServiceGateAt + new Vector3(0f, 3f, 11f), p + Vector3.up, 52f)); }
+                yield return null;
             }
+            VehicleProbe.Report("Mars MAR_03 the transport up the ramp + through the service gate");
             if (Drivers != null) foreach (var d in Drivers) if (d != null) { d.Play("idle"); NpcGlideProbe.Riding.Remove(d.transform); }
             if (hum != null) StartCoroutine(AudioKit.Fade(hum, 0f, 1.5f, true));
             Log($"the supply transport came up the ramp and through the gate she opened (a driver waved: {waved})");
@@ -752,21 +815,21 @@ namespace Seven
             yield return Shot("m17a_the_relay_crystal_seated");
             // the light runs along the channel - and stops under the old bridge, where the conduit is knocked loose, sparking
             yield return FollowPower(ChannelWA, 0, ChannelWA != null ? ChannelWA.Count - 1 : 0, 4.2f, new Vector3(-0.6f, 0f, -0.8f).normalized, 7f, 3f);
-            Shoot(new Vector3(-43.2f, -2.6f, 155.5f), (L.PierConduitRest + L.PierConduit) * 0.5f, 44f, 0.01f);   // from over the ravine, the walk and the knocked-out section in view
+            Shoot(new Vector3(-38.0f, 2.2f, 151.5f), (L.PierConduitRest + L.PierConduit) * 0.5f + Vector3.down * 0.6f, 46f, 0.01f);   // QF44 (4): from over the ravine - the empty sockets on the wall, the section lying on the old pier, the broken steps
             if (ChannelWA != null) StartCoroutine(ChannelWA.Flicker(ChannelWA.Count - 1, 3.5f));
             yield return Wait(0.6f);
+            ImageGate.ExpectPoint(L.PierConduitRest, "the loose conduit section on the old pier", 0f, "m17b_");
             yield return Shot("m17b_the_power_stops_under_the_bridge");
             yield return SayIds("MAR_06_P1");                    // The power stops under the bridge. Something down there's knocked loose.
             if (ChannelWA != null) ChannelWA.Set(ChannelWA.Count - 1);
             yield return Cutscene(false);
-            // 2. on foot down the carved steps, the ledge walk under the span; the section lifted back with telekinesis
-            Objective("Take the steps down beside the old bridge and lift the loose conduit back into place (RT)");
+            // 2. QF44 (4): on foot down the broken steps and the traversal under the old bridge to the pier; the section lifted back with
+            // telekinesis from the pier's cap (MarsDirectorConduit)
             if (Riding) yield return GetOff();
-            yield return GuideWalk(new[] { new Vector3(-60f, 0f, 150f), new Vector3(-57f, 0f, 165f), L.PierWalkTop, new Vector3(-48.8f, 0f, L.PierStairZ1 + 1f), new Vector3(-48.8f, -4f, L.PierStairZ0 - 0.6f), L.PierConduitView }, "down the pier steps");
-            yield return Telekinesis(L.PierConduitRest, 7f, "the pier conduit (telekinesis)", "On the ledge walk under the bridge: look at the loose conduit section and use telekinesis (RT)", null, new[] { L.PierConduitView });
-            yield return PushConduit();
-            // back up the steps to the worker's control (the light leads the way)
-            yield return GuideWalk(new[] { new Vector3(-48.8f, -4f, L.PierStairZ0 - 0.4f), new Vector3(-48.8f, 0f, L.PierStairZ1 + 1f), L.PierWalkTop, new Vector3(-57f, 0f, 165f), L.WestControl + new Vector3(-5f, 0f, 2f) }, "back up the pier steps");
+            yield return PierRoute();
+            // back up the old steps from the pier to the worker's control (the light leads the way)
+            Objective("Back up the old steps to the worker's control");
+            yield return GuideWalk(new[] { L.PierGrille + Vector3.forward * 1.0f, new Vector3(-41.7f, 0f, 169.0f), new Vector3(-44.5f, 0f, 170.6f), L.PierWalkTop, new Vector3(-57f, 0f, 165f), L.WestControl + new Vector3(-5f, 0f, 2f) }, "back up the old steps from the pier");
             // 3. Viper's sentries go for the worker's control - knock them aside (nonlethal: machines)
             yield return Jammers3();
             // 4. the hold - shown: the caretaker raises a lamp at the far control, the worker holds, a section swings out
@@ -782,7 +845,7 @@ namespace Seven
         {
             if (Conduit == null) yield break;
             yield return Cutscene(true);
-            Shoot(L.PierConduitView + new Vector3(1.6f, 1.4f, 3.6f), L.PierConduit, 46f, 0.01f);
+            Shoot(new Vector3(-38.6f, 1.4f, 152.8f), (L.PierConduitRest + L.PierConduit) * 0.5f, 52f, 0.01f);   // QF44 (4): from beside the pier - she, the section and its sockets
             AudioKit.Play("slab_lift", Conduit.position, 0.8f, 0.05f, AudioKit.Bus.Sfx, 30f);
             var a = Conduit.position; var r0 = Conduit.rotation;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { float u = Mathf.SmoothStep(0f, 1f, t); Conduit.SetPositionAndRotation(Vector3.Lerp(a, L.PierConduit, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * 0.5f, Quaternion.Slerp(r0, Quaternion.identity, u)); yield return null; }
@@ -813,9 +876,18 @@ namespace Seven
             Shoot(L.ViperHornAt + new Vector3(4.5f, 2.2f, -4.5f), L.ViperHornAt + Vector3.up * 4.2f, 40f, 0.01f);
             IEnumerator HornPulse(float s) { for (float t = 0f; t < s; t += Time.deltaTime) { if (hornLight != null) hornLight.intensity = 2.5f + 2f * Mathf.Abs(Mathf.Sin(t * 14f)); yield return null; } if (hornLight != null) hornLight.intensity = 0f; }
             AudioKit.Play("signal_pulse", L.ViperHornAt + Vector3.up * 4f, 0.8f, 0.05f, AudioKit.Bus.Sfx, 60f);
-            StartCoroutine(HornPulse(4.2f));
+            StartCoroutine(HornPulse(6.0f));
+            yield return Wait(0.9f);                             // the horn crackles on...
+            // QF44 (5): ...and the line is HIS: a cut to Viper himself, watching from his raised platform at the checkpoint (a low-angle
+            // medium close-up, the white light from beneath), his voice carried by the horn. Before, the shot stayed on the mast - the
+            // speaker check skipped the line because Viper was not in the scene at all (inactive: DialogueFraming.Find returned nothing
+            // and the check returned without counting it); it now counts and lists such lines (SPEAKER NOT IN THE SCENE).
+            bool viperShown = ShowViperWatching(true);
+            if (viperShown) { ViperCloseUp(true); ImageGate.Expect(Viper.transform, "Viper watching from his platform", 0f, "m18a_"); }
+            Log($"VIPER LINES (QF44 5): MAR_06_D1 framed on {(viperShown ? "Viper on his platform (his voice over the loudspeaker)" : "the horn (Viper missing!)")}");
             yield return SayIds("MAR_06_D1");                    // You've been busy. Let's see how you manage several things at once.
             yield return Shot("m18a_viper_over_the_loudspeaker");
+            if (viperShown) { Shoot(L.ViperHornAt + new Vector3(4.5f, 2.2f, -4.5f), L.ViperHornAt + Vector3.up * 4.2f, 40f, 0.01f); yield return Wait(0.5f); ShowViperWatching(false); }
             var sentries = new System.Collections.Generic.List<MarsSentry>();
             for (int i = 0; i < Jammers.Length; i++) { var s = Jammers[i] != null ? Jammers[i].GetComponent<MarsSentry>() : null; if (s == null) continue; s.Launch(L.JammerFrom[i % L.JammerFrom.Length], target + new Vector3((i - 1) * 0.9f, 0f, 0f)); sentries.Add(s); }
             Shoot(L.WestControl + new Vector3(-8f, 3.5f, -9f), (L.JammerFrom[0] + L.WestControl) * 0.5f + Vector3.up * 3f, 54f, 0.01f);
@@ -855,6 +927,7 @@ namespace Seven
 
         /// <summary>QF18 (18): the hold - every beat shown: the caretaker raises a lamp at the far control; she tells the
         /// worker beside her; the power surges, a span section swings out; she catches it; "Now!".</summary>
+        float _spanPre;
         IEnumerator HoldAndSwing()
         {
             yield return Cutscene(true);
@@ -885,23 +958,43 @@ namespace Seven
             ShotClear(L.WestControl + Vector3.up * 1.1f, new[] { L.WestControl + new Vector3(-3f, 1.7f, 2.6f), L.WestControl + new Vector3(-3f, 1.7f, -2.6f) }, 40f, 0.01f);
             yield return SayIds("MAR_06_H3");                    // Holding.
             for (float t = 0f; t < 0.6f; t += Time.deltaTime) { Spin(WheelW, -40f * Time.deltaTime); yield return null; }
-            // the power surges - a loose span section swings out of line
-            var seg = SwingSeg; float ang = 0f; bool held = false;
+            // QF44 (6): the power surges - the span sections grind and lock part-way into line round ONE that jams out of line (stuck at
+            // an angle, grinding, rattling); the camera holds on it; she sees it ("That section's stuck. Let me fix it."); she turns it
+            // into line with telekinesis (the prompt only while she looks at it); it locks with a clunk - then "Now!". (It read as
+            // nonsense before: "Not that one!" over a section that just swung out.)
+            var seg = SwingSeg; float ang = 0f; bool held = false; float jam = 26f;
             AudioKit.Play("mars_section_slide", L.SwingSegment, 1f, 0.03f, AudioKit.Bus.Sfx, 60f);
             CameraShake.Quake(0.4f, 0.2f);
-            IEnumerator Swing() { while (!held) { ang = Mathf.MoveTowards(ang, 28f, 14f * Time.deltaTime); if (seg != null) seg.localRotation = Quaternion.Euler(0f, ang, 0f); yield return null; } }
-            StartCoroutine(Swing());
             Shoot(L.SwingSegment + new Vector3(-12f, 5f, -9f), L.SwingSegment, 46f, 0.01f);
-            yield return Wait(0.7f);
-            yield return Shot("m19b_a_section_swings_out");
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.4f)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t);
+                _spanPre = 0.35f * u; AlignSpan(SpanW, _spanPre); AlignSpan(SpanE, _spanPre);
+                ang = Mathf.Lerp(0f, jam, Mathf.Clamp01(t * 1.6f));
+                if (seg != null) seg.localRotation = Quaternion.Euler(0f, ang, 0f);
+                yield return null;
+            }
+            AudioKit.Play("fin_pedestal_lock_a", L.SwingSegment + new Vector3(8f, 0f, 0f), 0.9f, 0.05f, AudioKit.Bus.Sfx, 80f);   // the others lock part-way
+            var grind = AudioKit.Loop("drill_grind_rock", seg, null, 0.35f, AudioKit.Bus.Sfx, 6f, 70f);
+            IEnumerator Jammed() { while (!held) { if (seg != null) seg.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 37f) * 0.6f, jam + Mathf.Sin(Time.time * 23f) * 1.1f, 0f); yield return null; } }
+            StartCoroutine(Jammed());
+            yield return Wait(0.5f);
+            ImageGate.Expect(seg, "the jammed span section");
+            yield return Shot("m19b_a_section_jams_out_of_line");
+            Log($"SPAN JAM (QF44 6): the sections locked part-way round one jammed out of line at {jam:0} deg (grinding) - shown before her line");
             OverHerShoulderUp(L.SwingSegment);
-            yield return SayIds("MAR_06_H4", "MAR_06_H5");       // Not that one! / Specificity. Always helpful.
+            yield return SayIds("MAR_06_H4", "MAR_06_H5");       // That section's stuck. Let me fix it. / Gently. Everyone's watching.
             yield return Cutscene(false);
-            Objective("Catch the swinging section with telekinesis and hold it (RT)");
-            yield return Telekinesis(L.SwingSegment, 30f, "secure the swinging span section (telekinesis)", "Look at the section swinging out from the old bridge and use telekinesis (RT)", null, null);
+            Objective("Turn the jammed section into line with telekinesis (RT)");
+            yield return Telekinesis(L.SwingSegment, 30f, "turn the jammed span section into line (telekinesis)", "Look at the jammed section of the old bridge and use telekinesis (RT)", null, null, true, seg, 28f);   // QF44 (6): tracked = the TK audit watches the section itself (QF43's one TK AUDIT miss: the 24 nearest small renderers filled its list before it)
             held = true;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { ang = Mathf.Lerp(ang, 0f, t); if (seg != null) seg.localRotation = Quaternion.Euler(0f, ang, 0f); yield return null; }
+            if (grind != null) StartCoroutine(AudioKit.Fade(grind, 0f, 0.6f, true));
+            float a0 = ang = jam;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.4f) { ang = Mathf.Lerp(a0, 0f, Mathf.SmoothStep(0f, 1f, t)); if (seg != null) seg.localRotation = Quaternion.Euler(0f, ang, 0f); yield return null; }
             if (seg != null) seg.localRotation = Quaternion.identity;
+            AudioKit.Play("fin_pedestal_lock_b", L.SwingSegment, 1f, 0.03f, AudioKit.Bus.Sfx, 80f);             // the clunk: it locks in line
+            CameraShake.Quake(0.25f, 0.12f);
+            Log("SPAN JAM (QF44 6): turned into line with telekinesis - it locked with a clunk");
             yield return Shot("m19_she_secures_it");
             yield return SayIds("MAR_06_H6");                    // Now! (a short, relieved laugh)
             if (lamp != null) Destroy(lamp.gameObject, 6f);
@@ -946,7 +1039,7 @@ namespace Seven
             for (float t = 0f; t < 1f; t += Time.deltaTime / 4.5f)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t);
-                AlignSpan(SpanW, u); AlignSpan(SpanE, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.15f - 0.1f)));
+                AlignSpan(SpanW, Mathf.Lerp(_spanPre, 1f, u)); AlignSpan(SpanE, Mathf.Lerp(_spanPre, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.15f - 0.1f))));
                 if (MechGears != null) foreach (var gg in MechGears) Spin(gg, 90f * Time.deltaTime);
                 if (!s && t > 0.55f) { s = true; StartCoroutine(Shot("m22_wide_the_bridge_aligns")); }
                 yield return null;

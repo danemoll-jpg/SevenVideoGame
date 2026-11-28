@@ -158,7 +158,7 @@ investigating a bug.
 | M3 | East ramp + the service gate | the gate opens from the ramp side (panel X), then both ways | ok |
 | M4 | The aligned spans to the temple island | closed until section 6 aligns them; both ways after | ok |
 | M5 | The arena (Viper's barriers, the moving section, the broken strip) | each gate opens as its pylon is disabled; the moving section opens every 5.4 s; the walkway (TK) stays | ok - nothing behind her is needed |
-| M6 | The pier walk (steps down beside the west span) | steps both ways | ok |
+| M6 | The pier walk (steps down beside the west span) | QF44 (4): replaced by the route under the old bridge (rows P1-P6 below) | ok |
 
 Every Mars wait is `MarsDirector.Until` (hint 45 s / 25 s riding, skip 2 min / 60 s riding); riding / walking steps fire at
 or past their place (route points ahead count).
@@ -192,3 +192,15 @@ cat points out), never on the story's path.
 | C3 | The low tier → the top (the step, a mantle) | from the top: jump back down the step anywhere along it, or climb down the back edge | ok |
 | C4 | The top → the ground behind (climb down the back edge into a hang, let go) | the ground round the block is the chapter's own walkable ground | ok |
 | C5 | A fall from any tier | lands on the ground at the block's foot (the start of the section) | ok |
+
+## QF44 (4): Mars - the route under the old bridge to the knocked-loose conduit (MarsDirectorConduit)
+Mars's QF43 drawbridge-winch climb is gone (the drawbridge is back to its lock + telekinesis: no one-way move there).
+
+| # | Move | Way back | Verdict |
+| --- | --- | --- | --- |
+| P1 | The broken steps' end -> ledge 1 (climb down into a hang, let go: a 0.9 m drop) | a jump up to the same lip from ledge 1 (2.4 m, the bulkhead grab), climb up | ok |
+| P2 | Ledge 1 -> the frieze (jump grab) -> shimmy over the fallen stretch -> let go onto ledge 2 | the frieze can be grabbed from ledge 2 too (shimmy back) | ok |
+| P3 | Ledge 2 -> the old pier's foot (an assisted jump over a 1.8 m gap) | the jump back (its own link) | ok |
+| P4 | The pier's foot -> its cap (a wall climb up the handholds) | climb down off the cap's west edge into a hang, let go | ok |
+| P5 | A fall anywhere on the route | white fade, back at the top of the steps (the section's start) | ok |
+| P6 | The old steps from the pier cap up to the bank | open only once the conduit is back (the grille opens from below); nothing the story needs is behind it - the way forward | ok |

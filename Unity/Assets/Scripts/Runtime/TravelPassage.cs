@@ -188,6 +188,12 @@ namespace Seven
             if (cap != null && _cam != null) { yield return cap.Shot($"qf16_02_passage_c_arrived_{SaucerLocation.Current}"); }
             if (_hum != null) StartCoroutine(AudioKit.Fade(_hum, 0f, 1.2f, true));
             MusicSystem.Resume(2.5f);
+            // QF44 (1): fade to black on the destination BEFORE the camera goes back to where she set course - the console view
+            // was restored here in full view and only then did the callers fade (0.8-1 s of the console between the warp and the
+            // arrival). Every caller fades to black next (or loads the arrival scene), so the cut now goes warp -> black -> arrival.
+            var ui = FindAnyObjectByType<ChapterUI>();
+            if (ui != null && _cam != null) yield return ui.Fade(1f, 0.45f);
+            if (cap != null) cap.Log($"WARP -> ARRIVAL (QF44 1): faded to black on the destination before restoring the camera (fade {(ui != null ? ui.FadeAlpha : -1f):0.00}) - no console view between the warp and the arrival");
             if (_cam != null) { _cam.transform.SetPositionAndRotation(_camPos0, _camRot0); _cam.fieldOfView = _fov0; }
             var dirc = FindAnyObjectByType<SaucerDirector>();
             if (dirc != null && dirc.Cam != null) dirc.Cam.Hold = _hold0;

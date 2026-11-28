@@ -23,7 +23,7 @@ namespace Seven
         /// <summary>QF24 (20): props that must never cover a speaker's face (the runes during the post-vision talk) - the
         /// segment camera -> face may not pass within the radius of any of them.</summary>
         public static readonly List<(Transform t, float r)> Props = new List<(Transform, float)>();
-        public static int VoiceOvers, Telepathic, TelepathicReframed, PropBlocks;
+        public static int VoiceOvers, Telepathic, TelepathicReframed, PropBlocks, Missing; public static readonly List<string> MissingIds = new List<string>();
         /// <summary>QF24 (7): play a line (or lines) OVER the shot of the thing it refers to ("What was that?", "Look at this",
         /// "There.") - the shot shows the thing, her voice off-screen; the speaker check does not cut away to her face.</summary>
         public static System.Collections.IEnumerator Over(string what, System.Collections.IEnumerator say)
@@ -108,7 +108,7 @@ namespace Seven
             if (others != null)
                 foreach (var o in others)
                 {
-                    if (o == null || o == who || !o.gameObject.activeInHierarchy || HeightOf(o) < 2.4f) continue;
+                    if (o == null || o == who || o.IsChildOf(who) || who.IsChildOf(o) || !o.gameObject.activeInHierarchy || HeightOf(o) < 2.4f) continue;   // QF44 (5): never the speaker's own model (the guardian's ElarimModel child rejected every shot of him)
                     if (Coverage(cam, pos, look, fov, o) > 0.5f) { BigBodyRejects++; LastFail = "big body " + o.name; return false; }
                 }
             var rot = Quaternion.LookRotation((look - pos).sqrMagnitude > 1e-6f ? look - pos : Vector3.forward);
@@ -129,7 +129,7 @@ namespace Seven
                 if (others != null)
                     foreach (var o in others)
                     {
-                        if (o == null || o == who || !o.gameObject.activeInHierarchy) continue;
+                        if (o == null || o == who || o.IsChildOf(who) || who.IsChildOf(o) || !o.gameObject.activeInHierarchy) continue;
                         var q = o.position + Vector3.up * 1.1f * o.lossyScale.y; var seg = p - pos;
                         float u = Mathf.Clamp01(Vector3.Dot(q - pos, seg) / seg.sqrMagnitude);
                         if (u > 0.05f && u < 0.95f && (pos + seg * u - q).magnitude < 0.42f * Mathf.Max(0.8f, o.lossyScale.x)) { LastFail = "person " + o.name; return false; }
@@ -158,7 +158,14 @@ namespace Seven
                 if (who == null) return;
                 Telepathic++;
             }
-            if (who == null) return;
+            if (who == null)
+            {
+                // QF44 (5): a speaker who is not in the scene at all (inactive / never placed) used to return here uncounted - Viper's
+                // MAR_06_D1 played over his loudspeaker mast and the check never saw it. Counted and listed now.
+                Missing++; if (MissingIds.Count < 40) MissingIds.Add(line.Id);
+                Log($"framing (QF44 5): line {line.Id} ({line.Label}) - SPEAKER NOT IN THE SCENE (nobody called '{line.Speaker}' is active; no voice-over declared)");
+                return;
+            }
             Checked++;
             var people = People();
             var pos = cc.ShotPos; var look = cc.ShotLook; float fov = cam.fieldOfView;
@@ -208,6 +215,6 @@ namespace Seven
             return best;
         }
         static void Log(string s) { Debug.Log("[Seven] " + s); if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log(s); }
-        public static string Summary() => $"DIALOGUE FRAMING (QF18 7): {Checked} lines in cutscene shots checked, speaker visible {Visible}, reframed {Reframed}, still blocked {Blocked} (must be 0); QF21 (7): shots rejected for a big body filling over half the frame {BigBodyRejects}; QF24 (13): telepathic lines {Telepathic} (7 or Panther's cutaway in frame; reframed to 7 {TelepathicReframed}); QF24 (20): angles rejected for a prop over the face {PropBlocks}; QF24 (4/7): declared voice-overs {VoiceOvers}{(Changes.Count > 0 ? "; changed: " + string.Join("; ", Changes) : "")}";
+        public static string Summary() => $"DIALOGUE FRAMING (QF18 7): {Checked} lines in cutscene shots checked, speaker visible {Visible}, reframed {Reframed}, still blocked {Blocked} (must be 0); QF21 (7): shots rejected for a big body filling over half the frame {BigBodyRejects}; QF24 (13): telepathic lines {Telepathic} (7 or Panther's cutaway in frame; reframed to 7 {TelepathicReframed}); QF24 (20): angles rejected for a prop over the face {PropBlocks}; QF24 (4/7): declared voice-overs {VoiceOvers}; QF44 (5): speaker not in the scene {Missing}{(MissingIds.Count > 0 ? " [" + string.Join(", ", MissingIds) + "]" : "")}{(Changes.Count > 0 ? "; changed: " + string.Join("; ", Changes) : "")}";
     }
 }

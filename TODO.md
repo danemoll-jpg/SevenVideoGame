@@ -52,7 +52,164 @@
    pop out of existence. No character may disappear on camera anywhere (the same check across all chapters: exits use a door, a ramp,
    a cut or leave the frame).
 
-## Quick fix QF44: Dan's playthrough list, part 4 (Dan, 2026-11-28) — to do (items 1–9; then Trailer T1)
+## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
+- **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
+  longer see the console again in between. A revisit (a world you have finished) now opens on the front window with that world outside.
+- **Mars, the supply transport** now tilts with the ramp, levels out at the top, and only turns once it is fully through the gate. The ride-back
+  crossing follows the ground too, and some rock lumps that stuck up beside the main bridge are gone.
+- **Mars, the climb is under the old bridge now.** The drawbridge winch climb is gone; the drawbridge works as it did before (break its lock with
+  telekinesis). To reach the knocked-loose conduit:
+  - The carved steps end broken. She hangs and drops onto a ledge.
+  - She jumps up to a carved frieze and shimmies along it over the stretch where the ledge has fallen away, then drops onto the next ledge.
+    Panther: "Good. Now the pier - the loose section's on top of it."
+  - She jumps a gap onto the old pier and climbs its handholds to the top.
+  - She lifts the conduit back into its sockets with telekinesis. The light runs up to the worker's control, and an old grille opens on a short
+    stair back up. A fall puts her back at the top of the steps.
+- **Mars, Viper's loudspeaker line** ("You've been busy...") now cuts to Viper himself on his raised platform, filmed from a low angle, with his
+  voice coming from the horn.
+- **Mars, the jammed span section:** as the power surges, the sections grind part-way into line and one jams at an angle. She says "That
+  section's stuck. Let me fix it.", Panther says "Gently. Everyone's watching.", she turns it into line with telekinesis, and it locks with a
+  clunk. Then "Now!".
+- **New lines (all voiced):**
+  - "The workers carrying them seemed quite determined."
+  - "It goes both ways. Your people can cross too."
+  - "And that one is ours."
+- **Mars, the temple:** the two kingdoms' symbols are now two separate marks on either side of the design.
+  - The worker walks to his and points; it lights on "That's ours."
+  - The caretaker points to the other one; it lights on "And that one is ours."
+  - On "They're part of the same design." the camera pulls back and the lines between them light up.
+- **Choosing the next destination:** her hand no longer strokes the air. Panther sits on the console there, so her hands rest on her lap.
+- **The trailer** (files listed in "Trailer T1 — status" below): 89 s, 1920x1080. It uses a new designed announcer voice and in-game footage
+  from this build, and it ends on your poster. There is also a 30 s cut and a phone cut that ends on the tall poster. No spoilers.
+
+## QF44 — status (Code, 2026-11-28)
+### What changed, item by item (and why the earlier fix didn't hold, where it was a repeat)
+1. **Warp → arrival.** Cause: `TravelPassage.Fold` put the camera back where she set course (the console) in full view, and only then
+   did every caller fade to black, so the console showed for 0.8-1 s between the warp and the arrival. Now the fold fades to black on the
+   destination first (one place, so every destination, every order, the star map, VEN_C13, MAR_13U, TRV_AST and the revisits all get it).
+   A revisit opens on the front window with the world outside, then hands control back. Logged `WARP -> ARRIVAL (QF44 1)`: 6 / 6 journeys
+   in the whole-game run. Not a repeat: nothing had changed this cut before.
+2. **Mars's supply transport.**
+   - The cause had two parts. Its rotation was yaw-only (`LookRotation(Flat(...))`), so it stayed level on the 27 deg ramp. And its path
+     turned toward the caretaker while the 6.6 m body was still inside the 1.8 m deep gateway, so the rear swept through the east jamb.
+   - New `VehicleProbe.Pose`: pitch and roll come from the ground under its front, back and sides, smoothed. The path runs straight up the
+     middle of the ramp and through the gate, and turns only once the body is clear. It also passes the east checkpoint tower beside the
+     gate exit.
+   - The ride-back crossing (MAR_13) follows the ground too. The new check found ravine-wall rock lumps poking up beside the main bridge
+     there, an older clip: they are gone, and the same random draws are kept so every other lump is unchanged.
+   - The check: `VEHICLE PATH (QF44 2)` measures the body box against the level meshes every frame, and the pitch against the slope.
+   - Other chapters' moving vehicles were reviewed, not probed: the asteroid's rail carriers ride rails, Europa's craft swim, and the
+     racers follow their track splines. The Mars transport is the only NPC vehicle that drives over open level ground.
+   - Not a repeat: P3 (3) only put its drivers on the deck.
+3. **"The workers carrying them seemed quite determined."** Re-voiced (7, the same v3 settings). The spec and the line lists are updated.
+4. **The climb is under the bridge.**
+   - QF43's drawbridge-winch climb is gone: its `ClimbSection` spec and its two lines and audio were removed, and the drawbridge is back to
+     its lock + telekinesis.
+   - The new route (`MarsDirectorConduit.cs`; geometry in `FightDemoBuilderMars`; numbers in `MarsLayout`):
+     - The carved steps now end broken. She climbs down into a hang and drops onto ledge 1.
+     - She jumps up to a carved frieze on the bank wall and shimmies south over the fallen-away stretch, then lets go onto ledge 2.
+       Panther's new MAR_06_P2 plays here: "Good. Now the pier - the loose section's on top of it."
+     - She jumps the 1.8 m gap east onto the old pier's foot.
+     - She wall-climbs the pier's handholds onto its cap, where the knocked-loose section lies.
+     - She uses telekinesis from the cap. The section floats 9 m back into its sockets, and the light runs on to the worker's control.
+     - The old steps' grille swings open from below, giving the short way back up.
+   - Rules followed: chalk-glow strips under every lip she uses, the guide light on every step, and a fall means a white fade and a return
+     to the top of the steps. Every move can be reversed; `Docs/TRIGGER-AUDIT.md` has rows P1-P6.
+   - The P1 shot now shows the empty sockets and the section on the pier. Objectives come from it.
+   - Bots: a precise bot in check runs and a human-timed bot in player-style runs, which the Mars playtest pauses for.
+   - Not a repeat: QF43 placed the climb where there was room, not where the story needed it.
+5. **Viper's loudspeaker line.** MAR_06_D1 now cuts from the horn crackling to Viper himself on his raised platform, as a low-angle medium
+   close-up with the light from beneath, then back to the horn as his sentries drop.
+   - **Why the speaker check missed it:** Viper was not in the scene at all at that moment (inactive). `DialogueFraming.Find` returned
+     nothing and the check returned without counting the line.
+   - Now it counts and lists those lines as `SPEAKER NOT IN THE SCENE (QF44 5)`.
+   - The re-run over every line found 41 more. 33 of them are Venus's guardian lines: Venus never registered its speakers, so they were
+     only checked by Venus's own coverage measure. Venus now registers the guardian and the attendant.
+   - That exposed two more bugs, both fixed: the guardian's own model child counted as "another big body" covering his frame, and a
+     telepathic fallback change.
+   - Still listed, not fixed: Europa's Scree worker lines (EUR_09_01/03/05/07, 4 lines; the director only registers Tunneler) and the
+     asteroid's System lines (AST_02_02/06/P3, 3 lines). Both are shown on screen in their scenes, but the shared check does not know them.
+6. **The jammed section.** The power surges and the sections grind part-way into line round one that jams at 26 deg, grinding and
+   rattling. The camera holds on it, then 7 says "That section's stuck. Let me fix it." and Panther (replacing "Specificity...") says
+   "Gently. Everyone's watching."
+   - The telekinesis prompt shows only while the camera looks at it (within 28 deg). The section turns into line and locks with a clunk
+     and a small shake, then "Now!".
+   - QF43's one TK AUDIT miss was this section: the audit watched the 24 nearest small renderers, and the section was not among them. It
+     now tracks the section itself, and the whole run shows 17 / 17 moved.
+7. **"It goes both ways. Your people can cross too."** Re-voiced with the same delivery. The spec and the line lists are updated.
+8. **The two symbols.** They are now two separate marks, 2.6 m either side of the design's centre. Before, the two halves touched in the
+   middle and read as one symbol.
+   - The worker walks to his (about 2 s on screen) and points; it lights.
+   - The caretaker walks to the other and points; it lights on "And that one is ours." (re-voiced).
+   - On "They're part of the same design." the camera pulls back with 7 in the frame, and the joining lines light up: an outer ring round
+     both and the line through their centres.
+9. **No petting in the air.** It still happened on the current build.
+   - Cause: QF23's lap stroke ran whenever she was seated. At the console staging (C13, MAR_13, AST_11, BIA_13: `ChairCatConsole`),
+     Panther sits on the console, so her hand reached across to his back on the console and stroked the air. P2 (8)'s `FurPalm` only
+     corrects a palm that is near his fur, so it never stopped this.
+   - Now the stroke plays only when he is really in her lap (on the lap or within reach). Otherwise there is no stroke and her hands rest
+     on her lap.
+   - Logged `STROKE REACH (QF44 9)` at VEN_C13 and at MAR_13 twice. The captures show him on the console and her hands resting.
+   - Decision: the console staging keeps Panther on the console (Dan's QF23 staging table) rather than moving him into her lap there.
+
+### Proof
+- **Whole game from a new save** (order A: Mars first → Europa, the asteroid first, the race won), the final build:
+  `Builds/WholeGame/qf44/A_mars_asteroid_win/` — `WHOLE GAME (QF38): PASS - pieces 9 / 9; soft-locks 0; skips taken 5; 116.5 game-min; the credits rolled`. In it: `WARP -> ARRIVAL` 7 / 7 journeys; `PIER ROUTE BOT [human-timed bot]: PASS in 72 s, retries 0, falls 0`; `VEHICLE PATH` MAR_03 0 frames in geometry (one frame's pitch 5.0 deg off the 5 m slope sample at the ramp's crest: the check's limit), MAR_13 PASS; `DIALOGUE FRAMING` 673 lines, still blocked 0; `TK AUDIT` 17 / 17 moved; `VOICE OVERLAP` 0 of 1103; `HAND IK LEFT ON` 0; `NO NEXT STEP` 0; `STROKE REACH` no stroke at the console 3x
+- Earlier runs on the way (the same order): build 1 PASS (found the transport's two clips); build 2 PASS (found the tower beside the gate
+  and the speaker-check bugs above).
+- Mars check run (precise bot): `PIER ROUTE BOT (QF44 4) [precise bot]: PASS in 61 s, retries 0, falls 0`; 7 hidden 9 of 3629 frames.
+- Captures looked at: the climb (hanging on the frieze over the gap, from the follow camera), the sentries scene, the aligned bridge, the
+  console scenes with her hands at rest (C13 / MAR_13), the rune touch.
+- **Release gate** `Builds/ImageGate/gate_1.1.0-rc8.txt`: **PASS** - no new or worse failure, NaN 0, baseline 12 (Mars 31 / 31, Venus 41 / 41, Cattalus 28 / 28).
+- **Published:** **1.1.0-rc8, `game-2015`, Latest. rc7 and every earlier release are kept.**
+
+## Trailer T1 — status (Code, 2026-11-28): done
+- **Files:**
+  - `Art/Promo/trailer_7_the_observer.mp4`: 89.1 s, 1920x1080, h264 + stereo AAC 48 kHz, -13.8 LUFS.
+  - `Art/Promo/trailer_30s.mp4`: 30.0 s.
+  - `Art/Promo/trailer_vertical.mp4`: 1080x1920, 89.1 s, ending on `poster_tall.png`.
+  - Edit lists: `Art/Promo/edl_<cut>.txt` (every shot, its source clip and the time in the clip, every audio cue).
+  - Every frame checked is monochrome (max |R-G|, |G-B| = 0).
+- **Voice:** `Trailer_Announcer`, designed with ElevenLabs Voice Design from Dan's description and saved in the library. Its lines are in
+  `Art/Promo/trailer_audio/vo_*.mp3`; the impacts (drone, two booms / braam, riser, two whooshes, a hit, a pulse, the title impact) are in
+  `sfx_*.mp3` (ElevenLabs Sound Effects). Made by `python Tools/Video/make_trailer_audio.py`.
+- **Footage:** real in-game clips from rc8, recorded by `powershell -File Tools/Run-TrailerCaptures.ps1`.
+  - How: `ClipRecorder` "<name>@tr" records the scene's own camera at 1920x1080, 30 fps (game time stepped at 1/60 s with
+    `-trailerfps`), with no screen text and no guide light.
+  - 25 of the 28 keys recorded. The city reveal, the Venus ride and the Europa ride keys did not fire in those runs; the saucer in its bay,
+    the asteroid bike run and the Europa race rings stand in.
+  - The cut: `python Tools/Video/make_trailer.py [--only full|30|vertical]`.
+- **The edit follows Dan's script:**
+  - The studio card and the four titles fading in white on black with the announcer.
+  - A push-in through three of Kyle's pieces.
+  - The cell, then Panther's "That would make rescuing you considerably harder." (the in-game line).
+  - The saucer: "Seven worlds."
+  - Fast cuts of Venus, Mars, Europa, the asteroid, the mothership's iris and Cattalus, then the seven runes from the poster lighting in
+    turn: "Seven ancient runes."
+  - The rune touch and a flash of the first vision: "And a memory... older than all of them."
+  - The action build on `moon_tunneler`: the bike, Ratwing, Wormmaster, the sentries, Tunneler on his screen, telekinesis, the climb, the
+    escape, the Machinist. Then "Then I'll find him." (the in-game take).
+  - The beam banter with her "Get in!" laugh.
+  - A hard cut to black and silence: "Every age... had a witness."
+  - The wide poster on the title impact and `credits_theme`, the logo glowing: "Seven. The Observer.", with small "Dan Moll Studios".
+  - Music: `main_theme` for the opening.
+- **No spoilers:** nothing from the finale's chamber, the sacrifice, the ascent, heaven, the credits or Kyle's quote.
+- **Decisions:**
+  - The 30 s cut uses beats 1, 3, 5-6, 8, 10 and 11 (the studio card only, no game titles).
+  - The vertical cut is the full edit with every shot cropped to fill the phone screen, and the tall poster whole on black.
+  - "7" is spoken "Seven".
+
+**For Dan to check (QF44 / T1)**
+1. Mars: play the climb under the bridge (about 1-1.5 minutes; is the frieze readable?), the jammed section, the temple's two symbols, and
+   Viper on his platform for the loudspeaker line.
+2. Confirm or change the new lines (all voiced): MAR_06_P2 "Good. Now the pier - the loose section's on top of it.", MAR_06_H4 / H5.
+3. The trailer: the announcer's voice, the music balance, the shot choices.
+   - The titles can be retimed in `edit_full()` / `cues_full()` in `Tools/Video/make_trailer.py`; re-cutting takes about 4 minutes, with
+     no game run.
+   - Missing clips (the city reveal, a Venus ride) can be re-recorded with a different key in `Tools/Run-TrailerCaptures.ps1`.
+4. Open: the speaker check still lists Europa's Scree worker lines and the asteroid's System lines (they are not registered with it).
+
+## Quick fix QF44: Dan's playthrough list, part 4 (Dan, 2026-11-28) — done (status above; items 1–9; then Trailer T1)
 
 1. **After every warp, go straight to the arrival scene** (Dan): today, after choosing a destination at the console and the warp, the
    game cuts back to the console / control panel where she clicked it, then on to the arrival. Remove that cut: **star map choice →
@@ -103,7 +260,7 @@
    the armrest / the console. Check every destination-choice scene at the console in every progression order (he must actually be in
    her lap there, per the staging rule). Captures.
 
-## Trailer T1: a short movie-style trailer (Dan, 2026-11-28) — to do after QF44 (Dan may adjust the script)
+## Trailer T1: a short movie-style trailer (Dan, 2026-11-28) — done (status above: "Trailer T1 — status")
 Dan's posters are in `Art/Promo/poster_wide.png` (1672×941) and `Art/Promo/poster_tall.png` (1024×1536). Make a **~75–90 s trailer**,
 `Art/Promo/trailer_7_the_observer.mp4` (1920×1080, h264, stereo), cut from **real in-game footage** recorded from the current build (the
 capture tools at 1920×1080, 30 / 60 fps, clean frames: no HUD, prompts or subtitles), Kyle's art, and the wide poster as the end title.

@@ -50,7 +50,7 @@ namespace Seven
         [Header("The encounter")]
         public Renderer[] Pylons; public GameObject BarrierWC, BarrierCE, BarrierCentre; public Transform SlideBlock, FallenWalk; public GameObject Restraint;
         [Header("The temple")]
-        public Renderer SymbolW, SymbolE, Display; public Transform Rune, RecordTet; public GameObject DisplayLeads;
+        public Renderer SymbolW, SymbolE, SymbolJoin, Display; public Transform Rune, RecordTet; public GameObject DisplayLeads;
         public UnityEngine.Video.VideoClip Vision4;
 
         public static MarsDirector I { get; private set; }
@@ -371,10 +371,11 @@ namespace Seven
         }
 
         /// <summary>Telekinesis (RT) at something within range she (or the camera) looks at; the edges glow while it can be taken.</summary>
-        IEnumerator Telekinesis(Vector3 target, float range, string what, string hint, Renderer glow = null, Vector3[] autoPath = null, bool onFoot = true, Transform track = null)
+        IEnumerator Telekinesis(Vector3 target, float range, string what, string hint, Renderer glow = null, Vector3[] autoPath = null, bool onFoot = true, Transform track = null, float lookOnly = 0f)
         {
             bool hit = false;
-            bool InView() { if (track != null) target = track.position; if (Auto) return Flat(target - P7).magnitude < range; var to = Flat(target - P7); if (to.magnitude > range) return false; if (to.magnitude < 3.5f) return true; return Vector3.Angle(Flat(Cam.transform.forward), to) < 50f || Vector3.Angle(Flat(Seven.transform.forward), to) < 50f; }
+            // QF44 (6): lookOnly > 0 = the prompt only while she LOOKS at it (the camera's view within lookOnly degrees of it)
+            bool InView() { if (track != null) target = track.position; if (Auto) return Flat(target - P7).magnitude < range; var to = Flat(target - P7); if (to.magnitude > range) return false; if (lookOnly > 0f) return Vector3.Angle(Cam.transform.forward, target - Cam.transform.position) < lookOnly; if (to.magnitude < 3.5f) return true; return Vector3.Angle(Flat(Cam.transform.forward), to) < 50f || Vector3.Angle(Flat(Seven.transform.forward), to) < 50f; }
             IEnumerator P()
             {
                 for (float t = 0f; !hit; t += Time.deltaTime)

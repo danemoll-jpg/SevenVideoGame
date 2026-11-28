@@ -79,12 +79,31 @@ namespace Seven
         public static readonly Vector3 RelayWest = new Vector3(-64f, 0f, 104f);                // ride to it, X: reconnect
         // QF18 (16): the pier walk - steps down the outside of the bank wall north of the west span, a ledge walk along the
         // wall under it; the conduit runs along the wall (y -3) and its displaced section lies on the walk under the span
-        public const float PierStairZ0 = 160.4f, PierStairZ1 = 169.4f, PierWalkZ0 = 155.6f;   // QF18: the walk is north of the span (zones can't stack under it)
+        // QF44 (4): the carved steps now END BROKEN at z PierStairZ0 (y PierStairBotY); below them the traversal under the old bridge
+        // (Chapter 1's moves): hang + drop onto ledge 1, a jump up to the carved frieze and a shimmy south over the gap where the ledge has
+        // fallen away, let go onto ledge 2, a jump east across the gap onto the old pier's foot, up the pier's handholds (a wall climb) onto
+        // its cap - the loose conduit section is lying there; telekinesis puts it back into its sockets on the bluff wall. The way back =
+        // the old steps up from the pier cap (their grille opens from below).
+        public const float PierStairZ0 = 165.0f, PierStairZ1 = 169.4f, PierWalkZ0 = 157.6f, PierStairBotY = -2.0f;
+        public const float LedgeY = -4.4f, Ledge1Z0 = 162.4f, Ledge2Z1 = 160.8f, PierX0 = -45.8f, PierFaceX = -43.0f, PierX1 = -40.4f, PierCapY = -1.6f, PierZ0 = 157.0f, PierZ1 = 161.0f, BackStairZ1 = 169.6f;
         public static readonly Vector3 PierConduit = new Vector3(-50.3f, -3.0f, 157.4f);             // installed (along the wall, axis z)
-        public static readonly Vector3 PierConduitRest = new Vector3(-48.45f, -3.78f, 158.4f);       // knocked out of line onto the walk
-        public static readonly Quaternion PierConduitRestRot = Quaternion.Euler(4f, 38f, 12f);
+        public static readonly Vector3 PierConduitRest = new Vector3(-41.75f, -1.36f, 159.7f);       // QF44 (4): knocked loose onto the old pier's cap
+        public static readonly Quaternion PierConduitRestRot = Quaternion.Euler(3f, 63f, 8f);
         public static readonly Vector3 PierWalkTop = new Vector3(-53f, 0f, 171f);
-        public static readonly Vector3 PierConduitView = new Vector3(-48.6f, -4f, 160.6f);           // where she stands to lift it back
+        public static readonly Vector3 PierStairTop = new Vector3(-48.7f, 0f, 170.4f);               // the section's start (a fall returns her here)
+        public static readonly MoonTraversal.Ledge BrokenStairLip = new MoonTraversal.Ledge { Name = "the broken stair's end", A = new Vector3(-49.45f, PierStairBotY, PierStairZ0), B = new Vector3(-47.9f, PierStairBotY, PierStairZ0), Fwd = Vector3.forward };
+        public static readonly MoonTraversal.HangDown BrokenStairDown = new MoonTraversal.HangDown { Name = "the broken stair", Spot = new Vector3(-48.7f, PierStairBotY, PierStairZ0 + 0.45f), Radius = 0.75f, Ledge = BrokenStairLip };
+        public static readonly MoonTraversal.JumpGrab BrokenStairGrab = new MoonTraversal.JumpGrab { Name = "back up to the broken stair", From = new Vector3(-48.7f, LedgeY, PierStairZ0 - 0.45f), Radius = 0.8f, Ledge = BrokenStairLip };
+        public static readonly MoonTraversal.Ledge Frieze = new MoonTraversal.Ledge { Name = "the carved frieze under the bridge", A = new Vector3(-49.95f, LedgeY + 2.4f, 163.4f), B = new Vector3(-49.95f, LedgeY + 2.4f, 160.3f), Fwd = Vector3.left, ClimbFrom = 99f, ClimbTo = -1f };
+        public static readonly MoonTraversal.JumpGrab FriezeGrab1 = new MoonTraversal.JumpGrab { Name = "the frieze (from ledge 1)", From = new Vector3(-49.4f, LedgeY, 163.1f), Radius = 0.75f, Ledge = Frieze };
+        public static readonly MoonTraversal.JumpGrab FriezeGrab2 = new MoonTraversal.JumpGrab { Name = "the frieze (from ledge 2)", From = new Vector3(-49.4f, LedgeY, 160.45f), Radius = 0.6f, Ledge = Frieze };
+        public static readonly MoonTraversal.JumpLink PierGap = new MoonTraversal.JumpLink { Name = "the gap to the old pier", From = new Vector3(-48.05f, LedgeY, 158.8f), To = new Vector3(-45.35f, LedgeY, 158.8f), Radius = 0.85f, KeepLateral = true, LateralClamp = new Vector2(157.9f, 159.7f) };
+        public static readonly MoonTraversal.JumpLink PierGapBack = new MoonTraversal.JumpLink { Name = "the gap back from the pier", From = new Vector3(-45.35f, LedgeY, 158.8f), To = new Vector3(-48.05f, LedgeY, 158.8f), Radius = 0.7f, KeepLateral = true, LateralClamp = new Vector2(157.9f, 159.7f) };
+        public static readonly MoonTraversal.Ledge PierLip = new MoonTraversal.Ledge { Name = "the old pier's cap", A = new Vector3(PierFaceX, PierCapY, 158.0f), B = new Vector3(PierFaceX, PierCapY, 160.0f), Fwd = Vector3.right };
+        public static readonly MoonTraversal.WallClimb PierClimb = new MoonTraversal.WallClimb { Name = "the old pier's handholds", Base = new Vector3(PierFaceX - 0.3f, LedgeY, 159.0f), Radius = 0.8f, Ledge = PierLip, Cycles = 1 };
+        public static readonly MoonTraversal.HangDown PierDown = new MoonTraversal.HangDown { Name = "down off the pier", Spot = new Vector3(PierFaceX + 0.45f, PierCapY, 159.0f), Radius = 0.7f, Ledge = PierLip };
+        public static readonly Vector3 PierGrille = new Vector3(-41.7f, PierCapY, PierZ1 - 0.2f);    // the old steps' grille (opens from below)
+        public static readonly Vector3 PierConduitView = new Vector3(-42.6f, PierCapY, 158.4f);      // QF44 (4): on the pier cap, where she lifts it back
         public static readonly Vector3 SwingSegment = new Vector3(-36f, -1f, 150f);           // "Not that one!" - the span section that moves
         public static readonly Vector3 FaceAt = new Vector3(-270f, 0f, 480f);                  // QF18 (21): the Cydonia mesa (reads as a face from above)
         public static readonly Vector3 ViperHornAt = new Vector3(-66f, 0f, 160f);                // QF18 (17): his loudspeaker mast by the west control
@@ -104,6 +123,7 @@ namespace Seven
         // ---- the temple (sections 8-10)
         public static readonly Vector3 TempleDoor = new Vector3(0f, 0f, 170f);
         public static readonly Vector3 SymbolWall = new Vector3(0f, 2.6f, 189.6f);
+        public const float SymbolApart = 2.6f;                                                    // QF44 (8): each kingdom's mark this far either side
         public static readonly Vector3 RuneAt = new Vector3(0f, 1.25f, 183f);
         public static readonly Vector3 RuneView = new Vector3(0f, 0f, 180.4f);
         public static readonly Vector3 DisplayAt = new Vector3(-6.5f, 1.8f, 184f);
@@ -140,8 +160,14 @@ namespace Seven
             R("SpanW", -47.2f, SpanZ0, -20.4f, SpanZ1, 0f, true, false),    // the west span (aligned in section 6)
             R("SpanE", 20.4f, SpanZ0, 47.2f, SpanZ1, 0f, true, false),
             // the west bluff + the pier walk (on foot)
-            S("PierStair", -49.75f, PierStairZ0, -47.6f, PierStairZ1, -4f, 0f, 1, false),
-            R("PierWalk", -49.75f, PierWalkZ0, -47.6f, PierStairZ0 + 0.6f, -4f, false),
+            S("PierStair", -49.75f, PierStairZ0, -47.6f, PierStairZ1, PierStairBotY, 0f, 1, false),
+            // QF44 (4): the traversal under the old bridge (no zone joins the ledges: only the moves do; the gaps have nothing below = a fall)
+            R("PierLedge1", -49.75f, Ledge1Z0, -47.6f, PierStairZ0, LedgeY, false),
+            R("PierLedge2", -49.75f, PierWalkZ0, -47.6f, Ledge2Z1, LedgeY, false),
+            R("PierFoot", PierX0, PierZ0 + 0.6f, PierFaceX, PierZ1 - 0.4f, LedgeY, false),
+            R("PierCap", PierFaceX, PierZ0, PierX1, PierZ1, PierCapY, false),
+            S("PierBackStair", PierFaceX, PierZ1 - 0.6f, PierX1, BackStairZ1, PierCapY, 0f, 1, false, false),     // opens from below (the grille)
+            R("PierBackTop", -48.2f, BackStairZ1 - 0.6f, PierX1, PierStairZ1 + 2.6f, 0f, false, false),
             R("PierTop", -56f, 167.4f, -47.6f, PierStairZ1 + 2.6f, 0f, false),          // overlaps the west bluff (ends z 168) by 0.6 m
             R("SpanHeadW", -55f, 145f, -46.6f, 155f, 0f),
             R("SpanHeadE", 46.6f, 145f, 55f, 155f, 0f),

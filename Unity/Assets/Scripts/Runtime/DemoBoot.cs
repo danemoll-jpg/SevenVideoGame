@@ -350,7 +350,7 @@ namespace Seven
             // random generator is seeded on every scene load, so a capture shows the same frame every run (a shot passes or fails, not both)
             if (CaptureDir != null && !NoDeterministic)
             {
-                Time.captureDeltaTime = CaptureStep;
+                Time.captureDeltaTime = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-trailerfps") >= 0 ? 1f / 60f : CaptureStep;   // T1: trailer footage at 60 game-fps (recorded at 30: every 2nd frame)
                 UnityEngine.Random.InitState(29);
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => UnityEngine.Random.InitState(29 + s.buildIndex);
             }

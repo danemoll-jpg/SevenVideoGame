@@ -33,7 +33,7 @@ namespace Seven
             Objective("Cross the aligned bridge to the temple");
             if (Worker != null) Worker.Place(L.WestControl + new Vector3(-1.6f, 0f, 0f), Vector3.right);
             if (Caretaker != null) Caretaker.Place(L.EastControl + new Vector3(1.6f, 0f, 0f), Vector3.left);
-            if (P7.y < -1f) yield return GuideWalk(new[] { new Vector3(-48.8f, -4f, L.PierStairZ0 - 0.4f), new Vector3(-48.8f, 0f, L.PierStairZ1 + 1f), L.PierWalkTop, new Vector3(-57f, 0f, 165f), new Vector3(-56f, 0f, 150f) }, "up from the pier walk");
+            if (P7.y < -1f) yield return GuideWalk(new[] { L.PierGrille + Vector3.forward * 1.0f, new Vector3(-41.7f, 0f, 169.0f), new Vector3(-44.5f, 0f, 170.6f), L.PierWalkTop, new Vector3(-57f, 0f, 165f), new Vector3(-56f, 0f, 150f) }, "up from the pier (QF44 4: the old steps)");
             ShowGuide(L.ArenaEntry);
             if (Auto) { if (!Riding) { yield return WalkPath(new[] { new Vector3(-56f, 0f, 150f), L.SpanWestFoot, new Vector3(-24f, 0f, 150f), L.ArenaEntry }, 40f); } }
             yield return Until(() => P7.x > L.ArenaEntry.x - 5f && Flat(P7 - L.ArenaEntry).magnitude < 14f, "across the span to the temple approach", 90f, "Walk (or ride) east over the aligned span", L.ArenaEntry, () => { if (Riding) Bike.Dismount(true); Seven.Place(L.ArenaEntry, Vector3.right); });
@@ -185,20 +185,39 @@ namespace Seven
             Log("WALK CUT (QF23 9): MAR_08 - the walk into the temple is a cut");
             Seven.Lock(true);
             yield return Shot("m31_inside_the_temple_markings_of_both_kingdoms");
-            // INSERT - the symbols together
-            Glow(SymbolW, 0.5f); Glow(SymbolE, 0.5f);
-            Shoot(L.SymbolWall + new Vector3(0f, -0.2f, -4.2f), L.SymbolWall, 40f, 0.01f);
+            // QF44 (8): two DIFFERENT symbols - the worker walks to one (his kingdom's) and points, it lights on "That's ours."; the
+            // caretaker turns to the other side of the design and points at a different one, it lights on "And that one is ours.";
+            // on 7's "They're part of the same design." the camera pulls back and the lines between them light, joining them
+            Glow(SymbolW, 0.15f); Glow(SymbolE, 0.15f); Glow(SymbolJoin, 0f);
+            Shoot(L.SymbolWall + new Vector3(0f, -0.2f, -6.4f), L.SymbolWall, 50f, 0.01f);
             yield return Wait(0.6f);
+            ImageGate.ExpectPoint(L.SymbolWall, "the two kingdoms' symbols on the wall", 0f, "m32_");
             yield return Shot("m32_insert_the_symbols_together");
-            if (Worker != null) Worker.Play("point");
+            var mW = L.SymbolWall + Vector3.left * L.SymbolApart; var mE = L.SymbolWall + Vector3.right * L.SymbolApart;
+            var standW = new Vector3(mW.x - 0.4f, 0f, L.SymbolWall.z - 2.2f); var standE = new Vector3(mE.x + 0.4f, 0f, L.SymbolWall.z - 2.2f);
+            if (Worker != null) { Worker.Place(standW + Vector3.back * 2.6f, Vector3.forward); Worker.WalkTo(standW, 1.4f); }
+            Shoot(standW + new Vector3(2.4f, 1.5f, -3.4f), (mW + standW + Vector3.up * 1.5f) * 0.5f, 46f, 0.01f);
+            for (float t = 0f; t < 2.2f && Worker != null && Flat(Worker.transform.position - standW).magnitude > 0.15f; t += Time.deltaTime) yield return null;
+            if (Worker != null) { Worker.Stop(); Worker.Face(mW); Worker.Play("point"); }
+            StartCoroutine(GlowUp(SymbolW, 1.4f, 0.6f));
             yield return Say("MAR_08", 1, 1);                    // That's ours.
-            if (Worker != null) Worker.Play("idle"); if (Caretaker != null) Caretaker.Play("point");
-            yield return Say("MAR_08", 2, 2);                    // And that is ours.
+            yield return Shot("qf44_08a_his_symbol_lit");
+            if (Worker != null) Worker.Play("idle");
+            if (Caretaker != null) { Caretaker.Place(standE + Vector3.back * 1.2f, Vector3.left); Caretaker.Face(mE); }
+            Shoot(standE + new Vector3(-2.4f, 1.5f, -3.4f), (mE + standE + Vector3.up * 1.5f) * 0.5f, 46f, 0.01f);
+            if (Caretaker != null) { Caretaker.WalkTo(standE, 1.2f); for (float t = 0f; t < 1.4f && Flat(Caretaker.transform.position - standE).magnitude > 0.15f; t += Time.deltaTime) yield return null; Caretaker.Stop(); Caretaker.Face(mE); Caretaker.Play("point"); }
+            StartCoroutine(GlowUp(SymbolE, 1.4f, 0.6f));
+            yield return Say("MAR_08", 2, 2);                    // And that one is ours.
+            yield return Shot("qf44_08b_their_symbol_lit");
             if (Caretaker != null) Caretaker.Play("idle");
-            Glow(SymbolW, 1.2f); Glow(SymbolE, 1.2f);
+            // the pull back: both lit marks, the joining lines lighting between them - one complete pattern
+            Shoot(new Vector3(1.3f, 2.5f, L.SymbolWall.z - 17.2f), L.SymbolWall + Vector3.down * 0.6f, 44f, 2.2f);   // far enough back that 7 (the speaker) is in the frame too
+            StartCoroutine(GlowUp(SymbolJoin, 1.3f, 2.0f));
             yield return Say("MAR_08", 3, 3);                    // They're part of the same design.
+            ImageGate.ExpectPoint(L.SymbolWall, "both symbols joined into one pattern", 0f, "m33_");
             yield return Wait(2.0f);                              // hold on the complete pattern
             yield return Shot("m33_hold_the_complete_pattern");
+            Log("SYMBOLS (QF44 8): the worker's mark lit on 'That is ours.', the caretaker's (2 x " + L.SymbolApart.ToString("0.0") + " m apart) on 'And that one is ours.', the joining lines on 7's line");
             Complete("MAR_08");
             yield return Cutscene(false);
             // they approach Mars's rune - the tetrahedron; the vision plays as she reaches it (no button)
@@ -373,10 +392,21 @@ namespace Seven
             if (Transport == null) yield break;
             var a = L.TransportCrossFrom; var b = L.TransportCrossTo; float len = Vector3.Distance(a, b);
             var hum = AudioKit.Loop("mars_transport_hum", Transport, null, 0.6f, AudioKit.Bus.Sfx, 4f, 60f);
-            for (float d = 0f; d < len; d += 5f * Time.deltaTime) { var p = Vector3.Lerp(a, b, d / len); Transport.SetPositionAndRotation(p, Quaternion.Euler(0f, 90f, 0f)); yield return null; }
+            // QF44 (2): it follows the ground (it ran at a fixed y = 0, level) and is checked against the level all the way
+            for (float d = 0f; d < len; d += 5f * Time.deltaTime)
+            {
+                var p = Vector3.Lerp(a, b, d / len);
+                var q = VehicleProbe.Pose(p, b - a, 2.9f, 1.1f, out float gy); p.y = gy;
+                Transport.SetPositionAndRotation(p, d < 0.01f ? q : Quaternion.Slerp(Transport.rotation, q, Time.deltaTime * 7f));
+                VehicleProbe.Sample("Mars MAR_13 the transport crossing openly", Transport, TransportBoxC, TransportBoxH);
+                yield return null;
+            }
+            VehicleProbe.Report("Mars MAR_13 the transport crossing openly");
             if (hum != null) StartCoroutine(AudioKit.Fade(hum, 0f, 1.5f, true));
             Transport.gameObject.SetActive(false);
         }
+
+        IEnumerator GlowUp(Renderer r, float to, float secs) { if (r == null) yield break; for (float t = 0f; t < 1f; t += Time.deltaTime / secs) { Glow(r, Mathf.Lerp(0.15f, to, Mathf.SmoothStep(0f, 1f, t))); yield return null; } Glow(r, to); }
 
         IEnumerator Home()
         {
