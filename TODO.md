@@ -65,6 +65,21 @@
    - Smooth cuts or slow moves, no snapping; the vision's shimmer fades back into the first shot.
    - Same check on every other Cetacean conversation (the settlement, EUR_06 "Show me the way in", the debrief) and add a check run:
      no dialogue camera inside a character's bounds or outside the playable volume. Captures: one frame per line.
+9. **Europa: she leaves without taking the rune, and the bike's exit looks wrong** (Dan). Two parts:
+   - **The icosahedron isn't collected.** The spec (§15) has "INSERT: 7 secures the small icosahedron beside the cube and the
+     dodecahedron" before "Carry it somewhere it can be heard."; in the game she leaves with nothing. Make it the same as every other
+     rune (QF43 20, the Venus cube): after the Keeper's lines she reaches out and **lifts the icosahedron from the ruin** (the hold
+     solver, her hand on it, no clipping through its holder: QF43 19's check), it goes into the rune holder beside the cube and the
+     dodecahedron (shown in the close-up), the ruin's socket is left **empty** on revisits, and the inventory / the saucer's display ring /
+     the finale's Europa socket all use this same icosahedron (check the finale places it). Explain why the insert was missing, and add
+     a check: every chapter ends with its rune collected (Venus cube, Europa icosahedron, Mars, asteroid, mothership) before the exit.
+   - **The bike exit looks weird.** Rebuild §16 "Return to the saucer" so it reads cleanly: she rides the bike up out of the water to
+     the boarding position under the saucer (no popping through the ice / surface, no snapping into place, the bike facing forward:
+     the vehicle-front rule), the **beam** lifts the bike up into the hold (one saucer prefab, the bike in its hold: standing rules),
+     the hold closes seamlessly behind it, 7 rises in the beam (no ramp), then the fade straight into §17 with her already seated,
+     helmet off, Panther in her lap. Code: play it back, write down exactly what looked wrong (clipping, wrong angle, teleport, camera
+     inside the ice or the saucer, odd timing), fix each one, and compare against the other chapters' exits so all of them match.
+     Captures of every step, start to fade.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
