@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF45: Dan's playthrough list, part 5 (Europa onward) (Dan, 2026-11-28) — to do AFTER QF44 + Trailer T1 (Dan is still adding items — wait for the prompt)
+## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — to do (items 1–16)
 
 1. **Europa, EUR_03_09: "Tell me." gets no answer** (7 says "I wish you could see this." and then says nothing). Replace Panther's line with
     a dry joke (proposed, Dan to confirm; use it unless he changes it): **EUR_03_09 Panther** (aboard, perfectly content): "I'm sure it's
