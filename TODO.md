@@ -100,6 +100,17 @@
       it no longer reads as "telekinesis from the bike".
     - Check every telekinesis interaction in every chapter (the `TK MOVED` list): log `TK ON FOOT OK` for each; any that only work
       from the bike get fixed the same way. Captures of this barrel moved on foot.
+12. **Asteroid, factory control 3 (the archive diverter): extend the climb.** There's already a short wall climb up to it, and Dan likes
+    it; he'd welcome more. Make it a proper `ClimbSection` with a purpose (standing rule: climbs with a purpose; the diverter's controls
+    are up on the terrace and the floor route is blocked by the moving archive panels / the storage loop):
+    - About 3–4 beats instead of one: up the wall on handholds (the factory's maintenance rungs / panel seams), a **shimmy** along a
+      ledge or pipe past a moving archive-panel carrier (wait for the gap), a short **jump / reach** across to the next handhold or a
+      hanging rail, then pull up onto the terrace by the diverter's gearbox.
+    - Readable handholds (lit edges in the monochrome palette, the guide light leads), no dead ends, a safe fall back to the floor
+      (never a soft-lock), the camera pulled back so she and the next hold are both in view.
+    - Short: 30–60 s for the climb. Panther comments once (proposed, Dan to confirm; use unless he changes it): "Panther: I'll take the
+      stairs. Oh wait. There aren't any." Voice with `Panther`.
+    - Whole-game run must still pass; captures of each beat.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
