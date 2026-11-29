@@ -89,6 +89,17 @@
       about 1 cm) or no stroke, hands resting.
     - Log `STROKE REACH` for **every** seated conversation and destination choice in the game (Chapter 1, Venus, Europa, Mars,
       asteroid, mothership, Cattalus, before the finale), in every progression order, so no scene is missed again. Captures of each.
+11. **Asteroid, the opening puzzle: telekinesis on the barrel / marked cargo container only works from the bike** (Dan: why do you have
+    to be on the bike? It should work whether she's on it or not, and she usually doesn't do telekinesis from the bike at all).
+    - Make this one work **on foot and from the bike** (no "wrong state" prompt sending her back to the bike for it). Say why it was
+      tied to the bike (probably the "Mount before a ride" rule's "telekinesis from the bike" being applied to a puzzle that isn't
+      before a ride, or the interaction placed on the bike's input only).
+    - **The general rule (Dan):** telekinesis is her on-foot power. No telekinesis interaction anywhere may **require** the bike.
+      On foot always works; from the saddle is allowed only where she's about to ride on (the mount-before-a-ride case), and then
+      on foot must still work too. Update the standing rules in CLAUDE.md to say this, and change the "Mount before a ride" line so
+      it no longer reads as "telekinesis from the bike".
+    - Check every telekinesis interaction in every chapter (the `TK MOVED` list): log `TK ON FOOT OK` for each; any that only work
+      from the bike get fixed the same way. Captures of this barrel moved on foot.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
