@@ -117,6 +117,23 @@
       and keep the hand/foot IK on the hold points. Say what caused it (the root on the wall plane, a wrong offset, or a climb clip
       that leans forward). Add a check `CLIMB CLEARANCE`: no body bone inside the wall at any frame of any climb in any chapter
       (Mars under the bridge, the Venus way down, the mothership, the asteroid, and so on). Side-view captures mid-climb.
+13. **Asteroid, the Machinist fight: the clamp dialogue doesn't make sense** (Dan: Panther's "The clamp beside you. It's made for his arm."
+    / "enormous arm" lines talk about clamping him, but nothing ever happens to the Machinist until the end). Make the fight do what the
+    lines say (proposed, Dan to confirm; use unless he changes it), keeping the boss rules (telekinesis stun → close in → strikes, energy
+    bar, he can beat her):
+    - **Three phases, each ending at a service-station clamp.** When a phase's energy bar runs out he staggers; the station nearest him
+      lights (the guide light / objective "Lure his arm into the clamp"). He swings his tool arm at her; she dodges so it slams into the
+      station, then she hits the clamp control (switch press wins: the boss rule). The clamp **visibly closes on that tool arm**
+      (sparks, a heavy clank, the arm locked), he tears free but **loses that tool**: the cutter, then the grabber/restraint arm, so each
+      phase he has one fewer attack and looks more damaged / slower. Show each clamp in a short camera cut.
+    - Panther's lines land on the first clamp: AST_07_10 "The clamp beside you. It's made for his arm." → AST_07_11 7 "Yes, I noticed the
+      enormous arm!" → AST_07_12 "I meant the other enormous arm." → AST_07_13 "A little more specific next time!" (play them as the
+      first station lights, so they're about something on screen).
+    - After the third clamp, the final action: the **maintenance cradle** closes around him (AST_07_14 "Maintenance interruption." /
+      AST_07_15 "Yes. You need one.").
+    - Objectives match: "Clamps engaged 0/3 → 3/3" (objective counts match: standing rule). Say why the clamps had no effect before.
+    - If this can't be done cleanly, the fallback: cut AST_07_10–13 and replace with lines about what actually happens. Say which was done.
+    - Captures of each clamp closing and the cradle.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
