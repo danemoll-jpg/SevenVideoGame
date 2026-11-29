@@ -160,6 +160,18 @@
       the same miss as Europa (item 9); item 9's check (every chapter's rune collected before the exit) has to catch this one too, so
       say why the end-of-chapter checks passed without it.
     - Captures: the cradle closing, the rune lifted and held.
+16. **Asteroid, the Machinist fight: Panther says to strike the glowing coupling when he's stunned, but nothing glows** (Dan). The
+    stun → close in → strike step needs a visible target:
+    - His **power couplings** (the spec: on his shoulders / back / chest core, where the arc blades disable him) **light up bright**
+      as soon as he's stunned: a pulsing white glow (monochrome) with a small spark / hum, so the player can see where to hit from
+      a distance. The glow goes out when the stun ends or the coupling is struck (a burst of sparks, his energy bar drops).
+    - Only the coupling she can reach glows (the one facing her or the nearest); the guide light / a small marker points at it if
+      she's facing away.
+    - Panther's line plays **after** the glow starts, so what he says is on screen. Say why it didn't glow (the material swap not
+      firing, the glow too faint in the monochrome grade, or no coupling mesh on the model).
+    - Same check in every boss fight where a line points at something ("hit the …", "the glowing …", "the clamp beside you"): the
+      thing exists, is visible and is lit when the line plays (log `LINE TARGET VISIBLE`). Captures of the stunned Machinist with
+      the coupling glowing.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
