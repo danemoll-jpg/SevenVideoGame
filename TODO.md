@@ -111,6 +111,12 @@
     - Short: 30–60 s for the climb. Panther comments once (proposed, Dan to confirm; use unless he changes it): "Panther: I'll take the
       stairs. Oh wait. There aren't any." Voice with `Panther`.
     - Whole-game run must still pass; captures of each beat.
+    - **She clips into the wall while climbing** (Dan, current build). Fix it in the climbing system itself (`ClimbSection`), not just
+      here: her body (chest, knees, boots, helmet) stays just off the surface the whole time, with hands and feet touching the
+      holds and nothing passing through. Offset her from the wall by her collider depth plus a small gap along the surface normal,
+      and keep the hand/foot IK on the hold points. Say what caused it (the root on the wall plane, a wrong offset, or a climb clip
+      that leans forward). Add a check `CLIMB CLEARANCE`: no body bone inside the wall at any frame of any climb in any chapter
+      (Mars under the bridge, the Venus way down, the mothership, the asteroid, and so on). Side-view captures mid-climb.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
