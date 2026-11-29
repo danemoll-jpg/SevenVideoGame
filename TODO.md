@@ -134,6 +134,18 @@
     - Objectives match: "Clamps engaged 0/3 → 3/3" (objective counts match: standing rule). Say why the clamps had no effect before.
     - If this can't be done cleanly, the fallback: cut AST_07_10–13 and replace with lines about what actually happens. Say which was done.
     - Captures of each clamp closing and the cradle.
+14. **Her dodge animation is clunky** (Dan: "not very good and awfully clunky"; seen in the Machinist fight, and it's the same dodge in
+    every fight). Today it's one clip, `Art/Characters/7/7_dodge.fbx`. Rebuild the dodge so it feels quick and fluid:
+    - **Direction-aware:** a short sidestep / hop left and right, a backstep, and a forward **roll** for a longer evade (pick by stick
+      direction relative to the camera / the enemy), each about 0.4–0.6 s. Find better clips (Mixamo-style "dodge", "evade",
+      "combat roll", "side step" retargeted to her rig, or the ones already in the project) and say which were used.
+    - **Root motion** drives the distance (about 2–3 m), so she travels with the animation instead of sliding or snapping. Blend in
+      quickly (about 0.05–0.1 s) from run / idle / attack, and blend out into run or the guard idle with a **cancel window** near the
+      end so the player can move or attack again without waiting for the full clip.
+    - Brief invulnerability during the middle of the dodge, a dust puff / whoosh sound and a small camera follow (no jerk). Her
+      helmet, boots and hands don't clip the floor during the roll; she ends upright facing the enemy.
+    - Say what made it clunky (a long clip, no root motion, a slow blend, input locked to the end, or a position snap).
+    - Captures / a short clip of each direction in the Machinist fight and one other fight (Viper, Wormmaster) so they all match.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
