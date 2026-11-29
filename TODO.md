@@ -146,6 +146,20 @@
       helmet, boots and hands don't clip the floor during the roll; she ends upright facing the enemy.
     - Say what made it clunky (a long clip, no root motion, a slow blend, input locked to the end, or a position snap).
     - Captures / a short clip of each direction in the Machinist fight and one other fight (Viper, Wormmaster) so they all match.
+15. **Asteroid, end of the Machinist fight: he jumps into his "jail cell" (the maintenance cradle), and she leaves without the rune
+    again** (Dan; "like in other boss fights", so this is a pattern, not just the asteroid).
+    - **No boss teleports or hops into his restraint.** After the third clamp (item 13) he's staggered at the last station; the
+      **cradle comes to him**: its arms swing out from the wall / rise from the floor and close around him where he stands (or a
+      clamp drags him the last metre into it, visibly), with a camera cut so we see it close. Then AST_07_14 / 15. Same check for
+      every boss's ending (Viper, Wormmaster's containment, Tunneler, Ratwing, the finale): the boss is moved only by something on
+      screen (the restraint, her telekinesis, his own walk), never a snap or a jump in position. Add `BOSS END MOVE`: logs the boss's
+      position change in the last 2 s; anything over 0.5 m in a frame fails. Say what caused the jump.
+    - **She takes the asteroid's rune (the cuboctahedron)** after the vision and AST_09 ("7 receives the chapter's rune/key"): she lifts
+      it out of the archive's central mechanism (the hold solver, no clipping through the mechanism), and it joins the others in the
+      holder in a close-up; the mechanism stays empty on revisits; the inventory / saucer display ring / finale socket use it. This is
+      the same miss as Europa (item 9); item 9's check (every chapter's rune collected before the exit) has to catch this one too, so
+      say why the end-of-chapter checks passed without it.
+    - Captures: the cradle closing, the rune lifted and held.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
