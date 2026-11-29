@@ -80,6 +80,15 @@
      helmet off, Panther in her lap. Code: play it back, write down exactly what looked wrong (clipping, wrong angle, teleport, camera
      inside the ice or the saucer, odd timing), fix each one, and compare against the other chapters' exits so all of them match.
      Captures of every step, start to fade.
+10. **Europa debrief / destination choice (the talk about going to the mothership): she's petting the air again, Panther too far away**
+    (Dan; he may have been playing a build before rc8). QF44 9 fixed this in rc8 (the stroke only plays when Panther is really in her lap
+    or within reach), but its log only shows VEN_C13 and MAR_13 checked, **not Europa's debrief / choice scene** (§17 has her seated
+    with Panther in her lap, then the choice at the console). Check that scene on rc8 first:
+    - If it's still there, say why QF44 9's rule didn't cover it (a different seat / staging, a separate animation calling the stroke,
+      Panther placed off the lap), and fix it the same way: Panther actually in her lap with the hand on his fur (`FurPalm`, palm within
+      about 1 cm) or no stroke, hands resting.
+    - Log `STROKE REACH` for **every** seated conversation and destination choice in the game (Chapter 1, Venus, Europa, Mars,
+      asteroid, mothership, Cattalus, before the finale), in every progression order, so no scene is missed again. Captures of each.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
