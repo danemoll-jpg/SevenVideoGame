@@ -51,6 +51,20 @@
    boarding animation isn't possible, **close the door / shutter** between her and the craft before he leaves, so we never see him
    pop out of existence. No character may disappear on camera anywhere (the same check across all chapters: exits use a door, a ramp,
    a cut or leave the frame).
+8. **Europa §15 "Back in the temple": the Keeper conversation after the vision is badly shot** (Dan: weird angles of the whale, shots
+   of the top of the ocean, even shots from **inside** the whale). Rebuild the camera for the whole exchange, "What did you hear?"
+   through "Carry it somewhere it can be heard." and the icosahedron insert, as a proper staged conversation:
+   - Stage them first: the Keeper holds still, close in front of 7 and facing her (item 2), with its eye/head at her level, in the
+     temple's open water (not against the ceiling or the surface), so there is room for the cameras.
+   - Shots: a two-shot from the side (both in frame, the Keeper's head and her helmet); over-the-shoulder on 7 for the Keeper's lines
+     (its eye and face, not its flank); over the Keeper's head/fin on 7 for hers; a close-up on her for "I knew what came next." and
+     the icosahedron insert. The speaker is always visible (standing rule).
+   - Every camera is checked against the Keeper's mesh bounds and the temple geometry: never inside a body, a wall, the floor or
+     above the water surface, and never looking up at the surface or the sky unless the shot means it. A whale this size needs the
+     camera placed relative to its head, not its pivot (likely why the angles went wrong: say what caused it).
+   - Smooth cuts or slow moves, no snapping; the vision's shimmer fades back into the first shot.
+   - Same check on every other Cetacean conversation (the settlement, EUR_06 "Show me the way in", the debrief) and add a check run:
+     no dialogue camera inside a character's bounds or outside the playable volume. Captures: one frame per line.
 
 ## QF44 + Trailer T1 — in plain words (Code, 2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest (every earlier release kept)
 - **After every warp you go straight into the arrival.** The screen fades to black on the destination, then the arrival scene starts. You no
