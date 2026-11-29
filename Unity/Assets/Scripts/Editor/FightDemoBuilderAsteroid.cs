@@ -123,19 +123,27 @@ namespace Seven.EditorTools
             }
             // the power couplings (glow, flare on a blade hit): hips left / right, the chest core, both shoulders
             var coup = new List<Renderer>();
-            void Coupling(string n, HumanBodyBones bone, Vector3 off, float r)
+            // QF45 (16): bigger, set ON his armour (the furthest skin in their direction - some sat inside it), facing out, and on his
+            // back too - so there is always one toward her
+            var skin = new List<Vector3>(); foreach (var sr in inst.GetComponentsInChildren<SkinnedMeshRenderer>()) { var bm = new Mesh(); sr.BakeMesh(bm, true); var mx = Matrix4x4.TRS(sr.transform.position, sr.transform.rotation, Vector3.one); foreach (var p in bm.vertices) skin.Add(mx.MultiplyPoint3x4(p)); Object.DestroyImmediate(bm); }
+            void Coupling(string n, HumanBodyBones bone, Vector3 off, Vector3 outward, float r)
             {
                 var bt = an.GetBoneTransform(bone); if (bt == null) return;
-                var v = new List<Vector3>(); var t = new List<int>(); Ellipsoid(v, t, Vector3.zero, new Vector3(r, r, r * 0.6f), 5, 10);
+                var o = bt.position + root.rotation * off; var d = (root.rotation * outward).normalized; float far = 0.05f;
+                foreach (var p in skin) { var q = p - o; float a = Vector3.Dot(q, d); if (a > far && a < 0.9f && (q - d * a).magnitude < r * 0.8f) far = a; }
+                var v = new List<Vector3>(); var t = new List<int>(); Ellipsoid(v, t, Vector3.zero, new Vector3(r, r, r * 0.55f), 8, 16);
                 var g = MeshObject("Machinist_Coupling_" + n, SaveMesh(SmoothFinish(v, t), "Ast_Coupling_" + n), new Material(m.glowSoft) { name = "Ast_coupling_" + n }, bt, false);
-                g.transform.position = bt.position + root.rotation * off; g.transform.rotation = root.rotation;
+                g.transform.position = o + d * (far + 0.01f); g.transform.rotation = Quaternion.LookRotation(d);
                 coup.Add(g.GetComponent<Renderer>());
+                Log($"Machinist coupling {n}: {far * 100f:0} cm out from its bone, {g.transform.position.y - root.position.y:0.00} m up");
             }
-            Coupling("HipL", HumanBodyBones.Hips, new Vector3(-0.3f, -0.05f, 0.24f), 0.07f);
-            Coupling("HipR", HumanBodyBones.Hips, new Vector3(0.3f, -0.05f, 0.24f), 0.07f);
-            Coupling("Chest", HumanBodyBones.Chest, new Vector3(0f, 0.1f, 0.36f), 0.1f);
-            Coupling("ShoulderL", HumanBodyBones.LeftUpperArm, new Vector3(0f, 0.12f, 0.05f), 0.07f);
-            Coupling("ShoulderR", HumanBodyBones.RightUpperArm, new Vector3(0f, 0.12f, 0.05f), 0.07f);
+            Coupling("HipL", HumanBodyBones.Hips, new Vector3(-0.2f, -0.02f, 0f), new Vector3(-0.8f, 0f, 0.6f), 0.11f);
+            Coupling("HipR", HumanBodyBones.Hips, new Vector3(0.2f, -0.02f, 0f), new Vector3(0.8f, 0f, 0.6f), 0.11f);
+            Coupling("Chest", HumanBodyBones.Chest, new Vector3(0f, 0.05f, 0f), Vector3.forward, 0.16f);
+            Coupling("Back", HumanBodyBones.Chest, new Vector3(0f, 0f, 0f), Vector3.back, 0.16f);
+            Coupling("HipBack", HumanBodyBones.Hips, new Vector3(0f, 0f, 0f), Vector3.back, 0.12f);
+            Coupling("ShoulderL", HumanBodyBones.LeftUpperArm, new Vector3(0.1f, 0.05f, 0f), new Vector3(-0.2f, 0.5f, 0.8f), 0.11f);
+            Coupling("ShoulderR", HumanBodyBones.RightUpperArm, new Vector3(-0.1f, 0.05f, 0f), new Vector3(0.2f, 0.5f, 0.8f), 0.11f);
             b.couplings = coup.ToArray();
             // the tool assemblies: a cutter disc on the right forearm, a two-jaw clamp tool on the left
             var lr = an.GetBoneTransform(HumanBodyBones.RightLowerArm); var hr = an.GetBoneTransform(HumanBodyBones.RightHand);
@@ -190,7 +198,7 @@ namespace Seven.EditorTools
             BuildWorks(world, m, hall, bladeLight);
             // the rune (a cuboctahedron, generated in code like the others) + its small counterpart for 7
             var em = ElarimMaterials(false);
-            var rune = BuildCuboctahedronShape("AsteroidRune", world, 0.42f, em, "Ast_Rune").transform; rune.position = A.RuneAt + Vector3.down * 0.12f;
+            var rune = BuildCuboctahedronShape("AsteroidRune", world, Seven.RuneSizes.CuboR, em, "Ast_Rune").transform; rune.position = A.RuneAt + Vector3.up * 0.1f;      // QF45 (15): at her hands' height
             var recordCubo = BuildCuboctahedronShape("AsteroidRecordCopy", world, 0.06f, em, "Ast_RecordCubo").transform; recordCubo.gameObject.SetActive(false);
 
             // ---------------------------------------------------------------- the saucer (inside the receiving chamber)
@@ -282,7 +290,7 @@ namespace Seven.EditorTools
             d.AlcoveScreen = hall.alcoveScreen; d.LockerDoor = hall.lockerDoor; d.LockerLamp = hall.lockerLamp; d.LockerBlades = hall.lockerBlades;
             d.TransportLever = hall.transportLever; d.CargoPlatforms = hall.platforms; d.PlatformParked = hall.parked; d.PlatformAligned = hall.aligned;
             d.ClampPower = hall.clampPower; d.ClampJaw = hall.clampJaw; d.ValveWheel = hall.valveWheel; d.Coolant = hall.coolant; d.Steam = hall.steam;
-            d.FinalPlat = hall.finalPlat; d.DiverterLever = hall.diverterLever; d.ControlLamps = hall.controlLamps; d.Security = hall.security;
+            d.FinalPlat = hall.finalPlat; d.DiverterLever = hall.diverterLever; d.DivCarrier = hall.divCarrier; d.ControlLamps = hall.controlLamps; d.Security = hall.security;
             d.Vision5 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_05_asteroid.mp4");
             AddProbe(new Vector3(0f, 10f, 0f), new Vector3(40f, 24f, 40f), Vector3.zero);
             AddProbe(new Vector3(-180f, 0f, 40f), new Vector3(320f, 80f, 300f), Vector3.zero);

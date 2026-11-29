@@ -175,8 +175,8 @@ namespace Seven.EditorTools
                 MeshObject("IceFractures", SaveMesh(Finish(cv, ct), "Europa_Fractures"), m.iceDark, world, false);
                 // the shelf's sheltering ridges
                 var rv = new List<Vector3>(); var rt = new List<int>();
-                for (int i = 0; i < 18; i++) { float a = -60f + i * 7f; var c = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 24f, 0f, -Mathf.Cos(a * Mathf.Deg2Rad) * 24f - 4f); Lump(rv, rt, c, new Vector3(4f, 3f + (float)rnd.NextDouble() * 4f, 3f), 0.4f, rnd.Next(1000)); }
-                MeshObject("ShelfRidges", SaveMesh(SmoothFinish(rv, rt), "Europa_ShelfRidges"), m.iceDark, world);   // P3 (1): older, denser ice (darker) - the pale ridges + pale field were one tone (e01 range 0.26)
+                for (int i = 0; i < 18; i++) { float a = -60f + i * 7f; var c = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 24f, 0f, -Mathf.Cos(a * Mathf.Deg2Rad) * 24f - 4f); float sh0 = 3f + (float)rnd.NextDouble() * 4f; int sd0 = rnd.Next(1000); for (int q = 0; q < 3; q++) Shard(rv, rt, c + Quaternion.Euler(0f, a, 0f) * new Vector3((q - 1) * 2.6f, -0.8f, (q % 2) * 1.2f), new Vector3(4.4f, (sh0 + 1.2f) * (1f - q * 0.18f), 3.6f), Quaternion.Euler((q - 1) * 7f, a, (q - 1) * -9f), sd0 + q); }   // QF45 (3): broken, sharp-edged ice
+                MeshObject("ShelfRidges", SaveMesh(Finish(rv, rt), "Europa_ShelfRidges"), m.iceDark, world);   // P3 (1): older, denser ice (darker) - the pale ridges + pale field were one tone (e01 range 0.26)
                 // P3 (1): the field itself - pressure ridges and hummocks of broken ice across it (60-520 m out, clear of the shelf and the
                 // hole), and a few great ice spires far off fading into the haze (Kyle's mood: huge shapes in the mist) - the extreme
                 // wide (e01) was one flat white plain with a saucer over it
@@ -202,9 +202,10 @@ namespace Seven.EditorTools
                 {
                     float a = i * 40f + (float)hr.NextDouble() * 22f, dd = 330f + (float)hr.NextDouble() * 220f;
                     var c = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * dd, 0f, Mathf.Cos(a * Mathf.Deg2Rad) * dd);
-                    Lump(sv, st2, c, new Vector3(9f + (float)hr.NextDouble() * 8f, 26f + (float)hr.NextDouble() * 30f, 8f + (float)hr.NextDouble() * 6f), 0.12f, hr.Next());   // (gentle noise: a folded Lump has zero normals)
+                    var sz = new Vector3(9f + (float)hr.NextDouble() * 8f, 26f + (float)hr.NextDouble() * 30f, 8f + (float)hr.NextDouble() * 6f); int sd = hr.Next(9000);
+                    for (int q = 0; q < 4; q++) Shard(sv, st2, c + Quaternion.Euler(0f, q * 97f, 0f) * new Vector3(q == 0 ? 0f : sz.x * 0.75f, -2f, 0f), new Vector3(sz.x * (q == 0 ? 1.9f : 1.2f), sz.y * (q == 0 ? 1f : 0.35f + q * 0.14f), sz.z * (q == 0 ? 1.9f : 1.2f)), Quaternion.Euler(0f, q * 40f, (q - 1) * 5f), sd + q);   // QF45 (3)
                 }
-                MeshObject("IceSpires", SaveMesh(SmoothFinish(sv, st2), "Europa_IceSpires"), m.iceDark, world, false);
+                MeshObject("IceSpires", SaveMesh(Finish(sv, st2), "Europa_IceSpires"), m.iceDark, world, false);
             }
             // ---------------------------------------------------------------- the ice passage (a tube) and its water surface
             {
@@ -253,9 +254,11 @@ namespace Seven.EditorTools
                     for (int i = 0; i < 18; i++) { float a = i * 47f, y = E.CeilingY - 6f - i * depth / 20f; AddBox(lv2, lt2, new Vector3(x, y, z) + Quaternion.Euler(0f, a, 0f) * Vector3.forward * (r * 0.92f), Vector3.one * 0.35f); }
                 }
                 MeshObject("AncientLights", SaveMesh(Finish(lv2, lt2), "Europa_AncientLights"), m.glow, chamber, false);
+                // QF45 (3): life on the ancient structures - growths rooted on their lower ledges
+                EuropaGrowth(chamber, m, "Ancient", new[] { new Vector3(-70f, E.CeilingY - 49f, 160f), new Vector3(60f, E.CeilingY - 42f, 160f), new Vector3(20f, E.CeilingY - 45.5f, 320f), new Vector3(120f, E.CeilingY - 56f, 210f) }.SelectMany((c, ci) => Enumerable.Range(0, 5).Select(k => c + Quaternion.Euler(0f, k * 72f, 0f) * Vector3.forward * (new[] { 6.4f, 5.3f, 6.3f, 7.4f })[ci])).ToArray(), 91);
                 // rock spires rising from the floor (silhouettes)
                 var pv = new List<Vector3>(); var pt = new List<int>();
-                for (int i = 0; i < 30; i++) { pv.Clear(); pt.Clear(); var c = new Vector3((float)rnd.NextDouble() * 300f - 160f, -124f, 120f + (float)rnd.NextDouble() * 230f); float ry = 14f + (float)rnd.NextDouble() * 18f; Lump(pv, pt, c + Vector3.up * 10f, new Vector3(5f, ry, 5f), 0.5f, rnd.Next(1000)); MeshObject($"ChamberSpire{i}", SaveMesh(SmoothFinish(pv, pt), $"Europa_Spire{i}"), m.rock, chamber, false);
+                for (int i = 0; i < 30; i++) { pv.Clear(); pt.Clear(); var c = new Vector3((float)rnd.NextDouble() * 300f - 160f, -124f, 120f + (float)rnd.NextDouble() * 230f); float ry = 14f + (float)rnd.NextDouble() * 18f; int sd = rnd.Next(1000); for (int q = 0; q < 5; q++) Shard(pv, pt, c + Quaternion.Euler(0f, q * 73f, 0f) * new Vector3(q == 0 ? 0f : 3.2f, 0f, 0f), new Vector3(q == 0 ? 9.5f : 6f, (10f + ry) * (q == 0 ? 1f : 0.3f + q * 0.13f), q == 0 ? 9.5f : 6f), Quaternion.Euler((q - 2) * 2f, q * 50f, (q - 2) * -3f), sd + q * 31); MeshObject($"ChamberSpire{i}", SaveMesh(Finish(pv, pt), $"Europa_Spire{i}"), m.rock, chamber, false);   // QF45 (3): clusters of flat-faced columns standing on the seabed
                     // P3 (1): pale mineral bands round each dark spire (e07: the chamber's smooth dark shapes in the fog, edges 5.7 % < 6 %)
                     var bv2 = new List<Vector3>(); var bt2 = new List<int>();
                     for (float y = -ry * 0.7f; y < ry * 0.75f; y += 3.2f + (float)rnd.NextDouble() * 2.5f)
@@ -327,12 +330,10 @@ namespace Seven.EditorTools
             // ---------------------------------------------------------------- the damaged migration route
             {
                 var dmg = new GameObject("DamagedPassage").transform; dmg.SetParent(world, false);
-                var v = new List<Vector3>(); var t = new List<int>(); var dv = new List<Vector3>(); var dt = new List<int>();
+                var v = new List<Vector3>(); var t = new List<int>();
                 Inside(v, t, new[] { E.DamagedPassage, E.DamagedPassage + new Vector3(20f, -6f, 30f), E.DamagedPassage + new Vector3(50f, -10f, 50f) }, 12f, 16);
-                for (int i = 0; i < 9; i++) { var a = E.DamagedPassage + new Vector3((float)rnd.NextDouble() * 20f - 10f, -8f, (float)rnd.NextDouble() * 20f); Sweep(dv, dt, new[] { a, a + new Vector3((float)rnd.NextDouble() * 6f - 3f, 12f, (float)rnd.NextDouble() * 6f - 3f) }, 0.6f, false, 6); }
-                for (int i = 0; i < 26; i++) Lump(dv, dt, E.DamagedPassage + new Vector3((float)rnd.NextDouble() * 24f - 12f, (float)rnd.NextDouble() * 16f - 8f, (float)rnd.NextDouble() * 24f), Vector3.one * (0.6f + (float)rnd.NextDouble() * 1.6f), 0.4f, rnd.Next(1000));
+                EuropaDamagedDebris(dmg, m, rnd);       // QF45 (3): settled on a shelf (were 26 Lump() blobs and 9 posts hanging in the water)
                 MeshObject("PassageWalls", SaveMesh(SmoothFinish(v, t), "Europa_DamagedWalls"), m.rock, dmg);
-                MeshObject("ShatteredSupportsDebris", SaveMesh(SmoothFinish(dv, dt), "Europa_Debris"), m.metalDark, dmg, false);
                 MeshObject("SealedPassage", SaveMesh(Lathe(new[] { new Vector2(0f, 0f), new Vector2(11f, 0f), new Vector2(11f, 1.2f), new Vector2(0f, 1.2f) }, 0f, 360f, 24, null, E.DamagedPassage + new Vector3(20f, -6f, 30f)), "Europa_SealedPassage"), m.metal, dmg, false);
             }
             // ---------------------------------------------------------------- the industrial approach + the outside of the base
@@ -355,6 +356,7 @@ namespace Seven.EditorTools
                 MeshObject("ApproachTunnel", SaveMesh(SmoothFinish(v, t), "Europa_ApproachTunnel"), m.metalDark, ind);
                 MeshObject("PipesAndIntakes", SaveMesh(SmoothFinish(pv, pt), "Europa_Pipes"), m.metal, ind, false);
                 for (int i = 0; i < 8; i++) Lamp($"ApproachLamp{i}", Vector3.Lerp(E.Approach[2], E.Approach[6], i / 7f) + Vector3.up * 7f, 16f, 1.4f, m.glow, ind, new Vector3(0.8f, 0.2f, 0.4f));
+                EuropaTunnelMouth(ind, m);              // QF45 (4): the old service tunnel's mouth, where the keeper leads her
                 // workers labouring near the equipment (fatigue, coercion), a platform outside the bay
                 Block("WorkPlatform", E.Approach[5] + new Vector3(-6f, -4.6f, -8f), E.Approach[5] + new Vector3(6f, -4f, -2f), m.metal, ind);
                 for (int i = 0; i < 3; i++) { var w = Scree($"ScreeOutside{i}", E.Approach[5] + new Vector3(-4f + i * 4f, -4f, -5f), Vector3.forward, ind); }
@@ -414,12 +416,9 @@ namespace Seven.EditorTools
                 // the screen on the control room's north wall; Tunneler stands in a lit "studio" far below the level, filmed by its camera
                 var rt = new RenderTexture(640, 400, 16) { name = "Europa_TunnelerScreen" };
                 AssetDatabase.CreateAsset(rt, GenDir + "/Europa_TunnelerScreen.renderTexture");
-                // the screen is unlit (it shows his picture, it is not lit by the room); dark when off (its renderer hidden)
-                var scrMat = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/Europa_screen_unlit.mat");
-                if (scrMat == null) { scrMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(scrMat, MatDir + "/Europa_screen_unlit.mat"); }
-                scrMat.shader = Shader.Find("Universal Render Pipeline/Unlit"); scrMat.SetTexture("_BaseMap", rt); scrMat.SetColor("_BaseColor", Color.white); EditorUtility.SetDirty(scrMat);
-                Block("ScreenFrame", E.ScreenAt + new Vector3(-2.75f, -1.55f, 0f), E.ScreenAt + new Vector3(2.75f, 1.55f, 0.08f), m.metalDark, bs, false);
-                var scr = Block("TunnelerScreen", E.ScreenAt + new Vector3(-2.6f, -1.4f, -0.04f), E.ScreenAt + new Vector3(2.6f, 1.4f, -0.02f), scrMat, bs, false); screenR = scr.GetComponent<Renderer>(); screenR.enabled = false;
+                // QF45 (5): the picture is a live feed on an old CRT (Seven/ScreenFeed: scanlines, vignette, a little haze), in a bank MOUNTED
+                // on the north wall east of the door - it used to hang in the open across the hallway behind the control room
+                screenR = ScreenBank("ControlRoomScreens", E.ScreenAt, Vector3.back, 3.0f, 1.8f, ScreenMat("Europa_screen_feed", rt, 1.15f, 0.06f, 150f), bs, m.metal, m.metalDark, m.glow, y + 3.6f);
                 var studio = new GameObject("TunnelerStudio").transform; studio.SetParent(bs, false); studio.position = new Vector3(2000f, 400f, 0f);   // far away and high: no height fog, never seen
                 if (tun != null)
                 {
@@ -433,11 +432,23 @@ namespace Seven.EditorTools
                 under.type = LightType.Spot; under.range = 8f; under.spotAngle = 80f; under.intensity = 9f; under.shadows = LightShadows.Soft;
                 var scg = new GameObject("ScreenCam"); scg.transform.SetParent(studio, false); scg.transform.position = studio.position + new Vector3(0f, 1.0f, -3.4f); scg.transform.LookAt(studio.position + Vector3.up * 1.7f);
                 screenCam = scg.AddComponent<Camera>(); screenCam.targetTexture = rt; screenCam.clearFlags = CameraClearFlags.SolidColor; screenCam.backgroundColor = Color.black; screenCam.fieldOfView = 40f; screenCam.farClipPlane = 20f; screenCam.enabled = false;
+                TunnelerCommandCentre(studio, screenCam, EuropaTunnelerHangs, "Europa");      // QF45 (5): where he is
                 // panels: transport access, lift power, the schematic
-                panels.Add(Block("Panel_Transport", E.TransportPanel + new Vector3(-0.3f, 1.0f, -0.4f), E.TransportPanel + new Vector3(0.3f, 1.8f, 0.4f), m.panel, bs, false).GetComponent<Renderer>());
-                panels.Add(Block("Panel_Lift", E.LiftPanel + new Vector3(-0.5f, 1.0f, 0.1f), E.LiftPanel + new Vector3(0.5f, 1.8f, 0.3f), m.panel, bs, false).GetComponent<Renderer>());
-                panels.Add(Block("Panel_Schematic", E.SchematicAt + new Vector3(-1.4f, 0.8f, 0.1f), E.SchematicAt + new Vector3(1.4f, 2.6f, 0.3f), m.panel, bs, false).GetComponent<Renderer>());
-                Block("Panel_HoldingOverride", E.HoldingDoor + new Vector3(1.0f, 1.0f, -2.4f), E.HoldingDoor + new Vector3(1.4f, 1.8f, -2.0f), m.panel, bs, false);
+                // QF45 (6): Tunneler's terminals (were plain boxes: Round 14's placeholders - the "no plain boxes" rule was only
+                // checked for the Mars builder, and the image gate only measures the whole picture)
+                Material cBody = Dissolve("Console_body", Gray(0.27f), 0.45f, false, 0.35f), cTrim = Dissolve("Console_trim", Gray(0.6f), 0.75f, false, 0.7f), cDark = Dissolve("Console_dark", Gray(0.07f), 0.35f, false), cLit = Dissolve("Console_lit", Color.white, 0.4f, false);
+                cLit.EnableKeyword("_EMISSION"); cLit.SetColor("_EmissionColor", Color.white * 0.75f); EditorUtility.SetDirty(cLit); cBody.SetFloat("_Cull", 0f); cDark.SetFloat("_Cull", 0f);
+                Renderer Con(string n, ConsoleKind k, Vector3 at, float yaw, int pic) => BaseConsole(n, k, at, yaw, pic, bs, cBody, cTrim, cDark, cLit).Screen;
+                panels.Add(Con("Console_Transport", ConsoleKind.Wall, new Vector3(-208.6f, y, 484.6f), 90f, 3));
+                panels.Add(Con("Console_Lift", ConsoleKind.Cabinet, new Vector3(-218f, y, 494.62f), 180f, 1));
+                {   // the wall schematic the worker shows her: a big framed board on the holding area's north wall
+                    var sb = ScreenBank("HoldingSchematic", E.SchematicAt + new Vector3(0f, 1.75f, -0.72f), Vector3.back, 2.4f, 1.5f, ScreenMat("Europa_schematic_board", ScreenPicture(0), 0.55f), bs, m.metal, m.metalDark, m.glow, y + 3.6f);
+                    sb.name = "HoldingSchematic"; sb.enabled = true; panels.Add(sb);
+                }
+                Con("Console_HoldingOverride", ConsoleKind.Wall, new Vector3(-191f, y, 485.1f), 90f, 2);
+                Con("Console_ControlA", ConsoleKind.Desk, new Vector3(-175.6f, y, 480.95f), 0f, 1); Con("Console_ControlB", ConsoleKind.Desk, new Vector3(-173.4f, y, 480.95f), 0f, 0);
+                Con("Console_ControlC", ConsoleKind.Cabinet, new Vector3(-187.4f, y, 480.8f), 0f, 3); Con("Console_ControlD", ConsoleKind.Desk, new Vector3(-189.2f, y, 480.95f), 0f, 2);
+                Con("Console_Holding", ConsoleKind.Cabinet, new Vector3(-195.5f, y, 482.0f), 0f, 2); Con("Console_DockWall", ConsoleKind.Wall, new Vector3(-183f, y, 471.5f), 90f, 1);
                 // the transports (they leave one by one through the west tunnel), the machinery, the device slots
                 // QF13 (10): the evacuation transports are real vessels (a rounded hull, a canopy at the bow, lit windows, a
                 // thruster ring at the stern), nose west, and they leave through a proper launch tunnel in the dock's west wall
@@ -464,11 +475,15 @@ namespace Seven.EditorTools
                 MeshObject("Machinery", SaveMesh(Finish(mv, mt), "Europa_Machinery"), m.metal, bs);
                 for (int i = 0; i < E.DeviceSpots.Length; i++)
                 {
-                    var c = E.DeviceSpots[i]; Block($"Connection{i}", c + new Vector3(-0.4f, 0.6f, -0.4f), c + new Vector3(0.4f, 1.6f, 0.4f), m.metalDark, bs);
-                    var dev = Block($"Device{i}", c + new Vector3(-0.18f, 1.6f, -0.18f), c + new Vector3(0.18f, 1.85f, 0.18f), m.glow, bs, false); dev.SetActive(false); devSlots.Add(dev.transform);
+                    var c = E.DeviceSpots[i]; var df = E.MachineDoor - c; df.y = 0f; float dyaw = Quaternion.LookRotation(df).eulerAngles.y;
+                    var kind = (ConsoleKind)(i == 1 ? 0 : 2);
+                    Con($"Console_DrillFeed{i}", kind, c, dyaw, (i + 1) % 4);
+                    // the device clamps onto its flank, at her hand's height
+                    var dev = DemolitionDevice($"Device{i}", c + Quaternion.Euler(0f, dyaw, 0f) * (kind == ConsoleKind.Desk ? new Vector3(0.5f, 1.2f, -0.16f) : new Vector3(0.52f, 1.3f, -0.12f)), dyaw + 90f, bs, cBody, cTrim, cLit); dev.SetActive(false); devSlots.Add(dev.transform);
                 }
                 // the observation window over his private dock; his craft and dock beyond the glass
                 Block("ObservationGlass", new Vector3(-183f, y, 504.5f), new Vector3(-179f, y + 3.4f, 504.6f), GlassMat("Europa_window_glass", 0.1f), bs, false);
+                barriers.Add(Block("Door_WindowHall", new Vector3(-183f, y, 493.02f), new Vector3(-179f, y + 3.5f, 493.58f), m.metal, bs));   // QF45 (5 / 7): the hallway to the window is shut by its own door until the evacuation is done
                 shutter = Block("WindowShutter", new Vector3(-183f, y, 504.6f), new Vector3(-179f, y + 3.4f, 504.9f), m.metalDark, bs, false);
                 Block("TunnelerDockFloor", E.TunnelerDock + new Vector3(-8f, -0.4f, -6f), E.TunnelerDock + new Vector3(8f, 0f, 8f), m.metal, bs, false);
                 // QF13 (10): his escape craft is a real vessel (a long dark hull, a canopy, fins, a thruster glow) and it leaves
@@ -490,6 +505,7 @@ namespace Seven.EditorTools
                     MeshObject("DockPassage_StripLights", SaveMesh(Finish(lv, lt), "Europa_DockLights"), m.glow, bs, false);
                     for (int k = 0; k < 3; k++) PointLight($"DockPassageLight{k}", new Vector3(dk.x + 2f, dk.y + 5f, z0 + 10f + k * 22f), 16f, 1.2f, bs);
                 }
+                EuropaDockBulkhead(bs, m);           // QF45 (7): his dock is closed on every side but the window
                 // the workers in the holding area
                 for (int i = 0; i < 6; i++) screeIn.Add(Scree($"ScreeWorker{i}", new Vector3(-197.5f - 2.2f * (i % 3), E.BaseY, 491.6f + 1.6f * (i / 3)), Vector3.back, bs).transform);   // by the north wall, off the door line (z 488)
                 // the access bay: the pool and the dock edge
@@ -497,7 +513,7 @@ namespace Seven.EditorTools
                 Block("BayWaterSurface", new Vector3(-176f, -94.35f, 444f), new Vector3(-164f, -94.3f, 456f), m.water, bs, false);
             }
             // ---------------------------------------------------------------- the escape tunnel, the open water, the temple
-            Transform collapse, rune, recordIco, blast = null; ParticleSystem ruptures; var debris = new List<Transform>();
+            Transform collapse, rune, recordIco, runeHolderT, blast = null; ParticleSystem ruptures; var debris = new List<Transform>();
             var supports = new List<Transform>();
             {
                 var esc = new GameObject("EscapeTunnel").transform; esc.SetParent(world, false);
@@ -512,8 +528,8 @@ namespace Seven.EditorTools
                 }
                 for (int i = 0; i < E.Escape.Length; i += 2) Lamp($"EscapeLamp{i}", E.Escape[i] + Vector3.up * 5.5f, 14f, 1.2f, m.glow, esc, new Vector3(0.6f, 0.15f, 0.6f));
                 var colv = new List<Vector3>(); var colt = new List<int>();
-                for (int i = 0; i < 14; i++) Lump(colv, colt, E.EscapeMouth + new Vector3((float)rnd.NextDouble() * 10f - 5f, (float)rnd.NextDouble() * 10f - 5f, (float)rnd.NextDouble() * 6f + 3f), Vector3.one * (1.5f + (float)rnd.NextDouble() * 2f), 0.4f, rnd.Next(1000));
-                var col = MeshObject("EntranceCollapsed", SaveMesh(SmoothFinish(colv, colt), "Europa_Collapse"), m.rock, esc); collapse = col.transform; col.SetActive(false);
+                for (int i = 0; i < 14; i++) { var cp = E.EscapeMouth + new Vector3((float)rnd.NextDouble() * 10f - 5f, (float)rnd.NextDouble() * 10f - 5f, (float)rnd.NextDouble() * 6f + 3f); float cs = 1.5f + (float)rnd.NextDouble() * 2f; int cd = rnd.Next(1000); Shard(colv, colt, cp + Vector3.down * cs, new Vector3(cs * 2.4f, cs * 2.4f, cs * 2.2f), Quaternion.Euler(cd % 60 - 30, cd, cd % 50 - 25), cd); }   // QF45 (3): broken rock packed into the mouth
+                var col = MeshObject("EntranceCollapsed", SaveMesh(Finish(colv, colt), "Europa_Collapse"), m.rock, esc); collapse = col.transform; col.SetActive(false);
                 // QF13 (14): the blast front that chases her down the tunnel - a white-hot core filling the tube, a boiling
                 // shell, a wide halo (faces the camera), its light (lights the tunnel and the obstacles ahead of it); debris
                 {
@@ -529,7 +545,7 @@ namespace Seven.EditorTools
                     var bLight = new GameObject("BlastLight").AddComponent<Light>(); bLight.transform.SetParent(bl, false); bLight.type = LightType.Point; bLight.range = 48f; bLight.intensity = 0f; bLight.shadows = LightShadows.None;
                     bl.gameObject.SetActive(false); blast = bl;
                     var dg = new GameObject("EscapeDebris").transform; dg.SetParent(esc, false);
-                    for (int i = 0; i < 16; i++) { var lv = new List<Vector3>(); var lt = new List<int>(); Lump(lv, lt, Vector3.zero, Vector3.one * (0.5f + (float)rnd.NextDouble() * 1.3f), 0.45f, rnd.Next(1000)); var lg = MeshObject($"Debris{i}", SaveMesh(SmoothFinish(lv, lt), $"Europa_EscDebris{i}"), i % 3 == 0 ? m.metalDark : m.rock, dg, false); lg.SetActive(false); debris.Add(lg.transform); }
+                    for (int i = 0; i < 16; i++) { var lv = new List<Vector3>(); var lt = new List<int>(); float ds = 0.5f + (float)rnd.NextDouble() * 1.3f; Shard(lv, lt, Vector3.down * ds * 0.8f, new Vector3(1.7f, 1.9f, 1.5f) * ds, Quaternion.identity, rnd.Next(1000)); var lg = MeshObject($"Debris{i}", SaveMesh(Finish(lv, lt), $"Europa_EscDebris{i}"), i % 3 == 0 ? m.metalDark : m.rock, dg, false); lg.SetActive(false); debris.Add(lg.transform); }
                 }
                 ruptures = new GameObject("Ruptures").AddComponent<ParticleSystem>(); ruptures.transform.SetParent(esc, false);
                 { var mn = ruptures.main; mn.playOnAwake = false; mn.loop = false; mn.startLifetime = 2.2f; mn.startSpeed = new ParticleSystem.MinMaxCurve(2f, 7f); mn.startSize = new ParticleSystem.MinMaxCurve(0.5f, 2.6f); mn.maxParticles = 2000; mn.startColor = new Color(1f, 1f, 1f, 0.8f);
@@ -557,8 +573,8 @@ namespace Seven.EditorTools
                 for (int i = 0; i < 16; i++) { float a = i * 22.5f; Lamp($"TempleLight{i}", E.TempleCentre + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 40f + Vector3.up * (i % 2 == 0 ? 4f : 16f), 18f, 1.1f, m.glow, tem, new Vector3(0.5f, 0.5f, 0.5f)); }
                 // the rune: a large icosahedron on its pedestal, its edges faintly lit; the small copy she receives
                 var em2 = ElarimMaterials(false);
-                rune = BuildIcosahedronShape("EuropaRune", tem, 1.0f, em2, "Europa_Rune").transform; rune.position = E.RuneAt; rune.rotation = Quaternion.Euler(20f, 30f, 10f);
-                MeshObject("RunePedestal", SaveMesh(Lathe(new[] { new Vector2(0f, -3.6f), new Vector2(1.6f, -3.6f), new Vector2(0.8f, -1.6f), new Vector2(1.2f, -1.2f), new Vector2(0f, -1.2f) }, 0f, 360f, 20, null, E.RuneAt), "Europa_RunePedestal"), m.stone, tem);
+                rune = BuildIcosahedronShape("EuropaRune", tem, Seven.RuneSizes.IcoR, em2, "Europa_Rune").transform; rune.position = E.RuneAt; rune.rotation = Quaternion.Euler(20f, 30f, 10f);
+                runeHolderT = EuropaRuneDais(tem, m);
                 PointLight("RuneLight", E.RuneAt + Vector3.up * 2.5f, 10f, 2.2f, tem);
                 recordIco = BuildIcosahedronShape("EuropaRecordCopy", tem, 0.07f, em2, "Europa_RecordIco").transform; recordIco.gameObject.SetActive(false);
             }
@@ -572,7 +588,7 @@ namespace Seven.EditorTools
             var wg = new GameObject("WorldGround").AddComponent<Seven.WorldGround>();
             wg.Shape = Seven.Ground.Shape.Zones;
             wg.Zones = E.Zones.Select(z => new Seven.WorldGround.ZoneDef { Name = z.Name, Min = new Vector2(z.X0, z.Z0), Max = new Vector2(z.X1, z.Z1), Y0 = z.Y, Y1 = z.Y, Axis = 0, Enabled = z.On }).ToArray();
-            wg.ZoneObstacles = new Vector3[0];
+            wg.ZoneObstacles = new[] { new Vector3(E.RuneAt.x, E.RuneAt.z, 0.32f) };   // QF45: the rune's pedestal (x, z, radius)
             var seven = Spawn(SevenDir + "/7_character.fbx", "7", E.SevenDown, Vector3.forward, sevenCtl);
             var camGo = new GameObject("ChapterCamera"); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.5f, 0.5f, 0.5f);
@@ -664,7 +680,7 @@ namespace Seven.EditorTools
             d.Scree = screeIn.ToArray(); d.Transports = transports.ToArray(); d.DeviceSlots = devSlots.ToArray(); d.BasePanels = panels.ToArray();
             d.EscapeSupports = supports.ToArray(); d.EscapeCollapse = collapse; d.Ruptures = ruptures; d.Bubbles = bubbles; hb.Streaks = streaks;
             d.EscapeBlast = blast; d.EscapeDebris = debris.ToArray();
-            d.Rune = rune; d.RecordIco = recordIco; d.BaseLights = baseLights.ToArray(); d.GuideLight = guideLight.transform;
+            d.Rune = rune; d.RuneHolder = runeHolderT; d.RecordIco = recordIco; d.BaseLights = baseLights.ToArray(); d.GuideLight = guideLight.transform;
             d.Vision3 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_03_europa.mp4");
             AddProbe(new Vector3(0f, -60f, 220f), new Vector3(300f, 100f, 240f), Vector3.zero);
             AddProbe(new Vector3(-186f, E.BaseY + 1.8f, 476f), new Vector3(80f, 6f, 64f), Vector3.zero);

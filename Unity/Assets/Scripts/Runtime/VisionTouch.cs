@@ -93,7 +93,21 @@ namespace Seven
                     Log($"vision touch (QF23 22) {tag}: she leans in {tik.Lean:0} deg to reach it ({short2:0.00} m short at her shoulder)");
                 }
             }
-            cam.Shot(touch + side * 0.75f - fwd * 0.25f + Vector3.up * 0.18f, Vector3.Lerp(touch, shape, 0.5f), 0.01f, true, 32f);
+            // QF45 (9): the set keeps her further back than her arm and the shape floats (Venus, outside the cage): she holds her hand
+            // OUT, within her reach, and the shape comes to it. (Her arm used to hang - the target was out of reach, the net let go -
+            // and the cube flew 2 m into her back; the gap was measured to the hanging hand, so it read ~0.)
+            if (tik != null && floatTo != null && shBone != null && lo != null && hand != null)
+            {
+                float armR = (Vector3.Distance(shBone.position, lo.position) + Vector3.Distance(lo.position, hand.position)) * 0.9f;
+                var rel = touch - shBone.position; float along = Vector3.Dot(rel, fwd); float off = (rel - fwd * along).magnitude;
+                if (rel.magnitude > armR * 1.35f && off < armR * 0.95f)
+                {
+                    float can = Mathf.Sqrt(armR * armR - off * off); touch -= fwd * (along - can); tik.Lean = 0f;
+                    Log($"vision touch (QF45 9) {tag}: the shape is {along - can:0.00} m beyond her reach - she holds her hand out and it comes to her");
+                }
+            }
+            cam.Shot(touch + side * 0.75f - fwd * 0.25f + Vector3.up * 0.18f, Vector3.Lerp(touch, shape, Mathf.Min(0.5f, 0.35f / Mathf.Max(0.35f, (shape - touch).magnitude))), 0.01f, true, 32f);
+            bool comes = tik != null && floatTo != null && Vector3.Dot(shape - touch, fwd) > radius + handLen + 0.25f;
             if (tik != null)
             {
                 tik.enabled = true; tik.Ease = 2.4f; tik.RightPos = touch; tik.RightW = 1f; tik.LookPos = shape; tik.LookW = 0.85f;
@@ -110,29 +124,37 @@ namespace Seven
             var idx = s.Bone(HumanBodyBones.RightIndexDistal); var palmB = s.Bone(HumanBodyBones.RightMiddleProximal);
             float Gap() { if (tip == null) return -1f; float g = 1f; foreach (var pt in new[] { tip, idx, palmB }) { if (pt == null) continue; foreach (var sm in surfs) g = Mathf.Min(g, SurfaceGap(sm, pt.position, fwd)); } return g < 0.99f ? g : Vector3.Dot(shape - tip.position, fwd) - radius; }
             float gap0 = Gap(), gap = gap0;
-            if (tik != null && tip != null)
-                for (int k = 0; k < 6 && Mathf.Abs(gap) > 0.006f; k++)
+            // her shoulder stays well short of the hand's place (a lean past it would put her arm behind her)
+            bool Room() => shBone != null && tik != null && Vector3.Dot(tik.RightPos - shBone.position, fwd) > 0.2f;
+            if (tik != null && tip != null && !comes)
+                for (int k = 0; k < 9 && Mathf.Abs(gap) > 0.006f; k++)
                 {
-                    tik.RightPos += fwd * Mathf.Clamp(gap, -0.1f, 0.1f);
+                    // QF45 (9): never push the target past her arm (the hand IK's safety net then lets go of it altogether: Europa's
+                    // hand ended 69 cm off) - the rest of the way is a lean
+                    float armL = shBone != null && lo != null && hand != null ? Vector3.Distance(shBone.position, lo.position) + Vector3.Distance(lo.position, hand.position) : 0.5f;
+                    if (shBone == null || Vector3.Distance(tik.RightPos + fwd * Mathf.Clamp(gap, -0.1f, 0.1f), shBone.position) < armL * 1.02f) tik.RightPos += fwd * Mathf.Clamp(gap, -0.1f, 0.1f);
+                    else if (Room()) { tik.Lean = Mathf.Min(46f, tik.Lean + 9f); tik.LeanDir = fwd; }
                     // R18: the arm at full stretch and still short - she leans in from the waist a little more
-                    if (k >= 2 && gap > 0.01f) { tik.Lean = Mathf.Min(38f, tik.Lean + Mathf.Asin(Mathf.Clamp01(gap / 0.5f)) * Mathf.Rad2Deg * 1.3f); tik.LeanDir = fwd; }
+                    if (k >= 2 && gap > 0.01f && Room()) { tik.Lean = Mathf.Min(46f, tik.Lean + Mathf.Asin(Mathf.Clamp01(gap / 0.5f)) * Mathf.Rad2Deg * 1.3f); tik.LeanDir = fwd; }
                     for (float t = 0f; t < 0.3f; t += Time.deltaTime) yield return null;
                     gap = Gap();
                 }
             // a FLOATING shape the set keeps beyond her full reach (the Moon's over its altar) drifts the last centimetres to
             // meet her fingertips - it answers her
-            for (int it = 0; it < 2 && floatTo != null && gap > 0.01f && tip != null; it++)   // QF24 (20): twice if needed (measured on the mesh)
+            for (int it = 0; it < 4 && floatTo != null && (gap > 0.01f || gap < -0.004f) && tip != null; it++)      // (and back out again: never with her fingers inside it)
+                  // QF24 (20): twice if needed (measured on the mesh)
             {
                 var from = shape; var to = from - fwd * gap;
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { shape = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)); floatTo(shape); yield return null; }
+                float ds = Mathf.Max(0.6f, gap / 0.8f);
+                for (float t = 0f; t < 1f; t += Time.deltaTime / ds) { shape = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)); floatTo(shape); yield return null; }
                 shape = to; floatTo(shape); float g2 = Gap();
                 // the insert again, on the hand and the shape where they meet now
                 var meet = tip.position;
-                cam.Shot(meet + side * 0.75f - fwd * 0.25f + Vector3.up * 0.18f, Vector3.Lerp(meet, shape, 0.5f), 0.01f, true, 32f);
+                cam.Shot(meet + side * 0.75f - fwd * 0.25f + Vector3.up * 0.18f, Vector3.Lerp(meet, shape, 0.3f), 0.01f, true, 34f);
                 Log($"vision touch (QF23 22) {tag}: the floating shape drifts {gap * 100f:0.0} cm to meet her fingers (it answers her reach) - fingertips now {g2 * 100f:+0.0;-0.0} cm from its face");
                 gap = g2;
             }
-            Log($"vision touch (QF18 20 / QF23 22) {tag}: her fingertips {gap * 100f:+0.0;-0.0} cm from the shape's face (before the correction {gap0 * 100f:+0.0;-0.0} cm; must end within 1 cm){(reach ? "" : " - a reach from the bike")}; hand IK weight held (the net did not let go: {(SevenTableIK.LastNet ?? "none")})");
+            Log($"vision touch (QF18 20 / QF23 22) {tag}: her fingertips {gap * 100f:+0.0;-0.0} cm from the shape's face (before the correction {gap0 * 100f:+0.0;-0.0} cm; must end within 1 cm){(reach ? "" : " - a reach from the bike")}; hand IK weight held (the net did not let go: {(SevenTableIK.LastNet ?? "none")}){(tik != null ? $"; lean {tik.LeanNow:0} deg, hand {Vector3.Distance(hand.position, tik.RightNowPos) * 100f:0.0} cm from its target" : "")}");
             yield return Shot($"vision_{tag}_1_the_reach");
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) yield return null;     // a breath
             // the shape answers: glow surges, light runs up her arm, her forehead point lights, a rising tone
@@ -250,7 +272,7 @@ namespace Seven
             MeshFilter best = null; float bd = 0.6f;
             foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
-                if (mf.sharedMesh == null || !mf.gameObject.activeInHierarchy) continue;
+                if (mf.name.Contains("Ring") || mf.sharedMesh == null || !mf.gameObject.activeInHierarchy) continue;
                 var r = mf.GetComponent<Renderer>(); if (r == null || !r.enabled) continue;
                 var b = r.bounds; if (!b.Contains(shape) || b.size.magnitude > 4.5f) continue;
                 float d = (b.center - shape).magnitude; if (d < bd && mf.sharedMesh.isReadable) { bd = d; best = mf; }
@@ -258,12 +280,13 @@ namespace Seven
             return best;
         }
         /// <summary>QF24 (20): every readable mesh whose bounds hold the shape's centre (the body; the edge lines alone missed the ray).</summary>
+        /// QF45: a holder's ring round it is NOT the rune (the asteroid's touch measured 0.1 cm with her hand on the turning ring).
         static System.Collections.Generic.List<MeshFilter> RuneMeshes(Vector3 shape)
         {
             var l = new System.Collections.Generic.List<MeshFilter>();
             foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
-                if (mf.sharedMesh == null || !mf.gameObject.activeInHierarchy || !mf.sharedMesh.isReadable) continue;
+                if (mf.name.Contains("Ring") || mf.sharedMesh == null || !mf.gameObject.activeInHierarchy || !mf.sharedMesh.isReadable) continue;
                 var r = mf.GetComponent<Renderer>(); if (r == null || !r.enabled) continue;
                 var b = r.bounds; if (b.Contains(shape) && b.size.magnitude < 4.5f) l.Add(mf);
             }

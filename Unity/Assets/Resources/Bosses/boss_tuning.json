@@ -425,11 +425,12 @@
      "endAt": 0.66,
      "gapMin": 1.3,
      "gapMax": 2.2,
-     "tempo": 1.0,
-     "moveSpeed": 1.9,
+     "tempo": 1.05,
+     "moveSpeed": 2.1,
      "keep": 4.5,
      "attacks": [
       "cutter_swing",
+      "clamp_swing",
       "restrain_grab",
       "slam_ring"
      ],
@@ -441,8 +442,8 @@
      "endAt": 0.33,
      "gapMin": 1.1,
      "gapMax": 1.9,
-     "tempo": 1.12,
-     "moveSpeed": 2.1,
+     "tempo": 1.05,
+     "moveSpeed": 1.95,
      "keep": 4.5,
      "attacks": [
       "clamp_swing",
@@ -460,19 +461,19 @@
      "endAt": 0.0,
      "gapMin": 0.9,
      "gapMax": 1.6,
-     "tempo": 1.25,
-     "moveSpeed": 2.3,
+     "tempo": 1.08,
+     "moveSpeed": 1.75,
      "keep": 5.0,
      "attacks": [
-      "restrain_grab",
       "slam_ring",
       "lane_surge",
       "scrap_rain",
-      "override_sweep"
+      "override_sweep",
+      "arm_swing"
      ],
      "combos": [
       "lane_surge>scrap_rain",
-      "slam_ring>restrain_grab"
+      "slam_ring>override_sweep"
      ]
     }
    ],
@@ -507,6 +508,31 @@
      "kind": "sweep",
      "answer": "the clamp arm swings round: jump (A), block (LT) or dodge back (B)",
      "telegraph": 0.95,
+     "active": 0.35,
+     "recover": 0.9,
+     "open": 1.0,
+     "damage": 1,
+     "knock": 1.6,
+     "range": 5.0,
+     "width": 1.2,
+     "angle": 140.0,
+     "speed": 0.0,
+     "count": 1,
+     "puddle": 0.0,
+     "blockable": true,
+     "dodgeable": true,
+     "jumpable": true,
+     "minDist": 0.0,
+     "maxDist": 6.5,
+     "weight": 1.2,
+     "sound": "ast_servo_heavy",
+     "windSound": "ast_steam_hiss"
+    },
+    {
+     "id": "arm_swing",
+     "kind": "sweep",
+     "answer": "his bare arm swings round (only at the last station): jump (A), block (LT) or dodge back (B)",
+     "telegraph": 1.0,
      "active": 0.35,
      "recover": 0.9,
      "open": 1.0,

@@ -188,6 +188,9 @@ namespace Seven
         GameObject _beam; Renderer _edge;
         /// <summary>While the fight waits on a partition: a bright beam of light down onto its station and the partition's edge
         /// glowing (the director plays Panther's call). Off once it is closed.</summary>
+        /// <summary>QF45 (16): the beam over the station the line points at (null when it is off).</summary>
+        public bool BeamNow => _beam != null && _beam.activeSelf;
+        public Vector3? BeamFoot => BeamNow ? _beam.transform.position + Vector3.down * 10.2f : (Vector3?)null;
         public void StationBeam(bool on)
         {
             int i = Mathf.Clamp(Phase, 0, 1);

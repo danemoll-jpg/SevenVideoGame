@@ -51,6 +51,7 @@ namespace Seven
             SetZone("ArchiveDoorZ", archiveOpen); SetZone("Temple", archiveOpen); Off(ArchiveDoor, archiveOpen ? new Vector3(0f, 7f, 0f) : Vector3.zero);
             Glow(RoutingLamp, archiveOpen ? 1.6f : 0.2f);
             if (RecordOcta != null) RecordOcta.gameObject.SetActive(false);
+            if (Octa != null && BiavehState.SceneDone("BIA_11")) Octa.gameObject.SetActive(false);       // QF45 (9)
             if (CityLights != null) foreach (var c in CityLights) Glow(c, archiveOpen ? 1.2f : 0.35f);
             // the people
             if (Nela != null) { Nela.gameObject.SetActive(cp <= L.CpBerth || cp >= L.CpTemple); if (cp <= L.CpBerth) Nela.Place(L.NelaAt, Vector3.back); else Nela.Place(L.TempleDoor + new Vector3(-2f, 0f, -2.5f), Vector3.back); Nela.Play("idle"); }
@@ -698,22 +699,8 @@ namespace Seven
         }
         IEnumerator HoldBikeIn()
         {
-            if (Hold == null) { Bike.gameObject.SetActive(false); yield break; }
-            var dir = Hold.Dir; var tan = Vector3.Cross(Vector3.up, dir); var mouth = Hold.Mouth;
-            float yawOut = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, bottomIn = Hold.transform.position.y + Hold.BottomIn;
             if (Riding) Bike.DismountTo(P7 + Vector3.left * 2f, Vector3.right);
-            var settle = Bike.transform.position; float settleBottom = settle.y + Bike.HoverHeight - 0.12f;
-            Shoot(mouth + dir * 7.5f + tan * 4.2f + Vector3.up * 0.4f, (mouth + settle) * 0.5f, 46f, 0.6f);
-            yield return Wait(0.6f);
-            yield return Hold.Open();
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(settle, Hold.Outside, u), Mathf.LerpAngle(Bike.transform.eulerAngles.y, yawOut + 180f, Mathf.Clamp01(t * 1.5f)), Mathf.Lerp(settleBottom, bottomIn, u)); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(Hold.Outside, Hold.Inside, u), yawOut + 180f, bottomIn); yield return null; }
-            yield return Hold.Close();
-            ShowBike(false); Bike.EndGlide();
-            Bike.gameObject.SetActive(false);
-            Log("going home the bike rose back into the bike hold; it closed seamlessly (7 boards in the beam)");
+            yield return BikeExit.IntoHold("the mothership", Hold, Bike, Cam, ShowBike, "qf45_exit_bia");   // QF45 (9): the one shared exit
         }
 
         // ------------------------------------------------------------------------------------------ Panther aboard (a cut)

@@ -116,7 +116,9 @@ A low, complex call travels through the water.
 
 **7:** I wish you could see this.
 
-**PANTHER — gently:** Tell me.
+**PANTHER — perfectly content:** I'm sure it's lovely. I'm also sure it's wet. I'll admire it from up here.
+
+*(QF45 1: a cut to him curled up warm and dry aboard, in the saucer's real interior; then back to her under the ice, a small smile.)*
 
 Let the next stretch remain quiet.
 
@@ -247,6 +249,10 @@ The keeper turns toward a distant industrial structure embedded beneath the ice.
 A pause.
 
 **7 — firmly:** Show me the way in.
+
+**KEEPER:** Not through his doors. There is an old service tunnel below the shelf. His machines forgot it; we did not. Follow me.
+
+*(QF45 4: the keeper says it facing her, then leads her to the tunnel's mouth; the camera shows the mouth as they reach it. "Service tunnel", not "intake pipe": the real way in is the service tunnel to the access bay, and 7 names the service entrance in EUR_07_03.)*
 
 **OBJECTIVE:** Investigate Tunneler’s underwater base.
 

@@ -372,7 +372,13 @@ namespace Seven
                 // Panther on the low wall beside her
                 if (Cat != null) { Cat.Place(L.LowWall + new Vector3(-0.8f, 0f, 0f), Vector3.right); yield return null; Cat.Hop(L.LowWall + Vector3.up * L.LowWallH, 0.6f, 0.5f); yield return Wait(0.7f); }
                 Seven.PlayAnim("crouch_idle", 0.4f);                 // she checks the bike
-                Shoot(L.BikeCheck + new Vector3(-0.5f, 1.2f, -3.6f), L.BikeCheck + new Vector3(-0.8f, 0.6f, 0.4f), 42f, 0.01f);
+                {
+                    // QF45 (8): the fixed spot stands inside a scratching post of the city set - the first one round her that is in the open
+                    var look = L.BikeCheck + new Vector3(-0.8f, 0.6f, 0.4f); var spot = L.BikeCheck + new Vector3(-0.5f, 1.2f, -3.6f);
+                    foreach (var o in new[] { new Vector3(-0.5f, 1.2f, -3.6f), new Vector3(-0.5f, 1.2f, -3.0f), new Vector3(-1.4f, 1.2f, -3.4f), new Vector3(0.4f, 1.3f, -3.2f), new Vector3(-2.2f, 1.2f, -3.0f), new Vector3(-1.0f, 1.3f, 4.2f), new Vector3(-3.6f, 1.3f, -1.6f) })
+                    { var c = L.BikeCheck + o; if (!RideProbe.Overlap(c, 0.22f, null, null, true) && ChapterCamera.ClearLine(c, look + Vector3.up * 0.4f)) { spot = c; break; } }
+                    Shoot(spot, look, 42f, 0.01f);
+                }
                 yield return Wait(0.8f);
                 yield return Shot("c19_she_checks_the_bike_panther_on_the_low_wall");
                 yield return Say("CAT_06", 1, 4);                     // The high turn after the market... / You know the course? / I know the streets. / Going to talk me around it?

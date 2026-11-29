@@ -40,7 +40,9 @@ namespace Seven
             public Vector3 Dir => (B - A).normalized;
             public Vector3 At(float u) => A + Dir * Mathf.Clamp(u, 0f, Length);
             public float U(Vector3 p) => Mathf.Clamp(Vector3.Dot(p - A, Dir), 0f, Length);
-            public bool CanClimb(float u) => u >= ClimbFrom - 1e-3f && u <= ClimbTo + 1e-3f;
+            /// <summary>QF45 (12): a second stretch where she can climb up / down (a landing at each end of one long hold).</summary>
+            public float ClimbFrom2 = 1e6f, ClimbTo2 = -1e6f;
+            public bool CanClimb(float u) => u >= ClimbFrom - 1e-3f && u <= ClimbTo + 1e-3f || u >= ClimbFrom2 - 1e-3f && u <= ClimbTo2 + 1e-3f;
             public Vector3 HangRoot(float u) => At(u) - Fwd * HangOut - Vector3.up * HangDrop + Vector3.up * HangLift;
         }
 
@@ -111,6 +113,7 @@ namespace Seven
             if (Mathf.Abs(p.y - lip.y) > 0.6f) return false;
             float raw = Vector3.Dot(p - L.A, L.Dir);
             float lo = Mathf.Max(0.3f, L.ClimbFrom), hi = Mathf.Min(L.Length - 0.3f, L.ClimbTo);
+            if (L.ClimbTo2 > L.ClimbFrom2 && raw > L.ClimbFrom2 - 0.1f && raw < L.ClimbTo2 + 0.1f) { lo = Mathf.Max(0.3f, L.ClimbFrom2); hi = L.ClimbTo2; }
             if (raw < lo - 0.1f || raw > hi + 0.1f) return false;
             u = Mathf.Clamp(raw, lo, hi);
             var d = p - L.At(u); d.y = 0f;

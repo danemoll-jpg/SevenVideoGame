@@ -10,7 +10,7 @@ namespace Seven.EditorTools
     {
         class HallRefs
         {
-            public Seven.AstClamp cradle; public Seven.AstClamp[] stations; public Transform terminal; public Renderer terminalScreen;
+            public Seven.AstClamp cradle; public Seven.AstClamp[] stations; public Transform divCarrier; public Transform terminal; public Renderer terminalScreen;
             public Seven.AstArchiveLine line; public Transform cutterPanel; public Renderer panelGlyph, signalGlyph;
             public Seven.AstShutter hallDoor, hatch, archiveDoor, westDoor;
             public Transform rune, recordCubo, storageDoor; public Renderer memory; public Transform[] stored;
@@ -107,6 +107,8 @@ namespace Seven.EditorTools
                   var (gv3, gt3) = fk2.Of(m.glowSoft); Sweep(gv3, gt3, Enumerable.Range(0, 33).Select(i => A.CradleAt + new Vector3(Mathf.Cos(i / 32f * Mathf.PI * 2f) * 2.4f, 0.07f, 0.4f + Mathf.Sin(i / 32f * Mathf.PI * 2f) * 1.4f)).ToList(), 0.04f, true, 5);
                   fk2.Save("RepairCradle_FrameLit", cr, false, false); foreach (Transform ch in cr) if (ch.name.StartsWith("RepairCradle_FrameLit")) ch.position = Vector3.zero; }
                 foreach (var sx in new[] { -2.6f, 2.6f }) AstLamp($"Cradle_SideLamp{(sx < 0 ? "L" : "R")}", A.CradleAt + new Vector3(sx, 5.6f, 0.4f), 9f, 1.1f, m.glow, m.metalDark, hall, 0.2f);
+                foreach (var tr in hall.Cast<Transform>().Where(x => x.name.StartsWith("Cradle_SideLamp")).ToList()) tr.SetParent(cr, true);       // QF45 (15): the gantry rolls out to him, its lamps with it
+                { var rk = new AK(); foreach (var sx in new[] { -2.6f, 2.6f }) { Pipe(rk, m.steel, new[] { new Vector3(A.CradleAt.x + sx - 0.14f, 0.04f, A.Stations[2].z + 1f), new Vector3(A.CradleAt.x + sx - 0.14f, 0.04f, A.CradleAt.z + 3f) }, 0.035f); Pipe(rk, m.steel, new[] { new Vector3(A.CradleAt.x + sx + 0.14f, 0.04f, A.Stations[2].z + 1f), new Vector3(A.CradleAt.x + sx + 0.14f, 0.04f, A.CradleAt.z + 3f) }, 0.035f); } rk.Save("RepairCradle_Rails", hall, false, false); }
             }
             // ---- the archive conveyor into the cutting mechanism; the storage loop; the engraved panels
             {
@@ -159,11 +161,34 @@ namespace Seven.EditorTools
                 {
                     var c = A.Stations[i];
                     var sp = new GameObject($"ServiceStation{i + 1}").transform; sp.SetParent(hall, false); sp.position = c;
-                    var sk = new AK(); ClampRig(sk, m, c);   // QF21 (10): a clamp rig, not a block foreach (var g in sk.Save($"ServiceStation{i + 1}_Base", sp)) g.transform.position = Vector3.zero;
-                    var ja = new GameObject("JawA").transform; ja.SetParent(sp, false); ja.localPosition = new Vector3(-0.5f, 4.8f, 0f);
-                    var jb = new GameObject("JawB").transform; jb.SetParent(sp, false); jb.localPosition = new Vector3(0.5f, 4.8f, 0f);
-                    foreach (var (j, sx) in new[] { (ja, 1f), (jb, -1f) }) { var jk = new AK(); Riveted(jk, m.steel, m.metalDark, new Vector3(sx * 0.1f, 0.7f, 0f), new Vector3(0.4f, 1.5f, 1.0f)); foreach (var g in jk.Save($"ServiceStation{i + 1}_{j.name}_Mesh", j)) g.transform.localPosition = Vector3.zero; }
-                    var cl = sp.gameObject.AddComponent<Seven.AstClamp>(); cl.JawA = ja; cl.JawB = jb; cl.Open = 45f;
+                    var sk = new AK(); ClampRig(sk, m, c);   // QF21 (10): a clamp rig, not a block
+                    foreach (var g in sk.Save($"ServiceStation{i + 1}_Base", sp)) g.transform.position = Vector3.zero;      // QF45 (13): this line had been inside the comment since QF21 - the rigs were never there
+                    // QF45 (13): the jaws at his arm's height, on a bracket in FRONT of the rig, their mouth toward the arena (they were
+                    // 4.8 m up, over his head); a control post with a lever beside them
+                    var front = A.StationFronts[i]; var right = Vector3.Cross(Vector3.up, front);
+                    var plane = new GameObject("JawPlane").transform; plane.SetParent(sp, false); plane.position = c + front * 1.25f + Vector3.up * 2.3f; plane.rotation = Quaternion.LookRotation(Vector3.up, front);
+                    var ja = new GameObject("JawA").transform; ja.SetParent(plane, false); ja.localPosition = new Vector3(-0.42f, 0f, 0f);
+                    var jb = new GameObject("JawB").transform; jb.SetParent(plane, false); jb.localPosition = new Vector3(0.42f, 0f, 0f);
+                    foreach (var (j, sx) in new[] { (ja, 1f), (jb, -1f) })
+                    {
+                        var cv = new List<Vector3>(); var ct = new List<int>(); var tv = new List<Vector3>(); var tt = new List<int>();
+                        foreach (var hz in new[] { -0.2f, 0.2f }) Sweep(cv, ct, new[] { new Vector3(0f, -0.1f, hz), new Vector3(-0.2f * sx, 0.35f, hz), new Vector3(-0.14f * sx, 0.8f, hz), new Vector3(0.2f * sx, 1.12f, hz), new Vector3(0.36f * sx, 1.14f, hz) }, 0.12f, false, 10);
+                        Sweep(cv, ct, new[] { new Vector3(-0.2f * sx, 0.35f, -0.3f), new Vector3(-0.2f * sx, 0.35f, 0.3f) }, 0.15f, false, 10);
+                        for (int q = 0; q < 4; q++) Ellipsoid(tv, tt, new Vector3((0.02f + q * 0.03f) * sx, 0.42f + q * 0.16f, 0f), new Vector3(0.1f, 0.07f, 0.26f), 5, 8);       // the gripping pads
+                        foreach (var (mv, mt, mat, n) in new[] { (cv, ct, m.steel, "Claw"), (tv, tt, m.metalDark, "Pads") }) { var g = MeshObject($"ServiceStation{i + 1}_{j.name}_{n}", SaveMesh(SmoothFinish(mv, mt), $"Ast_Station{i + 1}_{j.name}_{n}"), mat, j, false); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; }
+                    }
+                    var grip = new GameObject("Grip").transform; grip.SetParent(plane, false); grip.localPosition = new Vector3(0f, 0.62f, 0f);
+                    var bk = new AK(); { var (v, t) = bk.Of(m.metal); Append(v, t, Lathe(new[] { new Vector2(0.34f, 1.2f), new Vector2(0.34f, 1.35f), new Vector2(0.24f, 1.45f), new Vector2(0.24f, 2.05f), new Vector2(0.36f, 2.12f), new Vector2(0.36f, 2.5f), new Vector2(0f, 2.55f) }, 0f, 360f, 18, null, c)); Sweep(v, t, new[] { c + Vector3.up * 2.3f, c + front * 1.3f + Vector3.up * 2.3f }, 0.24f, false, 14); Sweep(v, t, new[] { c + front * 0.85f + Vector3.up * 1.15f, c + front * 1.15f + Vector3.up * 2.15f }, 0.12f, false, 8); foreach (var fx0 in new[] { 0.3f, 0.75f }) Sweep(v, t, new[] { c + front * fx0 + Vector3.up * 2.3f, c + front * (fx0 + 0.1f) + Vector3.up * 2.3f }, 0.3f, false, 14); foreach (var s in new[] { -1f, 1f }) Sweep(v, t, new[] { c + front * 1.25f + right * 0.42f * s + Vector3.up * 1.95f, c + front * 1.25f + right * 0.42f * s + Vector3.up * 2.65f }, 0.14f, false, 12); }
+                    var post = c + right * 2.15f + front * 0.7f;
+                    { var (v, t) = bk.Of(m.metalDark); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.3f, 0f), new Vector2(0.28f, 0.08f), new Vector2(0.12f, 0.14f), new Vector2(0.11f, 0.85f), new Vector2(0.24f, 0.95f), new Vector2(0.24f, 1.05f), new Vector2(0f, 1.1f) }, 0f, 360f, 18, null, post));
+                      Sweep(v, t, new[] { post + Vector3.up * 0.1f, post + Vector3.up * 0.05f - right * 0.6f, c + right * 0.9f + Vector3.up * 0.2f }, 0.05f, false, 6); }
+                    foreach (var g in bk.Save($"ServiceStation{i + 1}_Bracket", sp)) g.transform.position = Vector3.zero;
+                    var ctl = new GameObject("Control").transform; ctl.SetParent(sp, false); ctl.position = post;
+                    var lever = new GameObject("Lever").transform; lever.SetParent(ctl, false); lever.position = post + Vector3.up * 1.06f; lever.rotation = Quaternion.LookRotation(front) * Quaternion.Euler(-35f, 0f, 0f);
+                    { var lv = new List<Vector3>(); var lt = new List<int>(); Sweep(lv, lt, new[] { Vector3.zero, Vector3.up * 0.42f }, 0.025f, false, 8); Ellipsoid(lv, lt, Vector3.up * 0.46f, Vector3.one * 0.06f, 8, 12); var g = MeshObject($"ServiceStation{i + 1}_Lever", SaveMesh(SmoothFinish(lv, lt), $"Ast_Station{i + 1}_Lever"), m.steel, lever, false); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; }
+                    var cl = sp.gameObject.AddComponent<Seven.AstClamp>(); cl.JawA = ja; cl.JawB = jb; cl.Open = 38f; cl.Grip = grip; cl.Front = front; cl.Control = ctl; cl.Lever = lever;
+                    cl.ControlLamp = GlowBlob($"ServiceStation{i + 1}_ControlLamp", post + Vector3.up * 1.12f - right * 0.14f, 0.07f, m, sp); cl.ControlLamp.transform.position = Vector3.zero;
+                    cl.Set(false);
                     cl.Lamp = GlowBlob($"ServiceStation{i + 1}_Lamp", c + new Vector3(0f, 4.45f, -1.05f), 0.16f, m, sp); cl.Lamp.transform.position = Vector3.zero;
                     sts.Add(cl);
                 }
@@ -190,6 +215,7 @@ namespace Seven.EditorTools
                 memMat.SetVector("_RectA", new Vector4(1f, 1f, 0f, 0f)); memMat.SetVector("_RectB", new Vector4(1f, 1f, 0f, 0f)); memMat.SetFloat("_Bright", 1.35f); memMat.SetFloat("_Bg", 0.03f);
                 UnityEditor.AssetDatabase.CreateAsset(memMat, MatDir + "/Ast_memory.mat");
                 var mg = MeshObject("MemorySurface", SaveMesh(mm, "Ast_MemorySurface"), memMat, hall, false);
+                { var msm = mg.gameObject.AddComponent<Seven.MountedScreen>(); msm.What = "the Machinist's memory screen"; msm.Front = Vector3.back; msm.Standing = true; }
                 mg.transform.position = Vector3.zero; mg.transform.Translate(0f, 0f, -0.02f);
                 var mfk = new AK(); Riveted(mfk, m.metalDark, m.metal, mc + new Vector3(0f, 0f, 0.15f), new Vector3(4.0f, 2.4f, 0.2f)); Column(mfk, m.metalDark, new Vector3(mc.x, 0f, mc.z + 0.2f), 0f, mc.y - 1.2f, 0.18f);
                 { var (rv2, rt2) = mfk.Of(m.glowSoft); Sweep(rv2, rt2, new[] { mc + new Vector3(-1.86f, -1.06f, -0.04f), mc + new Vector3(-1.86f, 1.06f, -0.04f), mc + new Vector3(1.86f, 1.06f, -0.04f), mc + new Vector3(1.86f, -1.06f, -0.04f), mc + new Vector3(-1.86f, -1.06f, -0.04f) }, 0.025f, false, 5); }
@@ -231,14 +257,14 @@ namespace Seven.EditorTools
                 for (int i = 0; i < 3; i++)
                 {
                     var rv = new List<Vector3>(); var rt = new List<int>();
-                    float rr = 0.55f + i * 0.13f;
+                    float rr = 0.34f + i * 0.075f;       // QF45 (15): round the smaller rune (each opens flat to let it out)
                     Sweep(rv, rt, Enumerable.Range(0, 33).Select(j => new Vector3(Mathf.Cos(j / 32f * Mathf.PI * 2f) * rr, 0f, Mathf.Sin(j / 32f * Mathf.PI * 2f) * rr)).ToList(), 0.025f, true, 6);
                     for (int j = 0; j < 8; j++) Ellipsoid(rv, rt, new Vector3(Mathf.Cos(j * 45f * Mathf.Deg2Rad) * rr, 0.03f, Mathf.Sin(j * 45f * Mathf.Deg2Rad) * rr), Vector3.one * 0.018f, 3, 6);
                     var ring = MeshObject($"ArchiveMechanism_Ring{i}", SaveMesh(SmoothFinish(rv, rt), $"Ast_ArchiveRing{i}"), i == 1 ? m.steel : m.metal, hall);
-                    ring.transform.position = A.RuneAt + Vector3.down * 0.12f; ring.transform.rotation = Quaternion.Euler(i < 2 ? 90f : 0f, i * 60f, i == 2 ? 90f : 0f);   // a gimbal: rings round it in three planes
+                    ring.transform.position = A.RuneAt + Vector3.up * 0.1f; ring.transform.rotation = Quaternion.Euler(i < 2 ? 90f : 0f, i * 60f, i == 2 ? 90f : 0f);   // a gimbal: rings round it in three planes
                     var sp = ring.AddComponent<Seven.AstSpin>(); sp.Axis = Vector3.up; sp.Speed = 6f + i * 4f; sp.Essential = true;
                 }
-                var pk = new AK(); { var (v, t) = pk.Of(m.stone); Append(v, t, Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.9f, -1.25f), new Vector2(0.5f, -0.5f), new Vector2(0.8f, -0.42f), new Vector2(0f, -0.42f) }, 0f, 360f, 20, null, A.RuneAt)); } pk.Save("Archive_RunePedestal", hall);
+                var pk = new AK(); { var (v, t) = pk.Of(m.stone); Append(v, t, Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.42f, -1.25f), new Vector2(0.36f, -1.1f), new Vector2(0.15f, -0.85f), new Vector2(0.13f, -0.5f), new Vector2(0.24f, -0.36f), new Vector2(0.18f, -0.345f), new Vector2(0f, -0.36f) }, 0f, 360f, 20, null, A.RuneAt)); } pk.Save("Archive_RunePedestal", hall);
                 PointLight("Archive_RuneLight", A.RuneAt + Vector3.up * 2f, 9f, 1.8f, hall);
                 PointLight("Archive_Light", new Vector3(-420f, 11f, 106f), 30f, 1.2f, hall);
             }
@@ -379,6 +405,7 @@ namespace Seven.EditorTools
                 MeshObject("Diverter_LeverArm", SaveMesh(SmoothFinish(lv, lt), "Ast_DLever"), m.steel, r.diverterLever).transform.localPosition = Vector3.zero;
                 r.controlLamps = new[] { GlowBlob("Control1_Lamp", A.TransportControl + new Vector3(0f, 2.0f, 0f), 0.14f, m, w), GlowBlob("Control2_Lamp", A.CoolingValve + new Vector3(0f, 2.5f, 0.6f), 0.14f, m, w), GlowBlob("Control3_Lamp", c + new Vector3(0f, 2.3f, 0f), 0.14f, m, w) };
                 { var sk = new AK(); Column(sk, m.metalDark, A.TransportControl, 1.15f, 1.85f, 0.04f); Column(sk, m.metalDark, c, 1.2f, 2.15f, 0.04f); sk.Save("ControlLamp_Stems", w); }
+                r.divCarrier = DiverterClimb(w, m);                                     // QF45 (12)
                 AstLamp("WorksLampE", new Vector3(-328f, 8f, 20f), 22f, 1.4f, m.glow, m.metalDark, w, 0.25f);
                 AstLamp("WorksLampM", new Vector3(-362f, 8f, 20f), 22f, 1.4f, m.glow, m.metalDark, w, 0.25f);
                 AstLamp("WorksLampW", new Vector3(-404f, 8f, 18f), 22f, 1.4f, m.glow, m.metalDark, w, 0.25f);

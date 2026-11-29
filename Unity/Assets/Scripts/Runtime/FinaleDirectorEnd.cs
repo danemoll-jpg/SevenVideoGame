@@ -176,6 +176,7 @@ namespace Seven
                 yield return Wait(0.4f);
                 ImageGate.ExpectPoint(L.BarrierAt + Vector3.up * 2.2f, "the old barrier's alcove");
                 yield return Shot("f36_the_old_barrier_its_control_lit");     // (before the line: the framing may change for it)
+                LineTarget.Check("FIN_08_P7", "the old maintenance barrier", L.BarrierAt + Vector3.up * 2.2f, _barrierBeacon != null);
                 yield return DialogueFraming.Over("the old maintenance barrier's alcove (the worker over the network)", SayIds("FIN_08_P7"));   // The old maintenance barrier! Open it and get him inside. We can lock it from here.
                 FollowCamera();
                 // QF31 (9): with the barrier's control lit (its light column on), every screen stays clear - from the fight's whole floor
@@ -197,6 +198,7 @@ namespace Seven
                 ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 2f, "the cut conduit");
                 yield return Shot("f38_he_cuts_the_conduit");
                 if (Shots) { ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 0.9f, "the conduit's control, damaged"); yield return Cap.ShotFrom("f38b_the_conduit_control_damaged", L.ConduitAt + Flat(L.ChamberC - L.ConduitAt).normalized * 3.4f + Vector3.up * 1.9f + Vector3.forward * 1.2f, L.ConduitAt + Vector3.up * 0.5f, 50f); }
+                LineTarget.Check("FIN_08_P4", "the cut conduit (dark)", L.ConduitAt + Vector3.up * 2f, _fight.ConduitCut);
                 yield return SayIds("FIN_08_P4");                       // He's cut the conduit. The light's gone out on the left.
                 _conduitBeacon = Highlight("the conduit's control", L.ConduitAt, null, ConduitNode);
                 FollowCamera();

@@ -16,20 +16,20 @@ namespace Seven
     ///    the terminal as a sweep of power across the floor, combos.
     /// The loop: an attack he wastes leaves him open -> telekinesis (scrap, a cargo canister) STUNS him -> close in: the arc
     /// blades on his glowing power couplings (+ punches / kicks) do the real damage -> he recovers and fights back. Each
-    /// phase ends at its energy mark: he reels into a service station and its clamp locks the tool arm (stations 1 and 2);
-    /// the last ends dazed - her takedown (Y) engages the maintenance cradle (AST_07_14 / 15). He keeps his damage on a retry.
+    /// phase ends at a service station she lures his arm into (QF45 13: MachinistClamps.cs) - X closes the clamp on it; the third
+    /// holds him and the maintenance cradle comes to him (AST_07_14 / 15). He keeps his damage on a retry.
     /// Animation: Dan's Mixamo rig with reused clips (tunneler idle / walk / roar / swipe, the YBot stance / punch / hit /
     /// dazed / knocked down, the Elarim talk / point) slowed for weight, plus procedural reach and slam on his spine / arms.
     /// </summary>
     [DefaultExecutionOrder(60)]
-    public class MachinistFight : BossFight
+    public partial class MachinistFight : BossFight
     {
         public MarsFolk Folk;
         public MachinistRig Rig;
         public AstClamp[] StationClamps;
         public Transform Terminal;
-        /// <summary>QF39 (2): no switches in his fight (his couplings are struck, the stations are phase beats).</summary>
-        public static readonly int[] ObjectivesPerPhase = { 0, 0, 0 };
+        /// <summary>QF45 (13): one clamp per phase (MachinistClamps.cs).</summary>
+        public static readonly int[] ObjectivesPerPhase = { 1, 1, 1 };
         public System.Func<int, IEnumerator> Beat;     // the director's camera beat between phases (Panther's lines)
         Transform _spine, _chest, _armR, _armL;
         Animator _an;
@@ -62,43 +62,25 @@ namespace Seven
 
         // ---------------------------------------------------------------- phases
         public int ToolsLocked { get; private set; }
+        void OnDisable() { if (_lure >= 0 && !HeldArm) EndLure(); }
         protected override bool Allowed(AttackDef a)
         {
-            if (a.id == "cutter_swing") return ToolsLocked < 1;
-            if (a.id == "clamp_swing") return ToolsLocked < 2;
-            return true;
+            if (a.id == "cutter_swing" && ToolsLocked >= 1) return false;
+            if ((a.id == "clamp_swing" || a.id == "restrain_grab") && ToolsLocked >= 2) return false;      // the restraint tool is gone
+            return LureAllows(a);
         }
         protected override IEnumerator PhaseBeat(int ended)
         {
-            // he reels back into a service station; its clamp slams shut on the tool arm and keeps it
-            int si = Mathf.Clamp(ended, 0, StationClamps != null ? StationClamps.Length - 1 : 0);
-            var st = StationClamps != null && si < StationClamps.Length ? StationClamps[si] : null;
-            var to = st != null ? st.transform.position + (Flat(transform.position - st.transform.position).normalized * 2.2f) : transform.position;
-            to.y = Ground.Height(to.x, to.z);
-            var from = transform.position;
-            Folk.Play(Folk.HasState("hit") ? "hit" : "idle", 0.1f);
-            if (Rig != null) Rig.Stunned = true;
-            if (Beat != null) StartCoroutine(Beat(ended));
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f) { transform.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)); if (st != null) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Flat(transform.position - st.transform.position)), t); yield return null; }
-            if (st != null)
-            {
-                var tool = ended == 0 ? Rig?.CutterTool : Rig?.ClampTool;
-                if (tool != null) StartCoroutine(Rig.ToolInto(tool, st.JawA != null ? st.JawA.parent : st.transform));
-                yield return st.Close();
-                ToolsLocked++;
-                Log($"boss machinist: PHASE {ended + 1} ends - service station {si + 1}'s clamp locks his {(ended == 0 ? "cutter" : "clamp tool")} arm assembly (kept, not broken); tools locked {ToolsLocked} / 2");
-                if (DemoBoot.CaptureDir != null && Cap != null) StartCoroutine(Shoot($"boss_machinist_station{si + 1}_clamp_locks", 0.1f));
-            }
-            for (float t = 0f; t < 1.4f; t += Time.deltaTime) yield return null;
-            if (Rig != null) Rig.Stunned = false;
+            // QF45 (13): the clamp already took the tool (MachinistClamps.Engage) - here he only gathers himself
             Folk.Play("roar", 0.2f);
             AudioKit.Play("ast_servo_heavy", transform.position, 1f, 0f, AudioKit.Bus.Sfx, 80f);
-            for (float t = 0f; t < 1.4f; t += Time.deltaTime) yield return null;
+            for (float t = 0f; t < 1.2f; t += Time.deltaTime) yield return null;
         }
         protected override void ResetPhase()
         {
             // QF20: positions only - he backs off to his side of the hall; she gets up where the fight began
-            transform.position = ClampBoss(L.MachinistStart); transform.rotation = Quaternion.LookRotation(Vector3.back);
+            _armIn = false; _armWant = 0f; _armW = 0f; _busy = false;
+            transform.position = _lure >= 0 ? Post : ClampBoss(L.MachinistStart); transform.rotation = Quaternion.LookRotation(_lure >= 0 ? -LureStation.Front : Vector3.back);
             Seven.Place(L.HerFightStart, Vector3.forward);
         }
         public void PlaceStart() { transform.position = L.MachinistStart; transform.rotation = Quaternion.LookRotation(Vector3.back); }
@@ -117,18 +99,30 @@ namespace Seven
         protected override void StrikeLanded(string blow, bool counted)
         {
             if (Rig == null) return;
+            if (counted) Rig.CouplingStruck();                          // QF45 (16)
             if (ChapterSeven.IsBlade(blow)) { Rig.Flare(Seven.transform.position + Vector3.up * 1.4f); AudioKit.Play("ast_blade_hit", Centre, 0.9f, 0.06f, AudioKit.Bus.Sfx, 30f); }
         }
         protected override void LateUpdate()
         {
             base.LateUpdate();
-            if (Rig != null) { Rig.Energy = Energy; Rig.Stunned = State == St.Staggered || State == St.Dazed || State == St.Pinned; Rig.LookAt = Over ? (Vector3?)null : Her + Vector3.up * 1.5f; }
+            if (Seven == null) return;      // (a frame before the fight is wired)
+            if (Rig != null) { Rig.Energy = Energy; Rig.Stunned = State == St.Staggered || State == St.Dazed || State == St.Pinned && !Over; Rig.Exposed = Over || Paused ? 0f : State == St.Staggered ? 1f : Open ? 0.45f : 0f; Rig.Striker = Her + Vector3.up * 1.4f; CouplingMarker(); Rig.LookAt = Over ? (Vector3?)null : Her + Vector3.up * 1.5f; }
             // procedural reach / slam (after the animator and the rig)
             void Bend(Transform b, Vector3 axis, float deg) { if (b != null && Mathf.Abs(deg) > 0.01f) b.rotation = Quaternion.AngleAxis(deg, axis) * b.rotation; }
             Bend(_spine, transform.right, 14f * _reach - 10f * _wind + 18f * _slam);
             Bend(_chest, transform.right, 10f * _reach - 8f * _wind + 14f * _slam);
             Bend(_armR, transform.right, -55f * _reach * (_left ? 0f : 1f) + 40f * _slam);
             Bend(_armL, transform.right, -55f * _reach * (_left ? 1f : 0f) + 40f * _slam);
+            ClampArm();
+        }
+        bool _couplingMark;
+        /// <summary>QF45 (16): while a coupling is lit and she is facing away, the marker points at it.</summary>
+        void CouplingMarker()
+        {
+            if (UI == null || Rig == null || _lure >= 0) { _couplingMark = false; return; }
+            var t = Rig.LitCoupling; var cam = Camera.main; bool want = false;
+            if (t != null && cam != null && State == St.Staggered) { var v = cam.WorldToViewportPoint(t.position); want = v.z < 0f || v.x < 0.08f || v.x > 0.92f || v.y < 0.05f || v.y > 0.95f; }
+            if (want) { UI.SetMarker(t.position); _couplingMark = true; } else if (_couplingMark) { UI.SetMarker(null); _couplingMark = false; }
         }
 
         // ---------------------------------------------------------------- animation
@@ -141,6 +135,8 @@ namespace Seven
             switch (st)
             {
                 case St.Idle:
+                    if (_lureWalk) { moving = true; speed = P.moveSpeed * 1.15f; }
+                    if (_armIn || _busy) { Folk.Play("dazed", 0.3f); if (_an != null) _an.speed = 0.35f; break; }
                     if (moving) { Folk.Play("walk", 0.25f); if (_an != null) _an.speed = Mathf.Clamp(speed / Mathf.Max(0.3f, Folk.ClipSpeed), 0.5f, 1.4f); }
                     else { Folk.Play(Phase > 0 && Folk.HasState("fight_idle") ? "fight_idle" : "idle", 0.3f); if (_an != null) _an.speed = slow; }
                     break;

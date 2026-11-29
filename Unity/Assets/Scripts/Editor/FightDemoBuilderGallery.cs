@@ -129,6 +129,7 @@ namespace Seven.EditorTools
             EditorUtility.SetDirty(smat);
             var screen = MeshObject("TV_Screen", SaveMesh(sm, "Saucer_TV_Screen"), smat, tv, false);
             screen.GetComponent<MeshRenderer>().receiveShadows = false;
+            { var mst = screen.gameObject.AddComponent<Seven.MountedScreen>(); mst.What = "the saucer's gallery TV"; mst.Front = Vector3.back; }
             // Light thrown by the picture.
             var lgo = new GameObject("TV_ScreenLight");
             lgo.transform.SetParent(tv, false);

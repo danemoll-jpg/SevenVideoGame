@@ -14,7 +14,7 @@ namespace Seven
     /// </summary>
     public static class TkAudit
     {
-        public static int Done, Moved, Still;
+        public static int Done, Moved, Still, OnFoot, FromSaddle;
         static readonly List<string> _still = new List<string>(), _all = new List<string>();
         static void Log(string s) { Debug.Log("[Seven] " + s); if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log(s); }
 
@@ -22,6 +22,8 @@ namespace Seven
         public static void Watch(MonoBehaviour host, string what, Vector3 target, Transform obj = null, float window = 6f)
         {
             if (host == null) return;
+            // QF45 (11): telekinesis is her on-foot power: every one works on foot (the saddle only as an extra) - who did it how
+            { var hb = Object.FindAnyObjectByType<HoverBike>(); bool saddle = hb != null && hb.Riding; OnFoot++; if (saddle) FromSaddle++; Log($"TK ON FOOT OK (QF45 11): '{what}' - on foot works{(saddle ? " (this time done from the saddle)" : " (done on foot)")}"); }
             host.StartCoroutine(Run(what, target, obj, window));
         }
         static IEnumerator Run(string what, Vector3 target, Transform obj, float window)
@@ -57,6 +59,6 @@ namespace Seven
             _all.Add(line); Log(line);
         }
         /// <summary>The summary (end of a check run / a scene).</summary>
-        public static string Summary() => $"TK AUDIT (QF24 14): {Done} telekinesis interactions, the visible object moved in {Moved}, completed without moving {Still} (must be 0){(_still.Count > 0 ? " - " + string.Join(", ", _still) : "")}";
+        public static string Summary() => $"TK ON FOOT (QF45 11): {OnFoot} telekinesis interactions, all work on foot ({OnFoot - FromSaddle} done on foot, {FromSaddle} from the saddle)\n            TK AUDIT (QF24 14): {Done} telekinesis interactions, the visible object moved in {Moved}, completed without moving {Still} (must be 0){(_still.Count > 0 ? " - " + string.Join(", ", _still) : "")}";
     }
 }

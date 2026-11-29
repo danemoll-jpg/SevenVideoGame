@@ -24,34 +24,49 @@ namespace Seven
             // over 7's shoulder: shattered supports, suspended debris, the sealed passage, creatures turning from the noise
             var to = Flat(EuropaLayout.DamagedPassage - Bike.transform.position).normalized; var r = Vector3.Cross(Vector3.up, to);
             Shoot(Bike.transform.position - to * 2.6f + r * 1.1f + Vector3.up * 2.0f, EuropaLayout.DamagedPassage, 46f, 0.01f);
+            StartCoroutine(StageKeeper(-r, true, 4.6f, null, true));     // QF45 (2): beside her (off the shot), its face to her from its first line; over her shoulder: the passage
             if (Pod != null && Pod.Length > 0 && Pod[0] != null) { Pod[0].transform.position = EuropaLayout.DamagedPassage + new Vector3(4f, 6f, 4f); Pod[0].GlideTo(EuropaLayout.DamagedPassage + new Vector3(30f, 10f, -30f), 5f); }
             yield return Wait(0.8f);
             yield return Shot("e11_damaged_passage_over_her_shoulder");
-            yield return Say("EUR_06", 1, 1);                   // Our young travel through here. Our calls guide them.
+            yield return DialogueFraming.Over("the shattered passage (what the keeper is showing her)", Say("EUR_06", 1, 1));   // Our young travel through here. Our calls guide them.
             // another pulse overwhelms a distant call
             AudioKit.Play("europa_call_answer", EuropaLayout.DamagedPassage + Vector3.forward * 60f, 0.5f, 0f, AudioKit.Bus.Sfx, 500f);
             yield return Wait(0.8f);
             AudioKit.Play("europa_extraction_pulse", null, 1f); CameraShake.Quake(0.7f, 0.5f);
             yield return Wait(1.2f);
-            yield return Say("EUR_06", 2, 8);                   // Now they cannot hear us. ... Oh. Him. ... We know the name ...
-            // the keeper turns toward a distant industrial structure embedded beneath the ice
-            if (Keeper != null) Keeper.GlideTo(Keeper.transform.position + (EuropaLayout.Approach[3] - Keeper.transform.position).normalized * 4f, 1.5f);
+            // QF45 (2): then it turns back to her, face to face
+            KeeperFrame("two");
+            yield return TalkWithKeeper("EUR_06", "qf45_02",
+                (2, "two"),                 // Now they cannot hear us.
+                (3, "her"),                 // Who built it?
+                (4, "keeper"),              // He calls himself Tunneler.
+                (5, "close"),               // Oh. Him. (Panther)
+                (6, "her"),                 // We know the name.
+                (7, "keeper"),              // He promised to take only what we would not miss.
+                (8, "her"));                // Where is he?
+            // the distant industrial structure embedded beneath the ice
             // P3 (1): the first spot behind / above the bike with a clear line to the structure (from the fixed spot the settlement's
             // ring stood in front of it: e12 "blocked")
             var e12Cam = Bike.transform.position + Vector3.up * 2.5f - to * 3f; var e12At = EuropaLayout.Approach[4];
             var e12Side = Vector3.Cross(Vector3.up, Flat(to).normalized);
-            foreach (var (up, sd, back) in new[] { (2.5f, 0f, 3f), (5f, 0f, 3f), (4f, 3f, 3f), (4f, -3f, 3f), (8f, 0f, 5f), (7f, 5f, 4f), (7f, -5f, 4f) })
-            { var c = Bike.transform.position + Vector3.up * up - to * back + e12Side * sd; if (ChapterCamera.ClearLine(c, e12At) && ChapterCamera.ClearLine(e12At, c)) { e12Cam = c; break; } }
-            Shoot(e12Cam, e12At, 40f, 1.2f);
+            foreach (var (up, sd, back) in new[] { (2.5f, 0f, 3f), (5f, 0f, 3f), (4f, 3f, 3f), (4f, -3f, 3f), (8f, 0f, 5f), (7f, 5f, 4f), (7f, -5f, 4f), (9f, 9f, 2f), (9f, -9f, 2f), (12f, 0f, 2f) })
+            { var c = Bike.transform.position + Vector3.up * up - to * back + e12Side * sd; if (ChapterCamera.ClearLine(c, e12At) && ChapterCamera.ClearLine(e12At, c) && !DialogueFraming.BodyAt(c, 1f, out _) && (Keeper == null || !Keeper.Blocks(c, e12At, 0.3f) && DialogueFraming.Coverage(Camera.main, c, e12At, 40f, Keeper.transform) < 0.12f) && CameraVolume(c)) { e12Cam = c; break; } }
+            _pushId++; Shoot(e12Cam, e12At, 40f, 0.01f);
             yield return Wait(1.0f);
             // P3 (1): the declared point (a route waypoint) lies INSIDE the approach tunnel's tube - never visible by construction; the
             // subject is the structure itself (the tunnel, its pipes and intakes)
             var indT = GameObject.Find("IndustrialApproach");
             if (indT != null) ImageGate.Expect(indT.transform, "the distant industrial structure", 0f, "e12_"); else ImageGate.ExpectPoint(EuropaLayout.Approach[4], "the distant industrial structure", 0f, "e12_");   // QF26 (2)
             yield return Shot("e12_the_distant_industrial_structure");
-            yield return Say("EUR_06", 9, 12);                  // Below the old shelf ... The Scree? / Yes. / Show me the way in.
+            yield return DialogueFraming.Over("the structure below the old shelf", Say("EUR_06", 9, 9));      // Below the old shelf. He has brought workers who cannot leave.
+            yield return TalkWithKeeper("EUR_06", "qf45_02",
+                (10, "her"),                // The Scree?
+                (11, "keeper"),             // Yes.
+                (12, "close"),              // Show me the way in.
+                (13, "keeper"));            // QF45 (4): Not through his doors. There is an old service tunnel below the shelf. ... Follow me.
             Complete("EUR_06");
             yield return Cutscene(false);
+            yield return KeeperLeadsToTheTunnel();
             Objective("Investigate Tunneler's underwater base");
         }
 
@@ -112,6 +127,8 @@ namespace Seven
             yield return Until(() => P7.z > 481.5f, "into the control area", 60f, "Follow the corridor to the control room", EuropaLayout.ControlSpot, () => Seven.Place(EuropaLayout.ControlSpot, Vector3.forward));
             yield return Cutscene(true);
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(EuropaLayout.ScreenAt - P7)), 300f * Time.deltaTime); yield return null; }
+            // QF45 (5): she stops before the wall screen (a cut), facing it
+            { var st = EuropaLayout.ScreenAt + new Vector3(-0.9f, 0f, -3.9f); st.y = EuropaLayout.BaseY; Seven.Place(st, Flat(EuropaLayout.ScreenAt - st)); Seven.Lock(true); }
             // low-angle: Tunneler appears on the industrial display, machinery lighting his shape from below
             if (Tunneler != null) { Tunneler.gameObject.SetActive(true); }
             if (ScreenCam != null) ScreenCam.enabled = true;
@@ -121,7 +138,7 @@ namespace Seven
             // whose head is the screen's centre.
             var standIn = new GameObject("TunnelerOnTheDisplay").transform; standIn.position = EuropaLayout.ScreenAt + Vector3.down * 1.6f;
             DialogueFraming.Speaker = id => id == "tunneler" && Screen != null && Screen.enabled ? standIn : null;
-            Shoot(P7 + Vector3.up * 0.6f - Flat(EuropaLayout.ScreenAt - P7).normalized * 1.4f + Seven.transform.right * 0.7f, EuropaLayout.ScreenAt, 52f, 0.01f);
+            Shoot(P7 + Vector3.up * 1.05f - Flat(EuropaLayout.ScreenAt - P7).normalized * 1.5f + Seven.transform.right * -0.95f, EuropaLayout.ScreenAt + Vector3.down * 0.1f, 50f, 0.01f);
             yield return Wait(0.6f);
             yield return Say("EUR_08", 1, 1);                   // You.
             if (Screen != null) ImageGate.Expect(Screen.transform, "Tunneler on the display", 0f, "e16_");   // QF26 (2)
@@ -131,7 +148,7 @@ namespace Seven
             Shoot(hp + Flat(EuropaLayout.ScreenAt - P7).normalized * 1.6f + Seven.transform.right * 0.5f, hp - Vector3.up * 0.15f, 40f, 0.01f);
             yield return Say("EUR_08", 2, 9);
             // he leans closer to the camera
-            Shoot(EuropaLayout.ScreenAt - Vector3.forward * 2.2f + Vector3.down * 0.4f, EuropaLayout.ScreenAt, 34f, 0.6f);
+            Shoot(EuropaLayout.ScreenAt - Vector3.forward * 2.5f + Vector3.down * 0.35f, EuropaLayout.ScreenAt, 42f, 0.6f);
             yield return Say("EUR_08", 10, 11);
             // the screen goes dark; security barriers close
             if (Screen != null) Screen.enabled = false;
@@ -139,7 +156,7 @@ namespace Seven
             if (Tunneler != null) Tunneler.gameObject.SetActive(false);
             DialogueFraming.Speaker = null; Destroy(standIn.gameObject);
             var alarm = AudioKit.Loop("europa_alarm", null, P7, 0.5f, AudioKit.Bus.Sfx, 4f, 60f);
-            if (Barriers != null) foreach (var b in Barriers) if (b != null) StartCoroutine(Drop(b));
+            if (Barriers != null) foreach (var b in Barriers) if (b != null && !b.activeSelf) StartCoroutine(Drop(b));
             SetZone("Corridor", false);                         // the way back is barred for now (it reopens when the workers are out)
             Shoot(EuropaLayout.ControlSpot + new Vector3(3.5f, 1.9f, 4.5f), new Vector3(-181f, EuropaLayout.BaseY + 1.2f, 479.6f), 56f, 0.01f);
             yield return Wait(1.6f);
@@ -150,7 +167,7 @@ namespace Seven
             yield return Cutscene(false);
             // reach the worker holding area: the override panel beside the barred door (no guard is ever harmed)
             Objective("Reach the worker holding area");
-            yield return Interact(EuropaLayout.HoldingDoor + new Vector3(1.2f, 0f, -1.6f), "Override the lock", "the holding-area door", "The barred door on the west wall: X at its panel");
+            yield return Interact(EuropaLayout.HoldingDoor + new Vector3(2.0f, 0f, -2.9f), "Override the lock", "the holding-area door", "The barred door on the west wall: X at its panel");
             if (DoorHolding != null) StartCoroutine(Drop(DoorHolding, true));
             SetZone("HoldingDoor", true);
             AudioKit.Play("europa_pressure_door", EuropaLayout.HoldingDoor, 0.7f);
@@ -198,18 +215,18 @@ namespace Seven
                 // gameplay with agency: one worker opens the transport access, she restores power to the evacuation lift
                 Objective("Restore power to the evacuation lift");
                 StartCoroutine(WorkerOpensTransport());
-                yield return Interact(EuropaLayout.LiftPanel + new Vector3(0f, 0f, -1.1f), "Restore power", "the evacuation lift's power", "The lift's power panel is in the transport dock (north wall)");
+                yield return Interact(EuropaLayout.LiftPanel + new Vector3(0f, 0f, -0.95f), "Restore power", "the evacuation lift's power", "The lift's power panel is in the transport dock (north wall)");
                 if (BasePanels != null && BasePanels.Length > 1) Glow(BasePanels[1], 1.6f);
                 AudioKit.Play("energy_point", EuropaLayout.LiftPanel, 0.7f);
                 Log("evacuation lift powered; the workers walk to the transports (away from the extraction machinery)");
                 StartCoroutine(WorkersToTransports());
                 // a worker shows her the schematic
                 Objective("Talk to the worker at the schematic");
-                if (Scree != null && Scree.Length > 1 && Scree[1] != null) { Scree[1].position = EuropaLayout.SchematicAt + new Vector3(1.2f, 0f, -1f); Scree[1].rotation = Quaternion.LookRotation(Vector3.forward); }
-                yield return Interact(EuropaLayout.SchematicAt + new Vector3(-0.8f, 0f, -1.2f), "Look", "the schematic", "A worker waits at the wall schematic in the holding area");
+                if (Scree != null && Scree.Length > 1 && Scree[1] != null) { Scree[1].position = EuropaLayout.SchematicAt + new Vector3(1.75f, 0f, -1.7f); Scree[1].rotation = Quaternion.LookRotation(Vector3.forward); }
+                yield return Interact(EuropaLayout.SchematicAt + new Vector3(-0.8f, 0f, -2.0f), "Look", "the schematic", "A worker waits at the wall schematic in the holding area");
                 yield return Cutscene(true);
                 if (BasePanels != null && BasePanels.Length > 2) Glow(BasePanels[2], 1.4f);
-                Shoot(EuropaLayout.SchematicAt + new Vector3(-1.4f, 0.4f, -2.4f), EuropaLayout.SchematicAt + Vector3.up * 1.4f, 44f, 0.01f);
+                Shoot(EuropaLayout.SchematicAt + new Vector3(-2.4f, 1.75f, -4.6f), EuropaLayout.SchematicAt + new Vector3(0.1f, 1.5f, -0.9f), 46f, 0.01f);      // QF45 (6): the board, 7 and the worker before it (the old panel was inside the wall)
                 yield return Wait(0.6f);
                 yield return Shot("e19_the_schematic");
                 yield return Say("EUR_09", 5, 8);
@@ -238,9 +255,11 @@ namespace Seven
                 {
                     // insert: her hand on the last device - "Ready here."
                     yield return Cutscene(true);
-                    var hand = Seven.Bone(HumanBodyBones.RightHand);
-                    var hp = hand != null ? hand.position : spot + Vector3.up;
-                    Shoot(hp + Vector3.up * 0.4f + Flat(P7 - spot).normalized * 0.5f + Seven.transform.right * 0.4f, hp, 30f, 0.01f);
+                    // QF45: the insert is of the device (it was aimed at her hand from below and showed mostly her hip)
+                    var dv = DeviceSlots != null && i < DeviceSlots.Length ? DeviceSlots[i] : null; var dp = dv != null ? dv.position : spot + Vector3.up * 1.2f; var df = dv != null ? dv.forward : Flat(P7 - spot).normalized;
+                    var ic = dp + df * 1.15f + Vector3.up * 0.25f; foreach (var c in new[] { dp + df * 1.15f + Vector3.up * 0.25f, dp + df * 0.95f + Vector3.up * 0.5f, dp + Quaternion.Euler(0f, 35f, 0f) * df * 1.1f + Vector3.up * 0.3f, dp + Quaternion.Euler(0f, -35f, 0f) * df * 1.1f + Vector3.up * 0.3f }) if (ChapterCamera.ClearLine(c, dp) && !DialogueFraming.BodyAt(c, 0.4f, out _)) { ic = c; break; }
+                    Shoot(ic, dp, 34f, 0.01f);
+                    if (dv != null) ImageGate.Expect(dv, "the last device in place", 0f, "e20_insert");
                     yield return Wait(0.5f);
                     yield return Shot("e20_insert_hand_on_the_last_device");
                     yield return Cutscene(false);
@@ -261,7 +280,7 @@ namespace Seven
             if (w != null)
             {
                 Anim(w, "walk");
-                var to = EuropaLayout.TransportPanel + Vector3.right * 0.9f;
+                var to = EuropaLayout.TransportPanel + new Vector3(1.75f, 0f, -0.4f);
                 for (float t0 = Time.time; Flat(to - w.position).magnitude > 0.3f && Time.time - t0 < 12f;) { var d = Flat(to - w.position); w.position += d.normalized * Mathf.Min(d.magnitude, 1.1f * Time.deltaTime); w.rotation = Quaternion.RotateTowards(w.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime); yield return null; }
                 Anim(w, "work");
                 yield return Wait(1.2f);
@@ -352,23 +371,8 @@ namespace Seven
                 if (Auto) StartCoroutine(WalkRoute(EuropaLayout.ControlSpot, 40f)); StartCoroutine(GuideTo(EuropaLayout.ControlSpot, () => _cut || (P7.x > -191f && P7.x < -171f && P7.z > 481f && P7.z < 493f)));
                 yield return Until(() => P7.x > -191f && P7.x < -171f && P7.z > 481f && P7.z < 493f, "back through the control room", 90f, "Back east through the holding area to the control room", EuropaLayout.ControlSpot, () => Seven.Place(EuropaLayout.ControlSpot, Vector3.forward));
                 yield return Cutscene(true);
-                // wide, separated docking chambers: across the sealed observation window he enters his escape craft
-                if (WindowShutter != null) StartCoroutine(Drop(WindowShutter, true));
-                if (Tunneler != null) { Tunneler.gameObject.SetActive(true); Tunneler.position = EuropaLayout.TunnelerDock + new Vector3(-3f, 0f, 0f); Tunneler.rotation = Quaternion.LookRotation(Vector3.back); }
-                Seven.Place(EuropaLayout.WindowSpot - Vector3.forward * 1.2f, Vector3.forward); Seven.Lock(true);
-                Shoot(new Vector3(-182.2f, EuropaLayout.BaseY + 1.7f, 499.5f), EuropaLayout.TunnelerDock + Vector3.up * 1.3f, 48f, 0.01f);   // over her shoulder through the glass
-                yield return Wait(0.8f);
-                yield return Shot("e21_tunneler_across_the_window");
-                yield return Say("EUR_11", 1, 4);
-                // his craft powers up and leaves through its own passage
-                if (TunnelerCraft != null)
-                {
-                    if (Tunneler != null) Tunneler.gameObject.SetActive(false);
-                    AudioKit.Play("bike_liftoff", EuropaLayout.TunnelerDock, 0.8f, 0f, AudioKit.Bus.Sfx, 60f);
-                    StartCoroutine(MoveAway(TunnelerCraft, Vector3.forward * 45f + Vector3.up * 4f, 5f));
-                }
-                yield return Say("EUR_11", 5, 5);                // Let him go. Your exit is the other way.
-                yield return Shot("e22_the_craft_departs");
+                // wide, separated docking chambers: across the sealed observation window (QF45 7: EuropaDirectorQF45.Confrontation)
+                yield return Confrontation();
                 Complete("EUR_11");
                 yield return Cutscene(false);
                 Log("Tunneler escapes (not a boss fight): he survives and will remember this");
@@ -702,7 +706,13 @@ namespace Seven
             AudioKit.Play("europa_call_deep", EuropaLayout.OpenWaterStop + new Vector3(-80f, -10f, -60f), 0.9f, 0f, AudioKit.Bus.Sfx, 500f);
             yield return Wait(2.8f);
             AudioKit.Play("europa_call_answer", EuropaLayout.OpenWaterStop + new Vector3(90f, 0f, 40f), 0.8f, 0f, AudioKit.Bus.Sfx, 500f);
-            Shoot(Bike.transform.position + new Vector3(-30f, 10f, 30f), Bike.transform.position + new Vector3(10f, -4f, -30f), 60f, 2.5f);
+            {
+                // QF45 (8): the wide shot's camera stays in the water she can swim in, with a clear line to her
+                var bp = Bike.transform.position; var off = new Vector3(-30f, 10f, 30f);
+                foreach (var o in new[] { new Vector3(-30f, 10f, 30f), new Vector3(30f, 10f, 30f), new Vector3(-30f, 6f, -30f), new Vector3(30f, 6f, -30f), new Vector3(-20f, 6f, 20f), new Vector3(20f, 6f, 20f), new Vector3(-14f, 4f, -14f), new Vector3(14f, 4f, -14f), new Vector3(-7f, 2.5f, 7f), new Vector3(5f, 1.8f, 4f) })
+                    if (CameraVolume(bp + o) && ChapterCamera.ClearLine(bp + o, bp + Vector3.up * 1.2f)) { off = o; break; }
+                Shoot(bp + off, bp + new Vector3(-off.x / 3f, -4f, -off.z), 60f, 2.5f);
+            }
             yield return Wait(2.2f);
             yield return Shot("e29_wide_the_ocean_calls");
             yield return Say("EUR_13", 9, 9);                    // Listen.
@@ -782,58 +792,30 @@ namespace Seven
             yield return Cutscene(true);
             // the temple is built for its inhabitants: broad passages, enormous spaces
             Shoot(EuropaLayout.TempleCentre + new Vector3(-30f, 18f, 30f), EuropaLayout.TempleCentre + Vector3.up * 4f, 58f, 0.01f);
-            if (Keeper != null) Keeper.Loop(new[] { EuropaLayout.TempleCentre + new Vector3(12f, 8f, 0f), EuropaLayout.TempleCentre + new Vector3(0f, 10f, 14f), EuropaLayout.TempleCentre + new Vector3(-12f, 8f, 0f) }, 3f);
+            if (Keeper != null) Keeper.TalkTo(HerEyes, HerEyes() + Vector3.back * 6f);
             yield return Wait(1.0f);
             yield return Shot("e30_wide_the_cetacean_temple");
-            yield return Say("EUR_14", 1, 4);
+            yield return StageKeeper(Vector3.back, true);
+            yield return TalkWithKeeper("EUR_14", "qf45_02", (1, "keeper"), (2, "her"), (3, "keeper"), (4, "two"));   // We can hear the young again. / The workers are safe? / They are being welcomed. / Come. ...
             Complete("EUR_14");
             yield return Cutscene(false);
             // the keeper brings her to Europa's rune; the vision plays as she reaches it (no button)
             Objective("Go to the rune");
-            if (Keeper != null) Keeper.GlideTo(EuropaLayout.RuneAt + new Vector3(8f, 4f, 2f), 3f);
+            if (Keeper != null) Keeper.TalkTo(() => EuropaLayout.DaisRune + Vector3.up * 1.6f, EuropaLayout.KeeperRuneNose);      // QF45: to its place across the rune
             ShowGuide(EuropaLayout.RuneView);
             if (Auto) StartCoroutine(AutoSwim(new[] { EuropaLayout.RuneView }, 1.5f));
             yield return Until(() => Vector3.Distance(Bike.transform.position, EuropaLayout.RuneView) < 3f || Bike.transform.position.z < EuropaLayout.RuneView.z, "reach the rune", 60f, "The glowing icosahedron at the temple's heart", EuropaLayout.RuneView, () => PlaceRiding(EuropaLayout.RuneView));
             HideGuide(); StopAutoSwim();
             yield return StopBike(1f);
             yield return Cutscene(true);
-            Shoot(EuropaLayout.RuneView + new Vector3(2.5f, 1.4f, 1.6f), EuropaLayout.RuneAt, 40f, 0.01f);
-            yield return Wait(0.8f);
-            yield return Shot("e31_the_rune_icosahedron");
-            // QF18 (20): the shared touch -> vision -> return (she reaches out from the bike)
-            System.Action<float> eGlow = k => { foreach (var rr in FindRuneRenderers()) { var m = rr.material; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.white * 0.6f * k); } };
-            yield return VisionTouch.Into("europa", Seven, Cam, UI, EuropaLayout.RuneAt, 0.6f, eGlow, false);
-            yield return Vision3Play();
-            yield return VisionTouch.Back("europa", Seven, Cam, EuropaLayout.RuneAt, 0.6f, eGlow, false);
-            // back in the temple: 7 remains still
-            Shoot(EuropaLayout.RuneView + Bike.transform.right * 3.5f + Vector3.up * 1.6f, P7 + Vector3.up * 1.3f, 44f, 0.01f);
-            yield return Say("EUR_15", 1, 7);
-            // the record, once - insert: she secures the small icosahedron beside the cube and the dodecahedron
-            bool first = EuropaState.AwardRecord();
-            if (RecordIco != null)
-            {
-                RecordIco.gameObject.SetActive(true);
-                var hand = Seven.Bone(HumanBodyBones.LeftHand); var hp = hand != null ? hand.position : P7 + Vector3.up * 1.2f;
-                RecordIco.position = hp + Vector3.up * 0.08f;
-                Shoot(hp + Vector3.up * 0.55f + Bike.transform.forward * 0.2f, hp, 26f, 0.01f);
-                yield return Wait(0.8f);
-                yield return Shot("e32_insert_icosahedron_beside_cube_and_dodecahedron");
-            }
-            Log($"Europa's record: awarded {(first ? "now (first time)" : "ALREADY - no second award")} (awards {EuropaState.RecordAwards}, must be 1)");
-            yield return Say("EUR_15", 8, 8);                    // Carry it somewhere it can be heard.
+            _runeHere = true;
+            yield return RuneAndConversation();                  // QF45 (8 / 9)
             Complete("EUR_15");
             yield return Cutscene(false);
         }
 
+        bool _runeHere;
         UnityEngine.Video.VideoPlayer _vp3; RenderTexture _vp3RT;
-        System.Collections.Generic.List<Renderer> _runeR;
-        System.Collections.Generic.List<Renderer> FindRuneRenderers()
-        {
-            if (_runeR != null) return _runeR;
-            _runeR = new System.Collections.Generic.List<Renderer>();
-            foreach (var r in FindObjectsByType<Renderer>()) if (r.name == "Edges" && Vector3.Distance(r.bounds.center, EuropaLayout.RuneAt) < 3f) _runeR.Add(r);
-            return _runeR;
-        }
         IEnumerator Vision3Play()
         {
             // as the Venus vision: music suspended, the shimmer in and out; the video is nearly silent - the learning call carries it
@@ -889,6 +871,7 @@ namespace Seven
         // ------------------------------------------------------------------------------------------ 16: home - the bike recovered in the beam
         IEnumerator Home()
         {
+            RuneTake.Exit("Europa", EuropaState.RecordAwarded, _runeHere, Rune);       // QF45 (9)
             Objective("Return to the saucer");
             if (!Bike.Riding) { Bike.Place(EuropaLayout.Home[0], 40f); Bike.Mount(); FollowCamera(); }
             // a short ride toward the way home, then the cut to the shelf (the keeper's people show her the short way up)
@@ -898,16 +881,11 @@ namespace Seven
             HideGuide(); StopAutoSwim();
             yield return Cutscene(true);
             yield return UI.Fade(1f, 1.0f);
-            // the shelf: the saucer above the ice; the bike returns to the boarding position and is recovered in the beam
-            Bike.Place(EuropaLayout.BikeDown, 0f);
-            if (Bike.Riding) Bike.DismountTo(EuropaLayout.SevenDown + Vector3.forward * 2.6f, Vector3.back);
-            Seven.Place(EuropaLayout.SevenDown + Vector3.forward * 2.6f, Vector3.back); Seven.Lock(true);
+            yield return RideOutOfTheWater();                    // QF45 (9): out of the water, over the ice, below the saucer
             var land = EuropaLayout.SaucerAt;
-            Shoot(land + new Vector3(16f, 4f, 14f), land + new Vector3(0f, 2.5f, 0f), 50f, 0.01f);
-            yield return UI.Fade(0f, 1.0f);
-            yield return Shot("e33_wide_saucer_above_the_ice");
             // QF13 (5): the bike rises back into the bike hold, which closes seamlessly; the beam is only for her
             yield return HoldBikeIn();
+            Shoot(land + new Vector3(8.5f, 1.9f, 6.5f), land + new Vector3(0.3f, 2.0f, 0f), 50f, 0.01f);
             if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
             // she boards through the beam - no ramp
             yield return WalkSeven(EuropaLayout.SevenDown, 6f);

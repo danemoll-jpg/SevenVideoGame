@@ -29,6 +29,7 @@ namespace Seven
             DontDestroyOnLoad(go);
             I = go.AddComponent<ChapterCapture>();
             I._t0 = Time.realtimeSinceStartup;
+            go.AddComponent<QF45Watch>();
             Directory.CreateDirectory(DemoBoot.CaptureDir);
             I._rt = ImageGate.NewRT();   // QF26 (2): HDR like the screen (an ARGB32 target made URP render the whole frame in LDR)
             I.Log($"chapter 1 capture start, muted={DemoBoot.Muted}, listenerVolume={AudioListener.volume}, paused={AudioListener.pause}");
@@ -155,6 +156,8 @@ namespace Seven
             if (TkAudit.Done > 0) Log(TkAudit.Summary());                          // QF24 (14)
             DialoguePlayer.ReportOverlaps("the whole run");                        // QF24 (3)
             MusicSystem.Report();                                                  // QF24 (21)
+            if (RuneTake.Any) Log(RuneTake.Summary());                             // QF45 (9 / 15)
+            QF45Watch.Report();                                                    // QF45
             if (RidePose.Checks > 0) Log(RidePose.Summary());                      // QF24 (15)
             Log($"POST FX (QF24 24): close-up depth of field found still on when control returned {CloseUpFocus.Releases}x - each released within a frame (longest {CloseUpFocus.LongestOnWithControl * 1000f:0} ms)");
             if (MothershipInterior.Shown > 0 || RecordDisplay.Built > 0) Log($"QF24 (2/4): record displays built {RecordDisplay.Built}, the mothership's interior shown {MothershipInterior.Shown}x");

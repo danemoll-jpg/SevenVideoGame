@@ -22,6 +22,12 @@ namespace Seven
         public Renderer Visor;
         public Renderer[] Couplings;
         public Transform CutterTool, ClampTool;
+        /// <summary>QF45 (16): 0 = not exposed, 0.45 = open (a hint of light), 1 = stunned: the coupling she can reach burns bright.</summary>
+        [System.NonSerialized] public float Exposed; [System.NonSerialized] public Vector3 Striker;
+        /// <summary>The coupling lit now (null = none).</summary>
+        public Transform LitCoupling => _lit >= 0 && Couplings != null && _lit < Couplings.Length && Couplings[_lit] != null ? Couplings[_lit].transform : null;
+        public float LitLevel { get; private set; }
+        public static int LitStuns, Struck;
         public AudioSource Voice;
         [System.NonSerialized] public float Energy = 1f;
         [System.NonSerialized] public bool Stunned;
@@ -48,6 +54,57 @@ namespace Seven
             float bd = 1e9f; for (int i = 0; i < Couplings.Length; i++) { if (Couplings[i] == null) continue; float d = (Couplings[i].transform.position - near).sqrMagnitude; if (d < bd) { bd = d; _flareI = i; } }
             _flare = 1f;
         }
+
+        // ---------------------------------------------------------------- QF45 (16) the coupling to strike
+        // Why nothing glowed: while he was stunned the couplings were multiplied DOWN (x 0.45-0.85 - "dazed"), and they were 7 cm
+        // dots, all on his front. Now one burns: the coupling nearest to her that faces her, pulsing white with a wide halo, its
+        // own light, crackling sparks and a hum; it goes out when the stun ends, or when she strikes it (a burst of sparks; the
+        // next one lights a moment later).
+        int _lit = -1; float _litOff; Halo[] _halos; Light _litLight; AudioSource _litHum; float _spark; bool _wasOn, _wasHot; float _pickAt; float _falter; int _hurt;
+        public void CouplingStruck()
+        {
+            var t = LitCoupling; if (t == null) return;
+            Struck++; QF45Fx.Sparks(t.position, 60, 7f); AudioKit.Play("blade_zap", t.position, 0.7f, 0.08f, AudioKit.Bus.Sfx, 30f);
+            _litOff = Time.time + 0.45f;
+        }
+        /// <summary>A stagger at a phase mark (his visor flickers for a moment).</summary>
+        public void Falter(float secs) { _falter = Time.time + secs; }
+        /// <summary>He lost a tool: that side's couplings flicker, and he leaks steam now and then.</summary>
+        public void Hurt(int n) { _hurt = n; }
+        void CouplingTick(float dt)
+        {
+            if (Couplings == null || Couplings.Length == 0) return;
+            if (_halos == null) { _halos = new Halo[Couplings.Length]; for (int i = 0; i < _halos.Length; i++) if (Couplings[i] != null) _halos[i] = QF45Fx.HaloOn(Couplings[i].transform, 1.15f); }
+            bool on = Exposed > 0.01f && Time.time > _litOff;
+            // (re-)picked when it lights, when the stun begins, and when the lit one no longer faces her
+            bool hot = on && Exposed > 0.9f, away = on && LitCoupling != null && Vector3.Dot(LitCoupling.forward, (Striker - LitCoupling.position).normalized) < -0.1f && Time.time > _pickAt;
+            if (on && !_wasOn || on && _lit < 0 || hot && !_wasHot || away)
+            {
+                int best = -1; float bs = float.MaxValue;
+                for (int i = 0; i < Couplings.Length; i++)
+                {
+                    if (Couplings[i] == null) continue; var p = Couplings[i].transform.position; var to = Striker - p;
+                    float s = to.magnitude + (Vector3.Dot(Couplings[i].transform.forward, to.normalized) < 0.15f ? 4f : 0f) + (i == _lit ? 0.3f : 0f);
+                    if (s < bs) { bs = s; best = i; }
+                }
+                _lit = best; _pickAt = Time.time + 0.6f;
+                if (hot && !_wasHot) LitStuns++;
+                if (DemoBoot.CaptureDir != null && Exposed > 0.9f && LitCoupling != null) ChapterCapture.I?.Log($"COUPLING LIT (QF45 16): '{Couplings[_lit].name}' - {Vector3.Distance(Striker, LitCoupling.position):0.0} m from her, facing her {Vector3.Dot(LitCoupling.forward, (Striker - LitCoupling.position).normalized):0.00}");
+            }
+            _wasOn = on; _wasHot = hot;
+            float want = on ? Exposed * (0.8f + 0.2f * Mathf.Sin(Time.time * 11f)) : 0f;
+            LitLevel = Mathf.MoveTowards(LitLevel, want, dt * 9f);
+            for (int i = 0; i < _halos.Length; i++) if (_halos[i] != null) _halos[i].Strength = i == _lit ? LitLevel * 2.0f : 0f;
+            var t = LitCoupling;
+            if (_litLight == null) { _litLight = new GameObject("CouplingLight").AddComponent<Light>(); _litLight.type = LightType.Point; _litLight.range = 4.5f; _litLight.shadows = LightShadows.None; }
+            _litLight.intensity = t != null ? LitLevel * 4f : 0f; if (t != null) _litLight.transform.position = t.position + t.forward * 0.3f;
+            if (_litHum == null && LitLevel > 0.5f) _litHum = AudioKit.Loop("laser_hum", transform, null, 0f, AudioKit.Bus.Sfx, 2f, 24f);
+            if (_litHum != null) AudioKit.SetBaseVolume(_litHum, LitLevel * 0.55f);
+            _spark -= dt;
+            if (t != null && LitLevel > 0.6f && _spark <= 0f) { _spark = Random.Range(0.12f, 0.35f); QF45Fx.Sparks(t.position, 5, 2.5f); }
+            if (_hurt > 0 && _spark <= -0.0f && Random.value < dt * 0.35f * _hurt) { var arm = Anim != null && Anim.isHuman ? Anim.GetBoneTransform(_hurt > 1 && Random.value < 0.5f ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm) : null; if (arm != null) { QF45Fx.Sparks(arm.position, 14, 3f); AudioKit.Play("machinist_hiss", arm.position, 0.4f, 0.1f, AudioKit.Bus.Sfx, 25f); } }
+        }
+        void OnDestroy() { if (_litLight != null) Destroy(_litLight.gameObject); }
 
         // ---------------------------------------------------------------- QF21 (8) calm in conversation, (11) restrained
         /// <summary>QF21 (8): while he talks he stands still and upright - the borrowed idle is held to a slow, damped pose
@@ -163,7 +220,7 @@ namespace Seven
                 if (lvl <= 0.0001f && DemoBoot.Muted) lvl = 0.25f + 0.25f * Mathf.Abs(Mathf.Sin(Time.time * 6.3f)) * Mathf.Abs(Mathf.Sin(Time.time * 1.9f));
             }
             _talk = Mathf.Lerp(_talk, Mathf.Clamp01(lvl * 2.5f), dt * 14f);
-            if (Visor != null) Glowing.Set(Visor, Stunned ? (Mathf.PerlinNoise(Time.time * 18f, 0f) > 0.55f ? 0.9f : 0.05f) : 0.55f + 2.4f * _talk);
+            if (Visor != null) Glowing.Set(Visor, Stunned || Time.time < _falter ? (Mathf.PerlinNoise(Time.time * 18f, 0f) > 0.55f ? 0.9f : 0.05f) : 0.55f + 2.4f * _talk);
             // small, precise head adjustments: hold, then a short exact move to a new small angle (never a sway)
             if (_head != null)
             {
@@ -181,9 +238,10 @@ namespace Seven
             }
             // the couplings: glow with his energy; a blade hit flares the nearest one
             _flare = Mathf.MoveTowards(_flare, 0f, dt * 2.2f);
+            CouplingTick(dt);
             if (Couplings != null)
                 for (int i = 0; i < Couplings.Length; i++)
-                    if (Couplings[i] != null) Glowing.Set(Couplings[i], Mathf.Lerp(0.15f, 1.6f, Energy) * (Stunned ? 0.45f + 0.4f * Mathf.PerlinNoise(Time.time * 11f, i) : 1f) + (i == _flareI ? _flare * 4f : 0f));
+                    if (Couplings[i] != null) Glowing.Set(Couplings[i], i == _lit && LitLevel > 0.02f ? 1f + LitLevel * 5f : (LitLevel > 0.4f ? 0.1f : Mathf.Lerp(0.15f, 0.9f, Energy)) * (_hurt > 0 ? 0.5f + 0.5f * Mathf.PerlinNoise(Time.time * 9f, i) : 1f) + (i == _flareI ? _flare * 4f : 0f));
             AfterPose?.Invoke();
         }
 

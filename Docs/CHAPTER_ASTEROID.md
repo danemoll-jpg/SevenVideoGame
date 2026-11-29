@@ -473,6 +473,7 @@ The script's tables plus these, voiced with the existing voices (`Tools/Voice/ma
 | AST_05_P2 | Panther | Security machines. They want to escort you somewhere. | Wry. |
 | AST_05_P3 | 7 | I'll pass. | Under her breath. |
 | AST_05_P4 | Panther | The coolant valve is held by a powered clamp. Your new tool cuts power lines. | Practical. |
+| AST_05_P5 | Panther | I'll take the stairs. Oh wait. There aren't any. | Dry. |
 | AST_07_P1 | Panther | When he overreaches, he's open. Stun him, then go for the glowing couplings. | Focused; the hint, only if needed. |
 | AST_08_05S | Panther | A bird? | Curious (she skipped the bird). |
 | AST_08_05T | 7 | A toy. Someone loved it. | Soft. |

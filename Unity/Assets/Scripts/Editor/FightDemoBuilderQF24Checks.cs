@@ -37,6 +37,7 @@ namespace Seven.EditorTools
             PostFxCheck();
             QF26GlobalChecks();            // QF26 (1 / 2)
             BossObjectivesCheck();         // QF39 (1 / 2)
+            QF45SourceChecks();            // QF45 (3 / 9 / 11 / 15)
         }
 
         static void Report(string file, string head, StringBuilder sb, bool fail)

@@ -23,9 +23,9 @@ namespace Seven
             new Row("wormmaster", 0, "He defends them from his perch - shut his three devices down, in any order (X at the north device, RT for the ledge device and the crystal)", "Devices", 3),
             new Row("wormmaster", 1, "He comes down - wear him down", null, 0),
             new Row("wormmaster", 2, "His signal fails - wear him down", null, 0),
-            new Row("machinist", 0, "He wants to restrain you - wear him down, the glowing couplings are his weak point", null, 0),
-            new Row("machinist", 1, "The other arm's couplings - and watch the lane surges", null, 0),
-            new Row("machinist", 2, "The override - wear him down until he stops", null, 0),
+            new Row("machinist", 0, "He wants to restrain you - stun him, strike the glowing coupling", null, 1),
+            new Row("machinist", 1, "The cutter is gone - stun him, strike the glowing coupling, watch the lane surges", null, 1),
+            new Row("machinist", 2, "Both tools are gone - wear him down for the last clamp", null, 1),
             new Row("ratwing", 0, "Close the first partition - the lit station", null, 1),
             new Row("ratwing", 1, "His space is smaller - the second partition, the lit station", null, 1),
             new Row("ratwing", 2, "Wear him out", null, 0),
@@ -34,6 +34,13 @@ namespace Seven
             new Row("tunneler", 2, "Restore the connection he cut - the junction box on the west wall", null, 1),
         };
 
+        /// <summary>QF45 (13): a counter over the whole fight (one objective per phase): boss, words, how many.</summary>
+        public static readonly (string boss, string counter, int total)[] Totals = { ("machinist", "Clamps engaged", 3) };
+        public static string WithTotal(string boss, string text, int done)
+        {
+            foreach (var t in Totals) if (t.boss == boss && text != null) return $"{text}\n{t.counter} {System.Math.Min(done, t.total)} / {t.total}";
+            return text;
+        }
         public static Row? Find(string boss, int phase)
         {
             foreach (var r in Rows) if (r.boss == boss && r.phase == phase) return r;
@@ -80,6 +87,7 @@ namespace Seven
                         if (low.Contains(" " + Words[w] + " ") && w != real[ph]) bad.Add($"{boss} phase {ph + 1}: the text says '{Words[w]}', the fight has {real[ph]}: \"{v.text}\"");
                 }
             }
+            foreach (var t in Totals) { var real = Real(t.boss); int sum = 0; foreach (var k in real) sum += k; if (sum != t.total) bad.Add($"{t.boss}: the fight counter says {t.total}, its phases have {sum} objectives"); }
             if (MarsLayout.Pylons.Length != ViperFight.Required) bad.Add($"viper: {MarsLayout.Pylons.Length} pylons in MarsLayout, {ViperFight.Required} required");
             return bad;
         }

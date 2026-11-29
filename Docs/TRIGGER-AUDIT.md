@@ -204,3 +204,15 @@ Mars's QF43 drawbridge-winch climb is gone (the drawbridge is back to its lock +
 | P4 | The pier's foot -> its cap (a wall climb up the handholds) | climb down off the cap's west edge into a hang, let go | ok |
 | P5 | A fall anywhere on the route | white fade, back at the top of the steps (the section's start) | ok |
 | P6 | The old steps from the pier cap up to the bank | open only once the conduit is back (the grille opens from below); nothing the story needs is behind it - the way forward | ok |
+
+## QF45 (12): the asteroid - the climb to the archive diverter (AsteroidDirectorDiverter), and QF45 (9) - Europa's rune dais
+The diverter (control 3 of AST_07) stands on the service terrace. The climb is on the story's path; every move has a way back.
+
+| # | Move | Way back | Verdict |
+| --- | --- | --- | --- |
+| D1 | The floor -> landing 1 (the rungs, a wall climb) | climb down off landing 1's edge into a hang, let go | ok |
+| D2 | Landing 1 -> the pipe (climb down into a hang) -> shimmy past the gap -> landing 2 (climb up) | the pipe can be climbed onto / off at both ends (two climb stretches) | ok |
+| D3 | The moving carrier on the pipe's run | it knocks her off (unhurt, to the floor): she starts again at the rungs; it always leaves a gap | ok |
+| D4 | Landing 2 -> the terrace edge (a jump and a grab) -> the terrace | climb down off the terrace's east edge into a hang, let go (the floor below is the area's own) | ok |
+| D5 | The gearbox (telekinesis) on the terrace | stays done (saved with control 3) | ok |
+| E1 | Europa: the rune dais in the temple (she steps off the bike onto it) | the bike waits beside it; the rune is taken there, before the way out | ok |

@@ -55,6 +55,7 @@ namespace Seven
 
         static Vector3 Head(Transform t)
         {
+            var ce = t.GetComponent<Cetacean>(); if (ce != null) return ce.HeadPoint;   // QF45 (8): its head, metres ahead of its pivot
             var rr = t.GetComponentInChildren<RatwingRig>(); if (rr != null && rr.HeadBone != null) return rr.HeadBone.position;   // QF24 (9)
             var an = t.GetComponentInChildren<Animator>();
             if (an != null && an.isHuman) { var h = an.GetBoneTransform(HumanBodyBones.Head); if (h != null) return h.position + Vector3.up * 0.06f; }
@@ -62,6 +63,7 @@ namespace Seven
         }
         static Vector3 Chest(Transform t)
         {
+            var ce = t.GetComponent<Cetacean>(); if (ce != null) return Vector3.Lerp(ce.Nose, ce.HeadPoint, 0.5f);
             var rr = t.GetComponentInChildren<RatwingRig>(); if (rr != null && rr.ChestBone != null) return rr.ChestBone.position;   // QF24 (9)
             var an = t.GetComponentInChildren<Animator>();
             if (an != null && an.isHuman) { var c = an.GetBoneTransform(HumanBodyBones.UpperChest) ?? an.GetBoneTransform(HumanBodyBones.Chest); if (c != null) return c.position; }
@@ -97,6 +99,25 @@ namespace Seven
             return (x1 - x0) * (y1 - y0) / 4f;
         }
         static float HeightOf(Transform t) { var r = t.GetComponentInChildren<SkinnedMeshRenderer>(); return r != null ? r.bounds.size.y : 1.7f; }
+        /// <summary>QF45 (8): a director's playable volume (true = a camera may be there) - Europa's water / its base / the ice.</summary>
+        public static System.Func<Vector3, bool> Volume;
+        public static int BodyRejects, VolumeRejects;
+        static Transform[] _bodies; static float _bodiesNext;
+        /// <summary>QF45 (8): is this point inside somebody's body? Cetaceans by their measured mesh; people by feet - head.</summary>
+        public static bool BodyAt(Vector3 p, float margin, out string who)
+        {
+            who = null;
+            foreach (var c in Cetacean.All) if (c != null && c.gameObject.activeInHierarchy && c.Inside(p, margin)) { who = c.name; return true; }
+            if (_bodies == null || Time.unscaledTime > _bodiesNext) { _bodiesNext = Time.unscaledTime + 1f; _bodies = People(); }
+            foreach (var t in _bodies)
+            {
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
+                var h = Head(t); if ((h - p).sqrMagnitude > 36f) continue;
+                var lo = t.position + Vector3.up * 0.2f; var ab = h - lo; float u = Mathf.Clamp01(Vector3.Dot(p - lo, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                if ((lo + ab * u - p).magnitude < ab.magnitude * 0.085f + margin * 0.2f) { who = t.name; return true; }
+            }
+            return false;
+        }
         public static int BigBodyRejects;
         public static string LastFail;
 
@@ -111,6 +132,11 @@ namespace Seven
                     if (o == null || o == who || o.IsChildOf(who) || who.IsChildOf(o) || !o.gameObject.activeInHierarchy || HeightOf(o) < 2.4f) continue;   // QF44 (5): never the speaker's own model (the guardian's ElarimModel child rejected every shot of him)
                     if (Coverage(cam, pos, look, fov, o) > 0.5f) { BigBodyRejects++; LastFail = "big body " + o.name; return false; }
                 }
+            // QF45 (8): never inside a body (a Cetacean is not a humanoid: the checks above never saw the keeper - Dan's shots from
+            // inside it), never outside the playable volume, and no Cetacean who is not the speaker across the line
+            if (BodyAt(pos, 0.25f, out var inside)) { LastFail = "the camera inside " + inside; BodyRejects++; return false; }
+            if (Volume != null && !Volume(pos)) { LastFail = "the camera outside the playable volume"; VolumeRejects++; return false; }
+            foreach (var c in Cetacean.All) if (c != null && c.transform != who && !who.IsChildOf(c.transform) && c.Blocks(pos, Head(who))) { LastFail = "the body of " + c.name; return false; }
             var rot = Quaternion.LookRotation((look - pos).sqrMagnitude > 1e-6f ? look - pos : Vector3.forward);
             foreach (var p in new[] { Head(who), Chest(who) })
             {
@@ -185,7 +211,10 @@ namespace Seven
                 foreach (var s in new[] { 1f, -1f }) foreach (var k in new[] { 1f, 1.5f })
                     cands.Add((mid + side * s * Mathf.Max(2.6f, span * 0.9f) * k + Vector3.up * 0.1f, mid - Vector3.up * 0.15f, 46f, "side two-shot"));
             }
-            foreach (var a in new[] { 0f, 35f, -35f, 70f, -70f })
+            var whale = who.GetComponent<Cetacean>();
+            if (whale != null) foreach (var a in new[] { 30f, -30f, 55f, -55f, 12f, -12f })                 // QF45 (8): from in front of its head, by its size
+                cands.Add((whale.Nose + Quaternion.Euler(0f, a, 0f) * fwd * (whale.HeadRadius * 2.4f + 1.5f) + Vector3.up * 0.3f, h, 44f, "its face from the front"));
+            else foreach (var a in new[] { 0f, 35f, -35f, 70f, -70f })
                 cands.Add((h + Quaternion.Euler(0f, a, 0f) * fwd * 2.6f - Vector3.up * 0.1f, h - Vector3.up * 0.15f, 38f, "single from the front"));
             foreach (var c in cands)
             {
@@ -215,6 +244,6 @@ namespace Seven
             return best;
         }
         static void Log(string s) { Debug.Log("[Seven] " + s); if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log(s); }
-        public static string Summary() => $"DIALOGUE FRAMING (QF18 7): {Checked} lines in cutscene shots checked, speaker visible {Visible}, reframed {Reframed}, still blocked {Blocked} (must be 0); QF21 (7): shots rejected for a big body filling over half the frame {BigBodyRejects}; QF24 (13): telepathic lines {Telepathic} (7 or Panther's cutaway in frame; reframed to 7 {TelepathicReframed}); QF24 (20): angles rejected for a prop over the face {PropBlocks}; QF24 (4/7): declared voice-overs {VoiceOvers}; QF44 (5): speaker not in the scene {Missing}{(MissingIds.Count > 0 ? " [" + string.Join(", ", MissingIds) + "]" : "")}{(Changes.Count > 0 ? "; changed: " + string.Join("; ", Changes) : "")}";
+        public static string Summary() => $"DIALOGUE FRAMING (QF18 7): {Checked} lines in cutscene shots checked, speaker visible {Visible}, reframed {Reframed}, still blocked {Blocked} (must be 0); QF21 (7): shots rejected for a big body filling over half the frame {BigBodyRejects}; QF24 (13): telepathic lines {Telepathic} (7 or Panther's cutaway in frame; reframed to 7 {TelepathicReframed}); QF24 (20): angles rejected for a prop over the face {PropBlocks}; QF24 (4/7): declared voice-overs {VoiceOvers}; QF45 (8): angles rejected for a camera inside a body {BodyRejects} / outside the volume {VolumeRejects}; QF44 (5): speaker not in the scene {Missing}{(MissingIds.Count > 0 ? " [" + string.Join(", ", MissingIds) + "]" : "")}{(Changes.Count > 0 ? "; changed: " + string.Join("; ", Changes) : "")}";
     }
 }

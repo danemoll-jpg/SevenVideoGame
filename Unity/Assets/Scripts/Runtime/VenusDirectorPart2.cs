@@ -879,6 +879,11 @@ namespace Seven
             var ik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
             ik.enabled = true; ik.Alive = false; ik.Ease = 2.2f;
             var touch = VenusLayout.CubeAt + Flat(P7 - VenusLayout.CubeAt).normalized * 1.3f + Vector3.down * 0.05f;
+            {
+                // QF45 (9): held out toward it, within her reach (the cube's face is further than her arm: the hand IK's net let her arm drop)
+                var sh0 = Seven.Bone(HumanBodyBones.RightUpperArm); var el0 = Seven.Bone(HumanBodyBones.RightLowerArm); var ha0 = Seven.Bone(HumanBodyBones.RightHand);
+                if (sh0 != null && el0 != null && ha0 != null) { float arm0 = (Vector3.Distance(sh0.position, el0.position) + Vector3.Distance(el0.position, ha0.position)) * 0.88f; var to0 = touch - sh0.position; if (to0.magnitude > arm0) touch = sh0.position + to0.normalized * arm0; }
+            }
             ik.RightPos = touch; ik.RightW = 1f; ik.LookPos = VenusLayout.CubeAt; ik.LookW = 0.9f;
             yield return Wait(1.0f);
             yield return Shot("c09_01_over_her_shoulder_toward_cube"); LogCube("C09");
@@ -952,6 +957,7 @@ namespace Seven
             yield return Say("VEN_C10", 3, 4, false);                              // You saw how close he came. / If this place were lost...
             yield return Shot("c10_02_he_looks_toward_the_gardens");
             bool first = VenusState.AwardRecord();
+            RuneTake.Note("Venus", Cube != null, true, true); _runeHere = true;       // QF45 (9)
             // insert: the cube in her hands, close (she secures it with the dodecahedron)
             if (Cube != null) { Shoot(heldAt + fwC * 1.1f + Seven.transform.right * 0.55f + Vector3.up * 0.3f, heldAt + Vector3.up * 0.1f, 40f, 0.01f); yield return Wait(0.6f); yield return Shot("c10_03_insert_the_cube_in_her_hands"); }
             _keepCube = false;
@@ -1051,6 +1057,7 @@ namespace Seven
             if (Bike.Riding) Bike.Dismount(true);
             Seven.Place(VenusLayout.BikeUnpacked - Vector3.right * 1.6f - Vector3.forward * 1.2f, Vector3.right);
             Seven.Lock(true);
+            RuneTake.Exit("Venus", VenusState.RecordAwarded, _runeHere, _runeHere ? Cube : null);
             yield return BikeIntoTheHatch();
             VenusState.SaveBike(VenusLayout.BikeUnpacked, 0f, false);
             Complete("VEN_B07");
@@ -1059,44 +1066,11 @@ namespace Seven
             yield return BeamUp(true);
         }
 
+        bool _runeHere;
         IEnumerator BikeIntoTheHatch()
         {
-            var dir = VenusLayout.HatchDir; var tan = Vector3.Cross(Vector3.up, dir);
-            float bottomIn = VenusLayout.SaucerHover + SaucerHold.BottomUp;
-            var inBay = VenusLayout.BayInside; var outAt = VenusLayout.BayOutside; float yawOut = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-            var mouth = VenusLayout.HatchMouth;
-            var settle = Bike.transform.position; float settleBottom = Ground.Height(settle.x, settle.z) + Bike.HoverHeight - 0.12f;
-            Shoot(mouth + dir * 7.5f + tan * 4.2f + Vector3.up * 0.4f, (mouth + settle) * 0.5f, 46f, 1.0f);
-            yield return Wait(1.0f);
-            yield return Shot("b07_01_parked_hull_seamless");
-            // the seam glows, the panel sinks and slides round
-            Material seamM = null, backM = null;
-            yield return Hold.Open();                          // QF13 (1): the shared hold - an empty opening, no bars
-            yield return Shot("b07_02_hatch_open");
-            // the bike rises off its spot, turns and glides in, unhurried; the hum fades
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.6f)
-            {
-                float u = Mathf.SmoothStep(0f, 1f, t);
-                Bike.Glide(Vector3.Lerp(settle, outAt, u), Mathf.LerpAngle(Bike.transform.eulerAngles.y, yawOut + 180f, Mathf.Clamp01(t * 1.5f)), Mathf.Lerp(settleBottom, bottomIn, u));
-                yield return null;
-            }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.6f)
-            {
-                float u = Mathf.SmoothStep(0f, 1f, t);
-                Bike.Glide(Vector3.Lerp(outAt, inBay, u), yawOut + 180f, bottomIn);
-                if (t > 0.5f && t - Time.deltaTime / 2.6f <= 0.5f) StartCoroutine(Shot("b07_03_bike_glides_in"));
-                yield return null;
-            }
-            // QF14 (3): it stays in its cradles in the lit room while the hatch closes; hidden once the hull is shut
-            StartCoroutine(CloseHatch(seamM, backM));
-            while (_hatchOpen) yield return null;
-            BikeShown(false); Bike.EndGlide();
-            Bike.gameObject.SetActive(false);
-            Shoot(mouth + dir * 5.5f - tan * 2.2f + Vector3.up * 0.2f, mouth, 40f, 0.01f);
-            yield return Wait(0.2f);
+            yield return BikeExit.IntoHold("Venus", Hold, Bike, Cam, BikeShown, "qf45_exit_ven");   // QF45 (9): the one shared exit (its own copy before)
             LogBikeThroughHull("after B07 (hatch closed again)");
-            yield return Shot("b07_04_hull_seamless_again");
-            Log($"B07: the bike glided in through the hatch; closed again - panel offset {(Hatch != null ? Hatch.localRotation.eulerAngles.y : 0f):0.000} deg, bay light {(BayLight != null ? BayLight.intensity : 0f):0.00}");
         }
 
         // ------------------------------------------------------------------------------------------ aboard (C11) / return visits

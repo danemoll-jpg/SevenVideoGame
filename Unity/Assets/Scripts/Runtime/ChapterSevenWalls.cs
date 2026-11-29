@@ -59,6 +59,7 @@ namespace Seven
             if (Anim == null || !Anim.isHuman) return;
             if (BodyFit == null) MeasureBodyFit();
             if (Current == Mode.Float || !CameraOccluders.Ready) { _wallPush = Vector3.zero; return; }
+            if (ClimbClearanceFrame()) return;               // QF45 (12): on a wall - measured from outside, with her body's thickness
             // QF30 (14): a posed body (kneeling, sitting on the floor, lying) is never pushed: her shins along the floor met the finale
             // chamber's floor rubble and the eased push slid her backwards on her knees (1.0.0-rc1). Logged as what it would have done.
             if (_restPose == null) _restPose = GetComponent<SevenRestPose>();

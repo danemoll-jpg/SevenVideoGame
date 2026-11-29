@@ -51,8 +51,12 @@ apply to every asset and scene:
 - **Wrong state says so.** An interaction that needs the bike (or needs her on foot) shows what to do when she is in
   the wrong state ("Use the junction from your bike", "Leave the bike first", "Get off - the slab needs telekinesis on
   foot"), the marker points at what she needs (the bike), a companion may say it once - never a silent ignore.
-- **Mount before a ride.** Never make her walk back to the bike for no reason: if the next stretch is a ride, she mounts
-  first and does the step from the saddle (X / telekinesis from the bike).
+- **Mount before a ride - but never a condition.** Never make her walk back to the bike for no reason: when the next stretch is a
+  ride, a companion may suggest the bike first, and a step beside it (an X control) may also be done from the saddle. Nothing waits
+  for her to mount first except the ride itself.
+- **Telekinesis is her ON-FOOT power (QF45, Dan).** No telekinesis interaction, anywhere, may require the bike: on foot always works.
+  From the saddle is only an extra, where she is about to ride on - and on foot must work there too. No "wrong state" prompt ever
+  sends her back to the bike for telekinesis. Check runs log `TK ON FOOT OK (QF45 11)` per interaction; build check `TK ON FOOT`.
 - **Talking characters stand still.** A big character in conversation is calm and upright (a held, damped idle - not a
   borrowed gesturing talk clip); at most one restrained gesture on a key line. Restrained characters stay locked.
 
@@ -138,6 +142,29 @@ apply to every asset and scene:
   knee range differs by more than 8° in its walk.
 - **A rune touch really touches** (`VisionTouch.Into`): she steps into reach, the palm faces the shape, the fingertip gap is
   measured and corrected (logged before / after, must end within 1 cm).
+
+## Conversations, climbs, screens and endings — STANDING RULES (Dan, QF45, 2026-11-29; every chapter, now and later)
+- **Whoever talks faces her** (a Cetacean too: `Cetacean.TalkTo` - its nose on its mark at her eye level, its face toward her, a
+  gentle hover). Cameras are placed from the speaker's measured HEAD, never a pivot. Check runs log `KEEPER FACING (QF45 2)`.
+- **No dialogue camera inside a body, inside geometry or outside the playable volume** (`DialogueFraming.BodyAt` / `.Volume`;
+  `DIALOGUE CAMERA (QF45 8)` every frame of every line in a shot: all 0).
+- **A rune is really taken:** `RuneTake.Take` (both hands on it, lifted clear of its holder, into the rune case beside the others; the
+  holder stays empty) and `RuneTake.Exit` before every chapter's way home (`RUNE COLLECTED (QF45 9/15)`, build check). A saved flag
+  or a small copy near her hand is not "collected".
+- **The bike goes home one way:** `BikeExit.IntoHold` (the hold's beam lifts it, an even turn nose-first, the camera follows).
+- **Nobody disappears or jumps on camera** (`VANISH (QF45 7)`): an exit is a door, a ramp, a cut, a shutter closed first, or the edge of
+  the frame. **A beaten boss is moved only by something on screen** (the restraint, her telekinesis, his own walk / drive):
+  `BOSS END MOVE (QF45 15)`, no jump (a step out of nowhere over 0.5 m, or over 30 m/s).
+- **A line that points at something plays after that thing is there, lit and on screen / marked:** `LineTarget.Check` ->
+  `LINE TARGET VISIBLE (QF45 16)`.
+- **Climbing keeps her whole body off the wall** (`ChapterSevenClimb`: measured from outside with each part's thickness; hands and
+  boots back on the holds): a new climbing move calls `OnWall(...)`; `CLIMB CLEARANCE (QF45 12)` 0 frames inside.
+- **Screens are mounted** (`MountedScreen`; `SCREEN MOUNT (QF45 5)`): something right behind them, never over a path.
+- **Scenery is never a floating lump:** `Shard` (flat, sharp faces, standing on something), `Strata`, `EuropaGrowth`; `Lump()` is
+  for boulders lying on the ground only (`BLOB PROPS (QF45 3)`; Europa must not use it). **No plain boxes** for anything she uses:
+  `BaseConsole` (desk / wall / cabinet) with its `ConsoleGlow` states.
+- **A petting hand is logged in every seated talk and destination choice:** `STROKE REACH` (Panther in her lap with the palm on
+  his fur, or no stroke).
 
 ## Music and post-processing — STANDING RULES (Dan, QF24, 2026-11-21; every chapter, now and later)
 - **The boss track starts when the fight starts** - its first moment (control back, his bar on screen: `BossFight.Begin` ->
@@ -592,6 +619,22 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF45 (2026-11-29): 1.1.0-rc9 (build 2016, `game-2016`) PUBLISHED, Latest - Dan's playthrough list part 5 (16 items, Europa + the
+asteroid). Status, causes, decisions and "For Dan to check (QF45)" in `TODO.md`.**
+- **Shared code (use it, never copy it):** `RuneTake` (take a rune + `RuneCase` + the exit check), `BikeExit.IntoHold` (every chapter's bike
+  exit), `Cetacean.TalkTo`, `ChapterSevenClimb` (climb clearance + holds IK; `OnWall` / `OnTop`), `ChapterSevenDodge` (four code-driven dodges),
+  `QF45Watch` (DIALOGUE CAMERA, VANISH, SCREEN MOUNT, `BossEndMove`, `LineTarget`), `StrokeLog`, `MountedScreen`, `ConsoleGlow`, `QF45Fx`, `Halo`.
+  Editor: `FightDemoBuilderQF45.cs` (`Shard`, `EuropaGrowth`, `BaseConsole`, `ScreenBank`, ...; `EuropaTunnelerHangs`).
+- **The Machinist:** `MachinistClamps.cs` (lure -> his arm in the jaws -> X at the control, 3 clamps; `LastNeedsObjective` / `FinishHeld`
+  in `BossFight`), couplings in `MachinistRig`, the rolling cradle. The diverter climb: `AsteroidDirectorDiverter.cs`.
+- **Rules learned:**
+  - **Never put code after a `//` comment on the same line.** This has now happened twice: the clamp rigs' `Save` (QF21 - QF45: the
+    machines were never drawn) and the hand IK's reach check (QF23 - QF38).
+  - `SevenTableIK`: "at rest" is tested BEFORE the weight is stepped. QF38 tested it after, so every vision touch missed until QF45.
+  - **A logged "must be ..." that fails nothing gets ignored** (the vision touch, QF38 - QF44). Read those lines in every whole-game run,
+    and look at the capture: the number can measure the wrong thing (the asteroid's ring counted as the rune).
+  - Check-run frames are 0.04 s long: compare speeds, not metres per frame. `BossEndMove` = a step out of nowhere, or over 30 m/s.
+  - From Git Bash, quote Windows paths in single quotes (`'C:\...'`). Unquoted backslashes are eaten and leave a junk folder in the repo.
 **QF44 + Trailer T1 (2026-11-28): 1.1.0-rc8 (build 2015, `game-2015`) PUBLISHED, Latest - Dan's playthrough list part 4 (9 items) + the trailer.
 Status, decisions and "For Dan to check (QF44 / T1)" in `TODO.md`.**
 - **Shared:** `TravelPassage.Fold` fades to black on the destination before the camera goes back (warp -> arrival, `WARP -> ARRIVAL (QF44 1)`);

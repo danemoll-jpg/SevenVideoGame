@@ -39,7 +39,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_03_06` | 7 | Did you hear that? |  |
 | `EUR_03_07` | Panther | Through your connection. A little. |  |
 | `EUR_03_08` | 7 | I wish you could see this. |  |
-| `EUR_03_09` | Panther | Tell me. | gently |
+| `EUR_03_09` | Panther | I'm sure it's lovely. I'm also sure it's wet. I'll admire it from up here. | perfectly content |
 
 ## EUR_04 — The cetacean settlement
 
@@ -102,6 +102,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_06_10` | 7 | The Scree? |  |
 | `EUR_06_11` | Keeper | Yes. |  |
 | `EUR_06_12` | 7 | Show me the way in. | firmly |
+| `EUR_06_13` | Keeper | Not through his doors. There is an old service tunnel below the shelf. His machines forgot it; we did not. Follow me. |  |
 
 ## EUR_07 — Approach — quiet observation
 

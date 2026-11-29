@@ -562,6 +562,7 @@ namespace Seven.EditorTools
             }
 
             // ---------------------------------------------------------------- the screen, the race, the guide light, UI, dialogue, the director
+            { var msc = face.AddComponent<Seven.MountedScreen>(); msc.What = "the Cat-a-tron"; msc.Front = ScreenFront(face); msc.Behind = 3f; }
             var screen = face.AddComponent<Seven.CatatronScreen>(); screen.ScreenCam = scam; screen.Face = face.GetComponent<Renderer>(); screen.Trophy = trophy; screen.MarkPoint = markGo.transform; screen.Retreat = retreat; screen.AnnouncerDesk = desk; screen.GhostRacer = ghost;
             CatatronAds(screen);                                                                                   // QF41: Dan's six commercials
             var raceGo = new GameObject("GrandCircuitRace"); raceGo.transform.SetParent(world, false);

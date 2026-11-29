@@ -230,8 +230,10 @@ namespace Seven
         {
             if (!AsteroidState.StepDone("control_diverter"))
             {
+                if (!OnTerrace) yield return ClimbToTheDiverter();            // QF45 (12)
+                while (ClimbSection.BotActive) yield return null;
                 Objective("Control 3: set the archive diverter (X)" + ControlsLine);
-                yield return Interact(L.DiverterAt + new Vector3(1.2f, 0f, 0f), "Set the diverter", "the archive diverter", "The diverter lever in the west works", new[] { new Vector3(-404f, 0f, 22f), L.DiverterAt + new Vector3(1.2f, 0f, 0f) });
+                yield return Interact(L.DiverterAt + new Vector3(1.2f, 0f, 0f), "Set the diverter", "the archive diverter", "The diverter's lever, on the terrace", new[] { L.DiverterAt + new Vector3(1.2f, 0f, 0f) });
                 yield return Cutscene(true);
                 if (DiverterLever != null) StartCoroutine(Spin(DiverterLever, Vector3.right, -80f, 0.5f));
                 AudioKit.Play("mars_control_on", L.DiverterAt, 0.9f, 0f, AudioKit.Bus.Sfx, 40f);
@@ -240,6 +242,8 @@ namespace Seven
                 if (ArchiveLine != null) { ArchiveLine.Stopped = false; ArchiveLine.Diverted = true; }
                 yield return HallInsert("a36_hall_the_panels_turn_onto_the_storage_loop");
                 Log($"control 3 (diverter): the intact archive panels turned onto the storage loop - Controls {ControlsDone} / 3");
+                // she is back down on the works' floor when the hall shots end (off its east edge)
+                Seven.Place(new Vector3(-404.6f, 0f, 25f), Vector3.right); Seven.Lock(true);
                 // the Machinist enters the central hall and begins overriding the changes
                 if (Machinist != null) { Machinist.Place(L.HallDoor + new Vector3(-8f, 0f, -6f), Vector3.left); Machinist.WalkTo(L.TerminalAt + new Vector3(2.5f, 0f, 2.5f), 1.3f); }
                 Shoot(L.TerminalAt + new Vector3(-9f, 4f, -10f), L.TerminalAt + new Vector3(8f, 2f, 2f), 50f, 0.01f);
@@ -288,7 +292,7 @@ namespace Seven
             _fight.PlaceStart();
             if (Flat(P7 - L.HerFightStart).magnitude > 2f) Seven.Place(L.HerFightStart, Vector3.forward);
             _fight.UI = UI; _fight.AutoPilot = Auto;
-            _fight.Beat = FightBeat;
+            _fight.ClampMoment = ClampMoment;
             _fight.PhaseObjective = null;                 // QF39 (2): the text + its counter from BossObjectives (one table, build-checked)
             yield return Cutscene(false);
             // QF23 (17): the controls box at the start of the fight is gone - small prompts at the moment instead (BossFight.Tip)
@@ -312,46 +316,84 @@ namespace Seven
             }
             SetPrompt(null);
         }
-        /// <summary>Panther during the fight: the "enormous arm" exchange; the hint only if she has not stunned him for a while.</summary>
+        /// <summary>Panther during the fight. QF45 (16): the couplings line plays only while one is really lit (the first stun - or, when
+        /// she has not stunned him for a while, the next time he is open) and after its glow has started.</summary>
         IEnumerator FightBanter(MachinistFight f)
         {
-            for (float t = 0f; t < 5f; t += Time.deltaTime) yield return null;
-            yield return SayIds("AST_07_10", "AST_07_11");     // The clamp beside you. It's made for his arm. / Yes, I noticed the enormous arm!
-            float since = Time.time; int st = f.Staggers;
+            float since = Time.time; int st = f.Staggers, said = 0;
             while (!f.Over)
             {
-                if (f.Staggers != st) { st = f.Staggers; since = Time.time; }
-                if (Time.time - since > 35f && !f.Paused) { yield return SayIds("AST_07_P1"); since = Time.time + 60f; }
+                if (f.Staggers != st) { st = f.Staggers; since = Time.time; if (said == 0) since = -99f; }
+                bool due = said == 0 ? f.Staggers > 0 || Time.time - since > 35f : Time.time - since > 60f;
+                if (due && !f.Paused && !f.Luring && MRig != null && MRig.LitCoupling != null && MRig.LitLevel > 0.35f)
+                {
+                    for (float t = 0f; t < 0.35f; t += Time.deltaTime) yield return null;        // the glow first, then the line
+                    LineTarget.Check("AST_07_P1", "the glowing coupling", MRig.LitCoupling, MRig.LitLevel > 0.3f);
+                    if (DemoBoot.CaptureDir != null && Cap != null && said == 0) StartCoroutine(CouplingShot());
+                    said++; since = Time.time + 30f;
+                    yield return SayIds("AST_07_P1");             // When he overreaches, he's open. Stun him, then go for the glowing couplings.
+                }
                 yield return null;
             }
         }
-        IEnumerator FightBeat(int ended)
+        IEnumerator CouplingShot()
         {
-            // a short beat from the side: he reels into a service station; its clamp locks his tool arm
-            var st = Stations != null && ended < Stations.Length ? Stations[ended] : null;
-            var at = st != null ? st.transform.position : L.MachinistStart;
-            Shoot(at + new Vector3(8f, 4f, at.z < 95f ? 7f : -7f), at + Vector3.up * 2.2f, 50f, 0.3f);
-            yield return Wait(0.4f);
-            if (ended == 0) yield return SayIds("AST_07_12", "AST_07_13");   // I meant the other enormous arm. / A little more specific next time!
-            else yield return Wait(1.6f);
-            yield return Shot($"a40_phase{ended + 1}_ends_the_clamp_locks_his_arm");
-            FollowCamera();
+            var t = MRig.LitCoupling; if (t == null) yield break;
+            ImageGate.Expect(t, "the lit coupling", 0f, "qf45_16");
+            yield return Cap.Shot("qf45_16_stunned_the_coupling_burns_player_view");
+            if (t != null) { var d = Flat(t.forward).normalized; if (d.sqrMagnitude < 0.1f) d = -Machinist.transform.forward; ImageGate.ExpectSide("qf45_16_the_coupling", t, "the lit coupling"); yield return Cap.ShotFrom("qf45_16_the_coupling_from_her_side", t.position + d * 4.5f + Vector3.up * 0.3f, t.position, 46f); }
+        }
+        /// <summary>QF45 (13): the clamps' moments. The "enormous arm" exchange plays as the first station lights - about something on
+        /// screen; the second half as his arm slams in beside her.</summary>
+        void ClampMoment(string what, int i)
+        {
+            if (what == "lit" && i >= 0 && _fight != null && _fight.ClampsEngaged == 0 && !_armTalk) { _armTalk = true; StartCoroutine(ArmTalk()); }
+        }
+        bool _armTalk;
+        IEnumerator ArmTalk()
+        {
+            var st = _fight != null ? _fight.LureStation : null;
+            yield return Wait(0.5f);
+            if (st != null && st.Grip != null) LineTarget.Check("AST_07_10", "the lit clamp station", st.Grip, true);
+            if (DemoBoot.CaptureDir != null && Cap != null && st != null) { ImageGate.ExpectSide("qf45_13_the_first", st.transform, "the lit station"); StartCoroutine(Cap.ShotFrom("qf45_13_the_first_station_lights", st.StandAt(8f) + Vector3.up * 2.6f + Vector3.Cross(Vector3.up, st.Front) * 3f, st.transform.position + Vector3.up * 2f, 50f)); }
+            yield return SayIds("AST_07_10", "AST_07_11", "AST_07_12", "AST_07_13");   // The clamp beside you... / ...the enormous arm! / I meant the other enormous arm. / A little more specific next time!
         }
         /// <summary>The final action: her takedown engages the maintenance cradle - he is immobilized, not destroyed.</summary>
         IEnumerator CradleEnd()
         {
+            // QF45 (15): he is never moved to the cradle - it comes to him. What jumped before: a white fade hid a Place() that put him
+            // 30 m away inside it (a teleport behind a fade; nothing on screen moved him). Now the gantry rolls out of its bay on its
+            // rails to where the third clamp holds him, its padded arms close round him, and only then does the clamp let go.
             yield return Cutscene(true);
-            var mp = Machinist.transform.position;
-            Shoot(mp + new Vector3(7f, 3.5f, -8f), mp + Vector3.up * 2.4f, 52f, 0.01f);
-            yield return UI.Fade(1f, 0.4f, 1f);
-            // the cradle: he is guided back into it and its padded arms close round him
-            Machinist.Place(L.CradleAt, Vector3.back); Machinist.Play("dazed", 0.2f);
-            if (Cradle != null) Cradle.Set(false);
-            Seven.Place(L.CradleAt + new Vector3(-1.5f, 0f, -5f), Vector3.forward); Seven.Lock(true); Seven.DrawBlades(false);
-            Shoot(L.CradleAt + new Vector3(6f, 2.6f, -9f), L.CradleAt + Vector3.up * 2.6f, 48f, 0.01f);
-            yield return UI.Fade(0f, 0.5f, 1f);
-            if (Cradle != null) yield return Cradle.Close(0.8f);
-            yield return Shot("a43_the_maintenance_cradle_holds_him");
+            BossEndMove.Begin("machinist", Machinist.transform);
+            Seven.DrawBlades(false);
+            var mp = Machinist.transform.position; var home = L.CradleAt; var at = new Vector3(home.x, home.y, mp.z);
+            Log($"cradle (QF45 15): he is held by the third clamp at {mp}; the cradle rolls {Vector3.Distance(home, at):0.0} m out to him (off its rails' line by {Mathf.Abs(mp.x - home.x) * 100f:0} cm)");
+            if (Cradle != null)
+            {
+                Cradle.Set(false);
+                var look0 = Vector3.Lerp(mp, home, 0.45f) + Vector3.up * 2.6f;
+                var c0 = mp + new Vector3(11f, 3.4f, 4f); foreach (var c in new[] { mp + new Vector3(11f, 3.4f, 4f), mp + new Vector3(-11f, 3.4f, 4f), mp + new Vector3(9f, 4f, -5f) }) if (ChapterCamera.ClearLine(c, mp + Vector3.up * 2.5f)) { c0 = c; break; }
+                Shoot(c0, look0, 56f, 0.01f);
+                AudioKit.Play("ast_rail_carrier", home, 0.9f, 0f, AudioKit.Bus.Sfx, 80f);
+                bool sh = false;
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 5.2f)
+                {
+                    Cradle.transform.position = Vector3.Lerp(home, at, Mathf.SmoothStep(0f, 1f, t));
+                    Cam.Shot(c0, Vector3.Lerp(look0, mp + Vector3.up * 2.6f, t), 0.3f, false, 56f);
+                    if (!sh && t > 0.5f) { sh = true; ImageGate.Expect(Cradle.transform, "the cradle rolling out to him", 0f, "qf45_15a"); StartCoroutine(Shot("qf45_15a_the_cradle_rolls_out_to_him")); }
+                    yield return null;
+                }
+                Cradle.transform.position = at;
+                Shoot(at + new Vector3(6f, 2.6f, -7.5f), at + Vector3.up * 2.6f, 48f, 0.01f);
+                yield return Wait(0.3f);
+                yield return Cradle.Close(0.8f);
+                ImageGate.Expect(Machinist.transform, "the cradle's arms closed round him", 0f, "a43_");
+                yield return Shot("a43_the_maintenance_cradle_holds_him");
+            }
+            Seven.Place(at + new Vector3(-1.5f, 0f, -5f) + Vector3.left * 2.2f, Flat(at - (at + new Vector3(-3.7f, 0f, -5f)))); Seven.Lock(true);
+            if (_fight != null) { if (_fight.LureStation != null) StartCoroutine(_fight.LureStation.OpenUp(0.8f)); _fight.ReleaseArm(); }
+            yield return Wait(0.5f);
             if (MRig != null) MRig.LookAt = HerHead;
             MachinistUp();
             Machinist.Play("idle", 0.2f); yield return Wait(0.3f); Machinist.Play("dazed", 0.3f);      // he tries once to move, then stops
@@ -362,6 +404,8 @@ namespace Seven
             MusicSystem.Play("asteroid_city", 4f);
             Complete("AST_07");
             Log("the Machinist is immobilized in his maintenance cradle (not destroyed); his two tool assemblies are locked in the service stations");
+            BossEndMove.End();
+            StartCoroutine(CradleHome());
             // the hall's security lets go: the shutters lift, the temple archive is open
             SetZone("HallDoorZ", true); SetZone("MaintHatchZ", true); SetZone("Archive", true);
             if (HallDoorShutter != null) StartCoroutine(HallDoorShutter.Move(false, 2f));
@@ -388,16 +432,17 @@ namespace Seven
             yield return Until(() => Flat(P7 - L.RuneView).magnitude < 1.4f || P7.x < L.RuneView.x, "reach the rune", 60f, "The glowing cuboctahedron at the heart of the archive", L.RuneView, () => Seven.Place(L.RuneView, Vector3.left));
             HideGuide();
             yield return Cutscene(true);
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 1.22f, Vector3.left); Seven.Lock(true); }   // P3 (3): clear of the pedestal's 0.9 m base (her boots were inside it at 0.95)
+            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 0.95f, Vector3.left); Seven.Lock(true); }   // QF45 (15): the slimmer pedestal (0.42 m foot)
             Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 38f, 0.01f);
             yield return Wait(0.5f);
+            yield return OpenMechanism(2.0f);                    // QF45 (9/15): the turning rings give the rune free before she touches it (her hand landed on a ring)
             yield return Shot("a45_she_touches_the_rune");
             // QF24 (20): no Stop before the vision - the shared sequence suspends and resumes the music
             System.Action<float> runeGlow = k => { if (Rune != null) foreach (var rr in Rune.GetComponentsInChildren<Renderer>()) if (rr.name == "Edges") Glow(rr, 1.1f * k); };
             var runeAt = Rune != null ? Rune.position : L.RuneAt;
-            yield return VisionTouch.Into("asteroid", Seven, Cam, UI, runeAt, 0.32f, runeGlow);
+            yield return VisionTouch.Into("asteroid", Seven, Cam, UI, runeAt, RuneSizes.CuboR * 0.78f, runeGlow);
             yield return Vision5Play();
-            yield return VisionTouch.Back("asteroid", Seven, Cam, runeAt, 0.32f, runeGlow);
+            yield return VisionTouch.Back("asteroid", Seven, Cam, runeAt, RuneSizes.CuboR * 0.78f, runeGlow);
             yield return Shot("a46_insert_her_fingers_lift_from_the_rune");
             Shoot(P7 + new Vector3(-0.4f, 1.7f, 1.9f), L.RuneAt + Vector3.up * 0.2f, 44f, 0.5f);
             yield return Say("AST_08", 1, 4);                    // Seven? / They stopped the line. / What line? / All of this. Just to mend a little bird.
@@ -536,25 +581,22 @@ namespace Seven
             StartCoroutine(PanelsIntoStorage());
             yield return Wait(1.6f);
             yield return Shot("a50_protected_storage_open_the_panels_go_in");
-            // the record and the cuboctahedron awarded (once)
-            bool first = AsteroidState.AwardRecord();
-            Seven.Place(L.CradleAt + new Vector3(-6f, 0f, -2f), Vector3.left); Seven.Lock(true);
-            if (RecordCubo != null)
-            {
-                RecordCubo.gameObject.SetActive(true);
-                var fw = Flat(Seven.transform.forward).normalized;
-                var lp = P7 + Vector3.up * 1.22f + fw * 0.4f - Seven.transform.right * 0.08f;
-                var tik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
-                tik.enabled = true; tik.Ease = 3f; tik.LeftPos = lp; tik.LeftW = 1f; tik.LookPos = lp; tik.LookW = 0.8f;
-                yield return Wait(0.7f);
-                RecordCubo.position = lp + Vector3.up * 0.07f;
-                Shoot(lp + fw * 0.75f + Vector3.up * 0.18f + Seven.transform.right * 0.2f, lp + Vector3.up * 0.04f, 28f, 0.01f);
-                yield return Wait(0.6f);
-                yield return Shot("a51_insert_the_small_cuboctahedron_and_the_record");
-                tik.ReleaseAll("the asteroid record insert");
-                RecordCubo.gameObject.SetActive(false);
-            }
-            Log($"the asteroid's record + its cuboctahedron: awarded {(first ? "now (first time)" : "ALREADY - no second award")} (awards {AsteroidState.RecordAwards}, must be 1)");
+            // QF45 (15): she takes the cuboctahedron ITSELF, out of the archive's mechanism (a cut to the archive: its rings turn flat and
+            // let it out), into her case beside the others
+            yield return UI.Fade(1f, 0.5f);
+            var back = P7;
+            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 0.78f, Vector3.left); Seven.Lock(true); }
+            Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 40f, 0.01f);
+            yield return null;
+            yield return UI.Fade(0f, 0.5f);
+            _runeHere = true;
+            yield return RuneTake.Take("the asteroid", 4, Seven, Cam, Rune, RuneHolder(), "qf45_15_rune", AsteroidState.AwardRecord, 0.62f, false, OpenMechanism(2.0f));
+            Log($"the asteroid's record + its cuboctahedron: awards {AsteroidState.RecordAwards} (must be 1); the mechanism is empty from now on");
+            yield return UI.Fade(1f, 0.4f);
+            Seven.Place(back, Vector3.left); Seven.Lock(true);
+            Shoot(new Vector3(-296f, 9f, 128f), new Vector3(-180f, -10f, 40f), 62f, 0.01f);
+            yield return null;
+            yield return UI.Fade(0f, 0.5f);
             // WIDE: most factory lines slow to a stop; essential lights remain; for the first time, the cavern is quiet
             Shoot(new Vector3(-296f, 9f, 128f), new Vector3(-180f, -10f, 40f), 62f, 0.01f);
             yield return Wait(3.2f);
@@ -562,6 +604,43 @@ namespace Seven
             Log($"preservation mode: production rate {AstProduction.Rate:0.00} -> {AstProduction.Target:0.00} (essential machinery + lights kept)");
             Complete("AST_09");
             yield return Home();
+        }
+        /// <summary>QF45 (15): the cradle rolls back to its bay with him held in it (while she moves on).</summary>
+        IEnumerator CradleHome()
+        {
+            if (Cradle == null || Machinist == null) yield break;
+            var a = Cradle.transform.position; var off = Machinist.transform.position - a; float secs = Mathf.Max(0.5f, Vector3.Distance(a, L.CradleAt) / 2.2f);
+            AudioKit.Play("ast_rail_carrier", a, 0.7f, 0f, AudioKit.Bus.Sfx, 60f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / secs)
+            {
+                Cradle.transform.position = Vector3.Lerp(a, L.CradleAt, Mathf.SmoothStep(0f, 1f, t)); Machinist.transform.position = Cradle.transform.position + off; yield return null;
+            }
+            Cradle.transform.position = L.CradleAt; Machinist.transform.position = L.CradleAt + off;
+        }
+        bool _runeHere; Transform _runeHolder;
+        /// <summary>The archive mechanism's parts as one holder (the pedestal and the three gimbal rings).</summary>
+        Transform RuneHolder()
+        {
+            if (_runeHolder != null) return _runeHolder;
+            _runeHolder = new GameObject("AsteroidRuneHolder").transform;
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.name.StartsWith("ArchiveMechanism_Ring") || r.name.StartsWith("Archive_RunePedestal")) r.transform.SetParent(_runeHolder, true);
+            return _runeHolder;
+        }
+        /// <summary>The gimbal rings stop turning, lie flat and sink round the pedestal's stem: the rune stands free.</summary>
+        bool _mechOpen;
+        IEnumerator OpenMechanism(float secs)
+        {
+            if (_mechOpen) yield break;
+            _mechOpen = true;
+            var rings = new System.Collections.Generic.List<Transform>(); var q0 = new System.Collections.Generic.List<Quaternion>(); var p0 = new System.Collections.Generic.List<Vector3>();
+            foreach (Transform c in RuneHolder()) if (c.name.StartsWith("ArchiveMechanism_Ring")) { var sp = c.GetComponent<AstSpin>(); if (sp != null) sp.enabled = false; rings.Add(c); q0.Add(c.rotation); p0.Add(c.position); }
+            AudioKit.Play("ast_servo_small", L.RuneAt, 1f, 0f, AudioKit.Bus.Sfx, 30f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / secs)
+            {
+                for (int i = 0; i < rings.Count; i++) { float u = Mathf.SmoothStep(0f, 1f, t); rings[i].rotation = Quaternion.Slerp(q0[i], Quaternion.Euler(0f, rings[i].eulerAngles.y, 0f), u); rings[i].position = p0[i] + Vector3.down * (0.62f + i * 0.05f) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.45f) / 0.55f)); }
+                yield return null;
+            }
+            for (int i = 0; i < rings.Count; i++) { rings[i].rotation = Quaternion.Euler(0f, rings[i].eulerAngles.y, 0f); rings[i].position = p0[i] + Vector3.down * (0.62f + i * 0.05f); }
         }
         IEnumerator DimProduction(float secs)
         {
@@ -589,6 +668,7 @@ namespace Seven
         // ------------------------------------------------------------------------------------------ home: the saucer comes in, the beam
         IEnumerator Home()
         {
+            RuneTake.Exit("the asteroid", AsteroidState.RecordAwarded, _runeHere, Rune);       // QF45 (15)
             yield return Cutscene(true);
             yield return SayIds("AST_09_P3");                    // I'm bringing the ship in.
             Checkpoint(L.CpHome);
@@ -624,22 +704,8 @@ namespace Seven
         }
         IEnumerator HoldBikeIn()
         {
-            if (Hold == null) { Bike.gameObject.SetActive(false); yield break; }
-            var dir = Hold.Dir; var tan = Vector3.Cross(Vector3.up, dir); var mouth = Hold.Mouth;
-            float yawOut = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, bottomIn = Hold.transform.position.y + Hold.BottomIn;
             if (Riding) Bike.DismountTo(P7 + Vector3.left * 2f, Vector3.right);
-            var settle = Bike.transform.position; float settleBottom = settle.y + Bike.HoverHeight - 0.12f;
-            Shoot(mouth + dir * 7.5f + tan * 4.2f + Vector3.up * 0.4f, (mouth + settle) * 0.5f, 46f, 0.6f);
-            yield return Wait(0.6f);
-            yield return Hold.Open();
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(settle, Hold.Outside, u), Mathf.LerpAngle(Bike.transform.eulerAngles.y, yawOut + 180f, Mathf.Clamp01(t * 1.5f)), Mathf.Lerp(settleBottom, bottomIn, u)); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(Hold.Outside, Hold.Inside, u), yawOut + 180f, bottomIn); yield return null; }
-            yield return Hold.Close();
-            ShowBike(false); Bike.EndGlide();
-            Bike.gameObject.SetActive(false);
-            Log("going home the bike rose back into the bike hold; it closed seamlessly (7 boards in the beam)");
+            yield return BikeExit.IntoHold("the asteroid", Hold, Bike, Cam, ShowBike, "qf45_exit_ast");   // QF45 (9): the one shared exit
         }
 
         // ------------------------------------------------------------------------------------------ the fog round the action

@@ -84,7 +84,8 @@ namespace Seven
             if (startCp < L.CpReceiving) startCp = L.CpReceiving;
             UI.SetFade(1f);
             Legend.SetLayout(ControlsLegend.Layout.Chapter); Legend.HidePanels = true;
-            if (DemoBoot.CaptureDir != null) { ChapterCapture.Ensure(); Cap.Attach(Cam.GetComponent<Camera>()); StartCoroutine(FirstFrame()); }
+            if (DemoBoot.CaptureDir != null) { ChapterCapture.Ensure(); Cap.Attach(Cam.GetComponent<Camera>()); StartCoroutine(DivCarrierRun());                 // QF45 (12)
+            StartCoroutine(FirstFrame()); }
             if (Auto) { Seven.ScriptDriven = true; Dlg.AutoSkipAfter = DemoBoot.VenusSkip ? 0f : 0.9f; Cap.Log($"Asteroid check run: {AsteroidState.Summary()}"); }
             Bike.Rider = Seven; Bike.Input = Input; Bike.Swim = false; Bike.SavesToVenus = false;
             HoverBike.ZoneTest = L.BikeZone;
@@ -102,6 +103,7 @@ namespace Seven
             foreach (var sp in FindObjectsByType<AstSpin>(FindObjectsSortMode.None)) ex.Add(sp.transform);          // QF21: moving parts
             foreach (var rc in FindObjectsByType<AstRailCarrier>(FindObjectsSortMode.None)) if (rc.Cars != null) foreach (var c in rc.Cars) if (c != null) ex.Add(c);
             CameraOccluders.IncludeHuge = true;
+            if (DivCarrier != null) ex.Add(DivCarrier);                       // QF45 (12)
             CameraOccluders.Build(ex.ToArray());
             HoverBike.IgnoreRoots = ex.ToArray(); ChapterCamera.RideIgnore = ex.ToArray();
             ChapterCamera.RideArea = () => RideAreaName(Riding ? Bike.transform.position : P7);

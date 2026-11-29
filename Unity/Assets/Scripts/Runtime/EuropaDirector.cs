@@ -104,6 +104,7 @@ namespace Seven
             Dlg.LineStarted += OnLine;
             _amb = AudioKit.Loop("europa_amb_underwater", null, null, 0f, AudioKit.Bus.Ambience);
             if (Tunneler != null) Tunneler.gameObject.SetActive(false);
+            DialogueFraming.Volume = CameraVolume;               // QF45 (8)
             StartCoroutine(Flow(startCp));
             StartCoroutine(World());
             StartCoroutine(Watchdog());
@@ -124,7 +125,7 @@ namespace Seven
             yield return Cap.Shot("e00_first_frame");
         }
 
-        void OnDestroy() { if (Dlg != null) Dlg.LineStarted -= OnLine; }
+        void OnDestroy() { if (Dlg != null) Dlg.LineStarted -= OnLine; if (DialogueFraming.Volume == CameraVolume) DialogueFraming.Volume = null; }
 
         /// <summary>Under each Keeper line a soft whale call (starting a beat before, trailing after - the spec's convention);
         /// under each Scree line Dan's Scree noise; the keeper's head and fins move with the voice.</summary>
@@ -134,6 +135,7 @@ namespace Seven
             {
                 AudioKit.Play(UnityEngine.Random.value < 0.5f ? "europa_call_deep" : "europa_call_answer", Keeper != null ? Keeper.transform.position : (Vector3?)null, 0.32f, 0.08f, AudioKit.Bus.Sfx, 300f);
                 if (Keeper != null) Keeper.Voice = FindVoiceSource();
+                if (DemoBoot.CaptureDir != null) StartCoroutine(KeeperFacing(l));       // QF45 (2)
             }
             else if (Keeper != null) Keeper.Voice = null;
             if (l.Speaker == "scree") AudioKit.Play("scree_grunt", P7 + Seven.transform.forward * 2f, 0.45f, 0.12f, AudioKit.Bus.Sfx, 20f);
@@ -186,7 +188,8 @@ namespace Seven
                 case "Race: through the rings": return "Race: through every ring - follow the light";
                 case "Return to the keeper": return "Go back to the keeper at the receiving platform (X)";
                 case "Follow the keeper": return EuropaState.Checkpoint >= EuropaLayout.CpTemple ? "Follow the keeper to the temple" : "Follow the keeper to the damaged passage";
-                case "Investigate Tunneler's underwater base": return "Ride to Tunneler's base - follow the pipes down the industrial tunnel";
+                case "Follow the keeper to the old service tunnel": return s;
+                case "Investigate Tunneler's underwater base": return "Ride down the old service tunnel into Tunneler's base";
                 case "Park in the access bay": return "Park in the access bay beside the dock (X to get off)";
                 case "Go in through the pressure chamber": return "Walk into the pressure chamber at the end of the dock";
                 case "Find the workers": return "Find the workers - follow the corridor north to the control room";
@@ -315,7 +318,7 @@ namespace Seven
             var root = GameObject.Find("TunnelerBase");
             // QF14 (6): every part of the base except its floors (QF13 listed walls / doors / barriers only - the window hall's
             // glass and frames, the screen and the lamps were left out, and the camera sat inside them, black, for a moment)
-            if (root != null) foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { var n = r.name; if (n.StartsWith("Floor")) continue; list.Add(r); }
+            if (root != null) foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { var n = r.name; if (n.StartsWith("Floor") || n.StartsWith("DockBulkhead") || n == "WindowShutter") continue; if (r.transform.position.y > EuropaLayout.BaseY + 100f) continue; list.Add(r); }   // QF45 (7): his dock's bulkheads and shutter are never cut away (that is how his ship was seen through the walls); nor his studio
             _baseWalls = list.ToArray(); _baseWallSet = new HashSet<Renderer>(list);
             Log($"base camera (QF13 7): {_baseWalls.Length} walls / doors can be cut away when they stand between the camera and her");
         }
@@ -552,6 +555,7 @@ namespace Seven
         {
             bool reached = false;
             StartCoroutine(GuideTo(spot, () => reached));
+            var con = ConsoleGlow.Near(spot); if (con != null) con.Now = ConsoleGlow.State.Objective;        // QF45 (6): the terminal she needs pulses
             bool hit = false;
             IEnumerator Prompt()
             {
@@ -569,6 +573,7 @@ namespace Seven
             if (Auto) StartCoroutine(WalkRoute(spot, 40f));
             yield return Until(() => hit, what, 60f, hint, spot, () => { Seven.Place(spot, Flat(spot - P7)); hit = true; skipped?.Invoke(); });
             hit = true; reached = true;
+            if (con != null) con.Now = ConsoleGlow.State.Done;
             HideGuide();
         }
 
@@ -632,7 +637,9 @@ namespace Seven
         {
             foreach (var z in EuropaLayout.Zones) SetZone(z.Name, z.On);
             if (Saucer != null) Saucer.position = EuropaLayout.SaucerAt + (cp <= EuropaLayout.CpArrival ? Vector3.up * 80f : Vector3.zero);
-            if (Barriers != null) foreach (var b in Barriers) if (b != null) b.SetActive(false);
+            if (Barriers != null) foreach (var b in Barriers) if (b != null) b.SetActive(b.name == "Door_WindowHall" && cp < EuropaLayout.CpEscape);   // QF45 (5/7): the hallway to the window is shut until the evacuation is done
+            ShipHidden(true);
+            if (Rune != null) Rune.gameObject.SetActive(cp <= EuropaLayout.CpTemple && !EuropaState.SceneDone("EUR_15"));   // QF45 (9): once taken, its socket stays empty
             if (RecordIco != null) RecordIco.gameObject.SetActive(false);
             if (Transports != null) foreach (var t in Transports) if (t != null) t.gameObject.SetActive(cp <= EuropaLayout.CpWorkers);
             if (EscapeCollapse != null) EscapeCollapse.gameObject.SetActive(cp > EuropaLayout.CpEscape);
@@ -790,32 +797,7 @@ namespace Seven
         IEnumerator CloseHoldLater(float s) { yield return Wait(s); yield return Hold.Close(); }
         IEnumerator HoldBikeIn()
         {
-            if (Hold == null) { Bike.gameObject.SetActive(false); yield break; }
-            var dir = Hold.Dir; var tan = Vector3.Cross(Vector3.up, dir); var mouth = Hold.Mouth;
-            float yawOut = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, bottomIn = Hold.transform.position.y + Hold.BottomIn;
-            var settle = Bike.transform.position; float settleBottom = settle.y + Bike.HoverHeight - 0.12f;
-            Shoot(mouth + dir * 7.5f + tan * 4.2f + Vector3.up * 0.4f, (mouth + settle) * 0.5f, 46f, 0.6f);
-            yield return Wait(0.6f);
-            yield return Hold.Open();
-            yield return Shot("qf13_05f_europa_hold_open_for_the_return");
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            {
-                float u = Mathf.SmoothStep(0f, 1f, t);
-                Bike.Glide(Vector3.Lerp(settle, Hold.Outside, u), Mathf.LerpAngle(Bike.transform.eulerAngles.y, yawOut + 180f, Mathf.Clamp01(t * 1.5f)), Mathf.Lerp(settleBottom, bottomIn, u));
-                yield return null;
-            }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            {
-                float u = Mathf.SmoothStep(0f, 1f, t);
-                Bike.Glide(Vector3.Lerp(Hold.Outside, Hold.Inside, u), yawOut + 180f, bottomIn);
-                if (t > 0.5f && t - Time.deltaTime / 2.4f <= 0.5f) StartCoroutine(Shot("qf13_05g_europa_bike_rises_into_the_hold"));
-                yield return null;
-            }
-            yield return Hold.Close();                         // QF14 (3): the bike stays in its cradles until the hull is shut
-            ShowBike(false); Bike.EndGlide();
-            Bike.gameObject.SetActive(false);
-            yield return Shot("qf13_05h_europa_hull_seamless_bike_aboard");
-            Log("QF13 (5): going home the bike rose back into the bike hold; it closed seamlessly (7 boards in the beam)");
+            yield return BikeExit.IntoHold("Europa", Hold, Bike, Cam, ShowBike, "qf45_exit_eur");   // QF45 (9): the one shared exit
         }
 
         IEnumerator GlideBike(Vector3 to, float seconds)
@@ -881,12 +863,13 @@ namespace Seven
             if (HugeOne != null) HugeOne.Call("europa_call_deep", 1f, 600f);
             yield return Wait(1.5f);
             StartCoroutine(StopBike(1.2f));
-            yield return Say("EUR_03", 6, 9);                   // Did you hear that? / ... / Tell me.
+            yield return Say("EUR_03", 6, 8);                   // Did you hear that? / Through your connection. A little. / I wish you could see this.
+            yield return PantherWarmAndDry();                   // QF45 (1): I'm sure it's lovely. I'm also sure it's wet. ...
             if (HugeOne != null) HugeOne.Loop(new[] { EuropaLayout.HugeOnePath1 + Vector3.down * 20f, EuropaLayout.HugeOnePath0 + Vector3.down * 20f }, 4f);
             FollowCamera();
             Complete("EUR_03");
             // let the next stretch remain quiet
-            Log("descent: a quiet stretch after 'Tell me.' (no lines)");
+            Log("descent: a quiet stretch after Panther's answer (no lines)");
             Objective("Follow the lights down toward the settlement");
             yield return RideRoute(new[] { EuropaLayout.Descent[2], EuropaLayout.Descent[3] }, "the quiet stretch", 8f);
         }
@@ -911,31 +894,31 @@ namespace Seven
             // the meeting space: she stops at the receiving platform (helmet on), the guide turns beside her, the keeper
             yield return Cutscene(true);
             if (Guide != null) { Guide.GlideTo(EuropaLayout.Receiving + new Vector3(3f, 1f, 2.5f), 3f); }
-            if (Keeper != null) Keeper.GlideTo(EuropaLayout.KeeperAt, 3f);
+            // QF45 (2): the keeper comes round to face her; its face and hers in every shot
             var mid = (Bike.transform.position + EuropaLayout.KeeperAt) * 0.5f;
             Shoot(mid + new Vector3(-22f, 6f, -14f), mid + Vector3.up * 2f, 54f, 0.01f);
-            yield return Wait(1.2f);
+            StartCoroutine(StageKeeper(EuropaLayout.KeeperAt - Bike.transform.position, false));
+            yield return Wait(1.6f);
             yield return Shot("e08_wide_meeting_space_keeper");
-            yield return Say("EUR_04", 1, 5);
-            KeeperOnRecords();
-            yield return Say("EUR_04", 6, 6);
+            for (float t = 0f; t < 5f && Keeper != null && (Keeper.MarkError > 2.5f || Keeper.FacingError > 30f); t += Time.deltaTime) yield return null;
+            yield return TalkWithKeeper("EUR_04", "qf45_02",
+                (1, "two"),                 // You followed the old approach.
+                (2, "her"),                 // The Elarim gave us the location.
+                (3, "keeper"),              // Then someone still remembers the route.
+                (4, "her"),                 // We're looking for your temple.
+                (5, "keeper"),              // And you have brought other histories with you.
+                (6, "close"));              // I'm trying to understand them.
+            KeeperFrame("two");
             // a distant mechanical pulse interrupts the water; the keeper becomes still
             AudioKit.Play("europa_extraction_pulse", null, 0.9f);
             CameraShake.Quake(0.6f, 0.4f);
-            if (Keeper != null) Keeper.HoldHere();
             yield return Wait(1.0f);
-            yield return Say("EUR_04", 7, 8);
+            yield return TalkWithKeeper("EUR_04", "qf45_02", (7, "her"), (8, "keeper"));   // What was that? / Something that does not belong here.
             Complete("EUR_04");
             yield return Cutscene(false);
             // section 5: before the mission advances - explore the settlement, or the optional race
             yield return ExploreAndRace();
             Complete("EUR_05");
-        }
-        void KeeperOnRecords()
-        {
-            // the keeper's attention shifts to the geometric records she carries (a slow turn of the great head toward her)
-            if (Keeper != null) Keeper.GlideTo(EuropaLayout.KeeperAt + Flat(Bike.transform.position - EuropaLayout.KeeperAt).normalized * 3f, 1.5f);
-            Shoot(Bike.transform.position + Vector3.up * 1.4f - Flat(EuropaLayout.KeeperAt - Bike.transform.position).normalized * 2.2f + Bike.transform.right * 0.8f, EuropaLayout.KeeperAt + Vector3.up * 2f, 50f, 1f);
         }
         IEnumerator GuideChirps() { for (int i = 0; i < 6 && Guide != null; i++) { yield return Wait(UnityEngine.Random.Range(5f, 9f)); Guide.Call("europa_dolphin_chirp", 0.6f, 60f); } }
 

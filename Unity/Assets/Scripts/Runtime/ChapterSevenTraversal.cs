@@ -57,6 +57,7 @@ namespace Seven
         void BeginTraversal(IEnumerator r)
         {
             if (_tr != null) StopCoroutine(_tr);
+            if (BladesDrawn) DrawBlades(false, true);      // QF45 (12): climbing takes both hands
             Current = Mode.Climb; Speed = 0f;
             _tr = StartCoroutine(r);
         }
@@ -334,6 +335,7 @@ namespace Seven
         public void DebugHang(T.Ledge L, float u) { StopTraversal(); Release(); StartHang(L, u, 0f); }
         void StartHang(T.Ledge L, float u, float fade)
         {
+            OnWall(L.Fwd, L.Name);
             HangLedge = L; HangU = Mathf.Clamp(u, 0.2f, L.Length - 0.2f);
             transform.position = L.HangRoot(HangU);
             transform.rotation = Quaternion.LookRotation(L.Fwd);
@@ -412,7 +414,7 @@ namespace Seven
         IEnumerator ClimbUpRoutine(T.Ledge L, float u, float startTn = 0f, float ikFrom = 1f)
         {
             Current = Mode.Climb; Crouched = false;
-            var P = L.At(u); var F = L.Fwd;
+            var P = L.At(u); var F = L.Fwd; OnWall(F, L.Name);
             var o = P - F * T.HangOut - Vector3.up * T.ClimbUpRise;
             transform.position = o; transform.rotation = Quaternion.LookRotation(F);
             HangLedge = null; _ikLedge = L; _ikW = ikFrom;
@@ -424,6 +426,7 @@ namespace Seven
             }
             _ikW = 0f; _ikLedge = null;
             transform.position = o + F * T.ClimbUpAdvance + Vector3.up * T.ClimbUpRise;
+            OnTop();
             Play(HasState("crouch_idle") ? "crouch_idle" : "idle", 0f);
             yield return null; yield return null;
             Play("idle", 0.35f);
@@ -434,7 +437,7 @@ namespace Seven
         IEnumerator WallClimbRoutine(T.WallClimb w)
         {
             var L = w.Ledge; float u = L.U(w.Base); var P = L.At(u); var F = L.Fwd;
-            var b = P - F * 0.25f; b.y = w.Base.y;
+            var b = P - F * 0.25f; b.y = w.Base.y; OnWall(F, w.Name);
             Play("walk", 0.15f);
             yield return MoveTurn(b, F, 0.3f);
             Emit("wallclimb");
@@ -450,7 +453,7 @@ namespace Seven
 
         IEnumerator MantleRoutine(T.Mantle m)
         {
-            var F = m.Fwd;
+            var F = m.Fwd; OnWall(F, m.Name);
             var p = transform.position;
             // put her 0.32 m in front of the face, keeping her sideways position
             var start = p;
@@ -465,6 +468,7 @@ namespace Seven
             Emit("mantle");
             yield return WaitTn(0.97f);
             transform.position = o + F * T.ClimbUpAdvance + Vector3.up * T.ClimbUpRise;
+            OnTop();
             Play(HasState("crouch_idle") ? "crouch_idle" : "idle", 0f);
             yield return null; yield return null;
             Play("idle", 0.35f);
@@ -477,6 +481,7 @@ namespace Seven
             float u = Mathf.Clamp(L.U(transform.position), 0.3f, L.Length - 0.3f);
             var P = L.At(u); var F = L.Fwd;
             var S = transform.position;
+            OnWall(F, L.Name);
             var E = P - F * (T.JumpHangHips + 0.22f); E.y = P.y - T.JumpHangUp;
             transform.rotation = Quaternion.LookRotation(F);
             Emit("jump");
@@ -508,10 +513,13 @@ namespace Seven
             Play("hang_idle", 0.45f);
             _ikLedge = L;
             var a = transform.position; var b = L.HangRoot(u);
-            for (float t = 0f; t < 0.55f; t += Time.deltaTime)
+            OnWall(F, L.Name);
+            for (float t = 0f; t < 0.75f; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / 0.55f);
-                transform.position = Vector3.Lerp(a, b, k);
+                float k = Mathf.SmoothStep(0f, 1f, t / 0.75f);
+                // QF45 (12): out past the edge first, then down the face (a straight line from the top to the hang went through the corner)
+                float kOut = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.75f / 0.5f)), kDown = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t / 0.75f - 0.3f) / 0.7f));
+                transform.position = new Vector3(Mathf.Lerp(a.x, b.x, kOut), Mathf.Lerp(a.y, b.y, kDown), Mathf.Lerp(a.z, b.z, kOut));
                 _ikW = Mathf.Clamp01((k - 0.4f) / 0.5f);
                 yield return null;
             }
@@ -525,6 +533,7 @@ namespace Seven
             float lip = L.At(u).y;
             var root = L.HangRoot(u); root.y = lip - 2.45f;
             transform.position = root;
+            OnWall(L.Fwd, L.Name);
             HangLedge = null; _ikLedge = L; _ikW = 1f;
             Play("hang_drop", 0.05f);
             float y0 = root.y;

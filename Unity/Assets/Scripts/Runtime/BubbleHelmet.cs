@@ -8,6 +8,7 @@ namespace Seven
     /// clear, a pale rim and a bright highlight - monochrome). It rides on her head bone; <see cref="On"/> shows it whenever
     /// she is under water or somewhere unsafe; <see cref="Pulse"/> = the seal check (a soft white ring of light).
     /// </summary>
+    [DefaultExecutionOrder(300)]      // QF45: after the lean / hold poses (her head was drawn outside the dome in a leaning touch)
     public class BubbleHelmet : MonoBehaviour
     {
         public Transform Sphere;

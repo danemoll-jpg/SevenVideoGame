@@ -369,6 +369,7 @@ namespace Seven
                 bool seatedHere = !_staged || Seated(CurrentStage);
                 bool inReach = Cat != null && (Cat.Current == CatCompanion.Mode.OnLap || Vector3.Distance(Cat.BackTop(Neck, len), PilotHips + Up * 0.2f) < 0.55f);
                 bool onLap = seatedHere && inReach;
+                StrokeLog.Frame(_staged ? StagedScene : InEggChair ? "the egg chair" : "the pilot's chair", _staged ? CurrentStage.ToString() : "-", onLap, _stroke, _ik.LeftW, Cat != null ? Vector3.Distance(Cat.BackTop(along, len), Palm(false)) : 9f, lift);       // QF45 (10)
                 if (seatedHere && !inReach && _stroke > 0.05f && _strokeWithheldFor != (StagedScene ?? "chair")) { _strokeWithheldFor = StagedScene ?? "chair"; if (DemoBoot.CaptureDir != null) Cap?.Log($"STROKE REACH (QF44 9): {StagedScene ?? "the chair"} ({CurrentStage}) - Panther is not in her lap ({(Cat != null ? Vector3.Distance(Cat.transform.position, PilotHips).ToString("0.00") : "-")} m from her hips): no stroke, her hands rest"); }
                 if (onLap && _stroke > 0.05f) _strokeFrames++; else if (seatedHere && _stroke > 0.05f) _strokeWithheld++;
                 _ik.LeftW = Mathf.MoveTowards(_ik.LeftW, onLap ? _stroke : 0f, Time.deltaTime * 2f);   // QF16: the rest poses keep her hand on him
@@ -447,7 +448,7 @@ namespace Seven
                 case "side": Cut(PilotHips - PilotFwd * 1.0f + PilotRight * 1.8f + Up * 0.75f, PilotHips + Up * 0.35f + PilotFwd * 0.2f, 46f); break;   // from the deck side (the desk pods block the front)
                 case "two": Cut(PilotHips + PilotFwd * 0.8f + PilotRight * 1.5f + Up * 1.45f, PilotHips + Up * 0.3f, 48f); break;   // high, over the desk
                 case "lap": { var lap = Seven.LapPoint(0.1f); Cut(lap + PilotRight * 0.55f + PilotFwd * 0.45f + Up * 0.25f, lap, 34f, null, 0.6f, 50f, 3f); break; }
-                case "objects": { var d = _recordDisplay != null ? RecordDisplayTop() : ArmRest; Cut(d + PilotRight * 0.45f + PilotFwd * 0.5f + Up * 0.3f, d + Up * 0.05f, 32f, null, 0.5f, 50f, 3f); break; }   // QF24 (2): the records on their display
+                case "objects": { var d = _recordDisplay != null ? RecordDisplayTop() : ArmRest; Cut(InEggChair ? d + PilotRight * 0.45f + PilotFwd * 0.5f + Up * 0.3f : d + PilotRight * 0.62f - PilotFwd * 0.3f + Up * 0.34f, d + Up * 0.05f, 32f, null, 0.5f, 50f, 3f); break; }   // QF24 (2): the records on their display
                 case "wide": Cut(PilotHips - PilotFwd * 3.2f + Up * 1.3f + PilotRight * 0.3f, disp, 50f); break;
             }
         }

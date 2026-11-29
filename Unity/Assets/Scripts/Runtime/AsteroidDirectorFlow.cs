@@ -53,6 +53,7 @@ namespace Seven
             if (LockerBlades != null) LockerBlades.gameObject.SetActive(!(cp > L.CpControls || AsteroidState.StepDone("blades")));
             Seven.SetBladesOwned(AsteroidState.BladesOwned);
             if (RecordCubo != null) RecordCubo.gameObject.SetActive(false);
+            if (Rune != null && AsteroidState.SceneDone("AST_09")) Rune.gameObject.SetActive(false);       // QF45 (15): taken - the mechanism stays empty
             if (Cradle != null) Cradle.Set(cp >= L.CpArchive && cp < L.CpHome);
             if (Stations != null) for (int i = 0; i < Stations.Length; i++) if (Stations[i] != null) Stations[i].Set(cp >= L.CpArchive && i < 2);
             if (MRig != null && cp >= L.CpArchive) { if (MRig.CutterTool != null) MRig.CutterTool.gameObject.SetActive(false); if (MRig.ClampTool != null) MRig.ClampTool.gameObject.SetActive(false); }
@@ -161,24 +162,20 @@ namespace Seven
             yield return SayIds("AST_02_P1", "AST_02_P2");        // ... Give it something more interesting. The marked container. / More interesting than me. Rude.
             yield return Cutscene(false);
             Complete("AST_02_lines");
-            // QF21 (3): no walking back and forth for the bike - Panther tells her to take it first; the intro puzzle is then
-            // solved from the saddle (telekinesis on the scanner, X at the door control) and she rides straight through.
-            yield return SayIds("AST_02_P5");                     // Take the bike. Whatever's through there, it's a long way.
-            Objective("Get on your bike (X) - then open the service entrance");
+            // QF45 (11): the puzzle works on foot AND from the saddle. Why it was tied to the bike: QF21 (3) read "mount before a
+            // ride" as "do the puzzle from the bike" and made the story WAIT until she rode (Until(() => Riding)) before the scanner's
+            // telekinesis was even armed - on foot it did nothing. Now Panther only suggests the bike; the scanner is armed at once.
+            StartCoroutine(SayIds("AST_02_P5"));                  // Take the bike. Whatever's through there, it's a long way.
             FreeBike = true;
-            ShowGuide(Bike.transform.position);
-            if (Auto) { yield return WalkSeven(Bike.transform.position - Bike.transform.right * 1.1f, 15f); PlaceRiding(Bike.transform.position, 270f); }
-            yield return Until(() => Riding, "on the bike", 60f, "Walk to the bike on its pad and press X", Bike.transform.position, () => PlaceRiding(Bike.transform.position, 270f));
-            HideGuide();
-            Log("AST_02 (QF21 3): she mounted the bike first - the scanner and the door control are worked from the saddle");
-            yield return Shot("a06b_on_the_bike_first");
             // THE INTRO PUZZLE: while the scanner holds her, the door control stays locked (its lamp dark) and the maintenance
             // machine keeps between her and it. Telekinesis turns the scanner to the marked container -> it processes the
             // container (the conveyor takes it to sorting, the machine escorts it) -> the control's lamp lights -> X.
-            Objective("Open the service entrance - first turn the scanner onto the marked container (RT, from the bike)");
+            Objective("Turn the scanner onto the marked container (RT) - then open the service entrance");
             var bot = StartCoroutine(BotGuards());
             var scannerHead = Scanner != null && Scanner.Head != null ? Scanner.Head : null;
-            yield return Telekinesis(L.ScannerAt, L.ScannerTkRange, "turn the scanner (telekinesis)", "Look at the scanner arm on the far wall and use telekinesis (RT) - from the bike", Scanner != null ? Scanner.Cone : null, null, false, scannerHead);
+            yield return Telekinesis(L.ScannerAt, L.ScannerTkRange, "turn the scanner (telekinesis)", "Look at the scanner arm on the far wall and use telekinesis (RT)", Scanner != null ? Scanner.Cone : null, null, false, scannerHead);
+            Log($"AST_02 (QF45 11): the scanner turned onto the marked container {(Riding ? "from the saddle" : "ON FOOT")} (both work)");
+            if (!Riding && Shots) yield return Shot("qf45_11_the_scanner_turned_on_foot");
             if (Scanner != null) yield return Scanner.SwingTo(Container, 1.0f);
             StopCoroutine(bot);
             if (MaintBot != null) MaintBot.ScanTarget = Container;
@@ -195,8 +192,8 @@ namespace Seven
             yield return Wait(1.2f);
             _cut = false; FollowCamera();
             yield return SayIds("AST_02_P4");                     // The door is free. Go, before it remembers you.
-            Objective("Open the service entrance (ride up to the door control, X from the bike)");
-            yield return Interact(L.DoorControlView, "Open the door", "open the service entrance", "Ride up to the wheel on the post beside the door (west wall) and press X", new[] { new Vector3(-8f, 0f, -6f), L.DoorControlView }, null, 1.8f, true, 5.5f);
+            Objective("Open the service entrance (X at the door control - on foot or from the bike)");
+            yield return Interact(L.DoorControlView, "Open the door", "open the service entrance", "Go to the wheel on the post beside the door (west wall) and press X", new[] { new Vector3(-8f, 0f, -6f), L.DoorControlView }, null, 1.8f, true, 5.5f);
             // the payoff: the wheel turns, the door rolls up, light runs along its frame, the tunnel beyond is lit
             yield return Cutscene(true);
             if (Riding) Bike.ScriptThrottle = 0f;
@@ -205,6 +202,7 @@ namespace Seven
             if (DoorWheel != null) StartCoroutine(Spin(DoorWheel, Vector3.forward, 720f, 1.6f));
             if (ServiceDoor != null) StartCoroutine(ServiceDoor.Move(false, 2.6f));
             if (DoorLine != null) StartCoroutine(DoorLine.Run(0, DoorLine.Count - 1, 2.2f));
+            StartCoroutine(TunnelLights());                          // QF45: the payoff - the tunnel beyond really lights up (it opened onto darkness)
             yield return Wait(1.6f);
             if (ServiceDoor != null) ImageGate.Expect(ServiceDoor.transform, "the service entrance", 0f, "a08_");   // QF26 (2)
             yield return Shot("a08_the_service_entrance_opens");
@@ -216,6 +214,18 @@ namespace Seven
             Objective("Ride through the service entrance");
             if (!Riding) yield return GetBackOn();
             yield return RideRoute(new[] { new Vector3(-12f, 0f, -4f), new Vector3(-21f, 0f, -4f), new Vector3(-40f, 0f, -4f), L.TunnelEnd }, "through the service tunnel", 3.5f);   // QF21: through the door's middle (the bike now starts at the door control)
+        }
+        /// <summary>The tunnel behind the service entrance lights as the door rolls up (soft white, two lamps in a row).</summary>
+        IEnumerator TunnelLights()
+        {
+            var ls = new Light[2];
+            for (int i = 0; i < ls.Length; i++)
+            {
+                var l = new GameObject("ServiceTunnelLight" + i).AddComponent<Light>(); l.type = LightType.Point; l.color = Color.white; l.shadows = LightShadows.None; l.range = 14f; l.intensity = 0f;
+                l.transform.position = L.DoorAt + new Vector3(-2.0f - i * 5f, 2.7f, 0f); ls[i] = l;
+            }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { for (int i = 0; i < ls.Length; i++) ls[i].intensity = 26f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.6f - i * 0.5f)); yield return null; }
+            foreach (var l in ls) l.intensity = 26f;
         }
         IEnumerator Spin(Transform t, Vector3 axis, float deg, float secs) { for (float k = 0f; k < secs; k += Time.deltaTime) { t.Rotate(axis, deg / secs * Time.deltaTime, Space.Self); yield return null; } }
         /// <summary>While the scanner holds her, the maintenance machine keeps itself between her and the door control.</summary>

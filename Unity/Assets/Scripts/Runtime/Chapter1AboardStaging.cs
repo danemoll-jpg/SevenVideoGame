@@ -28,7 +28,7 @@ namespace Seven
             { "VEN_C11", Stage.Sofa },             // the debrief after Venus: both lying on the sofa
             { "VEN_C13", Stage.ChairCatConsole },  // choosing the next world: the chair, Panther sitting on the console
             { "EUR_01", Stage.Chair },             // QF24 (1): every ARRIVAL talk = 7's EGG chair facing the window (never the console's pilot chair), the hull faded away (HullAway), Panther in her lap
-            { "EUR_17", Stage.FloorSofa },         // Europa debrief: on the floor, back against the sofa
+            { "EUR_17", Stage.Pilot },             // QF45 (9 / 10): the Europa debrief - the pilot's chair, Panther IN HER LAP (the spec and its lines: "her hand slows against his fur"; QF16 had put her on the floor with him behind her on the cushion)
             { "MAR_01", Stage.Chair },             // QF23 (3): Mars arrival - the chair, the vanish view over the plain
             { "MAR_12", Stage.Sofa },              // Mars, what she remembers: both lying on the sofa
             { "MAR_13", Stage.ChairCatConsole },   // the route display: the chair, Panther on the console
@@ -203,7 +203,10 @@ namespace Seven
         {
             if (!_staged || Seated(CurrentStage))
             {
-                if (_staged && CurrentStage == Stage.ChairCatConsole && kind == "lap") { Cut(_stageCat + PilotRight * -0.8f + PilotFwd * -0.4f + Up * 0.3f, (_stageCat + PilotHead) * 0.5f, 38f); return true; }
+                // QF45 (10): a "lap" shot means he is IN her lap. At the console staging (the destination talks) he sat on the console
+                // while these shots, her look down and "he presses his head against her hand" were played to an empty lap - QF44 9
+                // only took the stroke away. Now he has come over into her lap at that cut, and stays: her hand is really on his fur.
+                if (_staged && CurrentStage == Stage.ChairCatConsole && kind == "lap") PantherIntoTheLap();
                 return false;
             }
             var head = _stageHead; var cat = _stageCat; var mid = (head + cat) * 0.5f;
@@ -249,6 +252,16 @@ namespace Seven
                     return true;
                 }
             }
+        }
+
+        void PantherIntoTheLap()
+        {
+            CurrentStage = Stage.Pilot;                                        // the rest of the scene is the lap staging (its exit too)
+            _stageCatAnim = null; if (_catPose != null) { _catPose.LookAt = null; _catPose.TailToward = null; _catPose.PawTo = null; _catPose.PawW = 0f; }
+            if (Cat.Anim != null) Cat.Anim.speed = 1f;
+            Cat.ShowCurled(false); Cat.LapFrame = SeatT; Cat.enabled = true; Cat.PlaceOnLap();
+            if (_stroke < 0.3f) _stroke = 0.6f;
+            if (DemoBoot.CaptureDir != null) Cap?.Log($"STROKE REACH (QF45 10): {StagedScene} - at the lap shot Panther has come from the console into her lap (a cut)");
         }
 
         /// <summary>Mid-scene move to another staging (a short fade): e.g. from the sofa to the chair for the route display.</summary>

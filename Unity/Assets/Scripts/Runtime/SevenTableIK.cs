@@ -103,12 +103,13 @@ namespace Seven
             float nl = Net(ref _netL, HumanBodyBones.LeftUpperArm, LeftPos, _lastL, _leftW, "left");
             float nr = Net(ref _netR, HumanBodyBones.RightUpperArm, RightPos, _lastR, _rightW, "right");
             _lastMe = transform.position; _lastL = LeftPos; _lastR = RightPos;
+            bool restR = _r < 0.01f, restL = _l < 0.01f;                               // at rest BEFORE this frame's weight step (see SmoothTarget)
             _r = Mathf.MoveTowards(_r, RightW * nr, dt * Mathf.Max(Ease, nr < 1f ? 4f : 0f));
             _l = Mathf.MoveTowards(_l, LeftW * nl, dt * Mathf.Max(Ease, nl < 1f ? 4f : 0f));
             _look = Mathf.MoveTowards(_look, LookW, dt * Ease);
             // QF38 (1): the hands follow their targets with a speed / acceleration limit (a scene that moved a target in one frame
             // snapped the hand there: the jitter Dan saw); smoothed in her own frame so a cut that re-places her never drags them
-            SmoothTarget(ref _rpL, ref _rpV, RightPos, _r, dt); SmoothTarget(ref _lpL, ref _lpV, LeftPos, _l, dt);
+            SmoothTarget(ref _rpL, ref _rpV, RightPos, ref _r, restR, dt); SmoothTarget(ref _lpL, ref _lpV, LeftPos, ref _l, restL, dt);
             _anim.SetIKPositionWeight(AvatarIKGoal.RightHand, _r);
             _anim.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
             _anim.SetIKPosition(AvatarIKGoal.RightHand, RightNowPos);
@@ -128,10 +129,15 @@ namespace Seven
         public const float MaxHandSpeed = 2.2f, HandSmooth = 0.07f;
         /// <summary>Times a target jumped further than a hand can move in one frame (it was eased there instead).</summary>
         public static int TargetJumps;
-        void SmoothTarget(ref Vector3 cur, ref Vector3 vel, Vector3 world, float w, float dt)
+        void SmoothTarget(ref Vector3 cur, ref Vector3 vel, Vector3 world, ref float w, bool rest, float dt)
         {
             var want = transform.InverseTransformPoint(world);
-            if (w < 0.01f || dt <= 0f) { cur = want; vel = Vector3.zero; return; }   // weight ~0: nothing to see - follow exactly
+            // QF45 (9) - why every vision touch since QF38 missed (60-120 cm, her arm toward a point behind her; Mars: 176 m away): the
+            // weight was stepped up first and "at rest: follow exactly" tested after it, so a hand that starts never began at its
+            // target - it began wherever the LAST one had been (left behind in the level) and crawled from there at 2.2 m/s. The
+            // rest state is now taken before the step; and a target no hand can have come from is never travelled from.
+            if (rest || dt <= 0f) { cur = want; vel = Vector3.zero; return; }   // nothing to see yet - follow exactly
+            if ((want - cur).magnitude > 1.5f) { cur = want; vel = Vector3.zero; w = 0f; return; }   // a new place altogether: the hand eases in from its pose
             // FurPalm / HandsOnHim (OwnsArms: FIN_10, petting) already ease the palms onto the fur and correct the gap from the drawn
             // hand - a second lag in series made that correction overshoot (the whole-game run's FIN_10 hand reversing 3-8x in 0.6 s)
             if (OwnsArms) { cur = want; vel = Vector3.zero; return; }

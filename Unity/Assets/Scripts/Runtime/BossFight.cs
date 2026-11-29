@@ -121,7 +121,28 @@ namespace Seven
         public event System.Action<string> Moment;
         protected void Raise(string m) { try { Moment?.Invoke(m); } catch (System.Exception e) { Debug.LogWarning("[Seven] boss moment handler: " + e.Message); } }
         /// <summary>QF23 (19): his energy has reached this phase's mark but its objective is not done yet - the fight waits on it.</summary>
-        public bool WaitingOnObjective => Def != null && !Over && Phase < Def.phases.Length - 1 && P.endAt >= 0f && Energy <= P.endAt + 1e-4f && !ObjectiveDone;
+        public bool WaitingOnObjective => Def != null && !Over && !ObjectiveDone && (Phase < Def.phases.Length - 1 ? P.endAt >= 0f && Energy <= P.endAt + 1e-4f : LastNeedsObjective && Energy <= Def.dazedAt + 1e-4f);
+        // ---- QF45 (13): hooks for a fight whose phases end at something she makes happen
+        /// <summary>The last phase ends with its objective too (the Machinist's third clamp), not with the daze.</summary>
+        protected virtual bool LastNeedsObjective => false;
+        /// <summary>A step of the objective in play now (shown instead of the phase's text; null = the phase's text).</summary>
+        public virtual string LiveObjective => null;
+        /// <summary>May he start an attack now?</summary>
+        protected virtual bool MayAttack => true;
+        /// <summary>An attack of his hit nobody: true = the fight takes over from here (no recover / open).</summary>
+        protected virtual bool AttackWasted(AttackDef a) => false;
+        /// <summary>Back to his normal play after a scripted hold.</summary>
+        protected void Resume(float wait) { SetState(St.Idle, 0f); _next = Time.time + wait; }
+        /// <summary>The fight ends with him held by something she engaged (no daze, no takedown).</summary>
+        protected void FinishHeld(string how)
+        {
+            if (Over) return;
+            Markers.Hide(); _puddles.Clear(); Markers.ClearPuddles(); CageUntil = 0f; Energy = 0f;
+            SetState(St.Pinned, 2f); Over = true; BossEndMove.Begin(Def.id, transform);
+            PhaseLog[PhaseLog.Count - 1] += $" to {Clock(Time.time - FightStart)} ({Time.time - _phaseStart:0} s)";
+            PhaseLog.Add($"held at {Clock(Time.time - FightStart)} ({how})");
+            Log($"boss {Def.id}: {how} - subdued, alive");
+        }
         /// <summary>QF23 (21): a subclass stuns him (e.g. an arc-blade counter that shocks him out of a dive).</summary>
         protected void Stun(string how) { if (!Over && State != St.Dazed && State != St.Pinned) StaggerHim(how); }
         // QF23 (17): no controls box at the start - each fight-specific action gets a small prompt at the moment it matters
@@ -163,6 +184,8 @@ namespace Seven
         /// <summary>Optional: a TK / X objective near her (pylon, device). Return its aim point (null = none in reach).</summary>
         protected virtual Vector3? ObjectiveTk() => null;
         protected virtual void ObjectiveTkFire() { }
+        /// <summary>The game shows the telekinesis prompt for an objective now (it is in reach).</summary>
+        public bool ObjectiveTkInReach => !Paused && ObjectiveTk().HasValue;
         protected virtual string ObjectiveUseLabel() => null;
         protected virtual void ObjectiveUse() { }
         // ---- QF19: an X objective is ONE press in reach - instant, no hold, nothing interrupts it (the QF17 3-s channel is gone)
@@ -183,6 +206,8 @@ namespace Seven
         /// <summary>QF39 (2): how many of this phase's objectives are done (the counter "Pylons n / 3" comes from
         /// <see cref="BossObjectives"/>, the count from the fight's own table).</summary>
         public virtual int ObjectivesDone(int phase) => 0;
+        /// <summary>QF45 (13): the objectives done over the whole fight ("Clamps engaged n / 3").</summary>
+        public int TotalDone { get { int n = 0; for (int i = 0; i < Def.phases.Length; i++) n += ObjectivesDone(i); return n; } }
         /// <summary>QF39 (1) proof (-usefiretest): dry presses - the real input path decides (the objective is taken), the
         /// objective stays armed until every attack of the phase has been met at its telegraph and its active moment; then
         /// the next press is the real one.</summary>
@@ -360,7 +385,7 @@ namespace Seven
                     else Face(Her, 200f);
                     Anim(St.Idle, null, 0f, moving, spd);
                     if (_endPending) { _endPending = false; StartCoroutine(NextPhase()); break; }
-                    if (Time.time >= _next) { var pick = _counter ? CloseAttack() ?? PickAttack() : PickAttack(); _counter = false; StartAttack(pick); }
+                    if (MayAttack && Time.time >= _next) { var pick = _counter ? CloseAttack() ?? PickAttack() : PickAttack(); _counter = false; StartAttack(pick); }
                     break;
                 }
                 case St.Telegraph:
@@ -387,6 +412,7 @@ namespace Seven
                     {
                         Markers.Hide(); Markers.Beam(From, 0f, 0f, false); Markers.Tell(Centre, 0f);
                         bool missed = !_hitThisAttack;
+                        if (missed && AttackWasted(Cur)) { _comboNext = null; break; }       // QF45 (13)
                         if (_comboNext != null && Def.Attack(_comboNext) is AttackDef nx) { var c = _comboNext; _comboNext = null; StartAttack(nx); break; }
                         // only his committed attacks (strike, sweep, slam) leave him open when wasted - not his ranged pokes or machinery
                         float rec = Cur.recover / Tempo, open = missed && Cur.open > 0f ? (Cur.open + Def.openTime) : 0f;
@@ -420,7 +446,7 @@ namespace Seven
         AttackDef CloseAttack()
         {
             float d = Flat(Her - transform.position).magnitude; if (d > 4.2f) return null;
-            foreach (var id in P.attacks) { var a = Def.Attack(id); if (a != null && (a.kind == "sweep" || a.kind == "ring") && d <= a.maxDist && d >= a.minDist) return a; }
+            foreach (var id in P.attacks) { var a = Def.Attack(id); if (a != null && Allowed(a) && (a.kind == "sweep" || a.kind == "ring") && d <= a.maxDist && d >= a.minDist) return a; }
             return null;
         }
         AttackDef PickAttack()
@@ -645,7 +671,7 @@ namespace Seven
         {
             if (Over) return;
             Markers.Hide(); _puddles.Clear(); Markers.ClearPuddles(); CageUntil = 0f;
-            SetState(St.Hold, 0f); Over = true;
+            SetState(St.Hold, 0f); Over = true; BossEndMove.Begin(Def.id, transform);
             PhaseLog.Add($"ended by the story at {Clock(Time.time - FightStart)} ({how})");
             Log($"boss {Def.id}: the fight ends by the story - {how}");
         }
@@ -657,7 +683,7 @@ namespace Seven
             if (takedown)
             {
                 if (State != St.Dazed) return false;
-                SetState(St.Pinned, 2f); Over = true;
+                SetState(St.Pinned, 2f); Over = true; BossEndMove.Begin(Def.id, transform);       // QF45 (15)
                 PhaseLog.Add($"pinned at {Clock(Time.time - FightStart)}");
                 Log($"boss {Def.id}: her takedown pins him - subdued, alive");
                 return true;
@@ -773,14 +799,14 @@ namespace Seven
             if (d <= 0f || Over) return 0f;
             float floor = P.endAt >= 0f ? P.endAt : Energy;
             bool last = Phase >= Def.phases.Length - 1;
-            if (last) floor = 0f;
+            if (last) floor = LastNeedsObjective ? Def.dazedAt : 0f;
             float before = Energy;
             Energy = Mathf.Max(floor, Energy - d);
             float took = before - Energy;
             if (melee) DamageByStrikes += took; else DamageByThrows += took;
             if (DemoBoot.CaptureDir != null) Log($"boss {Def.id}: {how} -{took * 100f:0.0}% -> energy {Energy * 100f:0}%");
             if (!last && P.endAt >= 0f && Energy <= P.endAt + 1e-4f && ObjectiveDone) { _endPending = true; }
-            if (last && Energy <= Def.dazedAt && State != St.Dazed) { _endPending = true; }
+            if (last && !LastNeedsObjective && Energy <= Def.dazedAt && State != St.Dazed) { _endPending = true; }
             return took;
         }
         bool _endPending;
@@ -842,6 +868,7 @@ namespace Seven
         /// per phase, and - fairness - after three knockdowns in one phase a skip of that phase (Y / Enter).</summary>
         public IEnumerator Run(System.Action<string> objective)
         {
+            string live = null;
             int shown = -1, shownDone = -1; bool dazedShown = false, offered = false; int phaseOfDowns = 0;
 
             while (!Over)
@@ -849,7 +876,8 @@ namespace Seven
                 if (AutoPilot && !Paused) { var it = BossPilot.Think(this, Seven); BossPilot.ApplyAuto(it, Seven); AutoSkip = it.Skip; }
                 // QF39 (2): the text + its counter from the one table (BossObjectives), shown again whenever the count changes
                 // (the count also while a phase beat holds the fight: the last pylon's "3 / 3" shows as the platform sinks)
-                if ((Phase != shown && !Paused || Phase == shown && ObjectivesDone(Phase) != shownDone) && State != St.Dazed) { shown = Phase; shownDone = ObjectivesDone(Phase); objective?.Invoke(PhaseObjective != null ? PhaseObjective(Phase) : BossObjectives.Text(Def.id, Phase, shownDone)); }
+                if ((Phase != shown && !Paused || Phase == shown && ObjectivesDone(Phase) != shownDone) && State != St.Dazed) { shown = Phase; shownDone = ObjectivesDone(Phase); if (live == null) objective?.Invoke(PhaseObjective != null ? PhaseObjective(Phase) : BossObjectives.WithTotal(Def.id, BossObjectives.Text(Def.id, Phase, shownDone), TotalDone)); }
+                { var lo = Paused ? live : LiveObjective; if (lo != live) { live = lo; if (lo != null) objective?.Invoke(BossObjectives.WithTotal(Def.id, lo, TotalDone)); else shown = -1; } }   // QF45 (13)
                 if (State == St.Dazed && !dazedShown) { dazedShown = true; objective?.Invoke("He is dazed - take him down"); Raise("dazed"); }   // QF24 (17): no general-control tip
                 // QF23 (19): the bar never stalls silently - the mark it is waiting at pulses and the director is told
                 bool waiting = WaitingOnObjective && !Paused;
@@ -883,7 +911,7 @@ namespace Seven
                     offered = true; UI?.Hint("View: skip this part of the fight", 8f);   // QF20: Y is the kick now; QF24 (17): controller buttons only
                     Log($"boss {Def.id}: SKIP OFFERED after 3 knockdowns in phase {Phase + 1} (fairness)");
                 }
-                if (offered && !Paused && State != St.Dazed && (SkipPressed() || AutoSkip)) { SkipTaken = true; offered = false; Log($"boss {Def.id}: phase {Phase + 1} skipped"); SkipObjectives(); StartCoroutine(NextPhase()); }
+                if (offered && !Paused && State != St.Dazed && (SkipPressed() || AutoSkip)) { SkipTaken = true; offered = false; Log($"boss {Def.id}: phase {Phase + 1} skipped"); bool held = LastNeedsObjective && Phase >= Def.phases.Length - 1; SkipObjectives(); if (!held) StartCoroutine(NextPhase()); }
                 if (DemoBoot.BossIdle && Time.time - FightStart > 120f) { Log($"BOSS IDLE TEST ({Def.id}): FAIL - she is still standing after 120 s ({Attacks} attacks, {HitsOnHer} hits)"); Cap?.Finish("BOSS IDLE TEST: FAIL"); yield break; }
                 yield return null;
             }

@@ -10,6 +10,12 @@ namespace Seven
     {
         public Transform JawA, JawB; public Renderer Lamp; public float Open = 50f; public bool Closed;
         public string Sound = "ast_clamp";
+        /// <summary>QF45 (13): where the arm is held (the middle of the jaws), which way the mouth of the jaws faces, the control beside
+        /// it (its lever and lamp).</summary>
+        public Transform Grip, Control, Lever; public Renderer ControlLamp; public Vector3 Front = Vector3.forward;
+        public Vector3 ControlAt => Control != null ? Control.position : transform.position;
+        /// <summary>A point on the floor in front of the jaws.</summary>
+        public Vector3 StandAt(float m) { var p = transform.position + Front * m; p.y = Ground.Height(p.x, p.z); return p; }
         public void Set(bool closed) { Closed = closed; float a = closed ? 0f : Open; if (JawA != null) JawA.localRotation = Quaternion.Euler(0f, 0f, a); if (JawB != null) JawB.localRotation = Quaternion.Euler(0f, 0f, -a); Glowing.Set(Lamp, closed ? 1.8f : 0.5f); }
         public IEnumerator Close(float secs = 0.35f)
         {

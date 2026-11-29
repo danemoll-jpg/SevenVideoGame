@@ -23,16 +23,14 @@ namespace Seven.EditorTools
             var rt = new RenderTexture(640, 400, 16) { name = "Moon_TunnelerScreen" };
             AssetDatabase.DeleteAsset(GenDir + "/Moon_TunnelerScreen.renderTexture");
             AssetDatabase.CreateAsset(rt, GenDir + "/Moon_TunnelerScreen.renderTexture");
-            var scrMat = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/Moon_screen_unlit.mat");
-            if (scrMat == null) { scrMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(scrMat, MatDir + "/Moon_screen_unlit.mat"); }
-            scrMat.shader = Shader.Find("Universal Render Pipeline/Unlit"); scrMat.SetTexture("_BaseMap", rt); scrMat.SetColor("_BaseColor", Color.white); EditorUtility.SetDirty(scrMat);
+            var scrMat = ScreenMat("Moon_screen_feed", rt, 1.15f, 0.06f, 150f);      // QF45 (5): the same live feed as Europa's
             var c = Ch1ScreenAt;
             // a riveted housing proud of the rock face, the picture facing the corridor (+z)
             Block("TunScreen_Housing", c + new Vector3(-1.35f, -0.85f, 0f), c + new Vector3(1.35f, 0.85f, 0.12f), frameMat, host, false);
             Block("TunScreen_Hood", c + new Vector3(-1.45f, 0.85f, 0f), c + new Vector3(1.45f, 0.97f, 0.3f), frameMat, host, false);
             Block("TunScreen_Speaker", c + new Vector3(-0.35f, 1.0f, 0f), c + new Vector3(0.35f, 1.25f, 0.22f), frameMat, host, false);
             var scr = Block("TunScreen_Picture", c + new Vector3(-1.2f, -0.72f, 0.12f), c + new Vector3(1.2f, 0.72f, 0.14f), scrMat, host, false);
-            var screenR = scr.GetComponent<Renderer>(); screenR.enabled = false;
+            var screenR = scr.GetComponent<Renderer>(); screenR.enabled = false; scr.AddComponent<Seven.MountedScreen>().What = "Chapter 1's Tunneler screen";
             var studio = new GameObject("TunnelerStudio_Moon").transform; studio.SetParent(host, false); studio.position = new Vector3(-3000f, 600f, 0f);   // far and high: no fog, never seen
             Transform tunneler = null, drill = null;
             if (tun != null)
@@ -49,6 +47,7 @@ namespace Seven.EditorTools
             under.type = LightType.Spot; under.range = 8f; under.spotAngle = 80f; under.intensity = 9f; under.shadows = LightShadows.Soft;
             var scg = new GameObject("ScreenCam"); scg.transform.SetParent(studio, false); scg.transform.position = studio.position + new Vector3(0f, 1.0f, -3.4f); scg.transform.LookAt(studio.position + Vector3.up * 1.7f);
             var cam = scg.AddComponent<Camera>(); cam.targetTexture = rt; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.fieldOfView = 40f; cam.farClipPlane = 20f; cam.enabled = false;
+            TunnelerCommandCentre(studio, cam, false, "Moon");       // QF45 (5): the same command centre behind him
             d.TunScreen = screenR; d.TunScreenCam = cam; d.TunModel = tunneler; d.TunDrill = drill;
             Log($"QF40 5: Tunneler's screen in the prison corridor at {c} ({(tunneler != null ? "his model in the studio" : "NO MODEL")}, drill {(drill != null ? "shared DrillHead" : "missing")})");
         }

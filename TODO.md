@@ -1,6 +1,169 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — to do (items 1–16)
+## QF45 — in plain words (Code, 2026-11-29): 1.1.0-rc9 (build 2016, `game-2016`) PUBLISHED, Latest (every earlier release kept)
+**Europa**
+- **"Tell me."** now gets Panther's answer ("I'm sure it's lovely. I'm also sure it's wet. ..."), with a cut to him curled up aboard.
+  "Show me the way in." gets the Keeper's answer, and it leads you to the tunnel's mouth.
+- **The Keeper faces you** at eye level in every conversation, and no camera is ever inside it. The talk after the vision is shot again.
+- **The dark blobs are gone.** In their place are sharp pieces of wreckage standing on something, and plants.
+- **Tunneler's base:**
+  - His screen is on the control room's wall, so the hallway is free.
+  - The terminals are proper machines with screens, switches and lamps.
+  - His ship is hidden until he leaves in it.
+- **You really take the rune** (here, on the asteroid and in every other chapter): both hands lift it out of its holder, it goes into her case
+  beside the others, and the holder stays empty.
+- **The bike goes home properly in every chapter:** a beam from its hold lifts it, it turns smoothly and goes in nose first, and the camera
+  follows it.
+- **No more petting the air:** in the Europa debrief she sits in the pilot's chair with Panther in her lap. In the destination talks he comes
+  into her lap for the petting shots.
+
+**The asteroid**
+- **Telekinesis on the marked container works on foot**, or from the bike if you are on it. This is now a rule for the whole game.
+- **Control 3 is a real climb:** rungs, a shimmy along a pipe, a moving carrier to time, a jump to the terrace edge, then the gearbox with
+  telekinesis. Panther: "I'll take the stairs. Oh wait. There aren't any."
+- **She no longer clips into walls when she climbs.** The fix is shared by every chapter.
+- **The Machinist fight:**
+  - A station lights and Panther tells you where. Stand in the lit ring, dodge his swing, and his arm slams into the open clamp. Press X at
+    its control and the jaws close on his arm. There are three clamps; the third one holds him.
+  - When he is stunned, one of his couplings really glows, and hitting it sparks.
+  - At the end the cradle rolls out to him. He never jumps into it.
+- **The dodge** is now four moves: a step left, a step right, a step back and a roll. Her feet stay planted when they land.
+
+**Also found and fixed**
+- **Her hand missed the rune in most visions since 1.1.0-rc2.** On the asteroid it was about 95 cm off. On Venus her arms just hung down and
+  the cube flew into her back. Her hand now lands on every rune; on Venus she holds it out and the cube floats to her palm.
+- **The three clamp machines in the Machinist's hall were never there.** Only their jaws were, floating. The machines are there now.
+- **In the finale, Tunneler jumped 9.5 m in one frame** at the end of his fight. Now he drives there.
+
+## QF45 — status (Code, 2026-11-29): done (items 1–16)
+### Why the earlier fixes missed the repeats
+- **10 (petting the air).** QF44 (9) only looked at the scenes it logged: the console talks. The Europa debrief (EUR_17) had been staged on the
+  floor since QF16 (`FloorSofa`), so it never went through that code. The console talks also still played their lap shots with Panther on the
+  console. The check only covered the stagings it was added to. `STROKE REACH` now logs every seated talk and destination choice.
+- **9 / 15 (the runes).** "Collected" meant a saved flag and a 7 cm copy shown near her hand for about a second, and the check only read the
+  flag. `RuneTake` now makes the real object leave its holder. The check measures her palms on it, the empty holder and the case, and runs
+  before each chapter's way home.
+- **9 (her hand on the rune).** Nobody had reported this one. `VisionTouch` has logged "must end within 1 cm" since QF23, but nothing failed a run
+  when it didn't. QF38's hand smoothing broke it. It raised the hand's weight first and only then asked whether the hand was at rest, so
+  the "start at the target" line never ran. The target then crept at 2.2 m/s from wherever the last hand had been (on Mars, 176 m away).
+  - On the asteroid the fixed reach then measured 0.1 cm, but the picture showed her hand on a **turning ring**: the check counted the rings
+    round the rune as part of it. Rings no longer count, and they open and sink before she touches the rune.
+  - On Venus she cannot reach the cube from outside its cage. Her hand IK let go and her arm hung down, and the cube was moved until it met
+    that hand: 2 m, into her back. The gap read −0.5 cm, so the number looked fine. She now holds her hand out within reach first.
+- **15 (boss jumps).** Earlier fixes went boss by boss (QF21: the Machinist's clamps). The cut to the cradle still used `Place()` behind a fade,
+  about 30 m away, and no check looked at what moved between shots. `BOSS END MOVE` now measures every boss each frame after the fight. Its
+  first whole-game run found the same kind of jump in the finale.
+
+### What changed, item by item
+1. **EUR_03_09** is Panther's new line. `PantherWarmAndDry` cuts to the real cabin, then back to her face. Re-voiced; the docs and line lists
+   are updated.
+2. **The Keeper faces her:** `Cetacean.TalkTo` uses its measured body (16.1 m long, its nose 8.1 m ahead of its pivot).
+3. **The blobs** were `Lump()`: 26 noisy ellipsoids at random heights ("ShatteredSupportsDebris"). Europa now uses `Shard` and
+   `EuropaGrowth`. `BLOB PROPS` fails the build if Europa uses `Lump()` again, and lists the other callers.
+4. **EUR_06_13:** "Not through his doors. There is an old service tunnel below the shelf. His machines forgot it; we did not. Follow me."
+   It says service tunnel, not intake pipe, because that is the real way in.
+5. **Tunneler's screen** hung across the doorway. It is now in a wall-mounted bank. `SCREEN MOUNT` covers six screens: both in Europa,
+   Chapter 1's, the gallery TV, the asteroid's memory screen and the Cat-a-tron. The ship's console is part of its own desk and is not
+   covered. He was upside down by accident: the cube's face had flipped UVs. He still hangs that way because it suits him; one
+   switch, `EuropaTunnelerHangs`, turns him upright.
+6. **The terminals** were Round 14 placeholders. "No plain boxes" was only checked on Mars, and the image gate judges the picture, not
+   the prop. They are now `BaseConsole` (desk, wall and cabinet) with `ConsoleGlow` states, plus `DemolitionDevice` and a real schematic.
+7. **The escape ship** could be seen because his dock had no walls and the base camera cut away the shutter. The dock is now sealed, its
+   walls are never cut away, and the ship is off until section 11. He has no walk rig, so the shutter closes before he leaves and the next
+   shot shows the ship going.
+8. **The talk after the vision** is framed from the Keeper's real head. The cameras had used its pivot, in the middle of its body, and a Cetacean
+   counted neither as a person nor as something in the way. `DIALOGUE CAMERA` checks every frame of every line. It also found the
+   Cattalus camera inside a scratching post (CAT_06); that is fixed.
+9. **The rune and the bike:** `RuneTake` and `BikeExit` are each one piece of code used by every chapter (the bike sequence had been copied
+   into six). Mars keeps its great tetrahedron, as the script says; its counterpart is the one she takes. After the escape she also rides up
+   through the ice. Her helmet now follows her head when she leans (her head had poked out of the dome).
+10. **Petting:** EUR_17 uses the pilot's chair. In the console talks Panther comes into her lap at the first lap shot. The records shot
+    had its camera inside the console at that seat; it has moved.
+11. **Telekinesis on foot:** QF21 (3) made the story wait for her to mount first. The scanner is now active at once, on foot or riding.
+    The `TK ON FOOT` build check finds 0 interactions that need the bike, and each one logs `TK ON FOOT OK`.
+12. **The climb:** `AsteroidDirectorDiverter`. The clipping had three causes: her root sat 25–28 cm from the wall while the clips lean in, the
+    old wall push measured bones without any thickness, and hanging down took her through the corner. `ChapterSevenClimb` now handles all of
+    it. In a jump-grab her feet kick up to 60 cm into the wall; they are now pulled back and braced on it. Climbing also sheathes the arc blades.
+13. **The clamps:** `MachinistClamps`. Between phases he used to slide to a station by himself, the jaws closed 4.8 m up on nothing, and the third
+    station was never used. Since QF21 the line that draws the clamp machines had also been inside a `//` comment, so only the jaws
+    showed. Where he stands is now worked out from his real shoulder and arm. Phase 3 also gives her more openings.
+14. **The dodge:** every direction used one sped-up clip on a sliding body. The project has no other dodge clips, so these four moves are
+    made in code. **Optional, Dan:** Mixamo dodge clips (left, right, back, roll) could replace them.
+15. **The end of the fight:** the cradle rolls on its rails to where he is held, then takes him back to its bay. Tunneler's jump in the finale is
+    now a drive, shown over the restored conduit. The Mars temple cut also moved two people 11 m after the picture had come up; they
+    are now in place before it does.
+16. **The couplings** were being dimmed while he was stunned, and were 7 cm dots on his front only. Now the one nearest her burns.
+    `LINE TARGET VISIBLE` checks fight lines that point at something (the Machinist, Ratwing and the finale). It found Ratwing's lit station
+    with no marker; it now has one. Viper's and the Wormmaster's fights have no such lines, so nothing is hooked there.
+
+### Proof
+- **Whole game from a new save, both orders** (`Builds/WholeGame/qf45/`):
+  - **A** (Mars first, the asteroid first, the race won): `WHOLE GAME (QF38): PASS`, 9 / 9, soft-locks 0, 116 game-min, the credits rolled.
+  - **B** (Europa first, the mothership first, the race lost): `PASS`, 9 / 9, soft-locks 0, 115 game-min, the credits rolled.
+  - **B failed its first try on this code:** it stuck on Venus in the Wormmaster fight. The cause was the check-run bot. It stopped 11.4 m from
+    the ledge device, out of its 9.5 m reach, and pressed RT at nothing. A player sees no prompt there and walks closer. The bot now waits
+    for the prompt.
+  - **A was not run again after that bot fix,** which only affects check runs. See below for what changed after both runs.
+- **The new checks, the same in both runs:**
+
+  | Check | Result |
+  |---|---|
+  | `RUNE COLLECTED` | 6 exits checked, 0 failed (the Moon's is the dodecahedron, taken in the vision) |
+  | `DIALOGUE CAMERA` | 15 468 / 15 856 frames: 0 inside a body, 0 inside geometry, 0 outside the playable volume |
+  | `KEEPER FACING` | 19 lines, 0 facing away |
+  | `VANISH` | 0 |
+  | `STROKE REACH` | 14 seated talks and choices, 0 failed |
+  | `SCREEN MOUNT` | 20 checks, 0 failed |
+  | `BOSS END MOVE` | 5 bosses, 0 jumps |
+  | `LINE TARGET VISIBLE` | 6 lines, 0 failed |
+  | `CLIMB CLEARANCE` | about 2 740 frames: 0 inside a wall, 0 held more than 70 cm off it (at most 56 cm) |
+  | Vision touches | 7 of 7 within 0.3 cm |
+  | `TK AUDIT` | 17 / 17 moved |
+  | Lines with the speaker still blocked | 0 |
+
+- **Two of those checks changed during the work:**
+  - `BOSS END MOVE` first failed on any step over 0.5 m in a frame. Check-run frames are 0.04 s long, so it also failed Ratwing's smooth flight
+    (26 m/s) and the push that drives Tunneler into the barrier (23 m/s). It now fails on a step out of nowhere, or anything over 30 m/s.
+    Tunneler's 9.5 m jump still fails it.
+  - `CLIMB CLEARANCE` could pass while she hung up to 113 cm off the wall: the moving carrier behind her was read as the wall. That is fixed,
+    and a push over 70 cm now fails the check.
+- **Dodges in run A:** 47 (23 back, 12 right, 8 left, 4 rolls). A planted foot moved at most 0.0 cm. **The Machinist fight** took 2:50 (the
+  bot), all three clamps played. Melee did 90 % of the damage, and a coupling burned in every run.
+- **The diverter climb:** both bots passed. The precise one took 41 s, the human-timed one 40–45 s, and neither was knocked off.
+- **Captures** (before and after): `Docs/Previews/qf45/`. I looked at all seven touches, the clamps, the climb, the Keeper's talks, the
+  screens, the runes and the bike exits. The asteroid's ring and the Venus cube were wrong only in the pictures; their numbers passed.
+- **Release gate:** `Builds/ImageGate/gate_1.1.0-rc9.txt`: **PASS** (no new or worse failure, NaN 0), all 13 sections on the published build.
+  - **It failed the first time, on two new shots:**
+    - **The asteroid's service entrance was too flat.** The door opened onto a dark tunnel; before, the chrome bike in frame had hidden
+      that. The tunnel now lights up as the door opens.
+    - **The check run's new dodge camera was inside the scenery in the finale.** It now picks a clear spot. The game was not affected.
+  - **The baseline went from 12 to 11.** Europa's `e12` passed in both gate runs.
+- **What changed after the whole-game runs passed:** the two tunnel lights and the dodge camera (check runs only). The full gate ran on that
+  build, but A and B were not run again.
+- **Published:** 1.1.0-rc9 (build 2016, `game-2016`) is Latest. I compared the release list before and after: `game-2016` is the only
+  difference, and all 61 earlier releases are unchanged.
+
+### Known, not fixed
+- **`HOLD` still fails.** The asteroid's rune has her left thumb 8 mm inside it (the limit is 3 mm). The Elarim cube's −42 mm was already there
+  in rc8.
+- **Already in rc8, still open:** four pairs of lines that share the same text (`VOICE REPEAT`), Duchess gliding for 4 samples at the race, one
+  finale Scree gliding for 1 sample, and one empty shot on Mars.
+- **`HAND AUDIT` still logs 7 quick hand moves (rc8: 5) and one long hold.** The hold is FIN_10's kneel, as in rc8. Run A also has one
+  frame of the arc blades with the hand IK, as in rc8 (B: none); rc8's two climbing conflicts are gone. Five of the seven are a hand
+  starting toward its target (4.7–7.9 m/s). It now starts at the right place, so it moves there at once. **If any of them look too quick, tell
+  me which.** The other two are small reversals aboard.
+- **The check run's lap petting:** the palm-to-fur p95 is 2.9 cm (the target is 1 cm); the median is 0.5 cm.
+
+### For Dan to check (QF45)
+1. **Proposed lines:** EUR_03_09, EUR_06_13 (the service tunnel version) and AST_05_P5 ("I'll take the stairs. ...").
+2. **Tunneler on the base screen:** hanging upside down (as now), or upright?
+3. **The Machinist fight:** is it clear where to stand and what to press? How long do you have at the control, and how hard is phase 3?
+4. **The dodge:** do all four moves feel right? If not, choose some Mixamo clips.
+5. **The climb to the diverter:** its length, and the timing of the carrier.
+6. **The runes:** is the size right when she holds one in both hands (44–48 cm across)? And the case with all seven?
+7. **Each vision touch:** her hand lands on the rune now, so each of these will look different from rc8.
+
+## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
 1. **Europa, EUR_03_09: "Tell me." gets no answer** (7 says "I wish you could see this." and then says nothing). Replace Panther's line with
     a dry joke (proposed, Dan to confirm; use it unless he changes it): **EUR_03_09 Panther** (aboard, perfectly content): "I'm sure it's

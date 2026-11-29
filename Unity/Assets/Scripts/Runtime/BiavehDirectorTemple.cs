@@ -78,7 +78,7 @@ namespace Seven
             _fight.Moment -= FightMoment; _fight.StationBeam(false);
             Log(_fight.Summary());
             Log($"RATWING FIGHT (QF23 19, 21): Panther's stun calls {_stunCalls}, partition calls {_partCalls}, station beams {_beams}; arc-blade shocks {_fight.BladeShocks}, swoop counters (shocked out of the air) {_fight.SwoopCounters}; fight tips shown {_fight.TipsShown}");
-            _fight.End(); _fight.enabled = false; UI.HideBossBar();
+            _fight.End(); _fight.enabled = false; UI.HideBossBar(); BossEndMove.Begin("ratwing", Ratwing, 90f);      // QF45 (15): his flight, the compartment, the glass - to the end
             yield return Shot("b35_his_stamina_spent_he_flees");
             yield return StageThree();
             if (DemoBoot.BossCheck && DemoBoot.CaptureDir != null) { Cap.Finish("boss check (Round 17): Ratwing contained - " + _fight.Summary() + $"; CONTAINMENT: mistimed tries {Mistimed}, sealed at {SealedAt:0.0} s after stage three began"); yield break; }
@@ -186,6 +186,7 @@ namespace Seven
                 _ratGlassShot = false; RatKey(false); if (RRig != null) RRig.Sneer = false;
                 Log("BIA_09 (QF24 19): the viewing window - 7 and the pane, Ratwing pressed to the glass for BIA_09_11a, back to her");
             }
+            BossEndMove.End();
             Log($"BIA_09: RATWING CONTAINED alive in the maintenance compartment (outer + inner barrier) - stage three took {SealedAt:0.0} s, mistimed tries {Mistimed} (each reset the chance; the barrier never closed on him)");
             Seven.Release(); Seven.Lock(true);
             TwoShot(P7 + Vector3.left * 2f, Vector3.forward, 3.2f, 1.2f, 1.3f, 44f, 0.4f);
@@ -306,26 +307,15 @@ namespace Seven
             TwoShot((P7 + (Nela != null ? Nela.transform.position : P7)) * 0.5f, Vector3.right, 3.2f, 1.3f, 1.3f, 42f, 0.5f);
             yield return Say("BIA_11", 11, 13);                  // Would you like to share what you saw? / Not yet. / Then not yet.
             // the octahedron key and the preserved Biavian history (once) - the same collection as the other temples
-            bool first = BiavehState.AwardRecord();
             WorldFlags.MarkMothershipKnown();
-            if (RecordOcta != null)
-            {
-                RecordOcta.gameObject.SetActive(true);
-                var fw = Flat(Seven.transform.forward).normalized; var lp = P7 + Vector3.up * 1.22f + fw * 0.4f - Seven.transform.right * 0.08f;
-                var tik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
-                tik.enabled = true; tik.Ease = 3f; tik.LeftPos = lp; tik.LeftW = 1f; tik.LookPos = lp; tik.LookW = 0.8f;
-                yield return Wait(0.7f);
-                RecordOcta.position = lp + Vector3.up * 0.07f;
-                Shoot(lp + fw * 0.75f + Vector3.up * 0.18f + Seven.transform.right * 0.2f, lp + Vector3.up * 0.04f, 28f, 0.01f);
-                yield return Wait(0.6f);
-                yield return Shot("b48_insert_the_small_octahedron_and_the_record");
-                tik.ReleaseAll("the mothership record insert");
-                RecordOcta.gameObject.SetActive(false);
-            }
-            Log($"the mothership's record + its octahedron: awarded {(first ? "now (first time)" : "ALREADY - no second award")} (awards {BiavehState.RecordAwards}, must be 1); the destination is now named '{WorldFlags.ContactName}'");
+            // QF45 (9): she takes the octahedron itself (it hovers over its plinth), into her case beside the others
+            _runeHere = true;
+            yield return RuneTake.Take("the mothership", 5, Seven, Cam, Octa, null, "b48", BiavehState.AwardRecord, 0.12f);
+            Log($"the mothership's record + its octahedron: awards {BiavehState.RecordAwards} (must be 1); the destination is now named '{WorldFlags.ContactName}'");
             Complete("BIA_11");
             yield return Cutscene(false);
         }
+        bool _runeHere;
         const float OctaFace = RuneSizes.OctaR * 0.7071f;   /* QF24 (20): at her hand height the nearest surface of a vertex-up octahedron is an EDGE at r/sqrt 2 - the QF23 r/sqrt 3 (a face along a diagonal) put her fingertips 1.6 cm inside it */   // QF24 (20): the smaller octahedron (faces at r / sqrt 3); the contact itself is measured on its mesh
         Vector3 HerHead() => Seven.Bone(HumanBodyBones.Head) != null ? Seven.Bone(HumanBodyBones.Head).position : P7 + Vector3.up * 1.6f;
         IEnumerator Ripple()
@@ -388,9 +378,10 @@ namespace Seven
         // ------------------------------------------------------------------------------------------ BIA_12: the ride back, the beam
         IEnumerator Home()
         {
+            RuneTake.Exit("the mothership", BiavehState.RecordAwarded, _runeHere, Octa);       // QF45 (9)
             FreeBike = true;
             Objective("Ride back to the saucer on the bike - through the restored districts");
-            if (Nela != null) Nela.gameObject.SetActive(false);
+            StartCoroutine(NelaStaysUntilUnseen());             // QF45 (7): she was switched off in full view as the way home began
             yield return GuideWalk(new[] { L.TempleDoor + new Vector3(0f, 0f, -4f), L.ChamberEntry + new Vector3(-3f, 0f, 0f) }, "back to the bike");
             if (!Riding) yield return GetBackOn();
             // the player sees the bridge open, the garden clear, residents moving freely
@@ -435,6 +426,25 @@ namespace Seven
             }
             else if (m == "blade_shock" && !_bladeLine && !Dlg.Busy) { _bladeLine = true; StartCoroutine(SayIds("BIA_09_B1", "BIA_09_B2")); }   // He doesn't like those. / Good.
         }
+        IEnumerator NelaStaysUntilUnseen()
+        {
+            var cam = Cam != null ? Cam.GetComponent<Camera>() : Camera.main;
+            while (Nela != null && cam != null && Nela.gameObject.activeInHierarchy)
+            {
+                var v = cam.WorldToViewportPoint(Nela.transform.position + Vector3.up); float d = Vector3.Distance(cam.transform.position, Nela.transform.position);
+                bool seen = v.z > 0f && v.x > -0.1f && v.x < 1.1f && v.y > -0.2f && v.y < 1.2f && d < 60f;
+                if (!seen && d > 14f) { Nela.gameObject.SetActive(false); yield break; }
+                yield return null;
+            }
+        }
+        /// <summary>QF45 (16): the call comes once the beam is lit and the marker is up (a moment after the mark is reached).</summary>
+        IEnumerator StationCall(RatwingFight f, string id)
+        {
+            yield return Wait(0.35f);
+            if (f == null || !f.BeamNow) yield break;
+            LineTarget.Check(id, "the lit partition station", f.BeamFoot, f.BeamNow);
+            yield return SayIds(id);
+        }
         /// <summary>While his energy waits at a phase mark: the station lit from above (a beam, the partition's edge glowing),
         /// Panther calls it (again after 12 s if she hasn't gone), and the bar's mark pulses (BossFight).</summary>
         IEnumerator StationWatch(RatwingFight f)
@@ -443,11 +453,11 @@ namespace Seven
             while (f != null && !f.Over && !f.Dazed)
             {
                 bool w = f.WaitingOnObjective && !f.Paused;
-                if (w) { if (since < 0f) { since = Time.time; called = 0; _beams++; } f.StationBeam(true); if ((called == 0 || (called == 1 && Time.time - since > 12f)) && !Dlg.Busy) { _partCalls++; StartCoroutine(SayIds(called == 0 ? "BIA_09_C1" : "BIA_09_C2")); if (called == 0) StartCoroutine(Shot("b36a_the_beam_over_the_station_close_the_partition")); called++; } }
-                else if (since >= 0f) { since = -1f; f.StationBeam(false); }
+                if (w) { if (since < 0f) { since = Time.time; called = 0; _beams++; } f.StationBeam(true); if (f.BeamFoot.HasValue) ShowGuide(f.BeamFoot.Value); if ((called == 0 || (called == 1 && Time.time - since > 12f)) && !Dlg.Busy) { _partCalls++; StartCoroutine(StationCall(f, called == 0 ? "BIA_09_C1" : "BIA_09_C2")); if (called == 0) StartCoroutine(Shot("b36a_the_beam_over_the_station_close_the_partition")); called++; } }
+                else if (since >= 0f) { since = -1f; f.StationBeam(false); HideGuide(); }
                 yield return null;
             }
-            f?.StationBeam(false);
+            f?.StationBeam(false); HideGuide();
         }
         /// <summary>BIA_10: one of the three relays' marks lights on the routing control.</summary>
         void RoutingMark(int i)

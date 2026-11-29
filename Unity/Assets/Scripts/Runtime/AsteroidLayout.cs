@@ -62,7 +62,10 @@ namespace Seven
         public static readonly Vector3 TerminalAt = new Vector3(-360f, 0f, 100f);     // the override terminal
         public static readonly Vector3 TerminalView = new Vector3(-360f, 0f, 97.6f);
         public static readonly Vector3 MaintHatch = new Vector3(-328f, 0f, 70f);       // the maintenance opening (south wall)
-        public static readonly Vector3[] Stations = { new Vector3(-390f, 0f, 80f), new Vector3(-372f, 0f, 84f), new Vector3(-394f, 0f, 112f) };
+        public static readonly Vector3[] Stations = { new Vector3(-388f, 0f, 79.5f), new Vector3(-334f, 0f, 80f), new Vector3(-344.5f, 0f, 104f) };
+        /// <summary>QF45 (13): the way each station's jaws face (he comes at them from there). The third faces his cradle: its gantry rolls
+        /// out on its rails to where he stands.</summary>
+        public static readonly Vector3[] StationFronts = { new Vector3(0.78f, 0f, 0.62f).normalized, new Vector3(-0.78f, 0f, 0.62f).normalized, Vector3.forward };
         public static readonly Vector3 ArchiveDoor = new Vector3(-400f, 0f, 106f);
         public static readonly Vector3 RuneAt = new Vector3(-426f, 1.25f, 106f);       // the cuboctahedron in the temple archive's mechanism
         public static readonly Vector3 RuneView = new Vector3(-423.4f, 0f, 106f);
@@ -82,6 +85,7 @@ namespace Seven
             (new Vector3(-351f, 0f, 137.6f), 1.5f), (new Vector3(-337f, 0f, 120.5f), 1.5f), (new Vector3(-324f, 0f, 128f), 2.0f),
             (new Vector3(-395.6f, 0f, 74.6f), 1.5f), (new Vector3(-324.4f, 0f, 74.6f), 1.5f),
             (new Vector3(-322.4f, 0f, 116f), 1.1f), (new Vector3(-322.4f, 0f, 118f), 1.1f), (new Vector3(-322.4f, 0f, 120f), 1.1f),
+            (new Vector3(-353.7f, 0f, 124.8f), 0.6f), (new Vector3(-352.9f, 0f, 124.8f), 0.6f), (new Vector3(-352f, 0f, 124.8f), 0.6f), (new Vector3(-351.1f, 0f, 124.8f), 0.6f), (new Vector3(-350.3f, 0f, 124.8f), 0.6f),   // QF45 (5): the memory screen on its post (she could walk through its frame)
         };
         public static readonly Vector3 SaucerHome = new Vector3(-300f, 0f, 106f);      // the saucer comes in over the plaza (AST_09)
 
@@ -93,11 +97,22 @@ namespace Seven
         public static readonly Vector3 TransportControl = new Vector3(-333f, 0f, 9.5f); // control 1
         public static readonly Vector3 CoolingValve = new Vector3(-369.5f, 0f, 30.6f);   // control 2 (the valve wheel)
         public static readonly Vector3 ClampLine = new Vector3(-366f, 1.2f, 33.4f);     // the powered clamp's feed (cut with the blades)
-        public static readonly Vector3 DiverterAt = new Vector3(-407f, 0f, 27f);         // control 3
+        public static readonly Vector3 DiverterAt = new Vector3(-409f, DivY2, 26.2f);         // control 3 (QF45 12: up on its terrace)
         public static readonly Vector3 FinalPlatC = new Vector3(-391.8f, 0f, 14f);       // the final transport assembly (retracts, AST_06)
         public const float LedgeY = -4.4f;
         public static readonly Vector3 LedgeLand = new Vector3(-392f, LedgeY, 14f);
         public static readonly Vector3 ClimbBase = new Vector3(-397.2f, LedgeY, 14f);    // the wall up to the west works
+        // QF45 (12): the climb to the diverter - the west wall's service block (its face x -410.4): landing 1 (z 5.2-9.8), the tall part with
+        // the pipe along it (the panel carrier's guides at DivCarrierZ), landing 2 (z 16.6-19.4), a gap, then the terrace (z >= 21.2)
+        public const float DivY1 = 4.4f, DivY2 = 6.8f, DivFace = -410.4f, DivCarrierZ = 13.2f, DivTerraceX = -406.4f, DivTerraceZ = 21.2f;
+        public static readonly MoonTraversal.Ledge DivPipe = new MoonTraversal.Ledge { Name = "diverter pipe", A = new Vector3(DivFace, DivY1, 5.5f), B = new Vector3(DivFace, DivY1, 19.2f), Fwd = Vector3.left, ClimbFrom = 11.4f, ClimbTo = 13.6f, ClimbFrom2 = 0.3f, ClimbTo2 = 4.0f };
+        public static readonly MoonTraversal.Ledge DivLip1 = new MoonTraversal.Ledge { Name = "diverter rungs' landing", A = new Vector3(DivFace, DivY1, 5.6f), B = new Vector3(DivFace, DivY1, 8.2f), Fwd = Vector3.left };
+        public static readonly MoonTraversal.Ledge DivEdge = new MoonTraversal.Ledge { Name = "diverter terrace edge", A = new Vector3(-411.8f, DivY2, DivTerraceZ), B = new Vector3(-407.2f, DivY2, DivTerraceZ), Fwd = Vector3.forward };
+        public static readonly MoonTraversal.Ledge DivEast = new MoonTraversal.Ledge { Name = "diverter terrace east edge", A = new Vector3(DivTerraceX, DivY2, 22.5f), B = new Vector3(DivTerraceX, DivY2, 29.5f), Fwd = Vector3.left };
+        public static readonly MoonTraversal.WallClimb DivClimb = new MoonTraversal.WallClimb { Name = "diverter rungs", Base = new Vector3(-409.6f, 0f, 6.9f), Radius = 1.1f, Ledge = DivLip1, Cycles = 2 };
+        public static readonly MoonTraversal.HangDown DivDown = new MoonTraversal.HangDown { Name = "down onto the diverter pipe", Spot = new Vector3(-410.8f, DivY1, 9.2f), Radius = 0.8f, Ledge = DivPipe };
+        public static readonly MoonTraversal.HangDown DivDownEast = new MoonTraversal.HangDown { Name = "down off the diverter terrace", Spot = new Vector3(-406.8f, DivY2, 26f), Radius = 0.8f, Ledge = DivEast };
+        public static readonly MoonTraversal.JumpGrab DivGrab = new MoonTraversal.JumpGrab { Name = "the jump to the diverter terrace", From = new Vector3(-411.1f, DivY1, 19.0f), Radius = 0.9f, Ledge = DivEdge };
         public static readonly Vector3[] SecurityHomes = { new Vector3(-326f, 0f, 20f), new Vector3(-362f, 0f, 12f), new Vector3(-404f, 0f, 14f) };
         public static readonly Vector3 EscortedTo = new Vector3(-328f, 0f, 34f);         // where a security machine takes her (the works' entry)
         public static readonly Vector3[] SteamVents = { new Vector3(-375f, 0f, 12f), new Vector3(-379f, 0f, 16f), new Vector3(-383f, 0f, 12f) };
@@ -105,7 +120,7 @@ namespace Seven
         /// <summary>AST_06: the wall she climbs from the maintenance ledge back up to the west works (a real wall climb, A).</summary>
         public static readonly MoonTraversal.Ledge WestLip = new MoonTraversal.Ledge { Name = "west works lip", A = new Vector3(-398f, 0f, 11.5f), B = new Vector3(-398f, 0f, 16.5f), Fwd = Vector3.left };
         public static readonly MoonTraversal.WallClimb WestClimb = new MoonTraversal.WallClimb { Name = "maintenance wall", Base = ClimbBase, Radius = 1.1f, Ledge = WestLip, Cycles = 2 };
-        public static void UseTraversal() => MoonTraversal.Use(new[] { WestLip }, null, null, new[] { WestClimb }, null, null);
+        public static void UseTraversal() => MoonTraversal.Use(new[] { WestLip, DivPipe, DivLip1, DivEdge, DivEast }, null, new[] { DivGrab }, new[] { WestClimb, DivClimb }, null, new[] { DivDown, DivDownEast });
 
         // ---- zones (order matters: the first enabled zone containing a point gives its height)
         public struct ZoneDef { public string Name; public float X0, Z0, X1, Z1, Y0, Y1; public int Axis; public bool On, Bike; }
@@ -145,6 +160,9 @@ namespace Seven
             R("CoolPass", -386f, 10f, -371.4f, 18f, 0f, false, false),            // control 2: the steam dies down
             R("FinalPlat", -398.6f, 10f, -385.4f, 18f, 0f, false),                 // the final transport assembly (retracts, AST_06)
             R("LowLedge", -397.6f, 6f, -386f, 22f, LedgeY, false, false),         // the maintenance ledge below it
+            R("DivLanding1", -412f, 5.2f, DivFace, 9.8f, DivY1, false),            // QF45 (12): the diverter climb (first in order: their own heights)
+            R("DivLanding2", -412f, 16.6f, DivFace, 19.4f, DivY1, false),
+            R("DivTerrace", -412f, DivTerraceZ, DivTerraceX, 30.4f, DivY2, false),
             R("WorksW", -412f, 4f, -398f, 30.6f, 0f, false),
             R("WorksWN", -412f, 22f, -392f, 30.6f, 0f, false),
             R("WestPass", -399f, 30f, -393f, 70.6f, 0f, false),                    // back to the hall (AST_07)

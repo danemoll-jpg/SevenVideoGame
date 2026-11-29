@@ -17,15 +17,18 @@ namespace Seven
         public const float OctaR = 0.22f;
         /// <summary>Round 18: Cattalus's sphere, radius (20 cm across: hand-sized, it rests between her hands).</summary>
         public const float SphereR = 0.10f;
+        /// <summary>QF45 (9): Europa's icosahedron, vertex radius (was 1 m: too big for anybody to take; now she lifts it out), and the
+        /// asteroid's cuboctahedron (was 0.42 m).</summary>
+        public const float IcoR = 0.22f, CuboR = 0.24f;
         public const float MaxSpan = 0.5f;
         public struct Rune { public string name, world; public float size, face; public bool handHeld, touched; public System.Func<Mesh> mesh; }
         public static List<Rune> Table() => new List<Rune>
         {
             new Rune { name = "dodecahedron", world = "the Moon", size = MoonLayout.ShapeRadius * 2f, face = MoonLayout.ShapeRadius * 0.7947f, handHeld = true, touched = true, mesh = () => ElarimShape.BodyMesh(MoonLayout.ShapeRadius) },
             new Rune { name = "cube", world = "Venus", size = 0.42f, face = 0.21f, handHeld = true, touched = true, mesh = () => RecordSet.Cube(0.42f * 0.866f) },
-            new Rune { name = "icosahedron", world = "Europa (touched from the bike)", size = 2.0f, face = 0.6f, handHeld = false, mesh = () => Icosahedron.Mesh(1.0f) },
+            new Rune { name = "icosahedron", world = "Europa", size = IcoR * 2f, face = IcoR * 0.83f, handHeld = true, touched = true, mesh = () => Icosahedron.Mesh(IcoR) },
             new Rune { name = "tetrahedron", world = "Mars (a temple piece)", size = 1.8f, face = 0.32f, handHeld = false, touched = true, mesh = () => Tetrahedron.Mesh(0.9f) },
-            new Rune { name = "cuboctahedron", world = "the asteroid", size = 0.84f, face = 0.32f, handHeld = false, touched = true, mesh = () => Cuboctahedron.Mesh(0.42f) },
+            new Rune { name = "cuboctahedron", world = "the asteroid", size = CuboR * 2f, face = CuboR * 0.78f, handHeld = true, touched = true, mesh = () => Cuboctahedron.Mesh(CuboR) },
             new Rune { name = "octahedron", world = "the mothership", size = OctaR * 2f, face = OctaR * 0.7071f, handHeld = true, touched = true, mesh = () => Octahedron.Mesh(OctaR) },
             new Rune { name = "sphere", world = "Cattalus", size = SphereR * 2f, face = SphereR, handHeld = true, touched = true, mesh = () => CattalusSphere.Mesh(SphereR) },
         };

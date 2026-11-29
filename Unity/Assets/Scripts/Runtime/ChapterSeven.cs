@@ -115,6 +115,7 @@ namespace Seven
             if (_dotLevel != _dotTarget) { _dotLevel = Mathf.MoveTowards(_dotLevel, _dotTarget, _dotRate * Time.deltaTime); }
             ApplyDot();
             RideLateUpdate();                             // Round 11: leaning forward on the bike
+            DodgePose();                                  // QF45 (14): the dodge's body, before the blades and the wall clearance
             BladesLateUpdate();                           // Round 16: the arc blades (grow / flicker / hum)
             if (Current != Mode.Ride) WallClearance();    // QF8: keep her whole body out of walls
             if (Current != Mode.Float) return;

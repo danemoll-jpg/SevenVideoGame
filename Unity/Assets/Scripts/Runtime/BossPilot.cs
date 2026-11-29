@@ -76,6 +76,9 @@ namespace Seven
                             var side = Vector3.Cross(Vector3.up, f.AimDir);
                             if (Vector3.Dot(side, Flat(her - f.From)) < 0f) side = -side;
                             I.Move = a.kind == "sweep" ? -toBn : side;
+                            // QF45 (14): a player also rolls forward past a straight attack now and then
+                            if (a.kind == "lunge" && f.Attacks % 3 == 0 && d > 3.5f) I.Move = (side * 0.72f + toBn * 0.69f).normalized;
+                            else if (f.Attacks % 4 == 1 && d > 2.5f && a.kind != "spit") I.Move = (side * 0.6f + toBn * 0.8f).normalized;
                             if (!_pressed && tth <= 0.2f && tth > -0.3f) { I.Dodge = true; _pressed = true; }
                             break;
                         }
@@ -141,7 +144,9 @@ namespace Seven
             {
                 var (at, how) = obj.Value; var to = Flat(at - her); float od = to.magnitude;
                 I.Why = "objective " + how;
-                if (how == "tk" && od < 9f) { if (Time.time - _tkAt > 1.0f) { I.Tk = true; _tkAt = Time.time; } return I; }
+                // QF45: like a player - RT once the prompt is up, else keep walking (it stopped 9 m from its own standing spot, 11.4 m from the
+                // ledge device, out of the device's 9.5 m reach: whole-game run B stood there pressing RT at nothing)
+                if (how == "tk" && f.ObjectiveTkInReach) { if (Time.time - _tkAt > 1.0f) { I.Tk = true; _tkAt = Time.time; } return I; }
                 // QF19: like a player - walk up until the X prompt shows, press X ONCE; it must go down on that press.
                 // (A second press at the same objective is counted as a failure in the log: UseRepeats must stay 0.)
                 if (how == "use" && f.PromptLabel != null && !f.PromptIsTk && f.PromptLabel != "Takedown")
@@ -150,7 +155,8 @@ namespace Seven
                     if (Time.time - _useAt > 1.0f) { _useAt = Time.time; I.Use = true; UsePresses++; UseRepeats++; I.Why = $"X AGAIN at '{f.PromptLabel}' - the first press did nothing"; return I; }
                     I.Why = "waits after the press"; return I;
                 }
-                I.Move = to.normalized; I.Run = od > 4f; return I;
+                if (how == "bait" && od < 0.6f) { I.Move = Vector3.zero; I.Why = "waits in the lit ring for his swing"; return I; }      // QF45 (13)
+                I.Move = how == "bait" ? Around(her, at) : to.normalized; I.Run = od > 4f; return I;
             }
             // 8) otherwise: keep his distance, circle him, stay near something to throw
             {

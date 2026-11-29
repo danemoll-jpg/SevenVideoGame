@@ -195,21 +195,7 @@ namespace Seven
         IEnumerator CloseHoldLater(float s) { yield return Wait(s); yield return Hold.Close(); }
         IEnumerator HoldBikeIn()
         {
-            if (Hold == null) { Bike.gameObject.SetActive(false); yield break; }
-            var dir = Hold.Dir; var tan = Vector3.Cross(Vector3.up, dir); var mouth = Hold.Mouth;
-            float yawOut = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, bottomIn = Hold.transform.position.y + Hold.BottomIn;
-            var settle = Bike.transform.position; float settleBottom = settle.y + Bike.HoverHeight - 0.12f;
-            Shoot(mouth + dir * 7.5f + tan * 4.2f + Vector3.up * 0.4f, (mouth + settle) * 0.5f, 46f, 0.6f);
-            yield return Wait(0.6f);
-            yield return Hold.Open();
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(settle, Hold.Outside, u), Mathf.LerpAngle(Bike.transform.eulerAngles.y, yawOut + 180f, Mathf.Clamp01(t * 1.5f)), Mathf.Lerp(settleBottom, bottomIn, u)); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(Hold.Outside, Hold.Inside, u), yawOut + 180f, bottomIn); yield return null; }
-            yield return Hold.Close();
-            ShowBike(false); Bike.EndGlide();
-            Bike.gameObject.SetActive(false);
-            Log("going home the bike rose back into the bike hold; it closed seamlessly (7 boards in the beam)");
+            yield return BikeExit.IntoHold("Mars", Hold, Bike, Cam, ShowBike, "qf45_exit_mars");   // QF45 (9): the one shared exit
         }
 
         // ------------------------------------------------------------------------------------------ QF18 helpers

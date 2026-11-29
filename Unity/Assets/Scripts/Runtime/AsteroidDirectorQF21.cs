@@ -176,7 +176,7 @@ namespace Seven
             if (MRig == null || Machinist == null) yield break;
             MRig.Restrained = true;
             var h = Machinist.Anim != null && Machinist.Anim.isHuman ? Machinist.Anim.GetBoneTransform(HumanBodyBones.Hips) : null;
-            _clampHips0 = h != null ? h.position : Machinist.transform.position;
+            _clampHips0 = (h != null ? h.position : Machinist.transform.position) - (Cradle != null ? Cradle.transform.position : Vector3.zero);   // QF45: in the cradle's frame (it rolls home with him)
             Log("MACHINIST (QF21 11): restrained in the cradle - body locked, only the head turns, the visor glows with his voice");
         }
         static readonly HumanBodyBones[] ClampBones = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Hips };
@@ -194,7 +194,7 @@ namespace Seven
             }
             if (inside) _clampInside++;
             var h = Machinist.Anim.GetBoneTransform(HumanBodyBones.Hips);
-            if (h != null) _clampDrift = Mathf.Max(_clampDrift, (h.position - _clampHips0).magnitude);
+            if (h != null) _clampDrift = Mathf.Max(_clampDrift, (h.position - (Cradle != null ? Cradle.transform.position : Vector3.zero) - _clampHips0).magnitude);
         }
         string ClampSummary() => $"CLAMPS (QF21 11b): {_clampFrames} restrained frames checked - a bone inside a cradle pad in {_clampInside} (must be 0), his body moved at most {_clampDrift * 100f:0.0} cm (locked), pose drift {(MRig != null ? MRig.HoldDrift : 0f):0.0} deg";
 

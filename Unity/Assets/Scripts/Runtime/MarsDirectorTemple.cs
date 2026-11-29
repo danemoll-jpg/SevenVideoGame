@@ -173,15 +173,12 @@ namespace Seven
             yield return Cutscene(true);
             yield return UI.Fade(1f, 0.6f);
             // the worker and the caretaker enter with 7
-            Seven.Place(L.TempleDoor + new Vector3(0f, 0f, 2f), Vector3.forward); Seven.Lock(true);
-            if (Worker != null) Worker.Place(L.TempleDoor + new Vector3(-2.2f, 0f, 1.4f), Vector3.forward);
-            if (Caretaker != null) Caretaker.Place(L.TempleDoor + new Vector3(2.2f, 0f, 1.4f), Vector3.forward);
-            Shoot(L.TempleDoor + new Vector3(0f, 2.2f, -3f), L.SymbolWall, 52f, 0.01f);
-            yield return UI.Fade(0f, 0.8f);
             // QF23 (9): a cut, not a long walk in - they are already inside, by the markings
             if (Worker != null) { Worker.Stop(); Worker.Place(L.RuneView + new Vector3(-2.4f, 0f, 1.5f), Vector3.forward); }
             if (Caretaker != null) { Caretaker.Stop(); Caretaker.Place(L.RuneView + new Vector3(2.4f, 0f, 1.5f), Vector3.forward); }
-            Seven.Place(L.RuneView + new Vector3(0f, 0f, -1.4f), Vector3.forward);
+            Seven.Place(L.RuneView + new Vector3(0f, 0f, -1.4f), Vector3.forward); Seven.Lock(true);
+            Shoot(L.TempleDoor + new Vector3(0f, 2.2f, -3f), L.SymbolWall, 52f, 0.01f);
+            yield return UI.Fade(0f, 0.8f);                    // QF45 (7): everyone is in place BEFORE the picture comes up (they jumped 11 m after it)
             Log("WALK CUT (QF23 9): MAR_08 - the walk into the temple is a cut");
             Seven.Lock(true);
             yield return Shot("m31_inside_the_temple_markings_of_both_kingdoms");
@@ -248,23 +245,13 @@ namespace Seven
             yield return Shot("m36_let_the_silence_carry_it");
             yield return Say("MAR_09", 6, 6);                    // Then people should see this.
             // they agree to preserve and share the record; 7 receives a small counterpart while the original remains
-            bool first = MarsState.AwardRecord();
-            if (RecordTet != null)
-            {
-                RecordTet.gameObject.SetActive(true);
-                // QF17 (6): in her hand at chest height, framed on the hand from in front (never at her hip)
-                var fw = Flat(Seven.transform.forward).normalized;
-                var lp = P7 + Vector3.up * 1.22f + fw * 0.4f - Seven.transform.right * 0.08f;
-                var tik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
-                tik.enabled = true; tik.Ease = 3f; tik.LeftPos = lp; tik.LeftW = 1f; tik.LookPos = lp; tik.LookW = 0.8f;
-                yield return Wait(0.7f);
-                RecordTet.position = lp + Vector3.up * 0.07f;
-                Shoot(lp + fw * 0.75f + Vector3.up * 0.18f + Seven.transform.right * 0.2f, lp + Vector3.up * 0.04f, 28f, 0.01f);
-                yield return Wait(0.6f);
-                yield return Shot("m37_insert_the_small_tetrahedron_beside_the_other_records");
-                tik.ReleaseAll("the Mars record insert");
-            }
-            Log($"Mars's record: awarded {(first ? "now (first time)" : "ALREADY - no second award")} (awards {MarsState.RecordAwards}, must be 1)");
+            // QF45 (9): taken the same way as every rune - the script keeps the great tetrahedron: its counterpart rises out of it into
+            // her hands, then into her case
+            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 1.35f, Vector3.forward); Seven.Lock(true); }
+            _runeHere = true;
+            if (RecordTet != null) RecordTet.position = L.RuneAt - Vector3.forward * 0.1f;
+            yield return RuneTake.Take("Mars", 3, Seven, Cam, RecordTet, null, "m37", MarsState.AwardRecord, 0.04f, true);
+            Log($"Mars's record: awards {MarsState.RecordAwards} (must be 1)");
             Complete("MAR_09");
             // section 10 (revised): the temple systems reactivate; a display shows its old connections - OVER 7's SHOULDER, A
             // ROUTE leading out from Mars beyond the edge of the solar system, breaking off partway. No new destinations here.
@@ -408,8 +395,10 @@ namespace Seven
 
         IEnumerator GlowUp(Renderer r, float to, float secs) { if (r == null) yield break; for (float t = 0f; t < 1f; t += Time.deltaTime / secs) { Glow(r, Mathf.Lerp(0.15f, to, Mathf.SmoothStep(0f, 1f, t))); yield return null; } Glow(r, to); }
 
+        bool _runeHere;
         IEnumerator Home()
         {
+            RuneTake.Exit("Mars", MarsState.RecordAwarded, _runeHere, null);        // QF45 (9)
             yield return Cutscene(true);
             Checkpoint(L.CpHome);
             var land = L.SaucerAt;

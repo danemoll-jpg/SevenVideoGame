@@ -30,6 +30,7 @@ namespace Seven
             if (_want > 0f && _ik != null && _ik.PlayerFree()) { _freeFor += Time.deltaTime; if (_freeFor > 1f) { SevenTableIK.AutoReleases++; Release("control came back with the hold still on (QF38 1)"); if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) ChapterCapture.I.Log($"HAND AUDIT (QF38 1): control-back release - the hold on {_what}"); } }
             else _freeFor = 0f;
             _w = Mathf.MoveTowards(_w, Target != null && Target.gameObject.activeInHierarchy ? _want : 0f, Time.deltaTime * 2.5f);
+            if (Target == null) _s = null;                   // QF45: what she held is gone (put away)
             if (_an == null || _s == null || _w <= 0.001f) return;
             HandHold.Cup(_an, transform, _s, Left, Right, Mathf.SmoothStep(0f, 1f, _w));
             if (_w > 0.99f && DemoBoot.CaptureDir != null)

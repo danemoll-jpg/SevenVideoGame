@@ -56,7 +56,7 @@ namespace Seven
         public const float BaseY = -94f;
         public static readonly Vector3 DockStep = new Vector3(-178.5f, BaseY, 450f);       // she steps off onto the dock here
         public static readonly Vector3 PressureIn = new Vector3(-181f, BaseY, 455.5f), PressureOut = new Vector3(-181f, BaseY, 462.5f);
-        public static readonly Vector3 ScreenAt = new Vector3(-181f, BaseY + 2.4f, 493.6f); // Tunneler's screen on the control room's north wall
+        public static readonly Vector3 ScreenAt = new Vector3(-174.7f, BaseY + 1.82f, 492.7f); // QF45 (5): Tunneler's screen, MOUNTED on the control room's north wall east of the door (it hung across the hallway's opening)
         public static readonly Vector3 ControlSpot = new Vector3(-181f, BaseY, 487f);
         public static readonly Vector3 HoldingDoor = new Vector3(-192f, BaseY, 488f);
         public static readonly Vector3 HoldingSpot = new Vector3(-200f, BaseY, 489f);
@@ -91,7 +91,13 @@ namespace Seven
         /// <summary>QF38 (3): the swim path the build check and the runtime check follow: open water -> the route -> the rune.</summary>
         public static Vector3[] TemplePath => new[] { OpenWaterStop, ToTemple[0], TempleDoor, ToTemple[1], ToTemple[2], RuneView };
         public static readonly Vector3 RuneAt = new Vector3(-196f, -100.6f, 142f);        // Europa's record: the icosahedron
-        public static readonly Vector3 RuneView = new Vector3(-196f, -100.4f, 149f);       // she stops here (the vision as she reaches it)
+        public static readonly Vector3 RuneView = new Vector3(-196f, -100.4f, 149.6f);     // she stops the bike here, at the dais
+        // QF45 (8 / 9): the ruin is a dais she stands on - the rune is in front of her at chest height, the keeper's face beyond it
+        public const float DaisY = -101.97f, DaisR = 3.3f;
+        public static readonly Vector3 DaisCentre = new Vector3(-196f, DaisY, 144.1f);
+        public static readonly Vector3 DaisLand = new Vector3(-196f, DaisY, 146.2f), DaisRune = new Vector3(-196f, DaisY, 142.6f);
+        public static readonly Vector3 DaisBike = new Vector3(-191.9f, -101.2f, 148.6f);
+        public static readonly Vector3 KeeperRuneNose = new Vector3(-196f, -100.15f, 138.6f);   // its nose while they talk there
         public static readonly Vector3[] Home = { new Vector3(-150f, -80f, 170f), new Vector3(-60f, -50f, 140f), new Vector3(0f, -38f, 120f) };
 
         // ---- swim volumes (riding stays inside their union)
@@ -169,6 +175,7 @@ namespace Seven
             R("MachineDoor", -171.6f, 486.4f, -168.2f, 489.6f, BaseY, false),     // overlaps both rooms >= 0.6 m (was 0.4: she could not pass)     // after the evacuation is under way
             R("Machinery", -169f, 480.6f, -149f, 499f, BaseY),
             R("WindowHall", -183f, 492.4f, -179f, 504.5f, BaseY, false),          // section 11 (on her way back)
+            R("RuneDais", -198.3f, 141.6f, -193.7f, 146.7f, DaisY),               // QF45 (8 / 9): the ruin in the temple
         };
         public static readonly string[] ZoneNames = System.Array.ConvertAll(Zones, z => z.Name);
         /// <summary>QF14 (6): the name of the (first) dry-ground zone containing p, or "-".</summary>

@@ -274,6 +274,7 @@ namespace Seven
             if (Sphere != null) Sphere.gameObject.SetActive(false);
             if (Trophy != null) Trophy.gameObject.SetActive(false);
             bool first = CattalusState.AwardRecord();
+            RuneTake.Note("Cattalus", true, true, true); _runeHere = true;          // QF45 (9): the sphere, held in both hands and put away (QF28)
             Log($"the Cattalus record + its sphere: awarded {(first ? "now (first time)" : "ALREADY - no second award")} (awards {CattalusState.RecordAwards}, must be 1)");
             Complete("CAT_09");
             yield return Cutscene(false);
@@ -560,6 +561,7 @@ namespace Seven
             yield return Wait(0.6f);
             yield return Shot("c60_back_at_the_berth_travel_size");
             yield return Say("CAT_11", 1, 3);                     // Back to travel size? / Your lap has limitations. / Heh. Come on.
+            RuneTake.Exit("Cattalus", CattalusState.RecordAwarded, _runeHere, _runeHere ? Sphere : null);
             yield return HoldBikeIn();
             if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
             yield return WalkSeven(L.SaucerAt, 6f);
@@ -686,24 +688,11 @@ namespace Seven
             foreach (var r in Bike.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
             foreach (var l in Bike.GetComponentsInChildren<Light>(true)) l.enabled = on;
         }
+        bool _runeHere;
         IEnumerator HoldBikeIn()
         {
-            if (Hold == null) { Bike.gameObject.SetActive(false); yield break; }
-            var dir = Hold.Dir; var tan = Vector3.Cross(Vector3.up, dir); var mouth = Hold.Mouth;
-            float yawOut = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, bottomIn = Hold.transform.position.y + Hold.BottomIn;
             if (Riding) Bike.DismountTo(P7 + Vector3.left * 2f, Vector3.right);
-            var settle = Bike.transform.position; float settleBottom = settle.y + Bike.HoverHeight - 0.12f;
-            Shoot(mouth + dir * 7.5f + tan * 4.2f + Vector3.up * 0.4f, (mouth + settle) * 0.5f, 46f, 0.6f);
-            yield return Wait(0.6f);
-            yield return Hold.Open();
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(settle, Hold.Outside, u), Mathf.LerpAngle(Bike.transform.eulerAngles.y, yawOut + 180f, Mathf.Clamp01(t * 1.5f)), Mathf.Lerp(settleBottom, bottomIn, u)); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f)
-            { float u = Mathf.SmoothStep(0f, 1f, t); Bike.Glide(Vector3.Lerp(Hold.Outside, Hold.Inside, u), yawOut + 180f, bottomIn); yield return null; }
-            yield return Hold.Close();
-            ShowBike(false); Bike.EndGlide();
-            Bike.gameObject.SetActive(false);
-            Log("going home the bike rose back into the bike hold; it closed seamlessly (7 and Panther board in the beam)");
+            yield return BikeExit.IntoHold("Cattalus", Hold, Bike, Cam, ShowBike, "qf45_exit_cat");   // QF45 (9): the one shared exit
         }
 
         /// <summary>Panther perched on something (a wall, a ledge): placed there and held perched - ChapterCat's Hold would put him

@@ -130,7 +130,7 @@ namespace Seven
             // already seated in the pilot's chair, helmet off, Panther in her lap.
             if (UI.FadeAlpha < 0.99f) yield return UI.Fade(1f, 0.6f);
             // later: the debrief in the pilot's chair, Panther in her lap (already seated), Europa's record with the others
-            yield return EnterStaging("EUR_17");                                // QF16 (3): on the floor, back against the sofa
+            yield return EnterStaging("EUR_17");                                // QF45 (9 / 10): already seated in the pilot's chair, helmet off, Panther in her lap
             yield return PlaceRecordsOnArm();
             _strokeRoutine = StartCoroutine(Stroke()); _stroke = 1f;
             CutPilot("two");

@@ -56,7 +56,7 @@ namespace Seven
         float _usePressAt = -9f, _padUseAt = -9f; bool _usePad;
         [System.NonSerialized] public bool AutoHop, AutoTk, AutoUse;
         public bool IsBlocking => Act == FightAct.Block;
-        public bool IsDodging => Act == FightAct.Dodge && Time.time - _dodgeStart < DodgeInvuln;
+        public bool IsDodging => DodgeSafe;
         public bool IsAirborne => Act == FightAct.Hop && _hopY > 0.22f;
         float _hopStart, _hopY, _invulnUntil; bool _tkFired;
         public const float HopTime = 0.62f, HopHeight = 0.85f, HitInvuln = 0.9f;
@@ -147,7 +147,7 @@ namespace Seven
         bool TkPressed => AutoTk || !ScriptDriven && Input != null && Input.Telekinesis.WasPressedThisFrame();
         bool RunHeld => ScriptDriven ? ScriptRun : Input != null && Input.Run.IsPressed();
 
-        public bool IsDefending => Act == FightAct.Block || Act == FightAct.Dodge && Time.time - _dodgeStart < DodgeInvuln;
+        public bool IsDefending => Act == FightAct.Block || DodgeSafe;
 
         /// <summary>Where the trimmed wind-up starts (normalized) so the active frame comes ActiveAfter s after the press.</summary>
         float StartTn(string state, float hitTn) => Mathf.Clamp(hitTn - ActiveAfter * AttackSpeed / Length(state), 0f, hitTn - 0.03f);
@@ -273,7 +273,8 @@ namespace Seven
                     if (hop) { Freeze(false); StartHop(); return; }
                     return;
                 case FightAct.Dodge:
-                    if (Time.time - _dodgeStart < DodgeRecover) return;
+                    // QF45 (14): the move drives the travel; from 70 % on anything she wants cancels the rest
+                    if (DodgeStep(wantAtk || wantDodge || block || hop || tk || MoveInput(out _).sqrMagnitude > 0.1f && _dU > 0.85f)) return;
                     ToFightIdle();
                     break;
             }
@@ -378,13 +379,9 @@ namespace Seven
         void StartDodge()
         {
             EvadeAfterUse(Time.time - _dodgePressedAt <= Buffer); Freeze(false);
-            Act = FightAct.Dodge; Play("dodge", 0.05f, 1.6f); Dodges++; FightEvent?.Invoke("dodge");
+            Act = FightAct.Dodge; Dodges++; FightEvent?.Invoke("dodge");
             _dodgeStart = Time.time; _dodgePressedAt = -9f;
-            // away from the attacker, or along the stick (sidestep) - short and fast
-            var mv = MoveInput(out _);
-            var away = _target != null ? Flat(transform.position - _target.transform.position).normalized : -transform.forward;
-            var dir = mv.sqrMagnitude > 0.1f && Vector3.Dot(mv.normalized, -away) < 0.5f ? mv.normalized : away;
-            Slide(dir.sqrMagnitude > 0.1f ? dir : -transform.forward, DodgeDistance, DodgeTime);
+            BeginDodge();                                  // QF45 (14): sidestep / backstep / roll (ChapterSevenDodge)
         }
 
         void StartBlow(string state)

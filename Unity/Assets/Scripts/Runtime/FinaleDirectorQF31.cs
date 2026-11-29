@@ -261,7 +261,7 @@ namespace Seven
             if (!FinaleState.SceneDone("FIN_09_leap"))
             {
                 BeaconDone(_conduitBeacon, 1.2f); Glow(ConduitBreak, 0.6f); Glow(ConduitLines, 1.2f); Glow(ConduitNode, 1.4f);
-                if (Shots)
+                Vector3 conduitCam, conduitAt;
                 {
                     // P2 (gate): the first framing round the control with a clear line to it (the fixed spot could fall inside his rig when
                     // the fight ended near the conduit - a flat grey frame of its hull) - candidates on the chamber's side, every 25 deg
@@ -273,14 +273,31 @@ namespace Seven
                         bool rigIn = TunnelerCraft != null && TunnelerCraft.gameObject.activeInHierarchy && Rig != null && Flat(c - TunnelerCraft.position).magnitude < Rig.Radius + 0.6f;
                         if (!rigIn && !CameraOccluders.Raycast(c, d.normalized, d.magnitude - 0.4f, out _)) { camAt = c; break; }
                     }
-                    ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 0.9f, "the conduit's control, restored");
-                    yield return Cap.ShotFrom("f38c_the_conduit_control_restored", camAt, tgt, 46f);
+                    conduitCam = camAt; conduitAt = tgt;
+                    if (Shots)
+                    {
+                        ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 0.9f, "the conduit's control, restored");
+                        yield return Cap.ShotFrom("f38c_the_conduit_control_restored", camAt, tgt, 46f);
+                    }
                 }
                 StartCoroutine(DialogueFraming.Over("the restored conduit (the Archive's voice)", SayIds("FIN_08_P6")));   // Connection restored.
                 // 1. the danger: she turns back toward the archive, unaware; the rig roars up behind her, the drill at her back
                 var A = new Vector3(5.6f, L.Y, -159.6f); var toP = Flat(L.PlatformAt - A).normalized; var side = Vector3.Cross(Vector3.up, toP);
-                Seven.Place(A, toP);
                 var B0 = A - toP * 5.6f; var stopAt = A - toP * 3.4f;
+                {
+                    // QF45 (15): he DRIVES round behind her while the picture holds on the restored conduit (the cut used to put him there:
+                    // a 9.5 m jump)
+                    Shoot(conduitCam, conduitAt, 46f, 0.01f);
+                    var r0 = TunnelerCraft.position; var q0 = TunnelerCraft.rotation; var dr = Flat(B0 - r0); float secs = Mathf.Max(1.2f, dr.magnitude / 7.5f);
+                    var qd = dr.sqrMagnitude > 0.04f ? Quaternion.LookRotation(dr) : q0; var q1 = Quaternion.LookRotation(toP);
+                    for (float t = 0f; t < 1f; t += Time.deltaTime / secs)
+                    {
+                        TunnelerCraft.position = Vector3.Lerp(r0, B0, t);
+                        TunnelerCraft.rotation = t < 0.35f ? Quaternion.Slerp(q0, qd, t / 0.35f) : t > 0.65f ? Quaternion.Slerp(qd, q1, (t - 0.65f) / 0.35f) : qd;
+                        yield return null;
+                    }
+                }
+                Seven.Place(A, toP);
                 TunnelerCraft.position = B0; TunnelerCraft.rotation = Quaternion.LookRotation(toP);
                 DrillSpeed = 1400f; if (Rig != null) Rig.ArmDrillWant = 1700f;
                 var roar = AudioKit.Play("europa_drill", TunnelerCraft.position, 1f, 0f, AudioKit.Bus.Sfx, 40f);
