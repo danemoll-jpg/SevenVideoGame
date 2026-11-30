@@ -209,6 +209,18 @@
      on him." Then the containment of Ratwing (BIA_09) clearly happens *because* the barriers work together again, and the archive's
      entrance needs all three (BIA_10_N1) as now.
    - Voice with the Guide (Nela) and 7; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
+5. **Mothership, BIA_05 first sight of Ratwing: he should hang upside down from the underside of the platform** (Dan: "hanging from
+   the other side of the platform … like a rat" (a rat-bat)). Today he's on top of / standing at the platform. Stage it as the spec's
+   low-angle shot intends ("Ratwing clings beneath a bridge, partly concealed by its supports"):
+   - When Panther says "There. Above you.", the camera looks up and finds him **hanging upside down beneath the platform**, feet /
+     claws hooked on its edge or a strut, wings wrapped round him, half in shadow between the supports, his head turned to look down
+     at her. He delivers BIA_05_03 / 05 / 07 **from that upside-down hang** (his head and face in frame, the speaker rule; a slight
+     sway, a wing flicking open on "They can tidy up…").
+   - Then the spec's exit: he unfolds his wings, lets go, drops / swoops, severs the control connection and launches into the shaft.
+   - His claws actually grip the structure (no floating below it, no clipping through it); the platform's underside has something to
+     hang from (a beam, a lip, struts). An upside-down hang pose/clip for his rig (retarget or rotate his idle with the feet IK on the
+     beam), and say how it was done.
+   - Captures: the look-up shot, one of his lines upside down, the drop.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
