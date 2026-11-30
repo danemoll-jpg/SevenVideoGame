@@ -316,6 +316,15 @@
       (the key stays in Dan's environment) and list them.
     - Crowd beds (the square, the race stands) keep a soft murmur; cheers at the race stay. Panther doesn't meow (he talks).
     - Say how many vocal plays a full Cattalus run had before and after.
+14. **Cattalus meadow video: 7's "Oh, really?" (CAT_10_13) seems to answer nothing** (Dan). In the script it reacts to Panther stepping
+    back and **dropping into a playful crouch** (a play-bow: "chase me"), then she runs and he chases. In the meadow clip that crouch
+    either isn't visible or the line lands at the wrong moment. Fix (proposed, use unless Dan changes it):
+    - Give her something to answer: **CAT_10_12b Panther:** "Race you to the tree." (playful, after the face rub, as he drops into
+      the crouch) → **CAT_10_13 7:** "Oh, really? You're on!" (laughing challenge) → she turns and runs, he chases.
+    - Time the lines to the clip: Panther's line starts on the play-bow / crouch frames (or, if the clip has no crouch, as he steps
+      back from her hands), hers right after, and the run starts as she finishes. Say where in the clip each line now sits
+      (timestamps).
+    - Voice with Panther and 7; update CHAPTER_CATTALUS.md / CATTALUS-LINES.md; subtitles match.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
