@@ -246,6 +246,16 @@
    - The existing mothership climb (the relay housing to the bridge controls) can stay; if two climbs feel like too much, keep the
      airlock one and say what was done.
    - Captures of each beat and the door opening.
+8. **Cattalus, the public gate joke (CAT_02: a cat waits, an attendant opens the gate, the cat looks through and sits down): the gate
+   clips through the cat, 7 and Panther as it opens** (Dan). Change how it opens so it can't hit anyone (proposed, use unless Dan
+   changes it): make it a **sliding gate** that rolls sideways along its track into the fence / a slot in the wall (or a **lift gate**
+   that rises straight up into its frame), in the cardboard-city style (a corrugated panel on little wheels, tape, a hand-lettered
+   sign). Nothing swings into the space where they stand.
+   - Stage everyone clear of its path too: the waiting cat sits just in front of the opening (not in the gate's travel), 7 and Panther
+     a step back to the side where the camera sees all three and the gate.
+   - Add a check: any door / gate in any chapter logs `DOOR SWEEP` — no character's bounds inside the door's path at any frame of its
+     opening or closing. Say why it clipped (a swing gate pivoting into the stand marks).
+   - Captures: before, mid-open and open.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
