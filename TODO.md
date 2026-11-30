@@ -177,6 +177,22 @@
    reply to Panther's "Remember where we parked." (proposed, Dan to confirm; use it unless he changes it):
    **BIA_03_05 7:** "It's the only saucer in the bay. I think I'll manage." (quietly amused). Voice with 7's voice, update
    Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md, subtitles match.
+3. **Mothership, BIA_04_N2 "Delighted.": Panther's paw goes through the screen, and the screen is hard to read** (Dan: "not sure I
+   understand what I see on the screen").
+   - **What it is meant to be:** the Guide has just linked the saucer to the mothership's inner sensors (BIA_04_N1), so the saucer's
+     console display shows a live map of the area round 7, with her marker (and later Ratwing's) that Panther watches and paws at
+     (`AboardCut`, Hunt mood). Today it's a live top-down camera render (`MapCam`), which in the monochrome grade reads as grey mush.
+   - **The paw:** in the Hunt / Bat moods his paw targets the marker's point *on* the display and passes through it. Stop the paw on
+     the glass: the target sits on the screen's front surface plus a small gap (taps land on the surface, a small ripple / glow ring
+     where he touches), never inside or behind it. Add the screen to the contact check (like `FurPalm` / the hold checks): no paw
+     bone behind the screen plane at any frame. Say why it went through.
+   - **The display:** replace the raw camera view with a clear **sensor-map screen** in the saucer's style: a dark background, the
+     district drawn in clean bright lines (the curving shell, paths, bridges), the **three relays** as icons (lit once restored), a
+     bright pulsing **7 marker** labelled "7", and from BIA_05 on, a **Ratwing marker** (a distinct jagged/wing icon, labelled) with a
+     short trail behind it so it moves. A header in the game's UI font: "INNER SENSORS — LINKED" (from BIA_04_N1). Big enough to
+     read in the "screen" cut (1.6 s). Same display everywhere `AboardCut` shows it (every chapter where Panther watches her: show what
+     he'd see there, the same style).
+   - Captures: the "Delighted." cut (paw on the glass, readable map), and a later cut with Ratwing's marker.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
