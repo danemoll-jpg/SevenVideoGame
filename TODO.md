@@ -377,7 +377,7 @@
     - Voices: `ScreeWorker` / `ScreeWorker2` as in VOICES.md; update Docs/CHAPTER_FINALE.md and the finale lines doc. Captures of the
       sneak, the moment they're surrounded, and the recognition.
 19. **Finale, FIN_05: entering the chamber, let them wonder about the seven pedestals first** (Dan), then work out that they match the ones
-    the runes were found on, and that the runes go in **in the correct order**. Proposed (use unless Dan changes it):
+    the runes were found on, and that the runes go in **in order** (explained in dialogue only; no puzzle). Proposed (use unless Dan changes it):
     - **Make the pedestals readable:** each one is a small, dust-covered twin of the holder its rune was found in (the Moon's socket,
       the Venus cage, the Europa ruin's setting, the Mars temple mount, the asteroid's archive mechanism, the Biavian cradle, the
       Cattalus trophy's open cradle), each with a faint engraving of its world's mark. Unlit and dull at first.
@@ -393,14 +393,13 @@
       - **FIN_05_A8 7:** "Not all at once, though. Look: the marks. They go in order." (the engravings: a line of small marks from
         1 to 7 around the base, the first already lit at the Moon's socket by the entrance)
       - **FIN_05_A9 Panther:** "In the order you saw them, I'd guess."
-    - **The order:** the order she collected them on this playthrough (the Moon's dodecahedron first, then each world in the order the
-      player visited, the same idea as the Biavian archive in BIA_10_N1). Each pedestal lights its next mark when it's the next one.
-      A wrong rune: the socket gives a low, soft tone and doesn't take it (no penalty); after two wrong tries Panther hints once
-      (proposed): "That one came later. Which world did we see before it?"
+    - **No puzzle (Dan):** the player doesn't work out the order. The placement plays **as it does now** (same interaction, same
+      sequence); the lines above only explain it. As each rune goes in, its pedestal's mark lights in turn (1 → 7), so the "in order"
+      idea is shown, not tested. Nothing can be placed wrong, no refusal tone, no hint line.
     - Then the existing rune placement (each placement restores part of the chamber and recalls its world, kept concise), then
       FIN_05_01 "We carried all of this without knowing what it was for." onward as written.
-    - Voice 7 and Panther; update CHAPTER_FINALE.md and its lines doc. Captures: the dull pedestals, the dust brushed off, the first
-      correct placement, a refused wrong one.
+    - Voice 7 and Panther; update CHAPTER_FINALE.md and its lines doc. Captures: the dull pedestals, the dust brushed off, the marks
+      lighting in turn as the runes go in.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
