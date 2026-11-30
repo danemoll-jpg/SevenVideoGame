@@ -104,9 +104,15 @@ namespace Seven
             var spot = desk ? DeskSpot : ChairSpot;
             _catHome = spot.position; _catRot = spot.rotation;
             // QF46 (3): he sits in front of the marker, as far along the desk as its clear top allows (the lever is on his other side)
-            if (desk) { var along = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(spot.forward, Vector3.up).normalized); _catHome += along * _deskShift; }
+            if (desk) _catHome += Along * _deskShift;
             Cat.SetPositionAndRotation(_catHome, _catRot); Cat.localScale = Vector3.one * (desk ? 1f : m == Mood.Purr ? ChairScale * 0.72f : ChairScale);   // curled asleep he takes the cushion, not more
         }
+        /// <summary>Along the glass, level (to the right as he faces it): sliding this way never brings him nearer to it.</summary>
+        Vector3 Along => Display != null ? Vector3.Cross(Vector3.up, -Vector3.ProjectOnPlane(Display.forward, Vector3.up).normalized) : DeskSpot.right;
+        /// <summary>For the paw check's log: how far along the desk he sits, and the mood's clock.</summary>
+        public float DeskShift => _deskShift;
+        public float MoodTime => _moodT;
+        public bool AtGlass => Now == Mood.Bat || Now == Mood.Hunt;
         /// <summary>QF24 (8): his paws vs the surface he is on (inside its footprint, on its top) - logged for each cut.</summary>
         void LogPlacement()
         {
@@ -133,7 +139,7 @@ namespace Seven
             if (_map != null && Follow != null)
             {
                 _map.Refresh(MapFeed?.Invoke(), Follow.position); _map.Show(Follow.position, RatNow());
-                if (DeskSpot != null && Display != null) { var along = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(DeskSpot.forward, Vector3.up).normalized); _deskShift = Mathf.Clamp(Vector3.Dot(_map.WorldOf(RatNow() ?? Follow.position) - DeskSpot.position, along) - 0.035f, -0.04f, 0.24f); PlaceFor(m); }
+                if (DeskSpot != null && Display != null) { _deskShift = Mathf.Clamp(Vector3.Dot(_map.WorldOf(RatNow() ?? Follow.position) - DeskSpot.position, Along) - 0.035f, -0.04f, 0.24f); PlaceFor(m); }
             }
             if (Cable != null) Cable.gameObject.SetActive(false);                // QF24 (8a): no toy
             _atmo = FindAnyObjectByType<Atmosphere>();

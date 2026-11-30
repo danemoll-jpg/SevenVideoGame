@@ -20,6 +20,8 @@ namespace Seven
     public class AboardCutPaw : MonoBehaviour
     {
         public const float Gap = 0.002f;
+        /// <summary>The rest of him stays this far off the glass; the screen's edges count as glass this far beyond the picture.</summary>
+        const float Clear = 0.006f, Edge = 0.05f;
         public AboardCut Cut; public Transform Display; public Vector2 Size;
         /// <summary>How much the paw is up (0 = on the desk, 1 = on the glass) and where on the glass (a world point).</summary>
         [System.NonSerialized] public float Reach; [System.NonSerialized] public Vector3 Aim;
@@ -27,18 +29,18 @@ namespace Seven
         public float TouchGap { get; private set; } = 9f;
 
         class Leg { public Transform U, L, F; public readonly List<Vector3> Pad = new List<Vector3>(); }
-        readonly Leg _l = new Leg(), _r = new Leg(); SkinnedMeshRenderer _body; Mesh _bake; readonly List<Vector3> _v = new List<Vector3>(); bool _ok; float _w; bool _wasOn; int _tick;
+        readonly Leg _l = new Leg(), _r = new Leg(); SkinnedMeshRenderer _body; Mesh _bake; readonly List<Vector3> _v = new List<Vector3>(); bool _ok; float _w; bool _wasOn; float _push; static float _pushMax;
 
         // ---- the check
         static int _frames, _behind, _bodyBehind, _touches, _cuts; static float _worst = 9f, _worstBody = 9f, _touchWorst, _touchBest = 9f; static string _worstAt = "-", _worstBodyAt = "-";
         public static bool Any => _frames > 0;
-        public static string Summary() => $"PAW ON SCREEN (QF46 3) SUMMARY: {_frames} frames at the display in {_cuts} cuts - a paw behind the glass in {_behind} (must be 0), any of him behind it in {_bodyBehind} (must be 0); the nearest paw came {_worst * 1000f:0.0} mm from it ({_worstAt}), the nearest of his body {_worstBody * 1000f:0.0} mm ({_worstBodyAt}); {_touches} touches on the glass" + (_touches > 0 ? $", the pads {_touchBest * 1000f:0.0} - {_touchWorst * 1000f:0.0} mm in front of it" : "");
+        public static string Summary() => $"PAW ON SCREEN (QF46 3) SUMMARY: {_frames} frames at the display in {_cuts} cuts - a paw behind the glass in {_behind} (must be 0), any of him behind it in {_bodyBehind} (must be 0); the nearest paw came {_worst * 1000f:0.0} mm from it ({_worstAt}), the nearest of his body {_worstBody * 1000f:0.0} mm ({_worstBodyAt}); every frame, all of his drawn mesh; moved back to clear the glass by at most {_pushMax * 1000f:0.0} mm; {_touches} touches on the glass" + (_touches > 0 ? $", the pads {_touchBest * 1000f:0.0} - {_touchWorst * 1000f:0.0} mm in front of it" : "");
         public static void NewCut() { _cuts++; }
 
         Vector3 N => Display.forward;
         float D(Vector3 p) => Vector3.Dot(p - Display.position, N);
-        /// <summary>In front of / behind the screen itself (not beside it).</summary>
-        bool Over(Vector3 p) { var q = p - Display.position; return Mathf.Abs(Vector3.Dot(q, Display.right)) < Size.x * 0.5f && Mathf.Abs(Vector3.Dot(q, Display.up)) < Size.y * 0.5f; }
+        /// <summary>In front of / behind the screen (its edges included), not far beside it.</summary>
+        bool Over(Vector3 p) { var q = p - Display.position; return Mathf.Abs(Vector3.Dot(q, Display.right)) < Size.x * 0.5f + Edge && Mathf.Abs(Vector3.Dot(q, Display.up)) < Size.y * 0.5f + Edge; }
 
         void Find()
         {
@@ -91,15 +93,42 @@ namespace Seven
             g.F.rotation = fr;
         }
 
+        /// <summary>Level, out of the glass: the way he is moved to clear it.</summary>
+        Vector3 Out => Vector3.ProjectOnPlane(N, Vector3.up).normalized;
+        /// <summary>The drawn point of him nearest to the glass (or furthest behind it), the screen's edges included.</summary>
+        float NearestDrawn(out Vector3 at)
+        {
+            float m = 9f; at = transform.position; Vector3 o = Display.position, n = N, r = Display.right, u = Display.up; float hx = Size.x * 0.5f + Edge, hy = Size.y * 0.5f + Edge;
+            foreach (var p in _v)
+            {
+                var q = p - o; float g = Vector3.Dot(q, n);
+                if (g >= m || g < -0.5f || Mathf.Abs(Vector3.Dot(q, r)) > hx || Mathf.Abs(Vector3.Dot(q, u)) > hy) continue;
+                m = g; at = p;
+            }
+            return m;
+        }
+        void Back(float gap) { transform.position += Out * (gap / Mathf.Max(0.2f, Vector3.Dot(Out, N))); }
+
         void LateUpdate()
         {
             Touching = false;
-            if (Cut == null || !Cut.Showing || Display == null) { _w = 0f; _wasOn = false; return; }
+            if (Cut == null || !Cut.Showing || Display == null) { _w = 0f; _push = 0f; _wasOn = false; return; }
             if (!_ok) Find();
             if (_r.F == null || _r.U == null || _r.L == null || _l.F == null) return;
+            bool check = DemoBoot.CaptureDir != null;
+            if (!Cut.AtGlass) { _w = 0f; _push = 0f; _wasOn = false; if (check && Bake()) Measure(NearestDrawn(out var c0), c0); return; }
             float k = transform.lossyScale.x;
-            if (_r.Pad.Count == 0 && Bake()) { Pads(_r, k); Pads(_l, k); }
+            if (!Bake()) return;
+            if (_r.Pad.Count == 0) { Pads(_r, k); Pads(_l, k); }
+            // 1. his body, before the paw goes up: whatever the clip, the crouch, the wiggle or his place along the desk did, all of him
+            // is in front of the glass. He is moved back at once when he must be, and eases forward again (no jitter with the wiggle)
+            float free = NearestDrawn(out _);
+            _push = Mathf.Max(Clear - free, Mathf.Max(0f, _push - 0.02f * Time.deltaTime));
+            if (_push > 0f) { Back(_push); free += _push; }
+            _pushMax = Mathf.Max(_pushMax, _push);
+            // 2. the paw
             _w = Mathf.MoveTowards(_w, Mathf.Clamp01(Reach), Time.deltaTime * 5f);
+            float e = Mathf.SmoothStep(0f, 1f, _w);
             if (_w > 0.001f)
             {
                 var foot = _r.F.position; var rot = _r.F.rotation;
@@ -107,14 +136,14 @@ namespace Seven
                 var cur = _r.Pad.Count > 0 ? Centre(_r) - foot : transform.forward;
                 var want = (Display.up * 0.80f - N * 0.60f).normalized;
                 var full = Quaternion.FromToRotation(cur, want) * rot;
-                float e = Mathf.SmoothStep(0f, 1f, _w);
                 _r.F.rotation = full; float ext = 0f; Vector3 pc = Vector3.zero; foreach (var p in _r.Pad) { var q = _r.F.TransformPoint(p) - foot; ext = Mathf.Max(ext, Vector3.Dot(q, -N)); pc += q; }
                 pc /= Mathf.Max(1, _r.Pad.Count);
-                // a little lean into it when the glass is just out of reach (never closer than his left paw allows)
+                _r.F.rotation = rot;
+                // a little lean into it when the glass is just out of reach (never closer than the rest of him allows)
                 float legLen = ((_r.L.position - _r.U.position).magnitude + (_r.F.position - _r.L.position).magnitude) * 0.985f;
                 float plane = ext + Gap, sd = D(_r.U.position) - plane;
-                float lean = Mathf.Min(Mathf.Clamp(sd - legLen * 0.90f, 0f, 0.035f * k), Mathf.Max(0f, Nearest(_l) - 0.010f)) * e;
-                if (lean > 1e-4f) { transform.position += Vector3.ProjectOnPlane(-N, Vector3.up).normalized * lean; foot = _r.F.position; sd -= lean; }
+                float lean = Mathf.Min(Mathf.Clamp(sd - legLen * 0.90f, 0f, 0.040f * k), Mathf.Max(0f, free - Clear)) * e;
+                if (lean > 1e-4f) { Back(-lean); foot = _r.F.position; sd -= lean; }
                 // the place on the glass nearest the marker that his leg reaches (his pads there, his ankle behind them)
                 var aim = Aim - N * D(Aim); var ankle = aim - (pc - N * Vector3.Dot(pc, N)) + N * plane;
                 bool reach = sd < legLen; var under = _r.U.position - N * sd;
@@ -124,8 +153,23 @@ namespace Seven
                 var at = Vector3.Lerp(foot, ankle, e) + N * (Mathf.Sin(e * Mathf.PI) * 0.03f * k);
                 _r.F.rotation = Quaternion.Slerp(rot, full, e);
                 Solve(_r, at, transform.right);
-                // the glass is solid: whatever the clip, the wiggle or the reach did, the paw's surface ends in front of it
                 for (int i = 0; i < 3; i++) { float g = Nearest(_r); if (g >= Gap - 1e-4f) break; Solve(_r, _r.F.position + N * (Gap - g + 0.0005f), transform.right); }
+            }
+            // 3. the glass is solid: the last word, on the mesh that is drawn this frame. A paw still too near is drawn back by itself;
+            // anything else (or what is left after that) moves all of him back, the paw staying where it is on the glass
+            float near = 9f; Vector3 where = transform.position;
+            for (int i = 0; i < 5; i++)
+            {
+                if (!Bake()) break;
+                near = NearestDrawn(out where); if (near >= Gap - 2e-4f) break;
+                float need = Gap - near + 1e-4f;
+                bool paw = _w > 0.001f && (where - _r.F.position).magnitude < 0.075f * k;
+                if (i == 4) { Back(need); near += need; where += Out * need; }
+                else if (paw) Solve(_r, _r.F.position + N * need, transform.right);
+                else { var keep = _r.F.position; Back(need); if (_w > 0.001f) Solve(_r, keep, transform.right); }
+            }
+            if (_w > 0.001f)
+            {
                 float gap = Nearest(_r);
                 Touching = e > 0.96f && gap < 0.008f; if (e > 0.96f) TouchGap = gap;
                 if (Touching && !_wasOn)
@@ -133,16 +177,17 @@ namespace Seven
                     _touches++; _touchWorst = Mathf.Max(_touchWorst, gap); _touchBest = Mathf.Min(_touchBest, gap);
                     var c = Centre(_r); Cut.PawTouched(c - N * D(c));
                 }
-                _wasOn = Touching;
             }
-            else _wasOn = false;
-            if (DemoBoot.CaptureDir != null) Measure();
+            _wasOn = Touching;
+            if (check) { if (Bake()) near = NearestDrawn(out where); Measure(near, where); }
         }
         Vector3 Centre(Leg g) { var c = Vector3.zero; foreach (var p in g.Pad) c += g.F.TransformPoint(p); return c / Mathf.Max(1, g.Pad.Count); }
 
-        void Measure()
+        /// <summary>The frame as it is drawn: both paws and all of him against the glass (nothing moves him after this).</summary>
+        void Measure(float b, Vector3 at)
         {
             _frames++;
+            string Where() => $"cut {_cuts}, mood {Cut.Now} at {Cut.MoodTime:0.00} s, reach {_w:0.00}, turned {Vector3.SignedAngle(-Out, Vector3.ProjectOnPlane(transform.forward, Vector3.up), Vector3.up):0.0} deg from square, {Cut.DeskShift * 100f:0} cm along the desk, moved back {_push * 1000f:0.0} mm";
             float paw = 9f; string which = "-";
             foreach (var (g, n) in new[] { (_l, "left paw"), (_r, "right paw") })
             {
@@ -150,15 +195,10 @@ namespace Seven
                 if (Over(g.F.position) && D(g.F.position) < paw) { paw = D(g.F.position); which = n; }
                 foreach (var p in g.Pad) { var q = g.F.TransformPoint(p); if (Over(q) && D(q) < paw) { paw = D(q); which = n; } }
             }
-            if (paw < _worst) { _worst = paw; _worstAt = $"{which}, mood {Cut.Now}"; }
-            if (paw < 0f) { _behind++; if (_behind <= 8) QF45Watch.Log($"PAW ON SCREEN (QF46 3): {which} {-paw * 1000f:0.0} mm BEHIND the glass (mood {Cut.Now}, reach {_w:0.00})"); }
-            // all of him (every other frame: the drawn mesh)
-            if (_tick++ % 2 == 0 && Bake())
-            {
-                float b = 9f; Vector3 at = Vector3.zero; foreach (var q in _v) { float d = D(q); if (d < b && d > -0.5f && Over(q)) { b = d; at = q; } }
-                if (b < _worstBody) { _worstBody = b; _worstBodyAt = $"mood {Cut.Now}, {transform.InverseTransformPoint(at)} from his root"; }
-                if (b < -0.0005f) { _bodyBehind++; if (_bodyBehind <= 8) QF45Watch.Log($"PAW ON SCREEN (QF46 3): part of him {-b * 1000f:0.0} mm BEHIND the glass at {transform.InverseTransformPoint(at)} from his root (mood {Cut.Now})"); }
-            }
+            if (paw < _worst) { _worst = paw; _worstAt = $"{which}, {Where()}"; }
+            if (paw < 0f) { _behind++; if (_behind <= 12) QF45Watch.Log($"PAW ON SCREEN (QF46 3): {which} {-paw * 1000f:0.0} mm BEHIND the glass ({Where()})"); }
+            if (b < _worstBody) { _worstBody = b; _worstBodyAt = $"{transform.InverseTransformPoint(at)} from his root, {Where()}"; }
+            if (b < 0f) { _bodyBehind++; if (_bodyBehind <= 12) QF45Watch.Log($"PAW ON SCREEN (QF46 3): part of him {-b * 1000f:0.0} mm BEHIND the glass at {transform.InverseTransformPoint(at)} from his root ({Where()})"); }
         }
         /// <summary>One line per cut at the desk (what the capture shows).</summary>
         public string Report() => $"PAW ON SCREEN (QF46 3): {(Touching ? "the paw is on the glass" : "the paw is not on the glass")} - its drawn surface {TouchGap * 1000f:0.0} mm in front of it ({_r.Pad.Count} measured points), the aim {(D(Aim) * 1000f):0.0} mm off the plane";

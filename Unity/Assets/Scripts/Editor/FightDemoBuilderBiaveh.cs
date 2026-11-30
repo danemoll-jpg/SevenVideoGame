@@ -310,9 +310,14 @@ namespace Seven.EditorTools
                 var d = B.EchoDoor + new Vector3(0f, -1.6f, -0.2f);
                 Sweep(v, t, Enumerable.Range(0, 13).Select(i => { float a = i / 12f * Mathf.PI; return d + new Vector3(Mathf.Cos(a) * 1.3f, 2.4f + Mathf.Sin(a) * 0.8f, 0f); }).ToList(), 0.06f, false, 5);
                 Sweep(v, t, new[] { d + new Vector3(-1.3f, 0f, 0f), d + new Vector3(-1.3f, 2.4f, 0f) }, 0.06f, false, 5); Sweep(v, t, new[] { d + new Vector3(1.3f, 0f, 0f), d + new Vector3(1.3f, 2.4f, 0f) }, 0.06f, false, 5);
-                MBox(v, t, d + new Vector3(0f, 1.4f, 0.05f), new Vector3(2.4f, 2.8f, 0.04f), 0f, 0f);
+                // (QF46: the leaf is drawn in lines - its panels and its handle -, not a solid sheet of light: that was a fifth of the picture)
+                foreach (var x in new[] { -0.72f, 0f, 0.72f }) Sweep(v, t, new[] { d + new Vector3(x, 0.12f, 0.05f), d + new Vector3(x, 2.5f, 0.05f) }, 0.018f, false, 5);
+                foreach (var y in new[] { 0.12f, 1.0f, 2.5f }) Sweep(v, t, new[] { d + new Vector3(-1.22f, y, 0.05f), d + new Vector3(1.22f, y, 0.05f) }, 0.018f, false, 5);
+                Sweep(v, t, Enumerable.Range(0, 17).Select(i => { float a = i / 16f * Mathf.PI * 2f; return d + new Vector3(0.16f + Mathf.Cos(a) * 0.08f, 1.22f + Mathf.Sin(a) * 0.08f, 0f); }).ToList(), 0.012f, false, 5);
                 BiaEchoPlants(v, t);                                              // QF24 (12): translucent versions of the same plants
             });
+
+            echoGarden.Strength = 0.42f;                                              // QF46: a memory, not a lamp
 
             // ---------------------------------------------------------------- BIA_08: the quiet passage, the airlock pair, relay 3
             var pas = new GameObject("QuietPassage").transform; pas.SetParent(world, false);
@@ -321,6 +326,16 @@ namespace Seven.EditorTools
             { var (v, t) = pk2.Of(m.dark); MBox(v, t, new Vector3(195f, 2.2f, 63f), new Vector3(20f, 4.4f, 0.8f), 0f, 0f); MBox(v, t, new Vector3(201f, 2.2f, 69f), new Vector3(8.2f, 4.4f, 0.8f), 0f, 0f); MBox(v, t, new Vector3(200.95f, 4.6f, 66f), new Vector3(8.1f, 0.4f, 6.8f), 0f, 0f); }
             { var (v, t) = pk2.Of(m.dark); foreach (var (a, b2) in new[] { (new Vector3(170f, 0f, 57.6f), new Vector3(186f, 0f, 57.6f)), (new Vector3(170f, 0f, 74.4f), new Vector3(186f, 0f, 74.4f)), (new Vector3(169.6f, 0f, 57.6f), new Vector3(169.6f, 0f, 74.4f)) }) { var d = b2 - a; MBox(v, t, (a + b2) * 0.5f + Vector3.up * 3f, new Vector3(Mathf.Abs(d.x) > 0.1f ? d.magnitude : 0.8f, 6f, Mathf.Abs(d.z) > 0.1f ? d.magnitude : 0.8f), 0f, 0.1f); } }
             { var (gv, gt) = pk2.Of(m.glowSoft); foreach (var (z, x0) in new[] { (63.6f, 186f), (68.4f, 196.9f) }) Sweep(gv, gt, new[] { new Vector3(x0, 0.3f, z), new Vector3(205f, 0.3f, z) }, 0.03f, false, 4); }
+            // QF46: the tube's shielding - ribs half sunk in its walls and across its ceiling, fine seams between them (it was bare dark walls)
+            {
+                var (v, t) = pk2.Of(m.mid); var (pv, pt) = pk2.Of(m.pale);
+                foreach (var x in new[] { 197.7f, 200.3f, 201.5f, 202.7f, 203.9f })
+                {
+                    AddBox(v, t, new Vector3(x, 2.13f, 63.43f), new Vector3(0.22f, 4.06f, 0.16f)); AddBox(v, t, new Vector3(x, 2.13f, 68.57f), new Vector3(0.22f, 4.06f, 0.16f));
+                    AddBox(v, t, new Vector3(x, 4.37f, 66f), new Vector3(0.22f, 0.16f, 5.4f));
+                }
+                foreach (var y in new[] { 1.25f, 2.45f, 3.5f }) foreach (var z in new[] { 63.405f, 68.595f }) Sweep(pv, pt, new[] { new Vector3(197.2f, y, z), new Vector3(204.9f, y, z) }, 0.022f, false, 5);
+            }
             var lampA = Pedestal(pk2, m, B.LockPanelA, 1.2f, "PanelA_Lamp", pas); var lampB = Pedestal(pk2, m, B.LockPanelB, 1.2f, "PanelB_Lamp", pas);
             var lamp3 = RelayPylon(m, B.Relay3At, B.Relay3View - B.Relay3At, Vector3.left, "Relay3_Lamp", pas);   // QF24 (10)
             /* QF24 (10): the old relay-3 housing removed (the pylon stands at Relay3At) */

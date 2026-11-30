@@ -21,9 +21,9 @@ namespace Seven
             var root = new GameObject("MoonApproach"); var m = root.AddComponent<MoonApproach>(); Current = m;
             dir = dir.normalized;
             var centre = eye + dir * dist + Vector3.down * r * 0.18f;
-            var moonT = new Texture2D(512, 256, TextureFormat.RGBA32, true) { name = "MoonFace", wrapMode = TextureWrapMode.Clamp };
+            var moonT = new Texture2D(1024, 512, TextureFormat.RGBA32, true) { name = "MoonFace", wrapMode = TextureWrapMode.Clamp };
             var L = new Vector3(-0.55f, 0.42f, 0.72f).normalized;              // the sun: upper left, from behind the viewer - a lit face, the terminator on the right
-            Bake(moonT, L, MoonAlbedo, 0.08f);
+            Bake(moonT, L, MoonAlbedo, 0.08f, CraterNormal);
             m.Moon = Sphere("ApproachMoon", root.transform, centre, r, Quaternion.LookRotation(-dir), moonT);
             // the lunar entrance: a small dark opening on the near face, a little left of and below the centre. QF46 (16): it had
             // "EntranceRingGlow" round it - a flat ring 0.085-0.11 of the Moon's radius on an additive material (1.4: it bloomed), with
@@ -45,7 +45,7 @@ namespace Seven
         static Transform Sphere(string name, Transform parent, Vector3 at, float r, Quaternion rot, Texture2D tex)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, rot); go.transform.localScale = Vector3.one * r;
-            go.AddComponent<MeshFilter>().sharedMesh = UVSphere(48, 24);
+            go.AddComponent<MeshFilter>().sharedMesh = UVSphere(96, 48);
             var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_mat" }; mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white);
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go.transform;
@@ -61,35 +61,68 @@ namespace Seven
             for (int j = 0; j < lat; j++) for (int i = 0; i < lon; i++)
             {
                 int a = j * (lon + 1) + i, b = a + 1, c = a + lon + 1, d = c + 1;
-                t[k++] = a; t[k++] = c; t[k++] = b; t[k++] = b; t[k++] = c; t[k++] = d;
+                // QF46 (16): facing out. Until rc9 they faced in, so what showed was the inside of the FAR side: nearly all in shadow
+                t[k++] = a; t[k++] = b; t[k++] = c; t[k++] = b; t[k++] = d; t[k++] = c;
             }
             var m = new Mesh { name = "UVSphere", vertices = v, uv = uv, triangles = t }; m.RecalculateNormals(); m.RecalculateBounds(); return m;
         }
         static Vector3 N(float u, float w) { float lo = u * Mathf.PI * 2f, la = (w - 0.5f) * Mathf.PI; return new Vector3(Mathf.Cos(la) * Mathf.Sin(lo), Mathf.Sin(la), Mathf.Cos(la) * Mathf.Cos(lo)); }
-        static void Bake(Texture2D tex, Vector3 L, System.Func<Vector3, float> albedo, float ambient)
+        static void Bake(Texture2D tex, Vector3 L, System.Func<Vector3, float> albedo, float ambient, System.Func<Vector3, Vector3> bump = null)
         {
             int W = tex.width, H = tex.height; var px = new Color[W * H];
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
             {
                 var n = N((x + 0.5f) / W, (y + 0.5f) / H);
-                float lam = Mathf.Clamp01(Vector3.Dot(n, L)); float limb = Mathf.Pow(1f - Mathf.Clamp01(n.z), 3f) * 0.35f * Mathf.Clamp01(lam * 3f);
+                if (n.z < -0.25f) { px[y * W + x] = new Color(0.03f, 0.03f, 0.03f, 1f); continue; }          // the far side is never seen
+                float lam = Mathf.Clamp01(Vector3.Dot(bump != null ? bump(n) : n, L)) * Mathf.Clamp01(Vector3.Dot(n, L) * 6f + 0.4f); float limb = Mathf.Pow(1f - Mathf.Clamp01(n.z), 3f) * 0.35f * Mathf.Clamp01(lam * 3f);
                 float v = Mathf.Clamp01(albedo(n) * (ambient + lam * 0.95f) + limb);
                 px[y * W + x] = new Color(v, v, v, 1f);
             }
             tex.SetPixels(px); tex.Apply(true);
         }
+        struct Crater { public Vector3 c; public float r, cosFar; public bool fresh; }
+        static Crater[] _craters;
+        /// <summary>A few large craters and many small ones over the near side.</summary>
+        static Crater[] Craters
+        {
+            get
+            {
+                if (_craters != null) return _craters;
+                var rnd = new System.Random(19); float R() => (float)rnd.NextDouble(); var l = new System.Collections.Generic.List<Crater>();
+                for (int i = 0; i < 130; i++)
+                {
+                    var c = new Vector3(R() * 2f - 1f, R() * 2f - 1f, R() * 1.2f - 0.1f).normalized; float r = i < 9 ? 0.12f + R() * 0.07f : i < 40 ? 0.05f + R() * 0.05f : 0.018f + R() * 0.025f;
+                    l.Add(new Crater { c = c, r = r, cosFar = Mathf.Cos(r * 1.6f), fresh = i % 7 == 0 });
+                }
+                return _craters = l.ToArray();
+            }
+        }
+        /// <summary>QF46 (16): the craters as relief: each bowl's wall faces its middle, its rim falls away outside, so the sun draws them.</summary>
+        static Vector3 CraterNormal(Vector3 n)
+        {
+            var m = n;
+            foreach (var k in Craters)
+            {
+                float cs = Vector3.Dot(n, k.c); if (cs < k.cosFar) continue;
+                float u = Mathf.Acos(Mathf.Clamp(cs, -1f, 1f)) / k.r; var away = n - k.c * cs; if (away.sqrMagnitude < 1e-8f) continue; away.Normalize();
+                float tilt = u < 0.35f ? 0f : u < 1f ? -Mathf.SmoothStep(0f, 0.85f, (u - 0.35f) / 0.45f) * Mathf.Clamp01((1f - u) / 0.1f) : 0.55f * Mathf.Clamp01((u - 1f) / 0.08f) * Mathf.Clamp01((1.6f - u) / 0.5f);
+                m += away * tilt;
+            }
+            m += new Vector3(Mathf.PerlinNoise(n.y * 16f + 3f, n.z * 16f + 8f) - 0.5f, Mathf.PerlinNoise(n.z * 16f + 21f, n.x * 16f + 30f) - 0.5f, 0f) * 0.35f;
+            return m.normalized;
+        }
         static float MoonAlbedo(Vector3 n)
         {
             float a = 0.72f;
             a -= 0.22f * Mathf.Clamp01((Mathf.PerlinNoise(n.x * 2.1f + 7f, n.y * 2.1f + n.z * 1.3f + 3f) - 0.45f) * 3f);        // the darker maria
-            // craters: rings round random centres
-            var rnd = new System.Random(19);
-            for (int i = 0; i < 60; i++)
+            // the craters' floors a little darker, the fresh ones' rims and rays brighter (their relief is CraterNormal's)
+            foreach (var k in Craters)
             {
-                var c = new Vector3((float)rnd.NextDouble() * 2f - 1f, (float)rnd.NextDouble() * 2f - 1f, (float)rnd.NextDouble() * 2f - 1f).normalized; float rr = 0.03f + (float)rnd.NextDouble() * 0.12f;
-                float d = Vector3.Angle(n, c) * Mathf.Deg2Rad;
-                if (d < rr * 1.25f) a += d < rr * 0.85f ? -0.07f : d < rr ? 0.09f : 0.03f;
+                float cs = Vector3.Dot(n, k.c); if (cs < k.cosFar) continue;
+                float u = Mathf.Acos(Mathf.Clamp(cs, -1f, 1f)) / k.r;
+                if (u < 0.8f) a -= 0.06f; else if (u < 1.1f) a += k.fresh ? 0.12f : 0.04f; else if (k.fresh) a += 0.05f * (1.6f - u) / 0.5f;
             }
+            a += (Mathf.PerlinNoise(n.x * 21f + 40f, n.y * 21f + n.z * 13f + 9f) - 0.5f) * 0.1f;
             return Mathf.Clamp(a, 0.25f, 0.9f);
         }
         static float EarthAlbedo(Vector3 n)

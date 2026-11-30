@@ -36,7 +36,7 @@ namespace Seven.EditorTools
                 foreach (var z in new[] { zf, zr })
                 {
                     float dz = z == zf ? 0f : -0.1f;
-                    foreach (var s in new[] { -1f, 1f }) { MBox(v, t, new Vector3(x + s * (hw + 0.31f), y + cl * 0.5f, z + dz), new Vector3(0.6f, cl, 1.15f), 0f, 0.0f); MBox(v, t, new Vector3(x + s * (hw + 0.28f), y + 0.14f, z + dz), new Vector3(0.78f, 0.32f, 1.34f), 0f, 0.02f); }
+                    foreach (var s in new[] { -1f, 1f }) { MBox(v, t, new Vector3(x + s * (hw + 0.31f), y + cl * 0.5f - 0.02f, z + dz), new Vector3(0.6f, cl + 0.04f, 1.15f), 0f, 0.0f); MBox(v, t, new Vector3(x + s * (hw + 0.28f), y + 0.14f, z + dz), new Vector3(0.78f, 0.32f, 1.34f), 0f, 0.02f); }
                     MBox(v, t, new Vector3(x, y + cl + 0.46f, z - 0.2f + dz), new Vector3(hw * 2f + 1.5f, 0.92f, 1.7f), 0f, 0.0f);
                 }
                 var (rv, rt) = k.Of(m.metal);
@@ -87,7 +87,7 @@ namespace Seven.EditorTools
             { var fk = new AK(); var (v, t) = fk.Of(stone); foreach (var s in new[] { -1f, 1f }) MBox(v, t, new Vector3(x + s * (hw + 0.55f), y + 3f, zr - 1.1f), new Vector3(1.1f, 6f, 0.9f), 0f, 0.01f); MBox(v, t, new Vector3(x, y + cl + 0.6f, zr - 1.1f), new Vector3(hw * 2f + 0.2f, 1.2f, 0.9f), 0f, 0f); fk.Save("BayBackJambs", chamber, false); }
             o.back = back.ToArray();
             o.chimes = FinaleChimes(chamber, m, soft);
-            PointLight("BayGlow", new Vector3(x, y + 3.6f, (zf + zr) * 0.5f), 9f, 1.3f, chamber);
+            PointLight("BayFill", new Vector3(x, y + 3.6f, (zf + zr) * 0.5f), 9f, 1.3f, chamber);
             Log($"QF46 (20): one side bay - the barrier's two portals ({hw * 2f:0.0} x {cl:0.0} m clear), shutters, {back.Count} back-wall stones he drills through, {o.chimes.Rods.Length} chimes across its mouth");
             return o;
         }

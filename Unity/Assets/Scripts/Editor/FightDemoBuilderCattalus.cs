@@ -489,7 +489,7 @@ namespace Seven.EditorTools
                 var an = dm.GetComponent<Animator>() ?? dm.AddComponent<Animator>(); an.runtimeAnimatorController = dCtl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 foreach (var smr in dm.GetComponentsInChildren<SkinnedMeshRenderer>()) { smr.updateWhenOffscreen = true; smr.sharedMaterials = smr.sharedMaterials.Select(mm => mm != null && mm.name.Contains("whisker") ? catWhisker : dMat).ToArray(); }
                 droot.transform.localScale = Vector3.one * 1.25f;
-                duchess = droot.AddComponent<Seven.CatFolk>(); duchess.Anim = an; duchess.Role = "Duchess"; duchess.StrideSpeed = 0.28f;   // QF46 (10): measured on the new rig (a carrying paw goes 0.30 m/s in front, 0.25 behind; was 0.19 for the rig fitted back to front: her paws ran 1.5x too fast)
+                duchess = droot.AddComponent<Seven.CatFolk>(); duchess.Anim = an; duchess.Role = "Duchess"; duchess.StrideSpeed = Seven.CatDrawnBody.Carry / Seven.CatDrawnBody.Share;   // QF46 (10): her paws step by CatDrawnBody.Gait, in time with the clip
                 duchess.ClipMap = "wash=idle,lie_down=idle,sleep=idle,stretch=idle,sit=idle";      // QF46: the old fit distorted her (it was back to front); sitting works now, but her plume goes through the floor - she stands
                     // QF46 (10): the rig itself must be the right way round. Every check compared bones with bones (head vs pelvis), so a
                     // rig fitted back to front (the 'head' bone in her tail plume) passed them all. The ears only exist at the face end.

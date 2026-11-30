@@ -61,12 +61,12 @@ namespace Seven
         public Coroutine WalkTo(Vector3 to, float speed = 0.5f, string then = "idle") { StopWalk(); _walk = StartCoroutine(Walk(new List<Vector3> { to }, speed, then, false)); return _walk; }
         public Coroutine Path(List<Vector3> pts, float speed, string then = "idle", bool loop = false) { StopWalk(); _walk = StartCoroutine(Walk(pts, speed, then, loop)); return _walk; }
         /// <summary>QF46 (10): turn on the spot (the walk clip steps the paws round), never a snap.</summary>
-        public IEnumerator TurnTo(Vector3 point, float degPerSec = 200f)
+        public IEnumerator TurnTo(Vector3 point, float degPerSec = 110f)
         {
             if (_walk != null) { StopWalk(); Play("idle", 0.15f); }
             var d = point - transform.position; d.y = 0f; if (d.sqrMagnitude < 1e-4f) yield break;
             var want = Quaternion.LookRotation(d); if (Quaternion.Angle(transform.rotation, want) < 4f) yield break;
-            Play("walk", 0.15f, 1f);
+            Play("walk", 0.15f, 2.2f);
             while (Quaternion.Angle(transform.rotation, want) > 0.5f) { transform.rotation = Quaternion.RotateTowards(transform.rotation, want, degPerSec * Time.deltaTime); yield return null; }
             Play("idle", 0.2f);
         }
@@ -105,7 +105,7 @@ namespace Seven
                     var to = target; to.y = transform.position.y;
                     // QF46 (10): she turns toward where she is going BEFORE she moves off (she used to set off at once and turn on the
                     // way: up to 0.75 s of walking backwards / sideways after a half turn)
-                    { var d0 = to - transform.position; d0.y = 0f; if (d0.sqrMagnitude > 0.0025f * _scale) { var w0 = Quaternion.LookRotation(d0); while (Quaternion.Angle(transform.rotation, w0) > 25f) { transform.rotation = Quaternion.RotateTowards(transform.rotation, w0, 240f * Time.deltaTime); yield return null; } } }
+                    { var d0 = to - transform.position; d0.y = 0f; if (d0.sqrMagnitude > 0.0025f * _scale) { var w0 = Quaternion.LookRotation(d0); while (Quaternion.Angle(transform.rotation, w0) > 25f) { transform.rotation = Quaternion.RotateTowards(transform.rotation, w0, 130f * Time.deltaTime); yield return null; } } }
                     while ((to - transform.position).sqrMagnitude > 0.0025f * _scale)
                     {
                         var d = to - transform.position; d.y = 0f;

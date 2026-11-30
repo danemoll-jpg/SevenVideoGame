@@ -317,7 +317,8 @@ namespace Seven
                 for (int j = pts.Length - 1; j >= k; j--) if (Flat(P7 - pts[j]).magnitude < r) { k = j + 1; break; }
                 if (k >= pts.Length) break;
                 ShowGuide(pts[k]); int kk = k;
-                yield return Until(() => Flat(P7 - pts[kk]).magnitude < r || GuideReached(pts, kk, r), $"{what} ({kk + 1}/{pts.Length})", 40f, "Follow the white light", pts[kk], () => Seven.Place(pts[kk], Vector3.forward));
+                // QF46: time for the distance at an easy walk (1.6 m/s) plus a margin - 40 s flat called a 68 m leg a soft-lock at 61 m
+                yield return Until(() => Flat(P7 - pts[kk]).magnitude < r || GuideReached(pts, kk, r), $"{what} ({kk + 1}/{pts.Length})", Mathf.Max(40f, Flat(P7 - pts[kk]).magnitude / 1.6f * 1.5f + 15f), "Follow the white light", pts[kk], () => Seven.Place(pts[kk], Vector3.forward));
                 k = kk + 1;
             }
             HideGuide();

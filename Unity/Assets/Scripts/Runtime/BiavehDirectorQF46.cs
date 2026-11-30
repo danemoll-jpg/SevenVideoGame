@@ -25,7 +25,7 @@ namespace Seven
         {
             if (AboardCutPaw.Any) QF45Watch.Log(AboardCutPaw.Summary());
             if (RatwingRig.HangAny) QF45Watch.Log(RatwingRig.HangSummary());
-            if (_lockRuns.Count > 0) QF45Watch.Log($"AIRLOCK CLIMB (QF46 7) SUMMARY: {_lockRuns.Count} climb(s), not finished {_lockFails} (must be 0), palms more than 3 cm off the coupling {_palmBad} (must be 0; worst {_palmWorst * 100f:0.0} cm), runs where the player's camera lost her in over 2 % of the frames {_camBad} (must be 0): {string.Join("; ", _lockRuns)}");
+            if (_lockRuns.Count > 0) QF45Watch.Log($"AIRLOCK CLIMB (QF46 7) SUMMARY: {_lockRuns.Count} climb(s), not finished {_lockFails} (must be 0), palms more than 3 cm off the coupling {_palmBad} (must be 0; worst {_palmWorst * 100f:0.0} cm), runs where the player's camera failed (her head and chest hidden in over 2 % of the frames, or under half of her in view in over 10 %) {_camBad} (must be 0): {string.Join("; ", _lockRuns)}");
         }
         static readonly List<string> _lockRuns = new List<string>(); static int _lockFails, _palmBad, _camBad; static float _palmWorst;
 
@@ -43,7 +43,7 @@ namespace Seven
 
         SensorMap.Feed MapFeed() => !Linked ? new SensorMap.Feed { Header = "SENSORS — NO LINK", Linked = false } : new SensorMap.Feed
         {
-            Header = "INNER SENSORS — LINKED", Fit = new Rect(-26f, -50f, 314f, 240f), Shell = true,       // the whole district, filling the display inside the shell
+            Header = "INNER SENSORS — LINKED", Fit = new Rect(-26f, -58f, 314f, 248f), Shell = true,       // the whole district, filling the display inside the shell
             Area = new Rect(-40f, -60f, 340f, 260f), Step = 1.5f, Surface = (x, z) => 0f, Levels = new float[0],
             Points = MapPoints, Bars = MapBars, Lines = MapBridge,
         };
@@ -170,6 +170,51 @@ namespace Seven
             var to = (cam - c).normalized; ImageGate.ExpectPoint(c + to * 1.6f, what, 0f, forShot);
             Log($"VIEW (QF46) {what}: camera {cam}, {(c - cam).magnitude:0} m, {seen} of 5 points of it in open view{(ok ? "" : " (no better place)")}");
         }
+        IEnumerator AirBack() { yield return RevealAir(false); yield return FogThin(0f, 1f); }
+        Light _panelLight;
+        /// <summary>A soft white light on a partition's face while a shot shows it.</summary>
+        void PanelLight(Vector3 at, bool on)
+        {
+            if (!on) { if (_panelLight != null) _panelLight.enabled = false; return; }
+            if (_panelLight == null) { _panelLight = new GameObject("PartitionLight").AddComponent<Light>(); _panelLight.type = LightType.Point; _panelLight.color = Color.white; _panelLight.range = 17f; _panelLight.intensity = 20f; _panelLight.shadows = LightShadows.None; }
+            _panelLight.transform.position = at; _panelLight.enabled = true;
+        }
+        /// <summary>His stamina spent, he breaks off and climbs away toward the camera: a shot of its own, his face lit (before, the
+        /// player's camera as the fight left it).</summary>
+        IEnumerator HeFlees()
+        {
+            if (Ratwing == null || RRig == null) yield break;
+            yield return Cutscene(true);
+            var body = Ratwing.GetComponentInChildren<SkinnedMeshRenderer>(); var to = new Vector3(175f, 0f, 135f); var from = new Vector3(178.9f, 8.6f, 139.4f);
+            Vector3 At() => body != null ? body.bounds.center : Ratwing.position + Vector3.up * (RRig.Height + 1.2f);
+            Shoot(from, At(), 44f, 0.01f);
+            var track = StartCoroutine(TrackRat(() => from, At, 44f)); StartCoroutine(FlyRat(to, 9f, 1.8f, RatwingRig.Mode.Fly));
+            for (float t = 0f; t < 2.1f; t += Time.deltaTime) { RatKey(true, from, At()); yield return null; }
+            ImageGate.Expect(Ratwing, "Ratwing fleeing", 0f, "b35_his_");
+            yield return Shot("b35_his_stamina_spent_he_flees");
+            StopCoroutine(track); RatKey(false);
+        }
+        /// <summary>Where the western city's lights are really seen from: of a few high places, the one with the most of them in open
+        /// view (<paramref name="light"/> = a point in front of the one nearest the picture's middle).</summary>
+        void CityView(out Vector3 cam, out Vector3 look, out Vector3 light, out int n)
+        {
+            look = new Vector3(-150f, 52f, 25f); cam = new Vector3(235f, 52f, 30f); light = look; n = -1;
+            if (CityLights == null) return;
+            foreach (var p in new[] { new Vector3(235f, 52f, 30f), new Vector3(225f, 64f, 22f), new Vector3(215f, 78f, 40f), new Vector3(120f, 44f, 60f), new Vector3(60f, 34f, 40f) })
+            {
+                if (RideProbe.Overlap(p, 0.5f, null, null, false)) continue;
+                var f = (look - p).normalized; int seen = 0; float best = 1e9f; var at = look;
+                foreach (var r in CityLights)
+                {
+                    if (r == null) continue;
+                    var c = r.bounds.center; var q = c + (p - c).normalized * 5f; float a = Vector3.Angle(f, q - p);
+                    if (a > 24f || !ChapterCamera.ClearLine(p, q) || !ChapterCamera.ClearLine(q, p)) continue;
+                    seen++; if (a < best) { best = a; at = q; }
+                }
+                // (the first places frame the city between two dark structures: the nearer ones must show clearly more of it)
+                if (seen > 0 && seen > n * 1.5f + 1f || seen > 0 && n <= 0) { n = seen; cam = p; light = at; }
+            }
+        }
         static bool InArena(Vector3 p) => p.x > 154f && p.x < 196f && p.z > 106f && p.z < 146f && p.y < 16f;
 
         // ============================================================================== (5) his exit
@@ -208,7 +253,7 @@ namespace Seven
         void Cable(bool cut) { if (CableWhole != null) CableWhole.SetActive(!cut); if (CableCut != null) CableCut.SetActive(cut); }
 
         // ============================================================================== (7) the airlock's climb
-        bool _lockClimb, _lockDone; int _lockFalls, _lockFrames, _lockHidden, _lockShots; float _lockT0;
+        bool _lockClimb, _lockDone; int _lockFalls, _lockFrames, _lockHidden, _lockPart, _lockCuts, _lockShots; float _lockT0;
         static Ground.Zone Zn(string n) => Ground.FindZone(n);
         bool OnHigh(string n) { var z = Zn(n); return z != null && z.Contains(P7.x, P7.z) && Mathf.Abs(z.Y0 - P7.y) < 0.35f; }
         bool OnFrame => OnHigh("LockFrame");
@@ -308,7 +353,7 @@ namespace Seven
 
         IEnumerator AirlockClimb()
         {
-            _lockT0 = Time.time; _lockClimb = true; _lockFrames = _lockHidden = _lockShots = 0; _lockFalls = 0;
+            _lockT0 = Time.time; _lockClimb = true; _lockFrames = _lockHidden = _lockPart = _lockCuts = _lockShots = 0; _lockFalls = 0;
             Seven.FellOff = at => StartCoroutine(LockFall());
             Objective("Climb to the loose coupling and push it home");
             StartCoroutine(LockWatch()); PickView(true);
@@ -345,7 +390,8 @@ namespace Seven
             _lockClimb = false; Seven.FellOff = null; FollowCamera(); if (!_cut) SetPrompt(null);
             yield return Shot("q46_7_12_down_again_the_inner_door_open");
             string r = $"up in {up:0} s, down and done in {Time.time - _lockT0:0} s, floor resets {_lockFalls}, 7 hidden from the player's camera {_lockHidden} of {_lockFrames} frames";
-            bool camOk = _lockHidden <= _lockFrames * 0.02f; if (!camOk) _camBad++; r += camOk ? " - camera PASS" : " - camera FAIL (over 2 %)";
+            r += $", under half of her in view in {_lockPart}; camera cuts while she had control {_lockCuts}";
+            bool camOk = _lockHidden <= _lockFrames * 0.02f && _lockPart <= _lockFrames * 0.10f; if (!camOk) _camBad++; r += camOk ? " - camera PASS" : " - camera FAIL (hidden over 2 %, or under half of her in view over 10 %)";
             _lockRuns.Add(r); Log("AIRLOCK CLIMB (QF46 7): " + r);
         }
         /// <summary>The follow camera in the chamber. The frame, the step and the round wall leave little room behind her, and the plain
@@ -354,20 +400,45 @@ namespace Seven
         /// inside the chamber and clear of everything in it, her head and chest in open view, the next hold in the frame, as near as
         /// possible to where it is now; it turns there smoothly. The player can turn it at any time (it waits 2.5 s after that), unless
         /// she would be hidden - then it goes to the clear angle at once.</summary>
-        float _viewAt, _viewYaw, _viewPitch, _viewDist, _viewYV, _viewPV, _viewUser = -9f, _viewBlind; bool _viewOk;
+        float _viewAt, _viewYaw, _viewPitch, _viewDist, _viewYV, _viewPV, _viewUser = -9f, _viewBlind, _viewPart; bool _viewOk; string _cutWhy;
         bool HerInView(Vector3 from)
         {
             var h = Seven.Bone(HumanBodyBones.Head); var c = Seven.Bone(HumanBodyBones.Chest);
             return (h == null || ChapterCamera.ClearLine(from, h.position)) && (c == null || ChapterCamera.ClearLine(from, c.position));
         }
-        void PickView(bool snap)
+        static readonly HumanBodyBones[] ViewBones = { HumanBodyBones.Head, HumanBodyBones.Chest, HumanBodyBones.Hips, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
+        /// <summary>How much of her is in open view (0 - 1), head to boots; with a camera also: inside its picture.</summary>
+        float BodySeen(Vector3 from, Camera cam = null)
+        {
+            int n = 0, s = 0;
+            foreach (var b in ViewBones)
+            {
+                var t = Seven.Bone(b); if (t == null) continue; n++;
+                if (cam != null) { var vp = cam.WorldToViewportPoint(t.position); if (vp.z <= 0f || vp.x <= 0f || vp.x >= 1f || vp.y <= 0f || vp.y >= 1f) continue; }
+                if (ChapterCamera.ClearLine(from, t.position)) s++;
+            }
+            return n == 0 ? 1f : s / (float)n;
+        }
+        /// <summary>How many of six places round her (beside her, over her head) something nearer covers: a wall's edge cutting
+        /// across the picture right beside her hides her as she moves.</summary>
+        int Crowded(Vector3 from)
+        {
+            var c = P7 + Vector3.up; var side = Vector3.Cross(Vector3.up, Flat(c - from).normalized); int n = 0;
+            foreach (var q in new[] { c + side * 0.5f, c - side * 0.5f, c + side * 0.9f, c - side * 0.9f, c + Vector3.up * 0.9f + side * 0.5f, c + Vector3.up * 0.9f - side * 0.5f })
+            {
+                // only what stands well in front of her: the wall she is on is not in the way
+                var d = q - from; float len = d.magnitude - 1.1f; if (len > 0.4f && !ChapterCamera.ClearLine(from, from + d.normalized * len)) n++;
+            }
+            return n;
+        }
+        void PickView(bool snap, string why = null)
         {
             bool wall = Seven.Current == ChapterSeven.Mode.Hang || Seven.Current == ChapterSeven.Mode.Climb;
             var f = P7 + Vector3.up * (Cam.LookHeight + (wall ? 0.3f : 0f)); var body = P7 + Vector3.up * 1.1f;
             float best = 1e9f; bool found = false; float yaw0 = snap ? Seven.transform.eulerAngles.y : Cam.Yaw;
-            foreach (var dist in new[] { 5.2f, 4.4f, 3.6f, 2.9f, 2.2f })
+            foreach (var dist in snap ? new[] { 5.2f, 4.4f, 3.6f, 2.9f, 2.2f } : new[] { 5.2f, 4.0f, 2.9f })      // (the running pick is coarser: it costs a lot of rays)
                 foreach (var pitch in wall ? new[] { 28f, 38f, 50f } : new[] { 16f, 28f, 42f, 56f })
-                    for (int k = 0; k < 36; k++)
+                    for (int k = 0; k < 36; k += snap ? 1 : 2)
                     {
                         float yaw = k * 10f; var d = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back; var p = f + d * dist;
                         if (!K.CameraRoom(p, 0.25f) || !K.CameraRoom(f + d * dist * 0.5f, 0.05f)) continue;
@@ -380,10 +451,14 @@ namespace Seven
                             if (l.z < 0.5f || Mathf.Abs(l.x / l.z) > tv * 1.65f || Mathf.Abs(l.y / l.z) > tv * 0.92f) score += 0.9f;
                             else if (!ChapterCamera.ClearLine(p, NextMarker.Value)) score += 0.35f;
                         }
+                        score += (1f - BodySeen(p)) * 5f; if (score > best) continue;
+                        score += Crowded(p) * 0.45f;
+                        // from inside the apse, past its mouth's corners
+                        if (P7.y > 2f && p.z < K.C.z + 0.15f) score += 0.5f;
                         if (score < best) { best = score; _viewYaw = yaw; _viewPitch = pitch; _viewDist = dist; found = true; }
                     }
             _viewOk = found;
-            if (found && snap) { Cam.Yaw = _viewYaw; Cam.Pitch = _viewPitch; Cam.Distance = _viewDist; _viewYV = _viewPV = 0f; if (!_cut) Cam.SnapTo(); }
+            if (found && snap) { Cam.Yaw = _viewYaw; Cam.Pitch = _viewPitch; Cam.Distance = _viewDist; _viewYV = _viewPV = 0f; if (!_cut) { Cam.SnapTo(); _cutWhy = why; } }
         }
         void LockCamera()
         {
@@ -392,7 +467,10 @@ namespace Seven
             if (!Auto && (look.sqrMagnitude > 0.04f || mouse != null && DemoBoot.CaptureDir == null && mouse.delta.ReadValue().sqrMagnitude > 1f)) _viewUser = Time.time;
             bool seen = HerInView(Cam.transform.position) && K.CameraRoom(Cam.transform.position, 0f);
             _viewBlind = seen ? 0f : _viewBlind + Time.deltaTime;
-            if (_viewBlind > 0f) { PickView(true); _viewBlind = 0f; _viewAt = Time.time + 0.2f; return; }
+            if (_viewBlind > 0f) { PickView(true, "her head or chest hidden, or the camera out of the room"); _viewBlind = _viewPart = 0f; _viewAt = Time.time + 0.2f; return; }
+            // partly covered (a wall's edge across her): the smooth turn gets a moment to clear it, then it cuts
+            _viewPart = seen && BodySeen(Cam.transform.position) < 0.55f ? _viewPart + Time.deltaTime : 0f;
+            if (_viewPart > 0.7f) { PickView(true, "under half of her in view for 0.7 s"); _viewPart = -1.5f; _viewAt = Time.time + 0.2f; return; }
             if (Time.time - _viewUser < 2.5f) { Cam.Distance = Mathf.MoveTowards(Cam.Distance, 4.4f, Time.deltaTime * 2f); return; }
             if (Time.time > _viewAt) { _viewAt = Time.time + 0.2f; PickView(false); }
             if (!_viewOk) return;
@@ -487,12 +565,12 @@ namespace Seven
         /// and a side view of each beat for the captures.</summary>
         IEnumerator LockWatch()
         {
-            bool shown = false, wasCut = false;
+            bool shown = false, wasCut = false; int skip = 2; Vector3 camP = default; Quaternion camR = default;
             while (_lockClimb)
             {
                 if (!_cut)
                 {
-                    if (wasCut) PickView(true);
+                    if (wasCut) PickView(true, "back from the cutscene");
                     string cx = Prompt == null && WaitingFor != "push the coupling home" ? Seven.Context : null;
                     if (cx != null)
                     {
@@ -507,10 +585,22 @@ namespace Seven
                         foreach (var b in new[] { Seven.Bone(HumanBodyBones.Head), Seven.Bone(HumanBodyBones.Chest) })
                         { if (b == null) continue; var vp = cam.WorldToViewportPoint(b.position); if (vp.z > 0f && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f && ChapterCamera.ClearLine(cam.transform.position, b.position)) seen++; }
                         if (seen == 0) _lockHidden++;
+                        if (BodySeen(cam.transform.position, cam) < 0.5f) _lockPart++;
+                        // every cut the player sees, whoever made it (this camera or the follow camera's own rules): one frame's jump
+                        // of the place or of the view while she has control
+                        var cp = cam.transform.position; var cr = cam.transform.rotation; float mv = (cp - camP).magnitude, tn = Quaternion.Angle(cr, camR);
+                        if (wasCut) skip = 2;                    // (the first frames after a cutscene or the climb's start are its own cut)
+                        if (skip <= 0 && (mv > 1.2f || tn > 25f))
+                        {
+                            _lockCuts++;
+                            if (_lockCuts <= 24) Log($"AIRLOCK CAMERA CUT {_lockCuts} (QF46 7): {mv:0.0} m / {tn:0} deg in one frame, she is at {P7} ({Seven.Current}), camera {camP} -> {cp} - {_cutWhy ?? "the follow camera's own move"}");
+                        }
+                        skip--; camP = cp; camR = cr; _cutWhy = null;
                     }
                     if (Shots) LockShots();
                     LockCamera();
                 }
+                else skip = 2;
                 wasCut = _cut;
                 yield return new WaitForEndOfFrame();
             }

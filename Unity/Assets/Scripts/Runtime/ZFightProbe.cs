@@ -13,7 +13,7 @@ namespace Seven
     /// </summary>
     public static class ZFightProbe
     {
-        struct Tri { public int R, M; public Vector2 Min, Max; public Vector3 N; }
+        struct Tri { public Vector2 A, B, C; public Vector3 P; public int R, M; public Vector2 Min, Max; public Vector3 N; }
         static long Key(Vector3 n, float d)
         {
             long qx = Mathf.RoundToInt(n.x * 500f), qy = Mathf.RoundToInt(n.y * 500f), qz = Mathf.RoundToInt(n.z * 500f), qd = Mathf.RoundToInt(d * 500f);
@@ -28,6 +28,20 @@ namespace Seven
             var mf = r.GetComponent<MeshFilter>(); return mf != null && mf.sharedMesh != null && mf.sharedMesh.isReadable;
         }
 
+        /// <summary>How deep two triangles of one plane overlap (m; 0 or less = apart or only touching): the separating axes of their six edges.</summary>
+        static float Depth(Tri x, Tri y)
+        {
+            float best = float.MaxValue;
+            foreach (var t in new[] { x, y })
+                foreach (var (p, q) in new[] { (t.A, t.B), (t.B, t.C), (t.C, t.A) })
+                {
+                    var e = q - p; if (e.sqrMagnitude < 1e-10f) continue; var ax = new Vector2(-e.y, e.x).normalized;
+                    float a0 = Mathf.Min(Vector2.Dot(x.A, ax), Mathf.Min(Vector2.Dot(x.B, ax), Vector2.Dot(x.C, ax))), a1 = Mathf.Max(Vector2.Dot(x.A, ax), Mathf.Max(Vector2.Dot(x.B, ax), Vector2.Dot(x.C, ax)));
+                    float b0 = Mathf.Min(Vector2.Dot(y.A, ax), Mathf.Min(Vector2.Dot(y.B, ax), Vector2.Dot(y.C, ax))), b1 = Mathf.Max(Vector2.Dot(y.A, ax), Mathf.Max(Vector2.Dot(y.B, ax), Vector2.Dot(y.C, ax)));
+                    best = Mathf.Min(best, Mathf.Min(a1, b1) - Mathf.Max(a0, b0)); if (best <= 0f) return best;
+                }
+            return best;
+        }
         /// <summary>Count fighting triangle pairs between renderer set a and set b (b = null: all of a against each other).</summary>
         public static int Count(IList<Renderer> a, IList<Renderer> b, List<string> pairs, int maxPairs = 200, List<(Renderer x, Renderer y, Vector3 n)> fix = null)
         {
@@ -47,7 +61,7 @@ namespace Seven
                     var n = Vector3.Cross(p1 - p0, p2 - p0); float area = n.magnitude; if (area < 1e-4f) continue; n /= area;
                     var (u, v) = Basis(n);
                     var q0 = new Vector2(Vector3.Dot(p0, u), Vector3.Dot(p0, v)); var q1 = new Vector2(Vector3.Dot(p1, u), Vector3.Dot(p1, v)); var q2 = new Vector2(Vector3.Dot(p2, u), Vector3.Dot(p2, v));
-                    var t = new Tri { R = ri, M = mi, Min = Vector2.Min(q0, Vector2.Min(q1, q2)), Max = Vector2.Max(q0, Vector2.Max(q1, q2)), N = n };
+                    var t = new Tri { R = ri, M = mi, Min = Vector2.Min(q0, Vector2.Min(q1, q2)), Max = Vector2.Max(q0, Vector2.Max(q1, q2)), N = n, A = q0, B = q1, C = q2, P = (p0 + p1 + p2) / 3f };
                     long k = Key(n, Vector3.Dot(n, p0));
                     if (!buckets.TryGetValue(k, out var l)) buckets[k] = l = new List<Tri>();
                     l.Add(t);
@@ -65,9 +79,10 @@ namespace Seven
                         if (b != null && (x.R < fromB) == (y.R < fromB)) continue;                    // a vs b only
                         float ou = Mathf.Min(x.Max.x, y.Max.x) - Mathf.Max(x.Min.x, y.Min.x), ov = Mathf.Min(x.Max.y, y.Max.y) - Mathf.Max(x.Min.y, y.Min.y);
                         if (ou <= 0.02f || ov <= 0.02f) continue;
+                        if (Depth(x, y) <= 0.01f) continue;                                          // QF46: the rectangles round them overlap, the triangles only touch (neighbouring panels of a curved wall)
                         long pk = ((long)Mathf.Min(x.R, y.R) << 32) | (uint)Mathf.Max(x.R, y.R);
                         count++;
-                        if (seen.Add(pk)) { if (pairs != null && pairs.Count < maxPairs) pairs.Add($"{all[x.R].name} & {all[y.R].name} ({ou:0.00} x {ov:0.00} m)"); fix?.Add((all[x.R], all[y.R], x.N)); }
+                        if (seen.Add(pk)) { if (pairs != null && pairs.Count < maxPairs) pairs.Add($"{all[x.R].name} & {all[y.R].name} ({ou:0.00} x {ov:0.00} m) at {x.P}, facing {x.N}"); fix?.Add((all[x.R], all[y.R], x.N)); }
                     }
             }
             return count;

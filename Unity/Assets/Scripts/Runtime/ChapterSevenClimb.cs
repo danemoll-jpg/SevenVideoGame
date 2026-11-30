@@ -83,6 +83,12 @@ namespace Seven
                 float left = 0f;
                 foreach (var (bb, r) in ClimbBody) { var b = Bone(bb); if (b == null) continue; var w = WallAhead(b.position); if (w.HasValue) left = Mathf.Max(left, 0.005f - w.Value); }
                 if (left <= 0f) break;
+                if (left > 0.12f && DemoBoot.CaptureDir != null && _pushLogs < 14)
+                {
+                    // (QF46: which part, and what it is measured against - the frame that starts a push of over 70 cm)
+                    string by = ""; foreach (var (bb, r) in ClimbBody) { var b = Bone(bb); if (b == null) continue; var w = WallAhead(b.position); if (!w.HasValue || w.Value > -0.1f) continue; string what = "-"; if (CameraOccluders.Raycast(b.position - _climbF * 0.95f, _climbF, 1.55f, out var ho, CameraOccluders.SolidMask)) what = $"{ho.collider.name} at {ho.point}"; by += $" {bb} {w.Value * 100f:0} cm at {b.position} ({what});"; }
+                    ChapterCapture.I?.Log($"CLIMB PUSH START (QF46) {_climbWhere} {State} Tn {Tn:0.00}: {left * 100f:0} cm more on top of {_climbPush * 100f:0}, root {transform.position}, into the wall {_climbF}:{by}");
+                }
                 var more = -_climbF * (left + 0.02f); _climbPush += left + 0.02f;
                 transform.position += more; _wallPush += more; _pushApplied = _wallPush; HoldsIK();
             }

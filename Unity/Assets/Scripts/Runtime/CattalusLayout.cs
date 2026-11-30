@@ -72,6 +72,8 @@ namespace Seven
         public const float PodiumW = 6.4f, PodiumD = 5.6f, PodiumLow = 0.545f, PodiumHigh = 1.095f;
         /// <summary>The box is this far in front of the podium's middle; its entry faces the square (-z). Half its depth.</summary>
         public const float PrizeZ = -1.0f, RetreatHalf = 0.5f;
+        /// <summary>How flat the nest's paper is pressed before she is in it (a share of its height).</summary>
+        public const float NestFlat = 0.2f;
         /// <summary>Where the way out of the quiet corner runs (west of its hedge).</summary>
         /// (QF46: the first version's second point, (-31.8, 134), was INSIDE one of the transit rail's posts, which stands at (-32, 134):
         /// nobody could ever reach it. Every leg is at least 0.8 m clear of every post, planter and hedge now - and ROUTE CLEAR checks
@@ -130,7 +132,8 @@ namespace Seven
 
         // ---- routes (the guide light)
         public static readonly Vector3[] WalkToSquare = { new Vector3(0f, 0f, 40f), new Vector3(0f, 0f, 70f), new Vector3(0f, 0f, 110f), ScreenView };
-        public static readonly Vector3[] WalkToMeadow = { new Vector3(-31f, 0f, 147f), new Vector3(-48f, 0f, 146.6f), new Vector3(-90f, 0f, 149f), TreeView };   // QF46: past the transit post at (-44, 150), not into it
+        public static readonly Vector3[] WalkToMeadow = { new Vector3(-31f, 0f, 147f), new Vector3(-48f, 0f, 146.6f), new Vector3(-69f, 0f, 147.8f), new Vector3(-90f, 0f, 149f), new Vector3(-113f, 0f, 150f), new Vector3(-135f, 0f, 151f), TreeView };   // (a point every ~22 m: the last leg was 68 m)
+        // QF46: past the transit post at (-44, 150), not into it
         public static readonly Vector3[] WalkHome = { new Vector3(-90f, 0f, 150f), MeadowGate, new Vector3(-10f, 0f, 140f), new Vector3(0f, 0f, 110f), new Vector3(0f, 0f, 40f), new Vector3(0f, 0f, 8f) };
 
         /// <summary>The meadow's ground (the builder's terrain and the Meadow zone's height field): gently rolling, with low hills

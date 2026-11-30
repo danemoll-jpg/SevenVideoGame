@@ -19,6 +19,7 @@ namespace Seven.EditorTools
         const float TvR = 9.30f, TvY = 1.32f;         // screen centre: radius from the deck centre, height
         static readonly Vector2 TvSize = new Vector2(2.8f, 1.4f);
         const float TvBezel = 0.14f;
+        const float TvBack = 0.445f;             // QF46 (1): its casing's back, against the wall (0.13 left 33 cm of air behind it)
         const string GalleryUiMatPath = MatDir + "/Gallery_ui.mat";
 
         static string StreamingGalleryDir => Path.Combine(ProjectRoot, "Assets", "StreamingAssets", Seven.GalleryTV.Folder);
@@ -102,12 +103,12 @@ namespace Seven.EditorTools
             {
                 new Vector2(0f, 0.004f), new Vector2(0f, -0.03f), new Vector2(0.02f, -0.05f), new Vector2(b - 0.05f, -0.056f),
                 new Vector2(b - 0.015f, -0.046f), new Vector2(b, -0.016f), new Vector2(b + 0.008f, 0.03f), new Vector2(b - 0.01f, 0.09f),
-                new Vector2(b - 0.07f, 0.13f),
+                new Vector2(b - 0.07f, 0.13f), new Vector2(b - 0.075f, 0.14f), new Vector2(b - 0.08f, TvBack),
             };
             LoopSweep(bv, bt, loop, prof);
             // Back cap.
             int ring = bv.Count - loop.Count, centre = bv.Count;
-            bv.Add(new Vector3(0f, 0f, 0.13f));
+            bv.Add(new Vector3(0f, 0f, TvBack));
             for (int i = 0; i < loop.Count; i++) { bt.Add(centre); bt.Add(ring + i); bt.Add(ring + (i + 1) % loop.Count); }
             var bezel = MeshObject("TV_Bezel", SaveMesh(SmoothFinish(bv, bt), "Saucer_TV_Bezel"), bezelMat, tv);
             // Soft glowing line around the bezel's rounded outer edge.

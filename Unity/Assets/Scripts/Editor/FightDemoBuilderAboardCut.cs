@@ -125,14 +125,17 @@ namespace Seven.EditorTools
                 const float SitLength = 0.12f, Clear = 0.025f;
                 float lean = Mathf.Tan(Mathf.Asin(Mathf.Clamp(disp.forward.y, -0.9f, 0.9f))) * 0.459f;
                 float back = lean + SitLength + Clear;
-                var best = disp.position - fwdD * back; best.y = disp.position.y - 0.459f;
+                // square to the glass (QF46 3): facing from a point beside the display he sat askew to it - his left paw was nearer the
+                // glass than his right one, and sliding along the desk brought him closer to it
+                var fwdG = -Vector3.ProjectOnPlane(disp.forward, Vector3.up).normalized; var rightG = Vector3.Cross(Vector3.up, fwdG);
+                var best = disp.position - fwdG * back; best.y = disp.position.y - 0.459f;
                 float deskSpread = 0f; bool deskOk = RayDown(best + Vector3.up * 0.5f, out float dkY) && Mathf.Abs(dkY - best.y) < 0.05f;
                 if (deskOk) { deskSpread = Mathf.Abs(dkY - best.y); best.y = dkY; }
                 float slope = 8.3f;
-                if (RayDown(best + fwdD * 0.08f + Vector3.up * 0.5f, out float yF) && RayDown(best - fwdD * 0.05f + Vector3.up * 0.5f, out float yB) && Mathf.Abs(yF - yB) < 0.05f) slope = Mathf.Atan2(yF - yB, 0.13f) * Mathf.Rad2Deg;
+                if (RayDown(best + fwdG * 0.08f + Vector3.up * 0.5f, out float yF) && RayDown(best - fwdG * 0.05f + Vector3.up * 0.5f, out float yB) && Mathf.Abs(yF - yB) < 0.05f) slope = Mathf.Atan2(yF - yB, 0.13f) * Mathf.Rad2Deg;
                 ac.DeskSpot = new GameObject("CutPantherDeskSpot").transform; ac.DeskSpot.SetParent(root.transform, false);
-                ac.DeskSpot.position = best; ac.DeskSpot.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(-slope, rightD) * fwdD); ac.DeskHalf = new Vector2(0.14f, 0.15f);
-                Log($"PANTHER PLACE (QF24 8): the pilot's chair - cushion top {chairTop.y - root.transform.position.y:0.000} m above the deck ({(chairOk ? $"a ray down confirms it within {chairSpread * 100f:0.0} cm" : "from the cushion's built shape")}), his larger form x{chairScale:0.0}; the navigation desk top {best.y - root.transform.position.y:0.000} m ({(deskOk ? $"ray-confirmed within {deskSpread * 100f:0.0} cm" : "from the desk's built shape")}), sloping {slope:0.0} deg, {back:0.000} m in front of the display's plane at its middle (his sitting length {SitLength} + {Clear} clear at its foot) - his paws vs these surfaces are measured in every cut (PANTHER PLACE lines in check runs)");
+                ac.DeskSpot.position = best; ac.DeskSpot.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(-slope, rightG) * fwdG); ac.DeskHalf = new Vector2(0.14f, 0.15f);
+                Log($"PANTHER PLACE (QF24 8): the pilot's chair - cushion top {chairTop.y - root.transform.position.y:0.000} m above the deck ({(chairOk ? $"a ray down confirms it within {chairSpread * 100f:0.0} cm" : "from the cushion's built shape")}), his larger form x{chairScale:0.0}; the navigation desk top {best.y - root.transform.position.y:0.000} m ({(deskOk ? $"ray-confirmed within {deskSpread * 100f:0.0} cm" : "from the desk's built shape")}), sloping {slope:0.0} deg, {back:0.000} m in front of the display's plane at its middle (his sitting length {SitLength} + {Clear} clear at its foot), square to the glass (the old facing was {Vector3.Angle(fwdD, fwdG):0.0} deg off) - his paws vs these surfaces are measured in every cut (PANTHER PLACE lines in check runs)");
                 cr.transform.position = ac.ChairSpot.position; cr.transform.rotation = ac.ChairSpot.rotation; cr.transform.localScale = Vector3.one * chairScale;
             }
             else Log("WARNING (QF23 10): no cat model / no console markers for the cutaway set");

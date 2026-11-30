@@ -210,7 +210,7 @@ namespace Seven
             ImageGate.Expect(Seven.transform, "7 in the middle of the workers, tools raised");
             yield return Shot("q46_18_c_surrounded_tools_raised");
             var lv = Elder != null ? Elder.GetComponent<ScreePose>() : null;
-            if (lv != null) { Shoot(L.AlarmLever + new Vector3(-1.9f, 0.35f, 1.5f), L.AlarmLever + new Vector3(-0.1f, 0f, 0f), 38f, 0.01f); ImageGate.ExpectPoint(L.AlarmLever, "the elder's hand on the alarm lever"); yield return Wait(0.7f); yield return Shot("q46_18_d_a_hand_on_the_alarm"); Log($"SNEAK (QF46 18): the elder's hand is {lv.ReachGap * 100f:0.0} cm from the alarm lever's grip"); }
+            if (lv != null) { Shoot(L.AlarmLever + new Vector3(-1.8f, 0.3f, -0.9f), L.AlarmLever + new Vector3(-0.15f, 0.1f, 0.2f), 40f, 0.01f); ImageGate.ExpectPoint(L.AlarmLever, "the elder's hand on the alarm lever"); yield return Wait(0.7f); yield return Shot("q46_18_d_a_hand_on_the_alarm"); Log($"SNEAK (QF46 18): the elder's hand is {lv.ReachGap * 100f:0.0} cm from the alarm lever's grip"); }
             OverHer(Worker); yield return SayIds("FIN_03_C1");       // Don't move.
             if (Cat != null) { var cp = Cat.transform.position; var cf = Flat(Cat.transform.forward).normalized; Shoot(cp + cf * 1.35f + Vector3.Cross(Vector3.up, cf) * 0.4f + Vector3.up * 0.5f, cp + Vector3.up * 0.27f, 38f, 0.01f); }
             yield return SayIds("FIN_03_C2");                        // So much for quietly.
@@ -324,7 +324,7 @@ namespace Seven
             HerFaceCloseUp();
             yield return SayIds("FIN_05_A4");                        // Wait. I've seen this. On Venus...
             FinaleState.DoStep("pedestals");
-            if (Shots) { SocketShot(2, 2.1f, 1.75f, 1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(2), "the Europa pedestal's three prongs"); yield return Wait(0.2f); yield return Shot("q46_19_e_the_europa_twin"); SocketShot(6, 2.1f, 1.75f, -1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(6), "the Cattalus pedestal's open cradle"); yield return Wait(0.2f); yield return Shot("q46_19_f_the_trophy_twin"); }
+            if (Shots) { SocketShot(2, 2.1f, 1.75f, 1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(2), "the Europa pedestal's three prongs"); yield return Wait(0.2f); yield return Shot("q46_19_e_insert_the_europa_twin"); SocketShot(6, 2.1f, 1.75f, -1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(6), "the Cattalus pedestal's open cradle"); yield return Wait(0.2f); yield return Shot("q46_19_f_insert_the_trophy_twin"); }
             var pair = StartCoroutine(EuropaThenTrophy());
             yield return DialogueFraming.Over("the Europa pedestal, then the Cattalus one (QF46 19)", SayIds("FIN_05_A5"));      // And that one's the Europa setting. And the cradle from the trophy.
             StopCoroutine(pair);
@@ -340,7 +340,7 @@ namespace Seven
             hold.Release("the runes away until each is placed (QF46 19)");
             if (rune != null) { rune.gameObject.SetActive(false); rune.position = home; }
             // the marks round the bases: one by the entrance (already lit), two, three ...
-            if (Shots) foreach (var mi in new[] { 0, 2, 6 }) { Glow(SocketMarks[mi], mi == 0 ? 0.9f : 0.5f); SocketShot(mi, 1.9f, 0.85f, 0.35f, 0.5f, 0.01f, 36f); ImageGate.ExpectPoint(L.Socket(mi) + Vector3.up * 0.5f - Flat(L.Socket(mi) - L.ChamberC).normalized * 0.36f, $"the {mi + 1} mark(s) on pedestal {mi + 1}"); yield return Wait(0.2f); yield return Shot($"q46_19_g_marks_{mi + 1}"); MarkLit(mi, false); }
+            if (Shots) foreach (var mi in new[] { 0, 2, 6 }) { Glow(SocketMarks[mi], mi == 0 ? 0.9f : 0.5f); SocketShot(mi, 1.9f, 0.85f, 0.35f, 0.5f, 0.01f, 36f); ImageGate.ExpectPoint(L.Socket(mi) + Vector3.up * 0.5f - Flat(L.Socket(mi) - L.ChamberC).normalized * 0.36f, $"the {mi + 1} mark(s) on pedestal {mi + 1}"); yield return Wait(0.2f); yield return Shot($"q46_19_g_insert_marks_{mi + 1}"); MarkLit(mi, false); }
             var marks = StartCoroutine(MarksShot());
             yield return DialogueFraming.Over("the marks round the pedestals' bases (QF46 19)", SayIds("FIN_05_A8"));            // Not all at once, though. Look: the marks. They go in order.
             StopCoroutine(marks);

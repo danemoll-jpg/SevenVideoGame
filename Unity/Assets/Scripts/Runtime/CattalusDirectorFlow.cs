@@ -325,7 +325,7 @@ namespace Seven
             Shoot(L.TrophyAt + new Vector3(-4.2f, 1.4f, -4.4f), L.TrophyAt + new Vector3(1.6f, 0.8f, 0f), 42f, 0.4f);
             yield return Wait(1.0f);
             yield return Shot("c17_duchess_inspects_the_trophy");
-            if (Duchess != null) { Duchess.Gaze = BoxPoint("BoxPoint"); Duchess.GazeOffset = Vector3.zero; Duchess.WalkTo(L.TrophyAt + new Vector3(0.4f, 0f, -1.9f), 0.6f, "idle"); }
+            if (Duchess != null) { Duchess.Gaze = BoxPoint("BoxPoint"); Duchess.GazeOffset = Vector3.zero; Duchess.WalkTo(L.TrophyAt + new Vector3(0.4f, 0f, -1.9f), 0.45f, "idle"); }
             yield return Wait(1.0f);
             // QF46 (10): a cut - she is up on the box's platform, her face at its entry (the entry faces the square now)
             if (Duchess != null)
@@ -387,7 +387,7 @@ namespace Seven
                 }
                 yield return Say("CAT_06", 1, 4);                     // The high turn after the market... / You know the course? / I know the streets. / Going to talk me around it?
                 // a cut: she has stepped over to him (within reach of his nose; she used to stand 10 m from his wall)
-                Seven.Place(new Vector3(L.LowWall.x + 0.86f, 0f, wallSpot.z), Vector3.left); Seven.Lock(true); Look7(_catHead);
+                Seven.Place(new Vector3(wallSpot.x + 0.64f, 0f, wallSpot.z - 0.14f), Vector3.left); Seven.Lock(true); Look7(_catHead);
                 if (Cat != null) { Cat.Place(wallSpot, Vector3.right); Cat.Hop(wallSpot, 0.02f, 0f); }
                 TwoShot((P7 + L.LowWall) * 0.5f, Vector3.back, 2.4f, 0.9f, 0.9f, 40f, 0.01f);
                 yield return Say("CAT_06", 5, 8);                     // If you'll listen. / Mm. No promises. / Comforting. / I'll listen.
@@ -395,9 +395,30 @@ namespace Seven
                 var tik = Seven.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
                 var nose = Cat != null ? Cat.GetComponent<CatPoseOverlay>()?.Muzzle ?? (L.LowWall + Vector3.up * 0.9f) : L.LowWall + Vector3.up * 0.9f;
                 Look7(null);
-                tik.enabled = true; tik.Ease = 1.1f; tik.RightPos = nose + Vector3.down * 0.02f + Flat(P7 - nose).normalized * 0.05f; tik.RightW = 1f; tik.LookPos = nose; tik.LookW = 0.7f;
+                // QF46 (7): her hand never got there (c20 shows it hanging at her side): the wrist was sent to his nose itself, out of her
+                // reach, so the IK's out-of-reach net let go at 4/s - the 4.6 m/s jitter (5.9 in rc9). She stands closer, leans a
+                // little, and the WRIST stops a hand's length short of his nose, the fingers pointing at it; then the drawn gap closes it.
+                var toHer = Flat(P7 + Seven.transform.right * 0.14f - nose).normalized;
+                tik.enabled = true; tik.Ease = 1.1f; tik.Lean = 12f; tik.LeanDir = -toHer; tik.RightPos = nose + toHer * 0.15f + Vector3.up * 0.11f; tik.RightW = 1f;
+                var fdir = (nose - tik.RightPos).normalized; tik.RightPalmN = Vector3.ProjectOnPlane(Vector3.up, fdir).normalized; tik.RightFingerDir = fdir; tik.RightPalmW = 1f; tik.LookPos = nose; tik.LookW = 0.7f;
                 Shoot(nose + new Vector3(0.35f, 0.2f, -0.95f), nose + Vector3.right * 0.08f, 34f, 0.01f);
-                yield return Wait(1.6f);
+                yield return Wait(1.2f);
+                var tipB = Seven.Bone(HumanBodyBones.RightMiddleDistal); var muzzle = Cat != null ? Cat.GetComponent<CatPoseOverlay>() : null;
+                float gap0 = -1f, gap1 = -1f, reach = -1f; var shB = Seven.Bone(HumanBodyBones.RightUpperArm);
+                if (tipB != null && muzzle != null)
+                {
+                    Vector3 Tip() => tipB.childCount > 0 ? tipB.GetChild(0).position : tipB.position;
+                    gap0 = Vector3.Distance(Tip(), muzzle.Muzzle);
+                    for (int it = 0; it < 2; it++) 
+                    {
+                        // eased: a jump of the target is a jerk of the hand
+                        var a = tik.RightPos; var b = a + Vector3.ClampMagnitude(muzzle.Muzzle + toHer * 0.008f - Tip(), 0.08f);
+                        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { tik.RightPos = Vector3.Lerp(a, b, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+                        tik.RightPos = b; yield return Wait(0.25f);
+                    }
+                    gap1 = Vector3.Distance(Tip(), muzzle.Muzzle); if (shB != null) reach = Vector3.Distance(shB.position, tik.RightPos);
+                }
+                Log($"NOSE TO FINGERS (QF46 7): her fingertip {gap0 * 100f:0.0} cm from his nose, then {gap1 * 100f:0.0} cm; her wrist {reach:0.00} m from her shoulder; hand IK {tik.RightNow:0.00} (1 = held, the reach net did not let go) - {(gap1 >= 0f && gap1 < 0.03f && tik.RightNow > 0.9f ? "PASS" : "FAIL")}");
                 yield return Shot("c20_he_touches_his_nose_to_her_fingers");
                 tik.ReleaseAll("CAT_06 nose to fingers");
                 Complete("CAT_06");

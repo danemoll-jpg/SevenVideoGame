@@ -329,7 +329,7 @@ namespace Seven.EditorTools
         /// c = its middle, thickness across <paramref name="alongX"/> ? z : x.</summary>
         static void BiaPanelLines(AK k, BiMats m, Vector3 c, float w, float h, float th, bool alongX, float step)
         {
-            var (dv, dt) = k.Of(m.dark); var (gv, gt) = k.Of(m.glowSoft); var (pv, pt) = k.Of(m.pale);
+            var (dv, dt) = k.Of(m.dark); var (gv, gt) = k.Of(m.glow); var (pv, pt) = k.Of(m.pale);
             foreach (var s in new[] { -1f, 1f })
             {
                 Vector3 P(float a, float y, float o) => c + (alongX ? new Vector3(a, y, s * (th * 0.5f + o)) : new Vector3(s * (th * 0.5f + o), y, a));
@@ -477,14 +477,23 @@ namespace Seven.EditorTools
             void Part(string name) { foreach (var g in k.Save("Bia_Airlock" + name, root, false)) { g.transform.localPosition = Vector3.zero; g.AddComponent<MeshCollider>().sharedMesh = g.GetComponent<MeshFilter>().sharedMesh; } }
             // ---- the walls: the round apse (the lower wall, the ledge, the wall set back above it, the two alcoves), the lintels over
             // the doors (the door leaves rise behind them), the south wall, the roof; a smooth outer shell
-            // the lower wall: flush panels in two tones, dark joints between them (nothing stands proud of it: she climbs on it)
-            for (int i = 0; i < 18; i++)
+            // the lower wall, like the archive's shielding: tall narrow plates side by side, all flush (nothing stands proud of it: she
+            // climbs on it), in two close grays that change only every few plates, with hair-fine dark seams; two fine joints run
+            // round it, and a thin channel of light stands in every sixth seam (not behind the brackets). The lamps give the gradient
+            var plate = Dissolve("Bia_shield_plate", Gray(0.50f), 0.45f, false, 0.2f); plate.SetFloat("_Cull", 0f); UnityEditor.EditorUtility.SetDirty(plate);
+            for (int i = 0; i < 36; i++)
             {
-                float a = i * 10f; int row = 0;
-                foreach (var (y0, y1) in new[] { (0.16f, 1.46f), (1.52f, 2.78f), (2.84f, 3.74f) })
-                { Seg((i + row++) % 3 == 0 ? m.pale : (i + row) % 3 == 0 ? m.paleSoft : m.mid, K.R, y1, K.R, y0, a, a + 9.3f); }
-                Seg(m.dark, K.R, 3.74f, K.R, 0.16f, a + 9.3f, a + 10f);
-                foreach (var (y0, y1) in new[] { (1.46f, 1.52f), (2.78f, 2.84f) }) Seg(m.dark, K.R, y1, K.R, y0, a, a + 9.3f);
+                float a = i * 5f, seam = 0.36f; var mat = (i * 7 + i / 5) % 4 == 1 ? m.mid : plate;
+                foreach (var (y0, y1) in new[] { (0.16f, 0.86f), (0.885f, 3.30f), (3.325f, 3.74f) }) Seg(mat, K.R, y1, K.R, y0, a, a + 5f - seam);
+                foreach (var (y0, y1) in new[] { (0.86f, 0.885f), (3.30f, 3.325f) }) Seg(m.dark, K.R, y1, K.R, y0, a, a + 5f - seam);
+                float s0 = a + 5f - seam, s1 = a + 5f;
+                if (i % 6 == 4 && Mathf.Abs(s0 - K.Brackets) > 8f)
+                {
+                    float g0 = Mathf.Lerp(s0, s1, 0.28f), g1 = Mathf.Lerp(s0, s1, 0.72f);
+                    Seg(m.dark, K.R, 3.74f, K.R, 0.16f, s0, g0); Seg(m.dark, K.R, 3.74f, K.R, 0.16f, g1, s1);
+                    Seg(m.dark, K.R, 1.10f, K.R, 0.16f, g0, g1); Seg(m.glowSoft, K.R, 3.10f, K.R, 1.10f, g0, g1); Seg(m.dark, K.R, 3.74f, K.R, 3.10f, g0, g1);
+                }
+                else Seg(m.dark, K.R, 3.74f, K.R, 0.16f, s0, s1);
             }
             Seg(m.dark, K.R, 0.16f, K.R, 0f, 0f, 180f); Seg(m.dark, K.R, K.Y1, K.R, 3.74f, 0f, 180f);
             foreach (var (a0, a1) in new[] { (0f, K.N1A), (K.N1B, K.N2A), (K.N2B, 180f) }) { Seg(m.mid, K.RUp, top, K.RUp, K.Y1, a0, a1); Seg(m.paleSoft, K.RUp, K.Y1, K.R, K.Y1, a0, a1); }
@@ -558,7 +567,7 @@ namespace Seven.EditorTools
             // ---- the coupling's housing on the wall beside the frame, its socket
             {
                 var s0 = K.Socket; float z1 = cz + 4.6f; var (v, t) = k.Of(m.paleSoft); var (dv, dt) = k.Of(m.dark);
-                MBox(v, t, new Vector3(s0.x, 8.40f, (s0.z + z1) * 0.5f), new Vector3(1.3f, 2.8f, z1 - s0.z), 0f, 0f);
+                MBox(v, t, new Vector3(s0.x, 8.45f, (s0.z + z1) * 0.5f), new Vector3(1.3f, 2.9f, z1 - s0.z), 0f, 0f);
                 MBox(v, t, new Vector3(s0.x, 6.80f, (s0.z + 0.35f + z1) * 0.5f), new Vector3(0.9f, 0.44f, z1 - s0.z - 0.35f), 0f, 0f);
                 Append(dv, dt, BiaAxisZ(Lathe(new[] { new Vector2(0.145f, 0.02f), new Vector2(0.145f, -0.07f), new Vector2(0.20f, -0.09f), new Vector2(0.25f, -0.05f), new Vector2(0.25f, 0.02f) }, 0f, 360f, 28), s0));
                 Append(dv, dt, BiaAxisZ(Lathe(new[] { new Vector2(0.15f, -0.006f), new Vector2(0f, -0.006f) }, 0f, 360f, 24), s0));

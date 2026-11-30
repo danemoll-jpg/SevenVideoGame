@@ -211,7 +211,7 @@ namespace Seven.EditorTools
         /// paper, and over it an open top: a nest of crumpled paper between folded-out flaps.</summary>
         static Transform BuildDeluxeRetreat(CtMats m, Transform parent, out Transform paper)
         {
-            const float W = 1.3f, H = 0.95f, D = 1.0f, th = 0.03f, ew = 0.22f, ey = 0.27f, sill = 0.05f, deck = 0.53f;
+            const float W = 1.3f, H = 0.95f, D = 1.0f, th = 0.03f, ew = 0.22f, ey = 0.27f, sill = 0.05f, deck = 0.61f;
             var root = new GameObject("DeluxeRetreat").transform; root.SetParent(parent, false);
             var k = new AK(); float hx = W * 0.5f, hz = D * 0.5f, zi = hz - th;
             {
@@ -250,7 +250,7 @@ namespace Seven.EditorTools
                 var (v, t) = k.Of(m.card);
                 void Flap(Vector3 a, Vector3 b, Vector3 outDir, float len, float deg) { var e = outDir * Mathf.Sin(deg * Mathf.Deg2Rad) * len + Vector3.up * Mathf.Cos(deg * Mathf.Deg2Rad) * len; Q(v, t, a, b, b + e, a + e); }
                 Flap(new Vector3(-hx * 0.96f, H, hz), new Vector3(hx * 0.96f, H, hz), Vector3.forward, 0.22f, 168f);
-                foreach (var s in new[] { -1f, 1f }) Flap(new Vector3(s * hx, H, -hz * 0.94f), new Vector3(s * hx, H, hz * 0.94f), Vector3.right * s, 0.34f, 72f);
+                foreach (var s in new[] { -1f, 1f }) Flap(new Vector3(s * hx, H, -hz * 0.94f), new Vector3(s * hx, H, hz * 0.94f), Vector3.right * s, 0.34f, 104f);      // hanging a little: never between her face and 7
                 const float bl = 0.38f, bd = 8f; Flap(new Vector3(hx * 0.96f, H, -hz), new Vector3(-hx * 0.96f, H, -hz), Vector3.back, bl, bd);
                 var up = new Vector3(0f, Mathf.Cos(bd * Mathf.Deg2Rad), -Mathf.Sin(bd * Mathf.Deg2Rad)); var (lv, lt) = k.Of(m.cardDark);
                 const string txt = "DELUXE"; float lh = 0.16f, lw = LettersWidth(txt, lh);
@@ -265,8 +265,19 @@ namespace Seven.EditorTools
                 var pv = new List<Vector3>(); var pt = new List<int>();
                 CrumpledSheet(pv, pt, new Vector3(0f, 0f, 0f), hx - 0.07f, hz - 0.07f, 12, 9, (u, w) => th + 0.015f, 0.07f, 5);
                 CrumpledSheet(pv, pt, new Vector3(0.38f, 0f, hz + 0.17f), 0.20f, 0.13f, 5, 4, (u, w) => 0.008f, 0.055f, 6);
-                CrumpledSheet(pv, pt, new Vector3(0f, 0f, 0f), hx - 0.045f, hz - 0.045f, 15, 12, (u, w) => { float e = Mathf.Sqrt(u * u * 0.9f + w * w); return deck + 0.012f + 0.24f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1.0f, e)); }, 0.045f, 8);
                 MeshObject("PaperCrinkle", SaveMesh(Finish(pv, pt), "Cat_PaperCrinkle"), m.paper, paper, true);
+                // the nest: a hollow just wide enough for her (she sits on its floor, deck), the paper round it up to the rim. It is pressed flat
+                // (NestFlat) until she lands, then it is fluffed up round her: only her head shows (checked in Blender with her
+                // drawn mesh: Docs/Previews/qf46/duchess_in_the_box_blender_check.png)
+                var nv = new List<Vector3>(); var nt = new List<int>(); float nx = hx - 0.045f, nz = hz - 0.045f;
+                CrumpledSheet(nv, nt, Vector3.zero, nx, nz, 30, 23, (u, w) =>
+                {
+                    float q = Mathf.Sqrt(u * u * nx * nx + w * w * nz * nz), k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.07f, 0.135f, q)), hump = 0.035f * Mathf.Exp(-Mathf.Pow((q - 0.18f) / 0.07f, 2f));
+                    return 0.01f + (H - 0.05f - deck - 0.01f + hump) * k;
+                }, 0.035f, 8);
+                // heights from the nest's floor: pressed flat = scaled down onto it (never through it into the den)
+                var nest = new GameObject("NestPaper").transform; nest.SetParent(paper, false); nest.localPosition = Vector3.up * deck; nest.localScale = new Vector3(1f, C.NestFlat, 1f);
+                MeshObject("PaperNest", SaveMesh(Finish(nv, nt), "Cat_PaperNest"), m.paper, nest, true);
             }
             // a soft light in the den, so the shelf reads through the entry
             var lamp = PointLight("RetreatLight", root.position, 0.8f, 0.28f, root); lamp.transform.localPosition = new Vector3(0f, 0.45f, 0.10f);

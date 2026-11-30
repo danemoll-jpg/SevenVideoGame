@@ -43,7 +43,7 @@ namespace Seven
         public static readonly Vector3 CaughtAt = new Vector3(13.6f, Y, -110.4f);        // beside the damaged junction
         public static readonly Vector3 AlarmLever = new Vector3(16.2f, Y + 1.28f, -111.9f);
         /// <summary>Where the workers stand round her (the speaker, the elder at the lever, the two who worked with their backs turned).</summary>
-        public static readonly Vector3[] Ring = { new Vector3(13.5f, Y, -112.9f), new Vector3(15.3f, Y, -112.6f), new Vector3(11.2f, Y, -111.0f), new Vector3(14.9f, Y, -108.9f) };
+        public static readonly Vector3[] Ring = { new Vector3(13.5f, Y, -112.9f), new Vector3(15.92f, Y, -111.36f), new Vector3(11.2f, Y, -111.0f), new Vector3(14.9f, Y, -108.9f) };
         public static readonly (Vector3 at, Vector3 face)[] SneakWorkers = { (new Vector3(3.4f, Y, -110.0f), Vector3.back), (new Vector3(19.9f, Y, -107.9f), Vector3.right) };
         // the maintenance crossing (narrow, a drop either side) and the landing before the door
         public const float CrossX0 = 10.5f, CrossX1 = 12.5f, CrossZ0 = -133f, CrossZ1 = -121f;

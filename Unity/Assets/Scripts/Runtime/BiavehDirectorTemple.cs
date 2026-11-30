@@ -48,8 +48,10 @@ namespace Seven
                 // QF23 (19): the partitions explained before the fight
                 ShootFace("the partition waiting above the shaft", L.Partitions[0] + Vector3.up * 18f, Vector3.forward, 20f, 7f, 26f, InArena, "b35a_");       // (QF46: the old camera stood outside the chamber)
                 Network(0.9f);                                   // QF46 (4): the links from the three districts run in across the floor, lit
-                yield return SayIds("BIA_09_N1");                // Our partitions can wall off sections of this shaft...
+                PanelLight(L.Partitions[0] + Vector3.up * 19f + Vector3.forward * 5.5f, true);
+                yield return DialogueFraming.Over("the partition waiting above the shaft (QF46)", SayIds("BIA_09_N1"));                // Our partitions can wall off sections of this shaft...
                 yield return Shot("b35a_the_partitions_explained");
+                PanelLight(Vector3.zero, false);
                 yield return Cutaway("b35b_aboard_a_smaller_room", AboardCut.Mood.Hunt, "him", 0.3f, "BIA_09_N2");   // A smaller room. My favourite kind of hunt.
                 BiavehState.CompleteScene("BIA_09_lines");
                 yield return Cutscene(false);
@@ -80,7 +82,7 @@ namespace Seven
             Log(_fight.Summary());
             Log($"RATWING FIGHT (QF23 19, 21): Panther's stun calls {_stunCalls}, partition calls {_partCalls}, station beams {_beams}; arc-blade shocks {_fight.BladeShocks}, swoop counters (shocked out of the air) {_fight.SwoopCounters}; fight tips shown {_fight.TipsShown}");
             _fight.End(); _fight.enabled = false; UI.HideBossBar(); BossEndMove.Begin("ratwing", Ratwing, 90f);      // QF45 (15): his flight, the compartment, the glass - to the end
-            yield return Shot("b35_his_stamina_spent_he_flees");
+            yield return HeFlees();
             yield return StageThree();
             if (DemoBoot.BossCheck && DemoBoot.CaptureDir != null) { Cap.Finish("boss check (Round 17): Ratwing contained - " + _fight.Summary() + $"; CONTAINMENT: mistimed tries {Mistimed}, sealed at {SealedAt:0.0} s after stage three began"); yield break; }
         }
@@ -99,8 +101,10 @@ namespace Seven
             // the partition she just closed, from the side: his space is smaller now
             var p = L.Partitions[Mathf.Clamp(ended, 0, 1)];
             ShootFace("the partition she has closed", p + Vector3.up * 6f, ended == 0 ? Vector3.forward : Vector3.left, 12f, 7f, 24f, InArena, "b36_");       // (QF46: from in front of it - it was a blank wall at a grazing angle)
+            PanelLight(p + Vector3.up * 8f + (ended == 0 ? Vector3.forward : Vector3.left) * 5.5f, true);      // QF46: its own light comes up as it closes (a flat mid-gray wall before)
             yield return Wait(1.6f);
             yield return Shot($"b36_phase{ended + 1}_ends_a_partition_shrinks_his_space");
+            PanelLight(Vector3.zero, false);
             FollowCamera();
         }
 
@@ -260,13 +264,17 @@ namespace Seven
                 Glow(RoutingLamp, 1.8f); AudioKit.Play("bia_relay_on", L.RoutingControl, 1f, 0f, AudioKit.Bus.Sfx, 80f);
                 yield return Shot("b42_the_routing_control_the_three_symbols_set");
                 // WIDE: stable lights ripple through the distant city; residents move through reopened passages
-                Shoot(new Vector3(200f, 40f, 60f), new Vector3(120f, 120f, 400f), 62f, 0.01f);
-                StartCoroutine(FogThin(0.7f, 1.5f));
+                // QF46: the lights are on the western curve of the shell - the old shot looked north, into the side of the transfer
+                // chamber. From high over the eastern district, between the chamber and the shaft
+                CityView(out var cityCam, out var cityLook, out var cityLight, out int cityN);
+                Shoot(cityCam, cityLook, 62f, 0.01f);
+                Log($"VIEW (QF46) the city's lights: camera {cityCam}, {cityN} of {(CityLights != null ? CityLights.Length : 0)} lights in open view, the subject at {cityLight}");
+                StartCoroutine(RevealAir(true));
                 if (CityLights != null) StartCoroutine(Ripple());
                 yield return Wait(2.6f);
-                { var q = new Vector3(150f, 100f, 330f); foreach (var z in new[] { 300f, 330f, 360f, 280f }) { var up = new Vector3(150f, L.ShellRise(150f, z) + 14f, z); if (ChapterCamera.ClearLine(Cam.transform.position, up)) { q = up; break; } } ImageGate.ExpectPoint(q, "the city's lights", 0f, "b43_"); }
+                ImageGate.ExpectPoint(cityLight, "the city's lights", 0f, "b43_");
                 yield return Shot("b43_lights_ripple_through_the_city");
-                StartCoroutine(FogThin(0f, 1.5f));
+                StartCoroutine(AirBack());
                 Seven.Release(); Seven.Lock(true);
                 if (Nela != null) { Nela.gameObject.SetActive(true); Nela.Place(L.TempleDoor + new Vector3(-2.4f, 0f, -4f), Vector3.back); }
                 TwoShot(P7 + Vector3.left * 1.2f, Vector3.right, 3.2f, 1.3f, 1.3f, 44f, 0.01f);

@@ -182,7 +182,7 @@ namespace Seven
             Seven.Place(L.OverlookAt + new Vector3(0.6f, 0f, 0.9f), Vector3.left); Seven.Lock(true);
             if (Nela != null) Nela.Face(P7);
             // WIDE REVEAL: the interior city curves up the shell; the camera follows her upward gaze
-            var c0 = P7 + new Vector3(2.6f, 1.6f, 1.2f); var c1 = P7 + new Vector3(6f, 2.2f, 2.6f);
+            var c0 = P7 + new Vector3(2.6f, 1.6f, 1.2f); var c1 = P7 + new Vector3(1.6f, 1.18f, 0.85f);      // QF46: it ends close behind her, low: her dark figure against the bright city (from 6 m up it was one mid-gray)
             Shoot(c0, P7 + new Vector3(-20f, 2f, 0f), 52f, 0.01f);
             StartCoroutine(RevealAir(true));
             for (float t = 0f; t < 1f; t += Time.deltaTime / 5f) { float u = Mathf.SmoothStep(0f, 1f, t); Cam.Shot(Vector3.Lerp(c0, c1, u), Vector3.Lerp(P7 + new Vector3(-20f, 2f, 0f), new Vector3(-230f, 120f, 10f), u), 1.2f, false, Mathf.Lerp(52f, 66f, u)); yield return null; }
@@ -241,7 +241,7 @@ namespace Seven
             if (RouteMarks != null) for (int i = 0; i < RouteMarks.Length; i++) { Glow(RouteMarks[i], 1.8f); AudioKit.Play("console_select", L.DisplayAt, 0.4f); yield return Wait(0.35f); }
             Glow(RouteLine, 1.2f);
             Shoot(L.DisplayAt + new Vector3(0.95f, 2.15f, 1.05f), L.DisplayAt + Vector3.up * 1.03f, 46f, 0.01f);
-            ImageGate.ExpectPoint(L.DisplayAt + Vector3.up * 1.12f, "the three relays and their routes on the display", 4f);
+            ImageGate.ExpectPoint(L.DisplayAt + Vector3.up * 1.12f, "the three relays and their routes on the display", 4f, "_relays_");      // (both shots of it are named "..._relays_..."; without the name the cut aboard after them took it too)
             // QF46 (4): by id - the numbered range 5 also takes the inserted 05b / 05c
             StartCoroutine(ShotSoonB("q46_4_why_the_relays_the_three_routes", 1.0f));
             yield return DialogueFraming.Over("the three relays on the display (QF46 4)", SayIds("BIA_04_05"));   // They carry our thoughts between the districts. He broke them...
@@ -412,8 +412,9 @@ namespace Seven
                 yield return Interact(L.CabinetView, "Repair the relay", "repair relay 1", "The damaged relay at the junction, east side", new[] { L.CabinetView });
                 yield return Cutscene(true);
                 Shoot(L.CabinetAt + new Vector3(-2.2f, 1.8f, -2.4f), L.CabinetAt + Vector3.up * 1.2f, 40f, 0.01f);
+                Beacon(0, false);                                                 // QF46: the beacon's light column stood over the relay and filled a third of these shots
                 yield return RelayTouch(Relay1Lamp, "relay 1");                   // QF24 (10): her palm on the plate, the node lights, the petals open, the light runs out
-                Glow(Relay1Lamp, 1.8f); Beacon(0, false);
+                Glow(Relay1Lamp, 1.8f);
                 yield return Wait(0.6f);
                 yield return Shot("b14_relay_one_repaired_its_light_returns");
                 Seven.Release();
@@ -670,9 +671,10 @@ namespace Seven
             Objective("Restore the third relay (X)" + RelayLine);
             yield return Interact(L.Relay3View, "Restore the relay", "restore relay 3", "At the end of the passage", new[] { L.Relay3View });
             yield return Cutscene(true);
+            Beacon(2, false);                                                     // (as at relay 1)
             yield return RelayTouch(Relay3Lamp, "relay 3");                       // QF24 (10)
             AudioKit.Play("bia_relay_on", L.Relay3At, 1f, 0f, AudioKit.Bus.Sfx, 60f);
-            BiavehState.DoStep("relay3"); Network(); Glow(Relay3Lamp, 1.8f); Beacon(2, false);
+            BiavehState.DoStep("relay3"); Network(); Glow(Relay3Lamp, 1.8f);
             Shoot(L.Relay3At + new Vector3(3f, 1.7f, 2.4f), L.Relay3At + Vector3.up * 1.2f, 42f, 0.01f);
             yield return Wait(1.2f);
             yield return Shot("b32_relay_three_restored");

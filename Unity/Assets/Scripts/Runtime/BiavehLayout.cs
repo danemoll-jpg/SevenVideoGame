@@ -48,7 +48,7 @@ namespace Seven
         public static readonly Vector3 BridgeControl = new Vector3(147.4f, 0f, -6.6f);
         public static readonly Vector3 BridgeControlView = new Vector3(146.2f, 0f, -5.2f);
         public static readonly Vector3 FarSide = new Vector3(196f, 0f, 0f);
-        public static readonly Vector3 PartitionA = new Vector3(170f, 22f, -46f);       // closes over one of Ratwing's routes (visible)
+        public static readonly Vector3 PartitionA = new Vector3(170f, 22f, -53f);       // closes over one of Ratwing's routes (QF46: clear of the shaft's wall, z -49 - at z -46 the shaft cut through it)
         public static readonly Vector3 PartitionC = new Vector3(192f, 22f, -30f);       // QF46 (4): relay 3 closes this one (beside the shaft he uses)
         // BIA_07: the garden
         public static readonly Vector3 GardenGate = new Vector3(260f, 0f, 40f);
