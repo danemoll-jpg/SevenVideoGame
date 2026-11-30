@@ -248,6 +248,7 @@ namespace Seven
             CaptureHomes();
             if (cp > L.CpChamber) { SinkNow(); for (int i = 0; i < 7; i++) PlayWall(i); }
             if (cp > L.CpConfront || (cp == L.CpConfront && FinaleState.SceneDone("FIN_08_entrance"))) BreachNow();
+            if (cp > L.CpConfront) { SetZone("Breach", false); SetZone("Cavern", false); }   // QF46 (20): after the fight the shutters are down: no floor behind them
         }
 
         // ------------------------------------------------------------------------------------------ A2: FIN_09 - the sacrifice, shown

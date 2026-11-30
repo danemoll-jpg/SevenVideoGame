@@ -398,7 +398,7 @@ namespace Seven
             Log("QF46 (20): the barrier's two shutters slammed down, in front of him and behind him, in the bay he broke in through");
         }
         IEnumerator SettleSoon() { yield return Wait(4f); if (Chimes != null) Chimes.Settle(); }
-        void ShuttersNow() { SetZone("Breach", false); SetZone("Cavern", false); if (ShutterFront != null) ShutterFront.position = new Vector3(ShutterFront.position.x, L.Y + 0.02f, ShutterFront.position.z); if (ShutterRear != null) ShutterRear.position = new Vector3(ShutterRear.position.x, L.Y + 0.02f, ShutterRear.position.z); if (BarrierField != null) BarrierField.gameObject.SetActive(true); }
+        void ShuttersNow() { if (ShutterFront != null) ShutterFront.position = new Vector3(ShutterFront.position.x, L.Y + 0.02f, ShutterFront.position.z); if (ShutterRear != null) ShutterRear.position = new Vector3(ShutterRear.position.x, L.Y + 0.02f, ShutterRear.position.z); if (BarrierField != null) BarrierField.gameObject.SetActive(true); }
         /// <summary>The way he is driven: wide round the light well and past Panther and her, straight in between the posts.</summary>
         static List<Vector3> BayRoute(Vector3 from)
         {
