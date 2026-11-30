@@ -402,6 +402,27 @@
       FIN_05_01 "We carried all of this without knowing what it was for." onward as written.
     - Voice 7 and Panther; update CHAPTER_FINALE.md and its lines doc. Captures: the dull pedestals, the dust brushed off, the marks
       lighting in turn as the runes go in.
+20. **Finale chamber: the "blob curtain", and the maintenance-barrier conversation that doesn't connect to anything** (Dan; screenshot
+    `Docs/Previews/qf46/dan_finale_blob_curtain.png`: a wall of hanging dark lumps across the chamber's side opening, the same blobs
+    as everywhere else (item 6)). Two connected fixes (proposed, use unless Dan changes it):
+    - **What the barrier talk is for:** FIN_05_04a–c (Panther: "That frame across the side bay. It's an old maintenance barrier." /
+      7: "For sealing off that end of the chamber?" / Panther: "And whatever's in it.") is a set-up for the end of the fight, where 7
+      traps Tunneler behind that barrier (FIN_08_P7 / FIN_09_02 "The barrier." / FIN_09_03 "We have the lock."). It doesn't land
+      because Tunneler comes in somewhere else (through the curtain), so the bay never matters until the very end.
+    - **Make it one place:** the side bay with the barrier frame **is** the curtained opening. Tunneler bursts in **through that bay**
+      (his drill through the curtain), so the place Panther pointed at is where the danger comes from, and at the end she drives him
+      back into the same bay and the barrier slams down across it ("…and whatever's in it" pays off). If the bays are separate
+      today, move the barrier frame onto the curtained opening (or the curtain onto the barrier's bay). Show the frame clearly when
+      Panther mentions it (a quick look / camera to it: heavy old rails top and bottom, a retracted shutter, rune-worn).
+    - **Make the curtain interesting:** replace the lumps with a **curtain of ancient chimes**: long thin crystal / metal rods,
+      rune-etched, hanging on fine chains from the bay's lintel, catching the chamber's light in thin bright lines. They sway and
+      **chime softly** when air moves (when the door opens, when she passes near, a faint tone when Panther speaks about the bay). When
+      Tunneler drills through, he **shatters his way in**, a burst of ringing rods and falling chain, a few left swinging and
+      chiming through the fight (a sound of what he's breaking). After he's sealed in, the last ones settle and go quiet.
+      No blobs (item 6's rule; this was `Lump()` again: say so).
+    - Optional extra line when he bursts in (proposed): **FIN_08_P0 Panther:** "The side bay. Of course it's the side bay."
+    - Update CHAPTER_FINALE.md; captures: the chime curtain before, Panther's look at the frame, Tunneler bursting through, the
+      barrier coming down over the same bay.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
