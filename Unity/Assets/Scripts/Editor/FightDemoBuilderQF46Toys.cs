@@ -37,9 +37,9 @@ namespace Seven.EditorTools
                 for (int h = 0; h < 2; h++)
                     for (int i = 0; i < 6; i++)
                     {
-                        float az = i * 60f + h * 30f; var l = new List<Vector3>();
-                        for (int k = 0; k <= 6; k++) { float el = (h == 0 ? 1f : -1f) * Mathf.Lerp(25f, 48f, k / 6f); l.Add(c + tilt * (Quaternion.Euler(0f, az, 0f) * Quaternion.Euler(-el, 0f, 0f) * Vector3.forward) * r * 1.002f); }
-                        Sweep(dv, dt, l, r * 0.04f, false, 6);
+                        float az = i * 60f + h * 30f; // a flat dark inlay just over the shell, narrowing at both ends
+                        Vector3 S(int k, float side) { float u = k / 8f, el = (h == 0 ? 1f : -1f) * Mathf.Lerp(24f, 50f, u), wd = 5.2f * Mathf.Sqrt(Mathf.Max(0.02f, 1f - Mathf.Pow(2f * u - 1f, 4f))); return c + tilt * (Quaternion.Euler(0f, az + side * wd / Mathf.Cos(el * Mathf.Deg2Rad), 0f) * Quaternion.Euler(-el, 0f, 0f) * Vector3.forward) * r * 1.008f; }
+                        for (int k = 0; k < 8; k++) Q(dv, dt, S(k, -1f), S(k, 1f), S(k + 1, 1f), S(k + 1, -1f));
                     }
                 Ring(mid, c + ax * r * 1.12f, Vector3.Cross(ax, Vector3.forward).normalized, r * 0.16f, r * 0.035f);
             }

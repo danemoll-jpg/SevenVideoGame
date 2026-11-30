@@ -747,13 +747,23 @@ namespace Seven
             Objective("Restore both temple controls - first back to the west bank: the worker at the checkpoint");
         }
 
+        /// <summary>QF46: somebody who has to be elsewhere next goes there only when neither place is in her view (VANISH: the caretaker
+        /// jumped 32 m in full view as she got on the bike). Whoever places them in the meantime wins.</summary>
+        IEnumerator GoUnseen(MarsFolk who, Vector3 to, Vector3 face)
+        {
+            var from = who.transform.position;
+            bool Seen(Vector3 p) { var cam = Camera.main; if (cam == null) return false; var v = cam.WorldToViewportPoint(p + Vector3.up); return v.z > 0f && v.z < 140f && v.x > -0.15f && v.x < 1.15f && v.y > -0.3f && v.y < 1.3f; }
+            for (float t = 0f; t < 90f && (Seen(from) || Seen(to)); t += Time.deltaTime) yield return null;
+            if (who != null && Flat(who.transform.position - from).magnitude < 0.5f) who.Place(to, face);
+        }
+
         // ------------------------------------------------------------------------------------------ 6: two controls
         IEnumerator Controls()
         {
             FreeBike = true;
             if (!Riding) { ShowGuide(Bike.transform.position); if (Auto) { yield return WalkSeven(Bike.transform.position - Bike.transform.right * 1.1f, 12f); PlaceRiding(Bike.transform.position); } yield return Until(() => Riding, "on the bike", 40f, "Walk to the bike and press X", Bike.transform.position, () => PlaceRiding(Bike.transform.position)); HideGuide(); }
             Objective("Back to the west bank with the news - the service route is safe; the caretaker will help");
-            if (Caretaker != null) Caretaker.Place(L.EastControl + new Vector3(1.6f, 0f, 0f), Vector3.left);
+            if (Caretaker != null) StartCoroutine(GoUnseen(Caretaker, L.EastControl + new Vector3(1.6f, 0f, 0f), Vector3.left));
             var back = new[] { new Vector3(64f, 0f, 60f), L.RampEntryE, new Vector3(55.2f, -1f, -16f), L.Maint[9], L.Maint[8], L.Maint[6], L.Maint[5], L.Maint[4], L.Maint[3], L.Maint[2], L.Maint[1], L.Maint[0], L.RampEntryW, new Vector3(-62f, 0f, -6f) };   // QF18: through the gateways, never across their piers
             yield return RideRoute(back, "back to the west checkpoint", 8f);
             // QF18 (14): the worker volunteers - spoken, not mimed

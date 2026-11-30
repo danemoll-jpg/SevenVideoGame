@@ -118,6 +118,8 @@ namespace Seven
             }
         }
 
+        /// <summary>The way she is steered (the furniture may slide her along it): for WALK FACING.</summary>
+        public Vector3 WantMove { get; private set; }
         void UpdateFree()
         {
             if (OnSofa || Cutscene) return;
@@ -129,7 +131,7 @@ namespace Seven
                 fwd.y = 0f; fwd.Normalize();
                 var right = new Vector3(fwd.z, 0f, -fwd.x);
                 var v = fwd * m.y + right * m.x;
-                if (v.sqrMagnitude > 1f) v.Normalize();
+                if (v.sqrMagnitude > 1f) v.Normalize(); WantMove = v;
                 transform.position += v * WalkSpeed * Time.deltaTime;
                 if (State != "walk") Play("walk", 0.15f, WalkSpeed / 1.6f, false);
                 FaceTowards(transform.position + v, 540f);

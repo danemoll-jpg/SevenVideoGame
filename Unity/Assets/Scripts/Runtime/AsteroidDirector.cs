@@ -88,7 +88,7 @@ namespace Seven
             StartCoroutine(FirstFrame()); }
             if (Auto) { Seven.ScriptDriven = true; Dlg.AutoSkipAfter = DemoBoot.VenusSkip ? 0f : 0.9f; Cap.Log($"Asteroid check run: {AsteroidState.Summary()}"); }
             Bike.Rider = Seven; Bike.Input = Input; Bike.Swim = false; Bike.SavesToVenus = false;
-            HoverBike.ZoneTest = L.BikeZone;
+            HoverBike.ZoneTest = L.BikeZone; Bike.Held = () => _cut;
             L.UseTraversal();
             AstProduction.Rate = AstProduction.Target = 1f;
             var ex = new List<Transform> { Seven.transform, Bike.transform };
@@ -289,6 +289,7 @@ namespace Seven
         }
         IEnumerator StopBike(float seconds = 2f)
         {
+            if (Auto) { _autoRide = false; _autoRideGen++; }      // QF46: the autopilot lets go too (it rode on through the talk)
             bool sd = Bike.ScriptDriven; Bike.ScriptDriven = true; Bike.ScriptThrottle = -1f; Bike.ScriptSteer = 0f;
             for (float t = 0f; t < seconds && Bike.Speed > 0.3f; t += Time.deltaTime) yield return null;
             Bike.ScriptThrottle = 0f; Bike.ScriptDriven = sd || Auto;

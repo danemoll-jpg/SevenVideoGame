@@ -160,8 +160,10 @@ apply to every asset and scene:
 - **Climbing keeps her whole body off the wall** (`ChapterSevenClimb`: measured from outside with each part's thickness; hands and
   boots back on the holds): a new climbing move calls `OnWall(...)`; `CLIMB CLEARANCE (QF45 12)` 0 frames inside.
 - **Screens are mounted** (`MountedScreen`; `SCREEN MOUNT (QF45 5)`): something right behind them, never over a path.
-- **Scenery is never a floating lump:** `Shard` (flat, sharp faces, standing on something), `Strata`, `EuropaGrowth`; `Lump()` is
-  for boulders lying on the ground only (`BLOB PROPS (QF45 3)`; Europa must not use it). **No plain boxes** for anything she uses:
+- **Scenery is never a shapeless lump, in any chapter or material:** props are things that belong there (`Shard`, `Strata`,
+  `EuropaGrowth`, `FightDemoBuilderQF46Props.cs`, `Markers.Slab / Dot / Root / Splinter`). `Lump()` and `Markers.Rock` are gone
+  (QF46). `BLOB PROPS (QF46 6)` tests every mesh by its SHAPE (`BlobShape`) and fails the build in any scene; `BlobWatch` does the
+  same for things made at runtime. **No plain boxes** for anything she uses:
   `BaseConsole` (desk / wall / cabinet) with its `ConsoleGlow` states.
 - **A petting hand is logged in every seated talk and destination choice:** `STROKE REACH` (Panther in her lap with the palm on
   his fur, or no stroke).
@@ -619,6 +621,30 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF46 (2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) - Dan's playthrough list part 6 (21 items: Europa, the mothership, Cattalus,
+the finale). Why each repeat got through, decisions and "For Dan to check (QF46)" in `TODO.md`.**
+- **`python Tools/compile-check.py`** compiles every script with Unity's own compiler, without opening Unity (~1 min). Run it before
+  every build.
+- **Shared code (use it, never copy it):**
+  - `VideoHandoff.Cover / Reveal / DissolveTo`: every full-screen video; the next shot is ready before the clip goes.
+  - `LandingRing`: only visible close to the pad.
+  - `SeatSurface` / `SevenRestPoseSeat` / `SevenRestPoseFloor`: the sitting and kneeling fits.
+  - `CatDrawnBody`: a cat's drawn body, its paws on the ground, its gait. `CatVocals`: every cat sound, with one shared cooldown.
+  - `BlobShape` / `BlobWatch`, `MiningCrane`, `ChimeCurtain`, `ScreePose`, and `SaucerCamera.Clear / FreshView`.
+- **Checks:** `QF46Watch.cs`, `QF46Geometry.cs`, `QF46Probe.cs`, `ScreenMountCheck.cs` and `FightDemoBuilderQF46Checks.cs`. They log
+  SCREEN MOUNT (from behind and the sides), PAW ON SCREEN, DOOR SWEEP, SEAT CONTACT, WALK FACING, LINE TARGET, BIKE PARK CLEAR,
+  VIDEO HANDOFF, ORBIT CLEAN and KIT CARRIED. `Tools/Run-WholeGame.ps1` prints every summary.
+- **Files:** the mothership is in `BiavehDirectorQF46.cs` (the airlock climb), Cattalus in `CattalusDirectorQF46.cs`, the finale in
+  `FinaleDirectorQF46.cs` + `FinaleLayout`. Each has an `Editor/FightDemoBuilder...QF46.cs`.
+- **Rules learned:**
+  - **Check what is drawn, not the name of the function that made it.** The blob check searched the editor scripts for `Lump(`; the
+    finale's curtain was made at runtime by something else, and other shapes and materials got through too.
+  - **Look at the picture as well as the number, and measure the right surface at the right scale.** One seat fit measured her shin
+    and left her floating. Duchess's drawn body was measured at 80 % size (`BakeMesh(true)` already has the scale in it).
+  - **A whole-game run fails unless the race result is the one wanted.** rc9's "win" run had lost, and nobody noticed.
+  - **Anything set per director must be set in EVERY director:** the finale never gave her the arc blades she owns.
+  - **A whole-game or gate run must see control come back.** The white screen after the galley was in rc9's captures (86.5 % white).
+  - Never edit scripts while Unity builds. Very long heredocs fail in Git Bash: write the script to a file and run that.
 **QF45 (2026-11-29): 1.1.0-rc9 (build 2016, `game-2016`) PUBLISHED, Latest - Dan's playthrough list part 5 (16 items, Europa + the
 asteroid). Status, causes, decisions and "For Dan to check (QF45)" in `TODO.md`.**
 - **Shared code (use it, never copy it):** `RuneTake` (take a rune + `RuneCase` + the exit check), `BikeExit.IntoHold` (every chapter's bike
@@ -1181,7 +1207,8 @@ scene (Round 10).
     `CattalusDialogue`; aboard `Chapter1AboardCattalus.cs` (CAT_01 egg chair + the guided descent to the berth, CAT_12 pilot's chair +
     `HoloDisplay.MarksAlign / MarksJoin` + the Moon hologram + the rise above Cattalus + "To be continued").
   - Models: Duchess = `cleanup_cat.py` with `CAT_NAME=duchess_v1 CAT_SRC=Art/Source/duchess/duchess_v1.glb CAT_OUT=Art/Export/duchess
-    CAT_PRE_ROTZ=-90 CAT_PRE_HEIGHT=0.98 CAT_SHOULDER=0.30 CAT_FLUFF=1` (~5 min); racer / trophy = `Tools/Blender/cleanup_prop.py --
+    CAT_PRE_ROTZ=90 CAT_HEAD_YAW=58 CAT_ATLAS=-0.085,0.318 CAT_NO_LAP=1 CAT_PRE_HEIGHT=0.98 CAT_SHOULDER=0.30 CAT_FLUFF=1` (~5 min;
+    QF46 10: `-90` rigged her back to front, her head bone in her tail, from Round 18 to rc9; build check `CAT RIG FRONT`); racer / trophy = `Tools/Blender/cleanup_prop.py --
     <repo> cat_racer 24000 1.5 -90` / `cat_trophy 30000 1.0 0` (the trophy's ring -> `cat_trophy_ring.json`). Before the Unity build.
   - Lines: `python Tools/Voice/make_cattalus_lines.py` -> `Resources/Cattalus/cattalus_dialogue.json` + `Docs/CATTALUS-LINES.md`;
     voices `python Tools/Voice/generate_cattalus_voices.py [--speaker who --force]` (saved voices seven / cat / juniper / Duchess /

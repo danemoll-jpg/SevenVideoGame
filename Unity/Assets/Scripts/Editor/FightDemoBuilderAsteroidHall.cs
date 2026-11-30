@@ -174,7 +174,7 @@ namespace Seven.EditorTools
                         var cv = new List<Vector3>(); var ct = new List<int>(); var tv = new List<Vector3>(); var tt = new List<int>();
                         foreach (var hz in new[] { -0.2f, 0.2f }) Sweep(cv, ct, new[] { new Vector3(0f, -0.1f, hz), new Vector3(-0.2f * sx, 0.35f, hz), new Vector3(-0.14f * sx, 0.8f, hz), new Vector3(0.2f * sx, 1.12f, hz), new Vector3(0.36f * sx, 1.14f, hz) }, 0.12f, false, 10);
                         Sweep(cv, ct, new[] { new Vector3(-0.2f * sx, 0.35f, -0.3f), new Vector3(-0.2f * sx, 0.35f, 0.3f) }, 0.15f, false, 10);
-                        for (int q = 0; q < 4; q++) Ellipsoid(tv, tt, new Vector3((0.02f + q * 0.03f) * sx, 0.42f + q * 0.16f, 0f), new Vector3(0.1f, 0.07f, 0.26f), 5, 8);       // the gripping pads
+                        for (int q = 0; q < 4; q++) AddBox(tv, tt, new Vector3((0.02f + q * 0.03f) * sx, 0.42f + q * 0.16f, 0f), new Vector3(0.2f, 0.11f, 0.5f));       // the gripping ribs (QF46 6: four balls in a row)
                         foreach (var (mv, mt, mat, n) in new[] { (cv, ct, m.steel, "Claw"), (tv, tt, m.metalDark, "Pads") }) { var g = MeshObject($"ServiceStation{i + 1}_{j.name}_{n}", SaveMesh(SmoothFinish(mv, mt), $"Ast_Station{i + 1}_{j.name}_{n}"), mat, j, false); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; }
                     }
                     var grip = new GameObject("Grip").transform; grip.SetParent(plane, false); grip.localPosition = new Vector3(0f, 0.62f, 0f);

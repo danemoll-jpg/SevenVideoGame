@@ -437,7 +437,7 @@ namespace Seven.EditorTools
                     var sv2 = new List<Vector3>(); var st2 = new List<int>(); var iv = new List<Vector3>(); var it2 = new List<int>();
                     foreach (var sz in new[] { -1f, 1f }) MBox(sv2, st2, new Vector3(M.DrawLen * 0.5f, -0.25f, sz * (M.DrawWidth * 0.5f + 0.18f)), new Vector3(M.DrawLen, 1.1f, 0.36f), 0f, 0.02f);   // side beams (below the deck top, outside the zone)
                     for (float x = 1.2f; x < M.DrawLen - 0.5f; x += 2.2f) MBox(iv, it2, new Vector3(x, -0.66f, 0f), new Vector3(0.24f, 0.08f, M.DrawWidth + 0.5f), 0f, 0.01f);   // iron bands under it
-                    foreach (var sz in new[] { -1.4f, 1.4f }) Sweep(iv, it2, Enumerable.Range(0, 13).Select(i => new Vector3(M.DrawLen - 0.3f, 0.32f + Mathf.Sin(i / 12f * Mathf.PI * 2f) * 0.22f, sz + Mathf.Cos(i / 12f * Mathf.PI * 2f) * 0.22f)).ToList(), 0.05f, true, 6);   // chain eyes at the tip
+                    foreach (var sz in new[] { -1f, 1f }.Select(q => q * (M.DrawWidth * 0.5f + 0.18f))) Sweep(iv, it2, Enumerable.Range(0, 13).Select(i => new Vector3(M.DrawLen - 0.3f, 0.5f + Mathf.Sin(i / 12f * Mathf.PI * 2f) * 0.22f, sz + Mathf.Cos(i / 12f * Mathf.PI * 2f) * 0.22f)).ToList(), 0.05f, true, 6);   // chain eyes at the tip
                     // QF34b (the release gate): raised, the deck's top was one flat 14.6 x 7 m stone face filling the view from the ravine
                     // floor (range 0.28) - it is laid in slabs: dark joints across it every 1.2 m, a staggered seam down the middle, and a
                     // worn kerb along each edge (set 5 mm into the deck: nothing coplanar, too low to trip the bike)
@@ -486,7 +486,7 @@ namespace Seven.EditorTools
                     }
                     var db = span.gameObject.AddComponent<Seven.MarsDrawbridge>();
                     db.Span = span; db.Drum = drum; db.Links = links; db.Lock = lockRoot; db.LockGlow = lockGlow.GetComponent<Renderer>();
-                    db.Pulley = pulleyAt; db.DrumTop = drumAt + Vector3.up * 0.55f + Vector3.forward * 0.0f; db.TipLocal = new Vector3(M.DrawLen - 0.3f, 0.32f, 0f);
+                    db.Pulley = pulleyAt; db.DrumTop = drumAt + Vector3.up * 0.55f + Vector3.forward * 0.0f; db.TipLocal = new Vector3(M.DrawLen - 0.3f, 0.62f, -(M.DrawWidth * 0.5f + 0.18f));
                     db.Set(0f);
                 }
                 // lookouts with lamps (clear stopping points)

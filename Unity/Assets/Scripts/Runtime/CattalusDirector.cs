@@ -76,7 +76,7 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) { ChapterCapture.Ensure(); Cap.Attach(Cam.GetComponent<Camera>()); StartCoroutine(FirstFrame()); }
             if (Auto) { Seven.ScriptDriven = true; Dlg.AutoSkipAfter = DemoBoot.VenusSkip ? 0f : 0.9f; Cap.Log($"Cattalus check run: {CattalusState.Summary()}"); }
             Bike.Rider = Seven; Bike.Input = Input; Bike.Swim = false; Bike.SavesToVenus = false;
-            HoverBike.ZoneTest = L.BikeZone;
+            HoverBike.ZoneTest = L.BikeZone; Bike.Held = () => _cut;
             MoonTraversal.Use(new MoonTraversal.Ledge[0], null, null, null, null, null);
             CattalusCourse.AddZones();
             { var mz = Ground.FindZone("Meadow"); if (mz != null) mz.Field = L.MeadowHeight; }   // the meadow's rolling ground (the builder's terrain)
@@ -286,6 +286,7 @@ namespace Seven
         }
         IEnumerator StopBike(float seconds = 2f)
         {
+            if (Auto) { _autoRide = false; _autoRideGen++; }      // QF46: the autopilot lets go too (it rode on through the talk)
             bool sd = Bike.ScriptDriven; Bike.ScriptDriven = true; Bike.ScriptThrottle = -1f; Bike.ScriptSteer = 0f;
             for (float t = 0f; t < seconds && Bike.Speed > 0.3f; t += Time.deltaTime) yield return null;
             Bike.ScriptThrottle = 0f; Bike.ScriptDriven = sd || Auto;

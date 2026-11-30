@@ -88,7 +88,7 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) { ChapterCapture.Ensure(); Cap.Attach(Cam.GetComponent<Camera>()); StartCoroutine(FirstFrame()); }
             if (Auto) { Seven.ScriptDriven = true; Dlg.AutoSkipAfter = DemoBoot.VenusSkip ? 0f : 0.9f; Cap.Log($"Mars check run: {MarsState.Summary()}"); }
             Bike.Rider = Seven; Bike.Input = Input; Bike.Swim = false; Bike.SavesToVenus = false;
-            HoverBike.ZoneTest = MarsLayout.BikeZone;
+            HoverBike.ZoneTest = MarsLayout.BikeZone; Bike.Held = () => _cut;
             var ex = new List<Transform> { Seven.transform, Bike.transform };
             foreach (var f in AllFolk()) ex.Add(f.transform);
             if (GuideLight != null) ex.Add(GuideLight);
@@ -304,6 +304,7 @@ namespace Seven
         void StopAutoRide() { _autoRide = false; Bike.ScriptSteer = 0f; Bike.ScriptThrottle = 0f; }
         IEnumerator StopBike(float seconds = 2f)
         {
+            if (Auto) StopAutoRide();      // QF46: the autopilot lets go too (it rode on through the talk)
             bool sd = Bike.ScriptDriven; Bike.ScriptDriven = true; Bike.ScriptThrottle = -1f; Bike.ScriptSteer = 0f;
             for (float t = 0f; t < seconds && Bike.Speed > 0.3f; t += Time.deltaTime) yield return null;
             Bike.ScriptThrottle = 0f; Bike.ScriptDriven = sd || Auto;

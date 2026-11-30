@@ -97,7 +97,7 @@ namespace Seven
             // QF15 (2): every surface, whatever its size (the bike's sweep and the ride camera use this copy)
             CameraOccluders.IncludeHuge = true;
             CameraOccluders.Build(ex.ToArray());
-            HoverBike.IgnoreRoots = ex.ToArray(); ChapterCamera.RideIgnore = ex.ToArray();
+            Bike.Held = () => _cut; HoverBike.IgnoreRoots = ex.ToArray(); ChapterCamera.RideIgnore = ex.ToArray();
             ChapterCamera.RideArea = () => RideAreaName(Bike != null ? Bike.transform.position : P7);
             ValidateSwimPaths();
             CollectBaseWalls();
@@ -488,6 +488,7 @@ namespace Seven
 
         IEnumerator StopBike(float seconds = 2f)
         {
+            if (Auto) StopAutoSwim();      // QF46: the autopilot lets go too (it rode on through the keeper's talk)
             bool sd = Bike.ScriptDriven; Bike.ScriptDriven = true; Bike.ScriptThrottle = -1f; Bike.ScriptSteer = 0f; Bike.ScriptRise = 0f;
             for (float t = 0f; t < seconds && Bike.Speed > 0.3f; t += Time.deltaTime) yield return null;
             Bike.ScriptThrottle = 0f; Bike.ScriptDriven = sd || Auto;

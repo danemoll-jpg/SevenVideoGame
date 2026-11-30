@@ -109,6 +109,7 @@ namespace Seven
     public static class DrawnBody
     {
         static Mesh _tmp; static readonly List<Vector3> _v = new List<Vector3>();
+        static bool IsCape(string n) => n.EndsWith("CapeA") || n.EndsWith("CapeB") || n.EndsWith("CapeA2") || n.EndsWith("CapeB2") || n.StartsWith("Cape");
         /// <summary>Where a mesh baked with its scale (BakeMesh(m, true)) is drawn. Which placement is the drawn one (the FUR SURFACE lesson,
         /// QF32): the one whose size matches the renderer's own bounds.</summary>
         public static Matrix4x4 Placement(SkinnedMeshRenderer s, List<Vector3> v)
@@ -137,7 +138,10 @@ namespace Seven
                     if (!DrawnMesh.Drawn(s) || s.sharedMesh == null) continue;
                     s.BakeMesh(_tmp, true); _tmp.GetVertices(_v);
                     var m = Placement(s, _v);
-                    for (int i = 0; i < _v.Count; i += stride) into.Add(m.MultiplyPoint3x4(_v[i]));
+                    // a cape in the same mesh is not her / his body (its hem lies on the floor beside a kneeling foot)
+                    var sb = s.bones; BoneWeight[] bw = null; bool[] cape = null;
+                    if (s.sharedMesh.isReadable && System.Array.Exists(sb, q => q != null && IsCape(q.name))) { bw = s.sharedMesh.boneWeights; cape = System.Array.ConvertAll(sb, q => q != null && IsCape(q.name)); }
+                    for (int i = 0; i < _v.Count; i += stride) { if (bw != null && i < bw.Length && bw[i].boneIndex0 < cape.Length && cape[bw[i].boneIndex0]) continue; into.Add(m.MultiplyPoint3x4(_v[i])); }
                 }
                 return;
             }

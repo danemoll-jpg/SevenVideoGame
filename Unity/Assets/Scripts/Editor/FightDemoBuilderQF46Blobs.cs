@@ -63,6 +63,7 @@ namespace Seven.EditorTools
                 // generated meshes and Unity's own sphere / capsule; imported models (the cats, the bike) are sculpted, not generated
                 var asset = AssetDatabase.GetAssetPath(m); bool model = asset.StartsWith("Assets/") && !asset.EndsWith(".asset");
                 var mat = r.sharedMaterial; var s = r.transform.lossyScale; string path = r.transform.parent != null ? r.transform.parent.name + "/" + r.name : r.name;
+                if (path.StartsWith("JetstreamModel/") || path.StartsWith("ScramblerModel/")) model = true;      // the ShiftStorm jets: sculpted models, kept as mesh assets
                 if (!model)
                 {
                     meshes++; string key = $"{m.GetHashCode()}|{s.x:0.000}|{s.y:0.000}|{s.z:0.000}";

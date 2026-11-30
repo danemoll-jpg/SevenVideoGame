@@ -113,7 +113,7 @@ namespace Seven
             {
                 // QF46 (16): the whole Moon from space (before: Docs/Previews, Dan's bright ring) - ahead of the window, and from the side
                 ImageGate.Expect(ma.Moon, "the Moon from space, nothing on it glows", 0f, "q46_16_moon");
-                yield return Cap.ShotFrom("q46_16_moon_from_space_whole", PilotHead + wfw * 0.4f + Up * 0.1f, ma.Moon.position, 46f);
+                yield return Cap.ShotFrom("q46_16_moon_from_space_whole", PilotHead + wfw * 0.4f + Up * 0.1f, ma.Moon.position, 36f);
             }
             CutPilot("lap");
             yield return SayF("FIN_01", 2, 2);                   // You've had a busy few weeks.

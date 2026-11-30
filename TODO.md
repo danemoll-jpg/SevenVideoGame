@@ -98,7 +98,9 @@
 
 ### Proof
 - **Whole game from a new save, both orders** (`Builds/WholeGame/qf45/`):
-  - **A** (Mars first, the asteroid first, the race won): `WHOLE GAME (QF38): PASS`, 9 / 9, soft-locks 0, 116 game-min, the credits rolled.
+  - **A** (Mars first, the asteroid first, meant to win the race): `WHOLE GAME (QF38): PASS`, 9 / 9, soft-locks 0, 116 game-min, the credits
+    rolled. **Correction (QF46): this said "the race won", which was wrong.** A's bot lost (1:30.60 to Duchess's 1:27.52), and the run never
+    checked who won. So rc9's whole-game runs never played the win scenes. A whole-game run now fails if the race result isn't the one wanted.
   - **B** (Europa first, the mothership first, the race lost): `PASS`, 9 / 9, soft-locks 0, 115 game-min, the credits rolled.
   - **B failed its first try on this code:** it stuck on Venus in the Wormmaster fight. The cause was the check-run bot. It stopped 11.4 m from
     the ledge device, out of its 9.5 m reach, and pressed RT at nothing. A player sees no prompt there and walks closer. The bot now waits

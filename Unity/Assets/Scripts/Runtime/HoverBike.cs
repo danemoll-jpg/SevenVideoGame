@@ -42,6 +42,9 @@ namespace Seven
         public Vector3 LastSafe { get; private set; }
         public float Odometer { get; private set; }
         /// <summary>Check runs: script inputs (steer -1..1, throttle -1..1).</summary>
+        /// <summary>QF46: a held shot (a talk, a cutscene) while she rides: the bike brakes and takes no input. Before, only 7 on foot was
+        /// locked, so a player holding the stick rode away from whoever was talking. Asked every frame, so a skipped scene can't leave it on.</summary>
+        [System.NonSerialized] public System.Func<bool> Held;
         [System.NonSerialized] public bool ScriptDriven; [System.NonSerialized] public float ScriptSteer, ScriptThrottle;
         public int GiveWays { get; private set; }
         public int Recoveries { get; private set; }
@@ -169,6 +172,7 @@ namespace Seven
             }
             float steer, throttle, pitchIn;
             if (ScriptDriven) { steer = ScriptSteer; throttle = ScriptThrottle; pitchIn = ScriptRise; }
+            else if (Held != null && Held()) { steer = 0f; throttle = -1f; pitchIn = 0f; }
             else
             {
                 var mv = Input != null ? Input.Move.ReadValue<Vector2>() : Vector2.zero;
@@ -382,6 +386,7 @@ namespace Seven
             {
                 float steer, throttle;
                 if (ScriptDriven) { steer = ScriptSteer; throttle = ScriptThrottle; }
+                else if (Held != null && Held()) { steer = 0f; throttle = -1f; }
                 else
                 {
                     var mv = Input != null ? Input.Move.ReadValue<Vector2>() : Vector2.zero;

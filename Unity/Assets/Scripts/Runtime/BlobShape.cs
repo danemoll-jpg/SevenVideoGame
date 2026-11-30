@@ -47,10 +47,12 @@ namespace Seven
             ("GrandCircuit", "GcToy_YarnBall", "a ball of yarn: a core wound all over with strands, a loose tail"), ("GrandCircuit", "GcToy_JingleBall", "a jingle ball: raised bands, slots, a seam"),
             ("GrandCircuit", "GcToy_Mouse", "a toy mouse: ears, eyes, nose, whiskers, a tail"),
             ("GrandCircuit", "GcMothership_Gc_bia_globe", "light globes on posts and pylons"), ("GrandCircuit", "GcEuropa_Gc_europa_tube_ring", "the lamp on the shortcut's mast"),
-            ("Saucer", "ChairShell", "her egg chair"), ("Saucer", "ChairLining", "her egg chair's lining"), ("Saucer", "PilotShell", "the pilot's chair"), ("Saucer", "PilotLining", "the pilot's chair's lining"), ("Saucer", "PilotSeatCushion", "its cushion"),
-            ("Saucer", "_Arms", "the sofas' rounded arms"), ("Saucer", "Pods", "the console's chrome pods"), ("Saucer", "WindowGlass", "the window's curved glass"),
+            ("*", "ChairShell", "her egg chair"), ("*", "ChairLining", "her egg chair's lining"), ("*", "PilotShell", "the pilot's chair"), ("*", "PilotLining", "the pilot's chair's lining"), ("*", "PilotSeatCushion", "its cushion"),
+            ("*", "TV_Sofa_Arms", "the sofas' rounded arms"), ("*", "Sofa0_Arms", "the sofas' rounded arms"), ("*", "Sofa1_Arms", "the sofas' rounded arms"), ("*", "Sofa2_Arms", "the sofas' rounded arms"), ("*", "Pods", "the console's chrome pods"), ("*", "WindowGlass", "the window's curved glass"),
             ("Saucer", "Asteroid_Rock", "the asteroid itself, 190 m"), ("Saucer", "Earth", "the Earth"), ("Saucer", "Asteroid_ArchiveLamp", "a lamp"), ("Saucer", "Asteroid_Ring", "rivets on the asteroid's ring, 60 m away and more"), ("Saucer", "Asteroid_RouteLights", "route lights"),
-            ("Venus", "Terrain/Ground_", "the sculpted ground itself (a 49 m patch of the valley floor), not a prop on it"),
+            ("Europa", "Transport0_Hull", "a plated submersible (frames, bow port, skids)"), ("Europa", "Transport1_Hull", "a plated submersible"), ("Europa", "Transport2_Hull", "a plated submersible"),
+            ("GrandCircuit", "GcMothership_Gc_bia_dark", "the stepped podiums the towers stand on (their feet set into the curving shell)"),
+            ("Venus", "Ground_", "the sculpted ground itself (a 49 m patch of the valley floor), not a prop on it"),
             ("Cattalus", "LeaningTree_Cat_bark", "the knuckles inside the leaning tree's limbs, at their bends"),
         };
 
@@ -417,7 +419,7 @@ namespace Seven
         static readonly (string name, string why)[] Allowed =
         {
             ("Veyra", "the planet"), ("Mothership", "the egg-shaped mothership (seams, hull lights, the iris)"), ("GuardianOrb", "the mothership's guardian orbs (story)"),
-            ("MsIn_Tower", "the mothership's towers, ringed with terraces"), ("GuideLight", "the guide light"), ("Shield", "the Grand Circuit's shield"), ("BubbleHelmet", "her helmet"),
+            ("MsIn_Tower", "the mothership's towers, ringed with terraces"), ("GuideLight", "the guide light"), ("PassageShape", "the travel passage's records (the sphere is one)"), ("Shield", "the Grand Circuit's shield"), ("BubbleHelmet", "her helmet"),
         };
         static int _checked, _bad; float _at; BossFight _fight; float _fightAt = -1f;
 
@@ -488,7 +490,8 @@ namespace Seven
                 bool unitys = m.name == "Sphere" || m.name == "Capsule";
                 if (unitys ? !Names.Add(SceneManager.GetActiveScene().name + "/" + f.name) : !Known.Add(m)) continue;
                 if (m.vertexCount > 6000) continue;
-                _checked++; var r = f.GetComponent<Renderer>(); string mat = r != null && r.sharedMaterial != null ? r.sharedMaterial.name : "";
+                var r = f.GetComponent<Renderer>(); if (r == null || r.sharedMaterial == null) continue;      // draws nothing (the marks round a capture's subject)
+                _checked++; string mat = r != null && r.sharedMaterial != null ? r.sharedMaterial.name : "";
                 // light, not a thing: what is drawn additively (glows, shields, beams)
                 bool light = r != null && r.sharedMaterial != null && r.sharedMaterial.shader != null && r.sharedMaterial.shader.name.Contains("Additive");
                 foreach (var p in BlobShape.Blobs(m, f.transform.lossyScale))
