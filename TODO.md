@@ -163,7 +163,7 @@
 6. **The runes:** is the size right when she holds one in both hands (44–48 cm across)? And the case with all seven?
 7. **Each vision touch:** her hand lands on the rune now, so each of these will look different from rc8.
 
-## Quick fix QF46: Dan's playthrough list, part 6 (Dan, 2026-11-29) — Dan is still adding items — wait for the prompt
+## Quick fix QF46: Dan's playthrough list, part 6 (Europa, mothership, Cattalus, finale) (Dan, 2026-11-29) — to do (items 1–21)
 
 1. **Europa: Tunneler's screen, check it from the way back too** (Dan). QF45 5 moved it out of the hallway onto a wall-mounted bank
    (`Docs/Previews/qf45/after_05_tunneler_screen.png`), but that capture is only from the front. Before QF45 you could see the
