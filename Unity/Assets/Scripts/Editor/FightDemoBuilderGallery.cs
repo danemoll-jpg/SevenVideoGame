@@ -103,7 +103,7 @@ namespace Seven.EditorTools
             {
                 new Vector2(0f, 0.004f), new Vector2(0f, -0.03f), new Vector2(0.02f, -0.05f), new Vector2(b - 0.05f, -0.056f),
                 new Vector2(b - 0.015f, -0.046f), new Vector2(b, -0.016f), new Vector2(b + 0.008f, 0.03f), new Vector2(b - 0.01f, 0.09f),
-                new Vector2(b - 0.07f, 0.13f), new Vector2(b - 0.075f, 0.14f), new Vector2(b - 0.08f, TvBack),
+                new Vector2(b - 0.07f, 0.13f), new Vector2(-0.3f, 0.135f), new Vector2(-0.32f, 0.15f), new Vector2(-0.33f, TvBack),
             };
             LoopSweep(bv, bt, loop, prof);
             // Back cap.

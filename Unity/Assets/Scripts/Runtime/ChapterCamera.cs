@@ -26,6 +26,10 @@ namespace Seven
         [System.NonSerialized] public Vector3? RaceAim;
         [System.NonSerialized] public float RaceAimUntil;
 
+        /// <summary>QF46 (7): a place with its own gameplay camera (the airlock's climb). While it returns true it alone has placed the
+        /// camera this frame - none of the follow camera's pull-in, swings or cuts run. Shots still take over.</summary>
+        [System.NonSerialized] public System.Func<float, bool> Rig;
+
         bool _shot;
         Vector3 _shotPos, _shotLook, _shotPosVel, _shotLookVel, _look;
         float _shotEase = 1f, _dist, _distVel, _yawVel, _pitchVel, _recYawVel, _recPitchVel;
@@ -259,6 +263,7 @@ namespace Seven
                 return;
             }
             if (Target == null) return;
+            if (Rig != null && Rig(dt)) { if (_faded.Count > 0 || _fades.Count > 0) Unfade(); _swinging = false; _occluded = 0f; return; }
             if (_bikeOf != Target) { _bikeOf = Target; _bike = Target.GetComponent<HoverBike>(); }
             // QF15 (1): while she rides there is one bike camera (ChapterCameraRide.cs) - none of the on-foot logic below runs
             if (RidingNow) { LateUpdateRide(dt); return; }

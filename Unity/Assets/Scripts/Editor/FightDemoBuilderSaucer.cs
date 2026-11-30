@@ -618,11 +618,11 @@ namespace Seven.EditorTools
             Sweep(rimV, rimT, rimPath, 0.03f, false, 8);
             MeshObject("ChairRim", SaveMesh(SmoothFinish(rimV, rimT), "Saucer_ChairRim"), m.chairShell, pivot);
             var cuV = new List<Vector3>(); var cuT = new List<int>();
-            Ellipsoid(cuV, cuT, new Vector3(0f, 0.19f, 0.02f), new Vector3(0.44f, 0.06f, 0.4f), 10, 24);
+            Ellipsoid(cuV, cuT, new Vector3(0f, 0.19f - 0.014f, 0.02f), new Vector3(0.44f, 0.06f, 0.4f), 10, 24);   // QF46 (9): with the seat
             MeshObject("ChairCushion", SaveMesh(SmoothFinish(cuV, cuT), "Saucer_ChairCushion"), m.chairLining, pivot);
             var seat = new GameObject("SeatPoint").transform;
             seat.SetParent(pivot, false);
-            seat.position = ChairPos + Vector3.up * SeatHipsHeight;
+            seat.position = ChairPos + Vector3.up * (SeatHipsHeight - 0.016f);          // QF46 (9): her boots reach the floor (they hung 3-4 cm over it)
             Obj("ChairPedestal", Lathe(Resample(new[] { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.47f, 0.035f), new Vector2(0.12f, 0.11f),
                 new Vector2(0.075f, 0.2f), new Vector2(0.07f, 0.29f), new Vector2(0f, 0.29f) }, 0.04f), 0f, 360f, 48, null, ChairPos), m.pedestal, furn);
             refs.obstacles.Insert(0, new Vector3(ChairPos.x, ChairPos.z - 0.1f, 0.55f));   // obstacle 0 = the chair

@@ -60,6 +60,9 @@ namespace Seven
         bool ClimbClearanceFrame()
         {
             bool on = (Current == Mode.Hang || Current == Mode.Climb) && _climbF.sqrMagnitude > 0.5f;
+            // QF46: on a curved ledge the wall turns as she goes. The direction into it was only set when the hang began: at the far
+            // end of the airlock's ledge it was 90 degrees off, and she was pushed along the wall instead of off it
+            if (on && Current == Mode.Hang && HangLedge != null) OnWall(HangLedge.Fwd, HangLedge.Name);
             if (!on) { _climbPush = 0f; if (Current != Mode.Hang && Current != Mode.Climb) _climbF = Vector3.zero; return false; }
             // what each body part needs
             float need = 0f;

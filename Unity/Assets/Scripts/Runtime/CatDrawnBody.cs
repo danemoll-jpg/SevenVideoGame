@@ -25,7 +25,7 @@ namespace Seven
         public bool Ready { get; private set; }
 
         SkinnedMeshRenderer _smr; Mesh _bake; readonly List<Vector3> _v = new List<Vector3>();
-        readonly List<int> _face = new List<int>(), _mask = new List<int>(), _ears = new List<int>(), _tailV = new List<int>(); readonly List<int>[] _paw = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
+        readonly List<int> _face = new List<int>(), _mask = new List<int>(), _neckV = new List<int>(), _ears = new List<int>(), _tailV = new List<int>(); readonly List<int>[] _paw = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
         static readonly string[] Feet = { "FL", "FR", "HL", "HR" };
         readonly Transform[] _u = new Transform[4], _l = new Transform[4], _f = new Transform[4]; readonly List<Transform> _tail = new List<Transform>();
         readonly float[] _rest = new float[4], _swing = new float[4]; readonly Vector3[] _home = new Vector3[4], _shown = new Vector3[4], _lock = new Vector3[4], _off = new Vector3[4]; readonly Quaternion[] _restRot = new Quaternion[4]; readonly bool[] _carry = new bool[4];
@@ -46,14 +46,15 @@ namespace Seven
             var w = _smr.sharedMesh.boneWeights; var b = _smr.bones; _bake = new Mesh { name = "CatBaked" };
             for (int i = 0; i < w.Length; i++)
             {
-                float face = 0f, ear = 0f, tail = 0f; var foot = new float[4];
+                float face = 0f, ear = 0f, tail = 0f, neck = 0f; var foot = new float[4];
                 void Add(int bi, float k)
                 {
                     if (k <= 0f || bi < 0 || bi >= b.Length || b[bi] == null) return; var n = b[bi].name;
-                    if (n == "head") face += k; else if (n == "earL" || n == "earR") { ear += k; face += k; } else if (n.StartsWith("tail")) tail += k;
+                    if (n == "head") face += k; else if (n == "earL" || n == "earR") { ear += k; face += k; } else if (n.StartsWith("tail")) tail += k; else if (n == "neck") neck += k;
                     for (int q = 0; q < 4; q++) if (n == Feet[q] + "_foot") foot[q] += k;
                 }
                 Add(w[i].boneIndex0, w[i].weight0); Add(w[i].boneIndex1, w[i].weight1); Add(w[i].boneIndex2, w[i].weight2); Add(w[i].boneIndex3, w[i].weight3);
+                if (face + neck > 0.2f) _neckV.Add(i);
                 if (face > 0.2f) _mask.Add(i);
                 if (face > 0.6f) _face.Add(i); if (ear > 0.5f) _ears.Add(i); if (tail > 0.5f) _tailV.Add(i);
                 for (int q = 0; q < 4; q++) if (foot[q] > 0.5f) _paw[q].Add(i);
@@ -62,14 +63,32 @@ namespace Seven
             Log($"CAT BODY (QF46 10): {name}'s drawn body sorted by bone weights - face {_face.Count}, ears {_ears.Count}, tail {_tailV.Count}, paws {_paw[0].Count} / {_paw[1].Count} / {_paw[2].Count} / {_paw[3].Count} vertices{(Ready ? "" : " - FAIL")}");
         }
 
-        /// <summary>Her body as it is drawn now, in the world.</summary>
+        /// <summary>Her body as it is drawn now, in the world. BakeMesh(useScale: true) gives the mesh at its ORIGINAL size (Unity's docs), so
+        /// it needs the full matrix. Until build 3 it was placed with a scale of 1: every measure was of a cat 1 / 1.25 = 0.8 of her size
+        /// (her chin, muzzle, ears and back all read 0.79 - 0.80 of Blender's, measured from her root). She was lifted 4 cm she did not
+        /// need, and a paw that stood still "slid" at (1 - 0.8) x her speed = 0.084 m/s at 0.42 m/s (0.09 was logged).
+        /// <see cref="BakeError"/> checks the placement against her bones.</summary>
         bool Bake()
         {
             if (!Ready || _smr == null) return false;
             _smr.BakeMesh(_bake, true); _bake.GetVertices(_v);
-            var m = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
+            var m = _smr.transform.localToWorldMatrix;
             for (int i = 0; i < _v.Count; i++) _v[i] = m.MultiplyPoint3x4(_v[i]);
             return true;
+        }
+        /// <summary>The baked body against her bones: a sample of vertices skinned by hand (bone x bind pose x vertex, all four weights), which
+        /// does not depend on the bake or its scale. The average distance (m).</summary>
+        float BakeError()
+        {
+            var sm = _smr.sharedMesh; var rest = sm.vertices; var w = sm.boneWeights; var bind = sm.bindposes; var b = _smr.bones; float sum = 0f; int n = 0;
+            for (int i = 0; i < rest.Length && i < _v.Count; i += 41)
+            {
+                var p = Vector3.zero; bool ok = true;
+                void Add(int k, float a) { if (a <= 0f) return; if (k < 0 || k >= b.Length || k >= bind.Length || b[k] == null) { ok = false; return; } p += b[k].localToWorldMatrix.MultiplyPoint3x4(bind[k].MultiplyPoint3x4(rest[i])) * a; }
+                Add(w[i].boneIndex0, w[i].weight0); Add(w[i].boneIndex1, w[i].weight1); Add(w[i].boneIndex2, w[i].weight2); Add(w[i].boneIndex3, w[i].weight3);
+                if (ok) { sum += (p - _v[i]).magnitude; n++; }
+            }
+            return n > 0 ? sum / n : float.MaxValue;
         }
         float PawLow(int q, out Vector3 at)
         {
@@ -97,6 +116,8 @@ namespace Seven
             float off = low - transform.position.y;
             if (Folk.Anim != null && Folk.Anim.transform != transform && Mathf.Abs(off) > 0.002f && Mathf.Abs(off) < 0.15f) Folk.Anim.transform.position += Vector3.down * off;
             if (!Bake()) return;                       // again: the model may just have been moved
+            float err = BakeError();
+            Log($"BAKE CHECK (QF46 10) {name}: her measured body is {err * 1000f:0.0} mm from where her bones put it on average (scale {_smr.transform.lossyScale.x:0.00}; must be < 10) - {(err < 0.01f ? "PASS" : "FAIL")}");
             for (int q = 0; q < 4; q++)
             {
                 _rest[q] = _f[q] != null ? _f[q].position.y - PawLow(q, out _) : 0.04f; if (_f[q] == null) continue;
@@ -217,8 +238,8 @@ namespace Seven
 
         // ------------------------------------------------------------------------------------------ check runs
         int _n, _bad; float _worst, _sum; string _worstAt = "-"; bool _sampled;
-        /// <summary>Paws that touch the drawn floor in two frames running, [0] walking straight, [1] turning: how fast they move over it.</summary>
-        readonly List<float>[] _slide = { new List<float>(), new List<float>() };
+        /// <summary>Paws that touch the drawn floor in two frames running, [0] walking straight, [1] turning, [2] standing (the measure's own noise, log only): how fast they move over it.</summary>
+        readonly List<float>[] _slide = { new List<float>(), new List<float>(), new List<float>() };
         readonly Vector3[] _lastPaw = new Vector3[4]; readonly bool[] _down = new bool[4]; readonly float[] _floor = new float[4], _floorNext = new float[4];
         static float Floor(Vector3 p, Transform self)
         {
@@ -245,7 +266,7 @@ namespace Seven
                 var sole = Vector3.zero; int n = 0; foreach (int i in _paw[q]) if (_v[i].y < y + 0.005f) { sole += _v[i]; n++; }
                 sole /= Mathf.Max(1, n); sole.y = 0f;
                 bool down = gap < 0.008f;
-                if (down && _down[q] && _sampled && Folk.State == "walk") _slide[turning ? 1 : 0].Add((sole - _lastPaw[q]).magnitude / dt);
+                if (down && _down[q] && _sampled && (Folk.State == "walk" || !_gait && !turning)) _slide[Folk.State != "walk" ? 2 : turning ? 1 : 0].Add((sole - _lastPaw[q]).magnitude / dt);
                 _down[q] = down; _lastPaw[q] = sole;
             }
             _sampled = true;
@@ -265,12 +286,13 @@ namespace Seven
             if (_n > 0)
             {
                 string straight = Slide(_slide[0], out float m0), turn = Slide(_slide[1], out float m1); bool ok = _bad == 0 && _slide[0].Count > 10 && m0 <= 0.08f && m1 <= 0.15f;
-                Log($"PAW CONTACT (QF46 10) {name} {Where}: {_n} frames, her nearest paw {_sum / _n * 100f:0.0} cm from the drawn surface on average, worst {_worst * 100f:0.0} cm ({_worstAt}); over 2 cm in {_bad} (must be 0). Touching paws slide, straight: {straight} (the average must be <= 0.08); turning: {turn} (<= 0.15) - {(ok ? "PASS" : "FAIL")}");
+                Log($"PAW CONTACT (QF46 10) {name} {Where}: {_n} frames, her nearest paw {_sum / _n * 100f:0.0} cm from the drawn surface on average, worst {_worst * 100f:0.0} cm ({_worstAt}); over 2 cm in {_bad} (must be 0). Touching paws slide, straight: {straight} (the average must be <= 0.08); turning: {turn} (<= 0.15); standing, for comparison: {Slide(_slide[2], out _)} - {(ok ? "PASS" : "FAIL")}");
             }
             else if (DemoBoot.CaptureDir != null) Log($"PAW CONTACT (QF46 10) {name} {Where}: no samples - FAIL");
-            _n = _bad = 0; _worst = _sum = 0f; _worstAt = "-"; _sampled = false; _slide[0].Clear(); _slide[1].Clear();
+            _n = _bad = 0; _worst = _sum = 0f; _worstAt = "-"; _sampled = false; foreach (var l in _slide) l.Clear();
         }
-        /// <summary>Her drawn face: the tip of the ears, the muzzle (its foremost point), the chin; the highest point of the tail.</summary>
+        /// <summary>Her drawn face: the tip of the ears, the muzzle (its foremost point), the chin; the highest point of the tail, and of
+        /// the back (her body without her neck: the nape is as high as her muzzle when she sits, and it is not her back).</summary>
         public bool Face(out float ears, out float muzzle, out float chin, out float tail, out float back)
         {
             ears = muzzle = tail = back = float.MinValue; chin = float.MaxValue; if (!Bake()) return false;
@@ -281,7 +303,7 @@ namespace Seven
             foreach (int i in _face) ears = Mathf.Max(ears, _v[i].y);
             foreach (int i in _mask) if (Vector3.Dot(_v[i] - transform.position, transform.forward) > fore - 0.06f * transform.lossyScale.x) chin = Mathf.Min(chin, _v[i].y);
             foreach (int i in _tailV) tail = Mathf.Max(tail, _v[i].y);
-            var head = new HashSet<int>(_mask); var tl = new HashSet<int>(_tailV);
+            var head = new HashSet<int>(_neckV); var tl = new HashSet<int>(_tailV);
             for (int i = 0; i < _v.Count; i++) if (!head.Contains(i) && !tl.Contains(i)) back = Mathf.Max(back, _v[i].y);
             return true;
         }

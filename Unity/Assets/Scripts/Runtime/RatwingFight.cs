@@ -47,6 +47,23 @@ namespace Seven
         // ---------------------------------------------------------------- the arena (shrinks with each partition)
         float X0 => L.ArenaX0 + 2f; float X1 => L.ArenaX1 - 2f - (Closed[1] ? 10f : 0f); float Z0 => L.ArenaZ0 + 2f + (Closed[0] ? 10f : 0f); float Z1 => L.ArenaZ1 - 2f;
         protected override Vector3 ClampBoss(Vector3 p) => new Vector3(Mathf.Clamp(p.x, X0, X1), p.y, Mathf.Clamp(p.z, Z0, Z1));
+        // QF46 (the image gate): the wing gust's wind-up from the side was a speck of him over a bare, evenly lit floor: from lower down
+        // and nearer to him, across to the chamber's dark wall, on the side with more room, and he is its declared subject
+        bool GustSide => Cur != null && Cur.id == "wing_gust" && State == St.Telegraph;
+        protected override Vector3 SidePos(Vector3 mid, Vector3 side, float dist)
+        {
+            if (!GustSide) return base.SidePos(mid, side, dist);
+            var at = new Vector3(transform.position.x, 0f, transform.position.z); var toHer = mid - at; toHer.y = 0f; toHer = toHer.sqrMagnitude > 0.01f ? toHer.normalized : Vector3.back;
+            Vector3 best = at + (side + toHer * 0.5f).normalized * 6.5f; float off = 1e9f;
+            foreach (var sg in new[] { 1f, -1f }) { var p = at + (side * sg + toHer * 0.5f).normalized * 6.5f; float o = (ClampBoss(p) - p).magnitude; if (o < off - 0.01f) { off = o; best = p; } }
+            return ClampBoss(best) + Vector3.up * 1.5f;
+        }
+        protected override Vector3 SideAim(Vector3 mid, string shot)
+        {
+            if (!GustSide) return base.SideAim(mid, shot);
+            ImageGate.ExpectSide(shot, transform, "Ratwing winding up the wing gust (side)");
+            return Centre + Vector3.up * 0.2f;
+        }
         protected override Vector3 Centre => transform.position + Vector3.up * (_h + 0.9f);
         /// <summary>Her blows reach him only when he is down on the floor (stunned, or low and open after a wasted dive).</summary>
         protected override bool Reachable => _h < 1.9f;

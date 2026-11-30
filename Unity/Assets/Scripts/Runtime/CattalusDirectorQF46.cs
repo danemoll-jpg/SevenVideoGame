@@ -406,16 +406,17 @@ namespace Seven
             if (Duchess == null || Retreat == null) yield break;
             float rim = BoxPoint("RimPoint").position.y, nest = BoxPoint("NestPoint").position.y;
             yield return Wait(1.1f);                                                     // the sit and the tail have blended in
-            float ears = 0f, muzzle = 0f, chin = 0f, tail = 0f, back = 0f; bool ok = false;
+            float ears = 0f, muzzle = 0f, chin = 0f, tail = 0f, back = 0f, paper = float.MinValue; bool ok = false;
             if (_dBody != null && _dBody.Face(out ears, out muzzle, out chin, out tail, out back))
             {
-                // her chin 6 cm over the rim: the nest's floor is at the height that gives it; she only moves a little on its paper
-                float want = Mathf.Clamp(Duchess.transform.position.y + (rim + 0.06f - chin), nest - 0.03f, nest + 0.04f);
+                // her chin 7 cm over the rim: the nest's floor is at the height that gives about 6; she only moves a little on its paper
+                float want = Mathf.Clamp(Duchess.transform.position.y + (rim + 0.07f - chin), nest - 0.03f, nest + 0.04f);
                 while (Mathf.Abs(Duchess.transform.position.y - want) > 0.0005f) { var p = Duchess.transform.position; p.y = Mathf.MoveTowards(p.y, want, 0.12f * Time.deltaTime); Duchess.transform.position = p; yield return null; }
                 yield return null;
-                ok = _dBody.Face(out ears, out muzzle, out chin, out tail, out back) && chin >= rim + 0.05f && muzzle > rim + 0.06f && ears > rim + 0.13f && tail < rim && tail < ears && HeadOff() < 25f;
+                var pn = Retreat.Find("Paper/NestPaper"); if (pn != null) foreach (var r in pn.GetComponentsInChildren<Renderer>()) paper = Mathf.Max(paper, r.bounds.max.y);
+                ok = _dBody.Face(out ears, out muzzle, out chin, out tail, out back) && back < chin && paper < chin && chin >= rim + 0.05f && muzzle > rim + 0.06f && ears > rim + 0.13f && tail < rim && tail < ears && HeadOff() < 25f;
             }
-            Log($"DUCHESS IN THE BOX (QF46 10), her drawn body against the rim: ear tips {(ears - rim) * 100f:0} cm over it, muzzle {(muzzle - rim) * 100f:0}, chin {(chin - rim) * 100f:0}, back {(back - rim) * 100f:0}, the tail's highest point {(tail - rim) * 100f:0} (must be below it and below her ears); she sits {(Duchess.transform.position.y - nest) * 100f:0} cm from the nest's floor, her face {HeadOff():0} deg off where it should point (7 / the square; must be < 25) - {(ok ? "PASS" : "FAIL")}");
+            Log($"DUCHESS IN THE BOX (QF46 10), her drawn body against the rim: ear tips {(ears - rim) * 100f:0} cm over it, muzzle {(muzzle - rim) * 100f:0}, chin {(chin - rim) * 100f:0}, back {(back - rim) * 100f:0} and the paper's highest point {(paper - rim) * 100f:0} (both must be below her chin), the tail's highest point {(tail - rim) * 100f:0} (must be below it and below her ears); she sits {(Duchess.transform.position.y - nest) * 100f:+0.0;-0.0} cm over (+) / under (-) the nest's floor, her face {HeadOff():0} deg off where it should point (7 / the square; must be < 25) - {(ok ? "PASS" : "FAIL")}");
         }
 
         /// <summary>The presentation: everyone and everything in place behind a cut (Duchess's racer parked beside the podium), she walks

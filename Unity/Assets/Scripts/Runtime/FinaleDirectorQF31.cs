@@ -101,7 +101,7 @@ namespace Seven
         {
             var n = r.name;
             if (n.StartsWith("BeaconBeam")) { var m = r.sharedMaterial; return m == null || !m.HasProperty("_Intensity") || m.GetFloat("_Intensity") > 0.05f; }
-            return n.StartsWith("Halo_") || n.Contains("Beam") || n.Contains("Column") || n.Contains("PaleLight") || n.Contains("AscentLight") || n.Contains("BarrierField") || n.Contains("BarrierFrame") || n.Contains("ExternalLock") || n.Contains("Light_");
+            return n.StartsWith("Halo_") || n.Contains("Beam") || n.Contains("Column") || n.Contains("PaleLight") || n.Contains("AscentLight") || n.Contains("BarrierField") || n.Contains("ExternalLock") || n.Contains("Light_");
         }
         void EuropaScreenReport() { _ewWindow = false; Log($"EUROPA SCREEN (QF34 3): FIN_05-07 from the gameplay camera, {_ewFrames} frames x 5 rays (the four corners + the centre of ProjectionWall{L.EuropaScreen}) - frames with a light / beam / field in the way {_ewByLight} (must be 0){(_ewByLight > 0 ? " - " + _ewWhat : "")}; with solid geometry in the way (her, a pedestal) {_ewByGeom}; light columns stepped back for a screen {FinaleDirector.ColumnsStepped}x"); }
         /// <summary>QF34 (3): from the player's camera (7 placed, the follow camera snapped behind her) at the Europa placement spot and three more.</summary>

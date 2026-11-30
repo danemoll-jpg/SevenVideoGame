@@ -22,7 +22,7 @@ namespace Seven
             dir = dir.normalized;
             var centre = eye + dir * dist + Vector3.down * r * 0.18f;
             var moonT = new Texture2D(1024, 512, TextureFormat.RGBA32, true) { name = "MoonFace", wrapMode = TextureWrapMode.Clamp };
-            var L = new Vector3(-0.55f, 0.42f, 0.72f).normalized;              // the sun: upper left, from behind the viewer - a lit face, the terminator on the right
+            var L = new Vector3(-0.82f, 0.36f, 0.34f).normalized;              // the sun: upper left, from behind the viewer - a lit face, the terminator on the right
             Bake(moonT, L, MoonAlbedo, 0.08f, CraterNormal);
             m.Moon = Sphere("ApproachMoon", root.transform, centre, r, Quaternion.LookRotation(-dir), moonT);
             // the lunar entrance: a small dark opening on the near face, a little left of and below the centre. QF46 (16): it had
@@ -108,7 +108,7 @@ namespace Seven
                 float tilt = u < 0.35f ? 0f : u < 1f ? -Mathf.SmoothStep(0f, 0.85f, (u - 0.35f) / 0.45f) * Mathf.Clamp01((1f - u) / 0.1f) : 0.55f * Mathf.Clamp01((u - 1f) / 0.08f) * Mathf.Clamp01((1.6f - u) / 0.5f);
                 m += away * tilt;
             }
-            m += new Vector3(Mathf.PerlinNoise(n.y * 16f + 3f, n.z * 16f + 8f) - 0.5f, Mathf.PerlinNoise(n.z * 16f + 21f, n.x * 16f + 30f) - 0.5f, 0f) * 0.35f;
+            m += new Vector3(Mathf.PerlinNoise(n.y * 9f + n.x * 5f + 3f, n.z * 11f + n.x * 4f + 8f) - 0.5f, Mathf.PerlinNoise(n.z * 9f + n.y * 6f + 21f, n.x * 11f - n.y * 4f + 30f) - 0.5f, 0f) * 0.12f;
             return m.normalized;
         }
         static float MoonAlbedo(Vector3 n)
@@ -122,7 +122,7 @@ namespace Seven
                 float u = Mathf.Acos(Mathf.Clamp(cs, -1f, 1f)) / k.r;
                 if (u < 0.8f) a -= 0.06f; else if (u < 1.1f) a += k.fresh ? 0.12f : 0.04f; else if (k.fresh) a += 0.05f * (1.6f - u) / 0.5f;
             }
-            a += (Mathf.PerlinNoise(n.x * 21f + 40f, n.y * 21f + n.z * 13f + 9f) - 0.5f) * 0.1f;
+            a += (Mathf.PerlinNoise(n.x * 14f + n.y * 9f + 40f, n.y * 15f - n.x * 8f + n.z * 13f + 9f) - 0.5f) * 0.08f;
             return Mathf.Clamp(a, 0.25f, 0.9f);
         }
         static float EarthAlbedo(Vector3 n)

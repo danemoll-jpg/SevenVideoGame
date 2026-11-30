@@ -86,9 +86,21 @@ namespace Seven
             var c = Cat != null ? Cat.position : transform.position; var d = Display != null ? Display.position : c + Vector3.forward;
             var toD = d - c; toD.y = 0f; toD.Normalize(); var side = Vector3.Cross(Vector3.up, toD);
             float k = Cat != null ? Mathf.Max(1f, Cat.localScale.x) : 1f;
+            // QF46 (3): at the glass the views are square to it, as he is. The line from him to the display's middle turned up to 45
+            // degrees as he slid along the desk (he is only 22 cm from it), and took the camera behind the display or into it
+            if (AtGlass && Display != null && DeskSpot != null)
+            {
+                toD = -Vector3.ProjectOnPlane(Display.forward, Vector3.up).normalized; side = Along; var s = DeskSpot.position;
+                switch (kind)
+                {
+                    case "screen": return (s - toD * 0.92f + side * 0.56f + Vector3.up * 0.62f, d);   // the whole map in frame, past his shoulder, his paw on the glass
+                    case "him": return (c - toD * 0.22f + side * (0.72f - Mathf.Max(0f, _deskShift) * 0.3f) + Vector3.up * 0.36f, c + toD * 0.04f + Vector3.up * 0.18f);   // beside him, on the open side of the glass: his profile, the lit map past him
+                    default: return (s - toD * 1.35f + side * 0.75f + Vector3.up * 0.74f, Vector3.Lerp(c + Vector3.up * 0.2f, d, 0.4f));   // over the pilot's chair: him, the whole display, the desk
+                }
+            }
             switch (kind)
             {
-                case "screen": return k > 1.5f ? (c - toD * 0.12f + side * 0.78f + Vector3.up * 1.0f, d - Vector3.up * 0.05f)   // beside and above the chair (its shell is behind him)
+                case "screen": return k > 1.5f ? (c - toD * 0.55f + side * 0.62f + Vector3.up * 1.12f, d - Vector3.up * 0.10f)   // over the chair's shell, past his head (QF46: from beside the chair he was out of the picture)
                                                : (DeskSpot.position - toD * 0.92f + side * 0.56f + Vector3.up * 0.62f, d);   // QF46 (3): the whole map in frame, past his shoulder, his paw on the glass
                 case "him": return k > 1.5f ? (c + side * 1.3f + toD * 0.5f + Vector3.up * 1.0f, c + Vector3.up * 0.32f * k)   // in the pilot's chair: from beside it (the console is in front, the shell behind)
                                             : (c + toD * 0.65f + side * 0.55f + Vector3.up * 0.2f, c + Vector3.up * 0.18f);

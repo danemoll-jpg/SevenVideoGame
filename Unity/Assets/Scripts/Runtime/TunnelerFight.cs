@@ -85,6 +85,13 @@ namespace Seven
                 var p = mid + side * sg * d; if (Flat(L.ClampArena(p, 1.6f, 0f) - p).magnitude > 0.2f) continue;
                 if (d > room) { room = d; best = p + Vector3.up * H; } break;
             }
+            // QF46: no room to either side (the bay): along it instead - the widest clear spot round them, never in the middle of him
+            if (room < 0f)
+                for (int k = 0; k < 24; k++)
+                {
+                    var dir = Quaternion.Euler(0f, k * 15f, 0f) * side;
+                    for (float d = dist; d > Mathf.Max(3f, room); d -= 1f) { var p = mid + dir * d; if (Flat(L.ClampArena(p, 1.0f, 0f) - p).magnitude > 0.2f || Flat(p - transform.position).magnitude < 4f) continue; room = d; best = p + Vector3.up * H; break; }
+                }
             return best;
         }
         protected override Vector3 Centre => transform.position + Vector3.up * (_h + 1.6f);

@@ -43,6 +43,41 @@ namespace Seven
             return !In(FX0, FX1, FrameBottom, Y2, FZ0, FZ1) && !In(SX0, SX1, Y1 - 0.1f, Y1, SZ0, SZ1) && !In(FX0, FX1, 0f, PlinthH, FZ0, FZ1) && !In(-1.65f, -0.25f, 6.5f, Ceiling, 3f, 4.6f);
         }
 
+        // ---- the climb's camera (QF46 7). Two tracks, each inside its own empty block of the chamber, so any eased move between two
+        // of a track's places stays clear of everything:
+        //  - the inner track (the brackets, landing 1, the whole ledge): east of the rack and the step, looking out at the wall she is
+        //    on - under the rack while she is on the ledge - and turning with her (left on the stick is always left along the ledge);
+        //  - the south track (landing 2, the jump, the frame, the way down): along the south wall.
+        // <h> = her standing height and place, taken from her hips (her root jumps at the end of a climb, her hips do not).
+        static float Key(float t, params float[] k)
+        {
+            if (t <= k[0]) return k[1];
+            for (int i = 2; i < k.Length; i += 2) if (t <= k[i]) return Mathf.Lerp(k[i - 1], k[i + 1], Mathf.SmoothStep(0f, 1f, (t - k[i - 2]) / (k[i] - k[i - 2])));
+            return k[k.Length - 1];
+        }
+        public static Vector3 View(Vector3 h, bool south)
+        {
+            float u = h.x - C.x, w = h.z - C.z, y = h.y;
+            if (!south)
+            {
+                float a = Deg(h);
+                float cy = Key(y, 0f, 2.3f, 1.6f, 3.1f) + Key(y, 2.4f, 0f, 3.9f, 2.8f) * (1f - Key(a, 60f, 0f, 100f, 1f));
+                return C + new Vector3(Key(a, 41f, 1f, 90f, 0.6f, 130f, 0.85f, 155f, 0.95f), cy, Key(a, 41f, -1.7f, 90f, -1.4f, 130f, -0.6f, 155f, 0.15f));
+            }
+            float top = Key(y, 5.6f, 0f, 6.2f, 1f), down = Key(w, 0.6f, 1f, 1f, 0f) * Key(u, -2.4f, 0f, -2f, 1f);
+            float x = Key(u, -5f, 2.6f, -4.2f, 0.6f, -3.6f, -0.9f, -2.6f, -2.9f);
+            x = Mathf.Lerp(x, 0.4f, down); x = Mathf.Lerp(x, -3.5f, top * (1f - down));
+            return C + new Vector3(x, Key(y, 0f, 2.2f, 1.9f, 3f, 4f, 6f, 4.5f, 6.4f, 6.4f, 8.4f), -4.6f + 0.9f * top * (1f - down));
+        }
+        /// <summary>Which track: the south one from the moment she is coming up onto landing 2; the inner one again only if she is
+        /// back on the first half of the wall.</summary>
+        public static bool ViewSouth(Vector3 h, bool now)
+        {
+            float a = Deg(h), r = Rad(h);
+            if (!now) return a > 140f && r > 3.2f && h.y > 3f || r <= 3.2f && h.y > 3.3f && (a > 75f || a < 10f);
+            return !(a > 20f && a < 140f && r > 3.3f && h.y < 5.7f);
+        }
+
         public static Vector3 P(float deg, float r, float y = 0f) => C + new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad) * r, y, Mathf.Sin(deg * Mathf.Deg2Rad) * r);
         public static Vector3 Out(float deg) => new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad));
         public static float Deg(Vector3 p) => Mathf.Atan2(p.z - C.z, p.x - C.x) * Mathf.Rad2Deg;

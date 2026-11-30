@@ -558,10 +558,13 @@ namespace Seven.EditorTools
                 // the step
                 Box(m.paleSoft, sx0, K.Y1 - 0.10f, sz0, sx1, K.Y1, sz1); AddBox(gv, gt, new Vector3((sx0 + sx1) * 0.5f, K.Y1 - 0.05f, sz0 - 0.008f), new Vector3(sx1 - sx0 - 0.3f, 0.03f, 0.016f));
                 for (float x = sx0 + 0.25f; x < sx1 - 0.1f; x += 0.25f) AddBox(v, t, new Vector3(x, K.Y1 + 0.002f, (sz0 + sz1) * 0.5f), new Vector3(0.02f, 0.004f, sz1 - sz0 - 0.2f));
-                foreach (var x in new[] { sx0 + 0.05f, sx1 - 0.05f }) { Sweep(rv, rt, new[] { new Vector3(x, K.Y1 - 0.05f, sz0 + 0.06f), new Vector3(x, top, sz0 + 0.06f) }, 0.028f, false, 7); Sweep(rv, rt, new[] { new Vector3(x, K.Y1 - 0.06f, sz1 - 0.1f), new Vector3(x, K.FrameBottom + 0.25f, fz0 + 0.05f) }, 0.03f, false, 6); }
-                // the conduit stack: a low plinth, three conduits rising from it into the rack
+                // (carried by two rails slung under the rack: its two rods to the roof stood between her and the climb's camera)
+                foreach (var x in new[] { sx0 + 0.45f, sx1 - 0.45f }) { Sweep(rv, rt, new[] { new Vector3(x, K.Y1 - 0.052f, sz1 - 0.3f), new Vector3(x, K.Y1 - 0.052f, fz0 + 1.5f) }, 0.042f, false, 8); foreach (var z in new[] { fz0 + 0.5f, fz0 + 1.42f }) Sweep(rv, rt, new[] { new Vector3(x, K.Y1 - 0.052f, z), new Vector3(x, K.FrameBottom + 0.06f, z) }, 0.026f, false, 7); }
+                foreach (var x in new[] { sx0 + 0.05f, sx1 - 0.05f }) { Sweep(rv, rt, new[] { new Vector3(x, K.Y1 - 0.06f, sz1 - 0.1f), new Vector3(x, K.FrameBottom + 0.25f, fz0 + 0.05f) }, 0.03f, false, 6); }
+                // the conduit stack: a low plinth, three slim conduits rising from its corner into the rack (they stood across the middle,
+                // between the climb's camera and the ledge)
                 MBox(v, t, new Vector3((fx0 + fx1) * 0.5f, K.PlinthH * 0.5f, (fz0 + fz1) * 0.5f), new Vector3(fx1 - fx0 - 0.25f, K.PlinthH, fz1 - fz0 - 0.25f), 0f, 0.06f);
-                for (int i = 0; i < 3; i++) { var p = new Vector3(Mathf.Lerp(fx0, fx1, 0.25f + 0.25f * i), 0f, (fz0 + fz1) * 0.5f + (i - 1) * 0.25f); Sweep(rv, rt, new[] { p + Vector3.up * (K.PlinthH - 0.05f), p + Vector3.up * (K.FrameBottom + 0.05f) }, 0.10f, false, 10); foreach (var y in new[] { 1.8f, 3.2f }) Append(v, t, Lathe(new[] { new Vector2(0.10f, y - 0.09f), new Vector2(0.14f, y - 0.07f), new Vector2(0.14f, y + 0.07f), new Vector2(0.10f, y + 0.09f) }, 0f, 360f, 14, null, p)); }
+                for (int i = 0; i < 3; i++) { var p = new Vector3(fx0 + 0.19f + 0.15f * i, 0f, fz0 + 0.21f); Sweep(rv, rt, new[] { p + Vector3.up * (K.PlinthH - 0.12f), p + Vector3.up * (K.FrameBottom + 0.05f) }, 0.055f, false, 10); foreach (var y in new[] { 1.8f, 3.2f }) Append(v, t, Lathe(new[] { new Vector2(0.052f, y - 0.07f), new Vector2(0.07f, y - 0.055f), new Vector2(0.07f, y + 0.055f), new Vector2(0.052f, y + 0.07f) }, 0f, 360f, 14, null, p)); }
             }
             Part("Rack");
             // ---- the coupling's housing on the wall beside the frame, its socket
