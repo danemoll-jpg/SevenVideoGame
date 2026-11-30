@@ -325,6 +325,13 @@
       back from her hands), hers right after, and the run starts as she finishes. Say where in the clip each line now sits
       (timestamps).
     - Voice with Panther and 7; update CHAPTER_CATTALUS.md / CATTALUS-LINES.md; subtitles match.
+15. **Cattalus, after the meadow video: a second of 7 and Panther standing where they were before the clip** (Dan). When the clip ends,
+    cut (or fade, matching the clip's ending) **straight into the next scene**, with no frame of the pre-video gameplay / setup shot in
+    between. Load / position the next scene while the clip is still playing (hold the clip's last frame or fade through black if
+    the next scene needs a moment), so the first thing after the video is the next scene. Say what caused the gap (the video player
+    hiding before the next shot was ready, or the old camera reactivating for a frame).
+    Same check after every full-screen video in the game (the visions, the Cat-a-tron ads if full-screen, the heaven clip, the credits):
+    `VIDEO HANDOFF` logs the frames between the clip ending and the next shot; it must be 0 frames of the earlier scene.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
