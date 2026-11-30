@@ -95,6 +95,14 @@ namespace Seven
             Play("look_around", 0.35f, speed);
         }
 
+        SevenRestPose _restP;
+        bool IdleMayLook()
+        {
+            if (_restP == null) _restP = GetComponent<SevenRestPose>();
+            if (_restP != null && _restP.Pose != SevenRestPose.Kind.None) return false;
+            try { return MusicSystem.HasControl == null || MusicSystem.HasControl(); } catch { return true; }
+        }
+
         /// <summary>Tractor beam: carried upward by a script; upright, arms slightly out (procedural layer).</summary>
         public void BeginFloat() { Current = Mode.Float; if (State != "idle") Play("idle", 0.4f); _floatT = 0f; }
         public void EndFloat() { Current = Mode.Locked; }
@@ -137,6 +145,9 @@ namespace Seven
 
         public void Lock(bool on)
         {
+            // QF46: a look-around (the idle variety) is cut short by a lock and by an unlock - Lock(true) during one did nothing, and she
+            // came out of it Free in the middle of the scene (FIN_10: she kept looking round, kneeling over Panther)
+            if (Current == Mode.Look) { Current = Mode.Free; if (on) Play("idle", 0.35f); else _beforeLook = Mode.Free; }
             if (on && Current == Mode.Free) { Current = Mode.Locked; Crouched = false; if (State != "idle") Play("idle", 0.25f, 1f, false); }
             if (!on && Current == Mode.Locked) Current = Mode.Free;
         }
@@ -289,7 +300,8 @@ namespace Seven
                 if (State != idle) Play(idle, 0.2f, 1f, false);
                 // Idle variety: after a while standing still she looks around once (7_look_around).
                 _idleFor += Time.deltaTime;
-                if (_idleFor > 11f && !ScriptDriven && !Crouched) { _idleFor = -6f; LookAround(); }
+                // QF46: only while the player has control and she is in no kneel / seat (the clip steps 0.76 m forward: it slid her hips)
+                if (_idleFor > 11f && !ScriptDriven && !Crouched) { _idleFor = -6f; if (IdleMayLook()) LookAround(); }
             }
             UpdateSafe();
             Context = FreeContext();

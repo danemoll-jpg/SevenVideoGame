@@ -30,7 +30,7 @@ namespace Seven
             new Row("ratwing", 1, "His space is smaller - the second partition, the lit station", null, 1),
             new Row("ratwing", 2, "Wear him out", null, 0),
             new Row("tunneler", 0, "Keep him away from the archive", null, 0),
-            new Row("tunneler", 1, "Open the old maintenance barrier - its control by the east alcove", null, 1),
+            new Row("tunneler", 1, "Open the old maintenance barrier - its lit control on the east wall", null, 1),
             new Row("tunneler", 2, "Restore the connection he cut - the junction box on the west wall", null, 1),
         };
 

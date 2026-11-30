@@ -49,7 +49,8 @@ namespace Seven
         ChapterCapture Cap => ChapterCapture.I;
         Vector3 P7 => Seven.transform.position;
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
-        Vector3 HerHead => Seven.transform.position + Vector3.up * 1.62f;
+        // QF46: kneeling or sitting, her real head (the standing height aimed FIN_10's close shots at the wall over her: f50, "Panther, no!")
+        Vector3 HerHead { get { var r = Seven.GetComponent<SevenRestPose>(); var h = r != null && r.Posed ? Seven.Bone(HumanBodyBones.Head) : null; return h != null ? h.position + Vector3.up * 0.1f : Seven.transform.position + Vector3.up * 1.62f; } }
         string _objective; bool _cut;
         public string ObjectiveNow => _objective;
         public Vector3? NextMarker { get; private set; }

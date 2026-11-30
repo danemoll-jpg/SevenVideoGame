@@ -22,9 +22,10 @@ namespace Seven
         public float Weight { get; private set; }
         public float RiseTime = 1.2f;
         Kind _last = Kind.None; Vector3 _pin; Quaternion _pinR; bool _pinned;
+        bool _hipsSet; Vector3 _hips0; public static int HipsSlid; public static float WorstHips;
         public static int DriftFrames; public static float WorstDrift, WorstTurn; public static string WorstWhy;
         /// <summary>Hold the current pose at her current spot (call after placing her).</summary>
-        public void PinHere() { _pin = transform.position; _pinR = transform.rotation; _pinned = true; }
+        public void PinHere() { _hipsSet = false; _pin = transform.position; _pinR = transform.rotation; _pinned = true; }
         /// <summary>Get up: the pose eases out over RiseTime, the root stays pinned until she is up.</summary>
         public void Rise() { _rising = true; }
         bool _rising; float _freeFor;
@@ -75,7 +76,7 @@ namespace Seven
             if (cur.sqrMagnitude < 1e-8f) return;
             bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(cur.normalized, want.normalized), _w) * bone.rotation;
         }
-        public static string DriftReport() => $"POSE DRIFT (QF30 14): frames something tried to move or turn 7 while she knelt / sat / lay {DriftFrames} (pinned back; worst {WorstDrift * 100f:0.0} cm, {WorstTurn:0} deg{(WorstWhy != null ? ", " + WorstWhy : "")}) - she never moves during a pose";
+        public static string DriftReport() => $"POSE DRIFT (QF30 14): frames something tried to move or turn 7 while she knelt / sat / lay {DriftFrames} (pinned back; worst {WorstDrift * 100f:0.0} cm, {WorstTurn:0} deg{(WorstWhy != null ? ", " + WorstWhy : "")}); frames her hips slid over 6 cm while she was pinned (QF46) {HipsSlid} (must be 0; worst {WorstHips * 100f:0.0} cm) - she never moves during a pose";
         void LateUpdate()
         {
             if (Pose != _last) { if (Pose != Kind.None) { Weight = _last == Kind.None && EaseIn ? 0f : 1f; _rising = false; } _last = Pose; }
@@ -106,6 +107,10 @@ namespace Seven
             {
                 var head0 = B(HumanBodyBones.Head);
                 float height = head0 != null ? Vector3.Dot(head0.position - transform.position, U) + 0.12f : 1.7f;
+                // QF46: the pose keeps her hips over her root - it used to copy the clip underneath, and her 'look around' idle carries its
+                // hips 0.76 m: she slid back from Panther and returned, hands in the air (Dan's QF30 "she glides backwards on her knees";
+                // the pin then held her root, which never moved)
+                { var flat = Vector3.ProjectOnPlane(hips.position - transform.position, U); hips.position += Vector3.ClampMagnitude(flat, Mathf.Lerp(1f, 0.03f, w)) - flat; }
                 // the hips' height above her root, measured each frame from the animator's pose, then dropped to the floor pose
                 hips.position = transform.position + Vector3.ProjectOnPlane(hips.position - transform.position, U) + U * Mathf.Max(0.12f, Vector3.Dot(hips.position - transform.position, U) - p.hipDrop * w * height / 1.7f - (Drop + (Pose == Kind.Kneel ? _kHip : 0f)) * w);
             }
@@ -140,6 +145,14 @@ namespace Seven
             if (Pose == Kind.SitSeat) SeatEnd(w);
             if (Pose == Kind.SitFloor) FloorEnd(w);
             if (Pose == Kind.Kneel) KneelEnd(w);
+            // QF46: her HIPS as drawn, not only her root
+            if (_pinned && w > 0.999f && !_rising)
+            {
+                var at = Flat(hips.position);
+                if (!_hipsSet) { _hipsSet = true; _hips0 = at; }
+                float slid = Vector3.Distance(at, _hips0); if (slid > WorstHips) WorstHips = slid; if (slid > 0.06f) HipsSlid++;
+            }
+            else _hipsSet = false;
             if (held) ik.SolveHeldArms();                                   // after the spine / bow moved her shoulders
         }
     }

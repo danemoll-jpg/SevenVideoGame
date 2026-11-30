@@ -525,7 +525,7 @@ namespace Seven
             var rest = Seven.GetComponent<SevenRestPose>();
             if (rest == null || rest.Pose != SevenRestPose.Kind.Kneel) { KneelWithHim(); rest = Seven.GetComponent<SevenRestPose>(); }
             rest.Bow = 26f; rest.Sob = 0.55f;
-            var fwd = Seven.transform.forward; var side = Vector3.Cross(Vector3.up, fwd);
+            var fwd = Seven.transform.forward; var side = HisSide(Vector3.Cross(Vector3.up, fwd));
             MusicSystem.EndSilence(); MusicSystem.Level = 0.45f; MusicSystem.Play("moon_transfer", 5f); ThemeNow = "moon_transfer";
             StartCoroutine(Sobs());
             // the archive's light: out of the well along the floor toward her, then under them both
@@ -583,14 +583,14 @@ namespace Seven
         {
             if (Cat != null && (Cat.enabled || Cat.transform.localScale.x > 1.2f)) { PantherFallen(false); var o = CatOv; if (o != null) { o.Breath = 0f; o.Alive = false; o.Slack = 1f; } }
             var kneel = KneelAtHead(out var face);                    // QF32 (1): her knees against his head
-            Seven.Place(kneel, face);
+            Seven.Place(kneel, face); Seven.Lock(true);               // QF46: Place frees her
             var rest = SevenRestPose.On(Seven.gameObject, SevenRestPose.Kind.Kneel); rest.EaseIn = false; rest.PinHere(); rest.Drop = 0.18f;
             _handsOn = true; StartCoroutine(HandsOnHim());
         }
         /// <summary>Back on her, bowed over him (alternating close framings).</summary>
         IEnumerator HerOverHim(int k, float secs)
         {
-            var fwd = Seven.transform.forward; var side = Vector3.Cross(Vector3.up, fwd);
+            var fwd = Seven.transform.forward; var side = HisSide(Vector3.Cross(Vector3.up, fwd));
             switch (k % 4)
             {
                 case 0: Shoot(P7 + fwd * 1.1f + side * 1.0f + Vector3.up * 0.85f, HerHead + Vector3.down * 0.35f, 40f, 0.01f); break;

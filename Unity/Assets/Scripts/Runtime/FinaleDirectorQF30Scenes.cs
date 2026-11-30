@@ -54,11 +54,12 @@ namespace Seven
             // QF30 (15): she kneels right at his head - measured from his head bone as he lies (rc2 draft: a fixed spot a metre short)
             // QF32 (1): she kneels RIGHT at his head - her knees against it (placed from his drawn fur and her own leg length), so his head
             // can be drawn into her lap and her hands rest on him (rc4: half a metre past his head, her hand hovered ~24 cm above him)
-            var kneel = KneelAtHead(out var faceHim);
             Shoot(L.PantherFalls + new Vector3(2.4f, 1.4f, 4.2f), L.PantherFalls + Vector3.up * 0.5f + Vector3.right * 0.6f, 48f, 0.01f);
+            yield return HeLiesStill();
+            var kneel = KneelAtHead(out var faceHim);
             Seven.Lock(false); yield return WalkSeven(kneel, 3f); Seven.Lock(true);
             yield return TurnTo(faceHim, 0.5f);
-            Seven.Place(kneel, faceHim);
+            Seven.Place(kneel, faceHim); Seven.Lock(true);             // QF46: Place frees her - she had her idle (and the stick) back all through FIN_10
             var rest = SevenRestPose.On(Seven.gameObject, SevenRestPose.Kind.Kneel); rest.EaseIn = true; rest.PinHere(); rest.Bow = 0f; rest.Sob = 0f; rest.Drop = 0.18f;
             _purr = Purr.Loop(Cat.transform, 0.5f);
             _handsOn = true; StartCoroutine(HandsOnHim());
@@ -76,6 +77,7 @@ namespace Seven
             yield return Wait(1.8f);
             yield return Shot("f45_insert_his_head_into_her_hand");
             Shoot(P7 + fwd * 1.0f + side * 1.3f + Vector3.up * 0.95f, HerHead + Vector3.down * 0.3f, 38f, 0.01f);
+            yield return Shot("f45a_just_stay_with_me");
             yield return Say("FIN_10", 5, 5);                           // Just stay with me.
             Shoot(HandR() + side * 0.85f + Vector3.up * 0.35f, HandR(), 32f, 0.01f);
             yield return Wait(2.0f);
@@ -87,6 +89,7 @@ namespace Seven
             yield return Say("FIN_10", 8, 8);                           // You'd better.
             if (ov != null) ov.LookAt = null;
             // his breathing slows; as the life leaves him he shrinks, slowly, back to his ordinary size - her arms follow him in
+            side = HisSide(side);                                       // QF46: small, he is seen from the side he lies on (from the other he was hidden behind her legs)
             Shoot(P7 + fwd * 0.75f + side * 1.9f + Vector3.up * 0.75f, P7 + fwd * 0.5f + Vector3.up * 0.3f, 40f, 0.01f);
             var head0 = CatBone("head"); var anchor = head0 != null ? head0.position : Cat.transform.position;
             float sc0 = Cat.transform.localScale.x; float shrink = Auto ? 5f : 8f;
@@ -161,6 +164,7 @@ namespace Seven
             rest.Bow = 22f; rest.Sob = 1f;
             Shoot(P7 + fwd * 1.1f + side * 1.0f + Vector3.up * 0.85f, HerHead + Vector3.down * 0.35f, 40f, 0.01f);
             if (ChapterCapture.I != null) { ImageGate.ExpectSide("f46b_", Cat.transform, "her hands still on him at 'Panther, no!' (insert)"); ChapterCapture.I.StartCoroutine(ChapterCapture.I.ShotFrom("f46b_insert_her_hands_on_him_panther_no", HandR() + side * 0.8f + Vector3.up * 0.4f, HandR(), 36f)); }
+            yield return Shot("f46c_panther_no_as_the_player_sees_it");
             yield return SayIds("FIN_10_08b");                          // Panther, no!
             yield return Wait(Auto ? 1.5f : 3f);
             rest.Sob = 0.45f; AudioKit.Play("seven_sob_soft", HerHead, 0.55f, 0.03f, AudioKit.Bus.Voice, 10f);
@@ -176,7 +180,38 @@ namespace Seven
             Log("FIN_10: no HUD, no music; 'Panther, no!' and her tears; the silence");
             Complete("FIN_10");
         }
+        /// <summary>QF46: she is placed from his body, so he has to have finished lying down (from the checkpoint the scene starts with him still
+        /// easing into it: she knelt by a head that then moved away from her hands). In the normal run he already is: 0.3 s.</summary>
+        IEnumerator HeLiesStill()
+        {
+            var h = CatBone("head"); var f = CatBone("FL_foot"); if (h == null || f == null) yield break;
+            Vector3 h0 = h.position, f0 = f.position; float still = 0f, t = 0f;
+            for (; t < 2.5f && still < 0.3f; t += Time.deltaTime)
+            {
+                yield return null;
+                float v = Mathf.Max(Vector3.Distance(h.position, h0), Vector3.Distance(f.position, f0)) / Mathf.Max(1e-4f, Time.deltaTime);
+                still = v < 0.12f ? still + Time.deltaTime : 0f; h0 = h.position; f0 = f.position;
+            }
+            if (Cat.transform.localScale.x > 1.5f) { var b = CatBounds(); Cat.transform.position += Vector3.up * (L.Y + 0.01f - b.min.y); }
+            Log($"FIN_10 STAGING (QF46): he lies still after {t:0.0} s");
+        }
+        /// <summary>QF46: small, in her lap, her hands lie on the upper side of him, palms down. A point on his underside or the far side turned
+        /// the palm up in the air beside him, the back of the hand against his fur (the palm-to-fur distance cannot tell).</summary>
+        void UpperSide(ref Vector3 surf, ref Vector3 n)
+        {
+            if (n.y < 0.45f && FurContact.TopAt(Cat.transform, surf, 0.03f, out var top, out var tn)) { surf = top; n = tn; }
+        }
+        int _palmOn, _palmAway;
         bool _shrinkShot, _breathing, _stroke, _shrinking; float _strokeU;
+        /// <summary>QF46: the side of her that his body stretches out on (his hips as seen from his head). Which side she kneels on depends on how he
+        /// fell; with a fixed camera side he was out of sight behind her legs in half the runs (f46a / f46b).</summary>
+        Vector3 HisSide(Vector3 side)
+        {
+            var h = CatBone("head"); var p = CatBone("pelvis"); if (h == null || p == null) return side;
+            float d = Vector3.Dot(Flat(p.position - h.position), side);
+            Log($"FIN_10 SIDE (QF46): his body stretches {d:0.00} m toward the camera's side - {(d < -0.02f ? "filmed from the other side" : "kept")}");
+            return d < -0.02f ? -side : side;
+        }
         Vector3 HandR() { var a = Seven.AnimNow; var h = a != null ? a.GetBoneTransform(HumanBodyBones.RightHand) : null; return h != null ? h.position : P7 + Vector3.up * 0.5f; }
         /// <summary>FIN_10: her hands rest ON his fur (targets on his head and neck surface every frame - they follow his breathing and the
         /// shrink; palms toward him, fingers relaxed); a stroke runs the right hand from his head to his neck once.</summary>
@@ -194,11 +229,18 @@ namespace Seven
             var dorsal = Cat != null ? Flat(Cat.transform.up) : Vector3.zero;
             if (dorsal.sqrMagnitude < 0.04f) dorsal = Vector3.Cross(Vector3.up, away);
             dorsal.Normalize();
-            if (Cat != null && FurContact.Nearest(Cat.transform, aim + dorsal * 0.6f, out var bp, out _, out _) && FurContact.Nearest(Cat.transform, aim - dorsal * 0.6f, out var vp, out _, out _)
-                && Vector3.Dot(Flat(bp - aim), dorsal) > Vector3.Dot(Flat(aim - vp), dorsal) + 0.05f) dorsal = -dorsal;   // his back is the side whose fur is closer (his legs reach out on the belly side)
+            // QF46: his legs say which side is his belly (their feet, seen from the tops of the legs). The fur nearest to a far point decided it
+            // before, and changed from run to run: in some she knelt at his belly, where the gather drew him out of sight behind her legs
+            {
+                var legs = Vector3.zero; int n = 0;
+                foreach (var l in new[] { "FL", "FR", "HL", "HR" }) { var u = CatBone(l + "_upper"); var f = CatBone(l + "_foot"); if (u != null && f != null) { legs += f.position - u.position; n++; } }
+                float toBelly = Vector3.Dot(Flat(legs), dorsal) / Mathf.Max(1, n);
+                if (n > 0 && toBelly > 0f) dorsal = -dorsal;
+                Log($"FIN_10 STAGING (QF46): his back is the side away from his legs ({n} legs, {Mathf.Abs(toBelly):0.00} m toward his belly) - she kneels there{(n > 0 && toBelly > 0f ? " (turned round)" : "")}");
+            }
             float dNear = 0.12f;
             if (Cat != null && FurContact.Nearest(Cat.transform, aim + dorsal * 0.6f + Vector3.up * 0.05f, out var sp, out _, out _))
-                dNear = Mathf.Clamp(Vector3.Dot(Flat(sp - aim), dorsal), 0.03f, 0.35f);
+                dNear = Mathf.Clamp(Vector3.Dot(Flat(sp - aim), dorsal), 0.03f, 0.20f);   // QF46: at most 0.20 (it found his shoulder at 0.35, and she knelt out of reach)
             var ul = Seven.Bone(HumanBodyBones.RightUpperLeg); var ll = Seven.Bone(HumanBodyBones.RightLowerLeg);
             float thigh = ul != null && ll != null ? Vector3.Distance(ul.position, ll.position) : 0.42f;
             float kneeFwd = thigh * 0.94f + 0.06f;
@@ -300,6 +342,9 @@ namespace Seven
                 _hRaw = hSurfW; _nRaw = nSurfW;   // the bow still leans toward his real head / neck
                 if (_lapHeld || _shrinking) hSurfW = InReach(hSurfW, hNW, _palmR, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, ref hNW);
                 if (_lapHeld || _shrinking) nSurfW = InReach(nSurfW, nNW, _palmL, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, ref nNW);
+                if (_lapHeld || _shrinking) { UpperSide(ref hSurfW, ref hNW); UpperSide(ref nSurfW, ref nNW); }
+                if (_lapHeld) foreach (var rt in new[] { true, false })
+                    if (HandHold.Palm(Seven.AnimNow, rt, out var pc, out var pnm, out _) && FurContact.Nearest(Cat.transform, pc, out _, out var fn, out _)) { _palmOn++; if (Vector3.Dot(pnm, fn) > 0f) _palmAway++; }
                 if (!_smoothInit) { _hSm = hSurfW; _nSm = nSurfW; _smoothInit = true; }
                 _hSm = Vector3.SmoothDamp(_hSm, hSurfW, ref _hVel, 0.3f); _nSm = Vector3.SmoothDamp(_nSm, nSurfW, ref _nVel, 0.3f);
                 // a hand whose bound point stays out of her reach (its palm > 4 cm off his fur for 1.5 s) re-binds to the fur nearest the palm
@@ -333,7 +378,7 @@ namespace Seven
                 ik.LeftPos = nSurf + nN * 0.012f - _palmL; ik.LeftPalmN = nN; ik.LeftPalmW = 0.9f; ik.LeftFingerDir = (-toHer + Vector3.down * 0.5f).normalized; ik.LeftW = 1f;
                 ik.LeftHint = P7 + Vector3.up * 0.7f - Seven.transform.right * 0.5f; ik.LeftHintW = 0.6f; ik.RightHint = P7 + Vector3.up * 0.8f + Seven.transform.right * 0.5f; ik.RightHintW = 0.6f;
                 ik.LookPos = head.position; ik.LookW = 1f; _ikSet = true;
-                _clipAt = (hSurf + nSurf) * 0.5f; _clipSide = Vector3.Cross(Vector3.up, Flat(head.position - P7).normalized);
+                _clipAt = (hSurf + nSurf) * 0.5f; _clipSide = Vector3.Cross(Vector3.up, Seven.transform.forward); if (_lapHeld || _shrinking) { var pv = CatBone("pelvis"); if (pv != null && Vector3.Dot(Flat(pv.position - head.position), _clipSide) < -0.02f) _clipSide = -_clipSide; }
                 // and both palms held on him every frame (measured against his body after every other hand pass, never let go here)
                 var fp = FurPalm.On(Seven.gameObject); fp.Set(true, Cat.transform, "FIN_10 hand on his head", 1f, true); fp.Set(false, Cat.transform, "FIN_10 hand on his shoulder", 1f, true);   // QF34 (1): the damped contact (FurPalm eases onto the fur)
                 // P2 (8) / QF32 (1): she bows toward him as far as EITHER hand needs (kneeling at his head now, the bow is small)
@@ -361,6 +406,8 @@ namespace Seven
                 float Pct(System.Collections.Generic.List<float> l, float q) { var c = new System.Collections.Generic.List<float>(l); c.Sort(); return c[Mathf.Min(c.Count - 1, (int)(c.Count * q))]; }
                 Log($"FIN_10 WRIST REACH (QF34 1): each wrist vs the target it was given, after every pass (IK, the kneel, FurPalm) - right (head) median {Pct(_wristErrR, 0.5f) * 100f:0.0} cm, p95 {Pct(_wristErrR, 0.95f) * 100f:0.0} cm; left (neck) median {Pct(_wristErrL, 0.5f) * 100f:0.0} cm, p95 {Pct(_wristErrL, 0.95f) * 100f:0.0} cm; held arms re-solved after the kneel {SevenTableIK.HeldSolves} frames; points out of her reach moved to the nearest fur she can reach {_inReachFrames} frames");
             }
+            if (_palmOn > 0) Log($"FIN_10 PALMS (QF46): in her lap, {_palmOn} hand-frames - the palm turned away from his fur in {_palmAway} ({100f * _palmAway / _palmOn:0.0} %; must be under 5 %)");
+            _palmOn = _palmAway = 0;
             _wristErrR.Clear(); _wristErrL.Clear(); _ikSet = false;
         }
         IEnumerator BreathSounds()
