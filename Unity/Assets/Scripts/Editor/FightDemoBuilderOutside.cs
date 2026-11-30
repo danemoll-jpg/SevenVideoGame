@@ -137,14 +137,17 @@ namespace Seven.EditorTools
                 var g = new GameObject("Outside_Venus").transform; g.SetParent(root, false);
                 float H(float x, float z) => (Fbm(x * 0.0012f + 5f, z * 0.0012f) - 0.45f) * 260f + Mathf.Sin(x * 0.004f) * 30f;
                 Obj("Outside_VenusHills", OutGround(H), OutMat("venus_hills", 0.30f, 0f), g, false);
-                var trees = new List<Vector3>(); var tt = new List<int>();
+                var trees = new List<Vector3>(); var tt = new List<int>();      // QF46 (6): broad leaf crowns on trunks, one mesh (were 160 dark spheres)
                 var tm = OutMat("venus_trees", 0.08f, 0f);
                 for (int i = 0; i < 160; i++)
                 {
                     float a = (20f + 140f * R()) * Mathf.Deg2Rad, d = 420f + 1400f * R();
                     float x = Mathf.Cos(a) * d, z = Mathf.Sin(a) * d, s = 14f + 30f * R();
-                    OutSphere("Tree", g, new Vector3(x, OutY + H(x, z) + s * 0.6f, z), s, tm).transform.localScale = new Vector3(s * 2f, s * 2.6f, s * 2f);
+                    var foot = new Vector3(x, OutY + H(x, z) - 2f, z); var crown = foot + Vector3.up * s * 1.5f;
+                    Sweep(trees, tt, new[] { foot, crown }, s * 0.06f, false, 5);
+                    LeafCrown(trees, tt, crown, new Vector3(s, s * 0.45f, s), 8, i); LeafCrown(trees, tt, crown - Vector3.up * s * 0.5f, new Vector3(s * 0.8f, s * 0.35f, s * 0.8f), 5, 500 + i);
                 }
+                Obj("Outside_VenusTrees", SmoothFinish(trees, tt), tm, g, false);
                 var cloudTex = OutTex("venus_cloud", 256, 256, (u, v) => 0.78f + (Fbm(u * 8f, v * 8f) - 0.5f) * 0.35f);
                 var cm = OutMat("venus_cloud", 0.85f, 0.9f, cloudTex, true);
                 cm.SetTextureScale("_BaseMap", new Vector2(6f, 6f));

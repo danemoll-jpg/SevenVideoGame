@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Seven.EditorTools
@@ -123,6 +124,124 @@ namespace Seven.EditorTools
                 FaceOut(v, t, c, P(i, -0.25f, 0.92f), P(i + 1, -0.25f, 0.92f), P(i + 1, 0.45f, 1f), P(i, 0.45f, 1f));
                 FaceOut(v, t, c, P(i, -0.25f, 0.92f), P(i + 1, -0.25f, 0.92f), bot);
             }
+        }
+
+        // ---------------------------------------------------------------------------------------- built things that were bare ellipsoids / domes
+        /// <summary>A plated hull along z through stations (z, half width, half height, centre y, squareness 2 = round .. 6 = boxy): each
+        /// plate has its own points, so its seams show; both ends are closed flat.</summary>
+        static void PlatedHull(List<Vector3> v, List<int> t, (float z, float w, float h, float y, float sq)[] st, int sides = 20)
+        {
+            Vector3[] Section(int i)
+            {
+                var s = st[i]; var r = new Vector3[sides];
+                for (int k = 0; k < sides; k++)
+                {
+                    float a = (k + 0.5f) / sides * Mathf.PI * 2f, c = Mathf.Cos(a), n = Mathf.Sin(a), e = 2f / s.sq;
+                    r[k] = new Vector3(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), e) * s.w, s.y + Mathf.Sign(n) * Mathf.Pow(Mathf.Abs(n), e) * s.h, s.z);
+                }
+                return r;
+            }
+            for (int i = 0; i + 1 < st.Length; i++)
+            {
+                int b = v.Count; v.AddRange(Section(i)); v.AddRange(Section(i + 1));
+                for (int k = 0; k < sides; k++) { int q = (k + 1) % sides; t.AddRange(new[] { b + k, b + q, b + sides + k, b + q, b + sides + q, b + sides + k }); }
+            }
+            foreach (int end in new[] { 0, st.Length - 1 })
+            {
+                int b = v.Count; v.AddRange(Section(end));
+                for (int k = 1; k + 1 < sides; k++) { t.Add(b); t.Add(b + (end == 0 ? k + 1 : k)); t.Add(b + (end == 0 ? k : k + 1)); }
+            }
+        }
+
+        /// <summary>A submersible's hull (QF46 6: it was one ellipsoid): a plated pressure hull with frames round it, a blunt bow with a
+        /// framed port, ballast tanks strapped along its sides, skids, tail planes. Bow at +z; len / wid / hgt = the old craft's size.</summary>
+        static void SubmersibleHull(List<Vector3> v, List<int> t, float len, float wid, float hgt, bool big)
+        {
+            float l = len * 0.5f, w = wid * 0.42f, h = hgt * 0.46f;
+            PlatedHull(v, t, new[] { (-l, w * 0.34f, h * 0.36f, 0f, 2f), (-l * 0.9f, w * 0.4f, h * 0.42f, 0f, 2.4f), (-l * 0.52f, w * 0.92f, h * 0.94f, 0f, 4.4f), (-l * 0.1f, w, h, 0f, 5f),
+                                     (l * 0.5f, w, h, 0f, 5f), (l * 0.8f, w * 0.84f, h * 0.8f, -h * 0.06f, 4f), (l * 0.94f, w * 0.56f, h * 0.54f, -h * 0.1f, 2.4f) });
+            List<Vector3> Loop(float z, float lw, float lh, float y, float sq) { var r = new List<Vector3>(); for (int k = 0; k < 24; k++) { float a = k * 15f * Mathf.Deg2Rad, c = Mathf.Cos(a), n = Mathf.Sin(a); r.Add(new Vector3(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 2f / sq) * lw, y + Mathf.Sign(n) * Mathf.Pow(Mathf.Abs(n), 2f / sq) * lh, z)); } return r; }
+            foreach (float z in new[] { -0.5f, -0.1f, 0.16f, 0.42f }) Sweep(v, t, Loop(z * l, w * (z < -0.4f ? 0.93f : 1.01f), h * (z < -0.4f ? 0.95f : 1.01f), 0f, z < -0.4f ? 4.4f : 5f), wid * 0.022f, true, 6);      // the frames
+            Sweep(v, t, Loop(l * 0.945f, w * 0.5f, h * 0.48f, -h * 0.1f, 2.2f), wid * 0.04f, true, 8);                                                                                // the bow port's frame
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                // a ballast tank along the side, held by two straps
+                float tr = hgt * 0.13f, tx = sx * (w + tr * 0.75f), ty = -h * 0.42f;
+                int from = v.Count; PlatedHull(v, t, new[] { (-l * 0.5f, tr * 0.5f, tr * 0.5f, 0f, 2f), (-l * 0.44f, tr, tr, 0f, 2f), (l * 0.36f, tr, tr, 0f, 2f), (l * 0.48f, tr * 0.35f, tr * 0.35f, 0f, 2f) }, 12);
+                for (int i = from; i < v.Count; i++) v[i] += new Vector3(tx, ty, 0f);
+                foreach (float z in new[] { -0.3f, 0.2f }) Sweep(v, t, Enumerable.Range(0, 14).Select(k => { float a = k / 14f * Mathf.PI * 2f; return new Vector3(tx + Mathf.Cos(a) * tr * 1.04f, ty + Mathf.Sin(a) * tr * 1.04f, z * l); }).ToList(), tr * 0.12f, true, 5);
+                // a skid under it on two legs
+                float kx = sx * w * 0.72f, ky = -hgt * 0.56f;
+                Sweep(v, t, new[] { new Vector3(kx, ky + hgt * 0.08f, l * 0.62f), new Vector3(kx, ky, l * 0.45f), new Vector3(kx, ky, -l * 0.42f) }, wid * 0.025f, false, 6);
+                foreach (float z in new[] { -0.28f, 0.3f }) Sweep(v, t, new[] { new Vector3(kx, ky, z * l), new Vector3(kx * 0.8f, -h * 0.7f, z * l) }, wid * 0.02f, false, 6);
+                // tail planes
+                float span = big ? 0.62f : 0.4f;
+                PrismSolid(v, t, new[] { new Vector3(sx * w * 0.4f, -hgt * 0.02f, -l * 0.6f), new Vector3(sx * (w * 0.4f + wid * span * 0.6f), -hgt * 0.02f, -l * 0.82f), new Vector3(sx * (w * 0.4f + wid * span * 0.6f), -hgt * 0.02f, -l * 0.98f), new Vector3(sx * w * 0.3f, -hgt * 0.02f, -l * 0.96f) },
+                                 new[] { new Vector3(sx * w * 0.4f, hgt * 0.03f, -l * 0.6f), new Vector3(sx * (w * 0.4f + wid * span * 0.6f), hgt * 0.015f, -l * 0.82f), new Vector3(sx * (w * 0.4f + wid * span * 0.6f), hgt * 0.015f, -l * 0.98f), new Vector3(sx * w * 0.3f, hgt * 0.03f, -l * 0.96f) });
+            }
+            // the rudder
+            PrismSolid(v, t, new[] { new Vector3(-wid * 0.02f, h * 0.35f, -l * 0.62f), new Vector3(-wid * 0.02f, h * 1.25f, -l * 0.84f), new Vector3(-wid * 0.02f, h * 1.25f, -l * 0.99f), new Vector3(-wid * 0.02f, h * 0.25f, -l * 0.97f) },
+                             new[] { new Vector3(wid * 0.02f, h * 0.35f, -l * 0.62f), new Vector3(wid * 0.02f, h * 1.25f, -l * 0.84f), new Vector3(wid * 0.02f, h * 1.25f, -l * 0.99f), new Vector3(wid * 0.02f, h * 0.25f, -l * 0.97f) });
+        }
+        /// <summary>The submersible's wheelhouse (it was a second ellipsoid on top): raked walls, a flat roof with a hatch ring and a mast.</summary>
+        static void SubmersibleCabin(List<Vector3> v, List<int> t, float len, float wid, float hgt)
+        {
+            float y0 = hgt * 0.36f, y1 = hgt * 0.62f, w = wid * 0.27f, z0 = -len * 0.02f, z1 = len * 0.36f;
+            PrismSolid(v, t, new[] { new Vector3(-w, y0, z0), new Vector3(w, y0, z0), new Vector3(w, y0, z1 - len * 0.04f), new Vector3(w * 0.6f, y0, z1), new Vector3(-w * 0.6f, y0, z1), new Vector3(-w, y0, z1 - len * 0.04f) },
+                             new[] { new Vector3(-w * 0.8f, y1, z0 + len * 0.03f), new Vector3(w * 0.8f, y1, z0 + len * 0.03f), new Vector3(w * 0.8f, y1, z1 - len * 0.12f), new Vector3(w * 0.5f, y1, z1 - len * 0.09f), new Vector3(-w * 0.5f, y1, z1 - len * 0.09f), new Vector3(-w * 0.8f, y1, z1 - len * 0.12f) });
+            var hc = new Vector3(0f, y1, z0 + len * 0.1f); float hr = wid * 0.12f;
+            Sweep(v, t, Enumerable.Range(0, 16).Select(k => hc + new Vector3(Mathf.Cos(k / 16f * Mathf.PI * 2f) * hr, hgt * 0.015f, Mathf.Sin(k / 16f * Mathf.PI * 2f) * hr)).ToList(), wid * 0.018f, true, 6);
+            Sweep(v, t, new[] { new Vector3(w * 0.55f, y1 - 0.01f, z0 + len * 0.05f), new Vector3(w * 0.55f, y1 + hgt * 0.22f, z0 + len * 0.04f) }, wid * 0.012f, false, 5);
+        }
+
+        /// <summary>Cattalus's little cable car (it was one ellipsoid): a plated cabin with a raked nose at both ends, a hung roof rail,
+        /// a bumper, its hanger's shoe. Hangs from the origin, its middle 0.9 m down.</summary>
+        static void CableCar(List<Vector3> v, List<int> t)
+        {
+            int b = v.Count;
+            PlatedHull(v, t, new[] { (-1.8f, 0.62f, 0.5f, 0f, 5f), (-1.45f, 0.92f, 0.66f, 0f, 6f), (-0.5f, 0.92f, 0.66f, 0f, 6f), (0.5f, 0.92f, 0.66f, 0f, 6f), (1.45f, 0.92f, 0.66f, 0f, 6f), (1.8f, 0.62f, 0.5f, 0f, 5f) }, 24);
+            for (int i = b; i < v.Count; i++) v[i] += Vector3.down * 0.9f;
+            MBox(v, t, new Vector3(0f, -0.2f, 0f), new Vector3(1.0f, 0.12f, 2.5f), 0f, 0f);
+            MBox(v, t, new Vector3(0f, -1.6f, 0f), new Vector3(1.5f, 0.12f, 3.3f), 0f, 0f);
+            foreach (float s in new[] { -1f, 1f }) Sweep(v, t, new[] { new Vector3(s * 0.97f, -1.2f, -1.5f), new Vector3(s * 0.97f, -1.2f, 1.5f) }, 0.05f, false, 6);
+        }
+
+        /// <summary>A lathe profile whose corners stay sharp: every inner point twice, so the faces either side never share a normal (a
+        /// stepped profile shaded as one smooth swelling looks like a gumdrop again).</summary>
+        static Vector2[] Crisp(params Vector2[] p) => p.SelectMany((x, i) => i == 0 || i == p.Length - 1 ? new[] { x } : new[] { x, x }).ToArray();
+
+        /// <summary>An ice-block hut: three courses of eight cut blocks stepping in, a capstone, a low entrance with a lintel toward `yaw`.</summary>
+        static void IceHut(List<Vector3> v, List<int> t, Vector3 at, float r, float h, float yaw)
+        {
+            var y = new[] { -0.6f, h * 0.38f, h * 0.72f, h * 0.95f }; var k = new[] { 1f, 0.8f, 0.52f };
+            for (int c = 0; c < 3; c++)
+                for (int i = 0; i < 8; i++)
+                    MBox(v, t, at + Polar(r * k[c] * 0.82f, -yaw + 90f + (i + 0.5f + c * 0.5f) * 45f, (y[c] + y[c + 1]) * 0.5f), new Vector3(r * k[c] * 0.36f, y[c + 1] - y[c] + 0.15f, r * k[c] * 0.72f), yaw - 90f - (i + 0.5f + c * 0.5f) * 45f, 0.06f);
+            MBox(v, t, at + Vector3.up * h * 0.93f, new Vector3(r * 0.62f, h * 0.16f, r * 0.62f), yaw, 0.1f);
+            MBox(v, t, at + Vector3.up * h * 0.3f, new Vector3(r * 1.15f, h * 0.75f, r * 1.15f), yaw, 0.02f);      // (the dark inside, so no gap shows through)
+            var f = Quaternion.Euler(0f, yaw, 0f);
+            foreach (float s in new[] { -1f, 1f }) MBox(v, t, at + f * new Vector3(s * r * 0.3f, h * 0.2f, r * 1.1f), new Vector3(r * 0.16f, h * 0.48f, r * 0.5f), yaw, 0.02f);
+            MBox(v, t, at + f * new Vector3(0f, h * 0.48f, r * 1.1f), new Vector3(r * 0.86f, h * 0.12f, r * 0.58f), yaw, 0.02f);
+        }
+
+        /// <summary>A mothership tower for the Grand Circuit (QF46 6: these were 131 bare gumdrops whose feet were lost in the haze): a
+        /// dark stepped podium set into the floor, a ribbed shaft, three set-back storeys with overhanging terraces and bands of
+        /// light, a needle.</summary>
+        static void BiaCityTower(AK k, Material body, Material dark, Material glow, Vector3 at, float w, float h, int seed)
+        {
+            var r = new System.Random(seed * 91 + 4); float R() => (float)r.NextDouble();
+            var (dv, dt) = k.Of(dark); var (v, t) = k.Of(body); var (gv, gt) = k.Of(glow);
+            Append(dv, dt, Lathe(Crisp(new Vector2(w * 1.65f, -6f), new Vector2(w * 1.65f, 0.7f), new Vector2(w * 1.3f, 0.7f), new Vector2(w * 1.3f, 1.8f), new Vector2(0f, 1.8f)), 0f, 360f, 16, null, at));
+            float y = 1.8f, rad = w * 0.82f; float[] part = { 0.44f, 0.33f, 0.23f }; int sides = 12;
+            for (int s = 0; s < 3; s++)
+            {
+                float sh = h * part[s] * (0.9f + R() * 0.2f), top = y + sh;
+                Append(v, t, Lathe(Crisp(new Vector2(rad, y), new Vector2(rad * 0.93f, top - 1f), new Vector2(rad * 1.22f, top - 0.5f), new Vector2(rad * 1.22f, top + 0.35f), new Vector2(0f, top + 0.35f)), 0f, 360f, sides, null, at));
+                for (int q = 0; q < sides; q += s == 0 ? 1 : 2) { float a = q * Mathf.PI * 2f / sides; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); Sweep(dv, dt, new[] { at + d * rad + Vector3.up * y, at + d * rad * 0.94f + Vector3.up * (top - 0.8f) }, w * 0.035f, false, 4); }
+                Append(gv, gt, Lathe(new[] { new Vector2(rad * 0.97f, top - sh * 0.36f), new Vector2(rad * 0.965f, top - sh * 0.36f + 0.5f) }, 0f, 360f, sides, null, at));
+                y = top; rad *= 0.66f;
+            }
+            Sweep(v, t, new[] { at + Vector3.up * y, at + Vector3.up * (y + h * 0.16f + 2f) }, w * 0.035f, false, 6);
         }
 
         // ---------------------------------------------------------------------------------------- plants

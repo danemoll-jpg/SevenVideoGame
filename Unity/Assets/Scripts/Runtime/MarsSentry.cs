@@ -68,13 +68,13 @@ namespace Seven
             SetEye(0f); if (Search != null) Search.enabled = false;
             AudioKit.Play("stone_fall", land, 0.8f, 0.05f, AudioKit.Bus.Sfx, 30f);
             // smoke: a few slow soft puffs rising (additive grey, monochrome)
-            var puff = Markers.Additive(0.25f);
+            var puff = Markers.AdditiveMatTex(0.25f);
             for (int k = 0; k < 5; k++)
             {
-                var g = new GameObject("SentrySmoke"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.18f);
+                var g = new GameObject("SentrySmoke"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Puff();
                 var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = puff; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 g.transform.position = land + new Vector3(Random.Range(-0.2f, 0.2f), 0.2f, Random.Range(-0.2f, 0.2f));
-                g.AddComponent<SmokePuff>().Life = 2.2f + k * 0.3f;
+                var sp = g.AddComponent<SmokePuff>(); sp.Life = 2.2f + k * 0.3f; sp.Size = 0.32f;
                 for (float t = 0f; t < 0.25f; t += Time.deltaTime) yield return null;
             }
         }

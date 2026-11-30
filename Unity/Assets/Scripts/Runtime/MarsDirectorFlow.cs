@@ -562,10 +562,10 @@ namespace Seven
             CameraShake.Quake(0.7f, 0.35f);
             for (int k = 0; k < 9; k++)
             {
-                var g = new GameObject("BridgeDust"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.5f);
-                var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Markers.Additive(0.22f); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var g = new GameObject("BridgeDust"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Puff();
+                var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Markers.AdditiveMatTex(0.22f); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 g.transform.position = L.CausewayGap + new Vector3(Random.Range(-7f, 7f), 0.3f, Random.Range(-3.5f, 3.5f));
-                g.AddComponent<SmokePuff>().Life = 2.4f + k * 0.15f;
+                var sp = g.AddComponent<SmokePuff>(); sp.Life = 2.4f + k * 0.15f; sp.Size = 0.9f;
             }
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) { db?.Set(1f - Mathf.Sin(t / 0.5f * Mathf.PI) * 0.02f); yield return null; }
             db?.Set(1f);

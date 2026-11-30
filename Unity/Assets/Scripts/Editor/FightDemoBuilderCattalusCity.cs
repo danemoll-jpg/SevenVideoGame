@@ -211,7 +211,10 @@ namespace Seven.EditorTools
             var bv = new List<Vector3>(); var bt = new List<int>();
             Sweep(bv, bt, new[] { Vector3.zero, Vector3.down * 14f }, 0.07f, false, 4);
             Ellipsoid(bv, bt, Vector3.down * 16.4f, Vector3.one * 2.4f, 10, 16);
-            MeshObject("Ball", SaveMesh(SmoothFinish(bv, bt), "Cat_TransitBall"), m.cardLight, ball, true);
+            // QF46 (6): a made ball: raised seams from its cable's collar to the cap under it
+            for (int q = 0; q < 6; q++) Sweep(bv, bt, Enumerable.Range(0, 24).Select(i => Vector3.down * 16.4f + Quaternion.Euler(0f, q * 30f, 0f) * new Vector3(Mathf.Sin(i * 15f * Mathf.Deg2Rad), Mathf.Cos(i * 15f * Mathf.Deg2Rad), 0f) * 2.4f).ToList(), 0.09f, true, 6);
+            foreach (var cy in new[] { -14.1f, -18.7f }) Append(bv, bt, Lathe(new[] { new Vector2(0f, -0.2f), new Vector2(0.7f, -0.2f), new Vector2(0.7f, 0.2f), new Vector2(0f, 0.2f) }, 0f, 360f, 14, null, Vector3.up * cy));
+            MeshObject("TransitBallBody", SaveMesh(SmoothFinish(bv, bt), "Cat_TransitBall"), m.cardLight, ball, true);
             var lv = new List<Vector3>(); var lt = new List<int>(); Ellipsoid(lv, lt, Vector3.down * 16.4f, Vector3.one * 2.46f, 6, 12, d => Mathf.Abs(d.y) > 0.12f);
             MeshObject("BallBand", SaveMesh(SmoothFinish(lv, lt), "Cat_TransitBallBand"), m.glowSoft, ball, false);
             return ball;
@@ -381,9 +384,20 @@ namespace Seven.EditorTools
             var tv = new List<Vector3>(); var tt = new List<int>();
             Sweep(tv, tt, new[] { Vector3.zero, Vector3.down * 7.4f }, 0.06f, false, 4);
             // a big toy mouse (body, ears, tail) at the end of the rope
-            Ellipsoid(tv, tt, Vector3.down * 8.4f, new Vector3(1.1f, 1.0f, 1.6f), 6, 10);
-            Ellipsoid(tv, tt, Vector3.down * 7.6f + Vector3.forward * 0.9f + Vector3.left * 0.6f, new Vector3(0.12f, 0.4f, 0.4f), 3, 6);
-            Ellipsoid(tv, tt, Vector3.down * 7.6f + Vector3.forward * 0.9f + Vector3.right * 0.6f, new Vector3(0.12f, 0.4f, 0.4f), 3, 6);
+            // QF46 (6): a real toy mouse (it was an ellipsoid with two discs): a teardrop body tapering to its snout, a stitched seam,
+            // cupped ears, and - in dark - eyes, nose and whiskers
+            var mc = Vector3.down * 8.4f;
+            Append(tv, tt, Lathe(new[] { new Vector2(0f, -1.6f), new Vector2(0.62f, -1.45f), new Vector2(1.0f, -0.95f), new Vector2(1.06f, -0.4f), new Vector2(0.86f, 0.3f), new Vector2(0.52f, 1.0f), new Vector2(0.2f, 1.55f), new Vector2(0f, 1.68f) }, 0f, 360f, 16).Rotated(Quaternion.Euler(90f, 0f, 0f), mc));
+            Sweep(tv, tt, new[] { mc + new Vector3(0f, 0.64f, -1.45f), mc + new Vector3(0f, 1.03f, -0.95f), mc + new Vector3(0f, 1.09f, -0.4f), mc + new Vector3(0f, 0.89f, 0.3f), mc + new Vector3(0f, 0.55f, 1.0f), mc + new Vector3(0f, 0.22f, 1.55f) }, 0.045f, false, 5);
+            foreach (var es in new[] { -1f, 1f }) Append(tv, tt, Lathe(new[] { new Vector2(0f, 0.02f), new Vector2(0.34f, 0.1f), new Vector2(0.46f, 0.22f), new Vector2(0.4f, 0.12f), new Vector2(0f, -0.06f) }, 0f, 360f, 14).Rotated(Quaternion.Euler(70f, es * 28f, 0f), mc + new Vector3(es * 0.52f, 0.95f, 0.5f)));
+            var dv = new List<Vector3>(); var dt = new List<int>();
+            Ellipsoid(dv, dt, mc + Vector3.forward * 1.7f, Vector3.one * 0.13f, 6, 8);
+            foreach (var es in new[] { -1f, 1f })
+            {
+                Ellipsoid(dv, dt, mc + new Vector3(es * 0.36f, 0.36f, 1.05f), Vector3.one * 0.11f, 6, 8);
+                for (int wi = -1; wi <= 1; wi++) Sweep(dv, dt, new[] { mc + new Vector3(es * 0.16f, wi * 0.05f, 1.5f), mc + new Vector3(es * 1.0f, wi * 0.26f + 0.06f, 1.62f) }, 0.018f, false, 4);
+            }
+            MeshObject("ToyFace", SaveMesh(SmoothFinish(dv, dt), $"Cat_ToyFace{n}"), m.cardDark, pivot, true);
             Sweep(tv, tt, new[] { Vector3.down * 8.5f + Vector3.back * 1.5f, Vector3.down * 8.9f + Vector3.back * 2.6f, Vector3.down * 8.3f + Vector3.back * 3.4f }, 0.07f, false, 4);
             MeshObject("ToyBody", SaveMesh(SmoothFinish(tv, tt), $"Cat_Toy{n}"), m.fabric, pivot, true);
             return pivot;

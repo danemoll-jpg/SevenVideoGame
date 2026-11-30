@@ -451,8 +451,9 @@ namespace Seven.EditorTools
                     foreach (var sg in new[] { -1f, 1f })
                     {
                         if (i % 14 != 1) continue; var at = b.P[i] + b.R[i] * Vector3.right * sg * (b.HalfW[i] + 9f + R() * 8f); at.y = Hc(at.x, at.z); if (!GcClear(t, at, 6f)) continue;
-                        var (dv, dt) = k.Of(iceDark); { float hr = 5f + R() * 3f, hh = 4f + R() * 2f; R(); Append(dv, dt, Lathe(new[] { new Vector2(hr, -0.6f), new Vector2(hr * 0.94f, hh * 0.36f), new Vector2(hr * 0.76f, hh * 0.42f), new Vector2(hr * 0.7f, hh * 0.72f), new Vector2(hr * 0.4f, hh * 0.8f), new Vector2(hr * 0.35f, hh), new Vector2(0f, hh) }, 0f, 360f, 8, null, at)); }      // QF46 (6): stepped eight-sided ice-block huts (were half ellipsoids)
-                        var (wv, wt) = k.Of(glowSoft); MBox(wv, wt, at + Vector3.up * 1.6f + (b.P[i] - at).normalized * 5.2f, new Vector3(1.4f, 1.2f, 0.3f), Quaternion.LookRotation(GcFlat(b.P[i] - at)).eulerAngles.y, 0f);
+                        var (dv, dt) = k.Of(iceDark); float hr = 5f + R() * 3f, hh = 4f + R() * 2f; R(); var toRoad = GcFlat(b.P[i] - at); float hy = Quaternion.LookRotation(toRoad).eulerAngles.y;
+                        IceHut(dv, dt, at, hr, hh, hy);      // QF46 (6): huts of cut ice blocks, a lit doorway toward the road (were half ellipsoids)
+                        var (wv, wt) = k.Of(glowSoft); MBox(wv, wt, at + toRoad.normalized * hr * 0.85f + Vector3.up * hh * 0.2f, new Vector3(hr * 0.4f, hh * 0.36f, 0.3f), hy, 0f);
                     }
                 }
                 var mid = b.P[b.Count / 2] + b.R[b.Count / 2] * Vector3.right * 30f; mid.y = Hc(mid.x, mid.z); var (mv, mt) = k.Of(metal); Append(mv, mt, Lathe(new[] { new Vector2(0f, 0f), new Vector2(5f, 0f), new Vector2(3f, 30f), new Vector2(5f, 34f), new Vector2(0f, 36f) }, 0f, 360f, 10, null, mid)); var (rv, rt2) = k.Of(ring); Ellipsoid(rv, rt2, mid + Vector3.up * 37f, Vector3.one * 2f, 5, 8);
@@ -593,10 +594,11 @@ namespace Seven.EditorTools
             for (int q = 0; q < 140; q++)
             {
                 float a = R() * Mathf.PI * 2f, d = 60f + R() * 700f; var at = c + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d * 1.15f); if (!GcClear(t, at, 12f)) continue; at.y = Hc(at.x, at.z);
-                float h = 10f + R() * 40f, w = 7f + R() * 12f; var (v, tr) = k.Of(q % 3 == 0 ? pale : white);
-                Append(v, tr, Lathe(new[] { new Vector2(0f, 0f), new Vector2(w, 0f), new Vector2(w * 0.8f, h * 0.7f), new Vector2(w * 0.45f, h), new Vector2(0f, h + w * 0.3f) }, 0f, 360f, 12, null, at));
-                if (q % 4 == 0) { var (gv, gt) = k.Of(globe); var (pv, pt) = k.Of(dark); var post = at + new Vector3(w + 3f, 0f, 0f); post.y = Hc(post.x, post.z); Sweep(pv, pt, new[] { post, post + Vector3.up * 9f }, 0.25f, false, 6); Ellipsoid(gv, gt, post + Vector3.up * 10.2f, Vector3.one * 1.3f, 6, 10); }
-                if (q % 5 == 0) { var (wv, wt) = k.Of(glowSoft); var ring = new List<Vector3>(); for (int s = 0; s <= 16; s++) { float b = s / 16f * Mathf.PI * 2f; ring.Add(at + new Vector3(Mathf.Cos(b) * w * 0.82f, h * 0.55f, Mathf.Sin(b) * w * 0.82f)); } Sweep(wv, wt, ring, 0.18f, false, 4); }
+                float h = 10f + R() * 40f, w = 7f + R() * 12f;
+                // QF46 (6): far up the shell's curve the floor is lost in the haze and whatever stands there hangs in the sky: none beyond 500 m
+                if (d > 500f) continue;
+                BiaCityTower(k, q % 3 == 0 ? pale : white, dark, glowSoft, at, w * 0.78f, h, q);
+                if (q % 4 == 0) { var (gv, gt) = k.Of(globe); var (pv, pt) = k.Of(dark); var post = at + new Vector3(w * 1.3f + 3f, 0f, 0f); post.y = Hc(post.x, post.z); Sweep(pv, pt, new[] { post, post + Vector3.up * 9f }, 0.25f, false, 6); Ellipsoid(gv, gt, post + Vector3.up * 10.2f, Vector3.one * 1.3f, 6, 10); }
             }
             // the corkscrew round the shell's curve: guide rings round its axis, held from the floor by curved white ribs
             var cork = GcIdx(t, T.F.Cork);

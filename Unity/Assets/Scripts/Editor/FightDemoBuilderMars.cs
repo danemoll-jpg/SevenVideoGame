@@ -755,6 +755,18 @@ namespace Seven.EditorTools
 
             // ---------------------------------------------------------------- the temple island: the plaza, the lanes, the arena
             var isl = new GameObject("TempleIsland").transform; isl.SetParent(world, false);
+            // QF46 (6): the island's sides are beds of layered rock all round (its core alone was one smooth 60 m swelling)
+            {
+                var bv = new List<Vector3>(); var bt = new List<int>(); var br = new System.Random(152); float BR() => (float)br.NextDouble();
+                for (float by = fy - 0.8f; by < -3.6f; )
+                {
+                    float bh = Mathf.Min(1.3f + BR() * 2f, -3.4f - by), core = by < fy + 6f ? Mathf.Lerp(30f, 27f, Mathf.InverseLerp(fy - 1f, fy + 6f, by)) : Mathf.Lerp(27f, 25f, Mathf.InverseLerp(fy + 6f, -3f, by));
+                    int bn = 20; float off = BR() * 18f;
+                    for (int q = 0; q < bn; q++) { float a = off + q * 360f / bn, outBy = 0.3f + BR() * 1.2f; MBox(bv, bt, new Vector3(0f, by + bh * 0.5f, 152f) + Polar(core - 1.4f + outBy * 0.5f, a, 0f), new Vector3(2.8f + outBy, bh + 0.06f, core * 2f * Mathf.PI / bn * 1.1f), -a + (BR() - 0.5f) * 5f, 0.025f); }
+                    by += bh; if (bh < 0.3f) break;
+                }
+                MeshObject("IslandStrata", SaveMesh(Finish(bv, bt), "Mars_IslandStrata"), m.rockDark, isl);
+            }
             MeshObject("IslandRock", SaveMesh(Lathe(new[] { new Vector2(0f, fy - 1f), new Vector2(30f, fy - 1f), new Vector2(27f, fy + 6f), new Vector2(25f, -3f), new Vector2(24f, -0.6f), new Vector2(0f, -0.6f) }, 0f, 360f, 36, null, new Vector3(0f, 0f, 152f)), "Mars_IslandRock"), m.rockDark, isl);
             // the plaza decks: west lane, centre (south / north), east (south / north) - the broken strip in the east lane left open
             MGround("PlazaDeckW", new Vector3(-21f, -0.6f, 124f), new Vector3(-6.7f, 0f, 162f), m.stone, isl);

@@ -34,6 +34,7 @@ namespace Seven
             return _pearl;
         }
         /// <summary>Ring ice: pale, matte grey-white.</summary>
+        static readonly Mesh[] IceMeshes = new Mesh[6];
         public static Material Ice()
         {
             if (_ice != null) return _ice;
@@ -123,6 +124,9 @@ namespace Seven
                 float near = Vector3.Distance(p, origin) / s;
                 float sz = (1.5f + Rn() * (near < 600f ? 9f : 26f)) * s;
                 var g = v.Prim(PrimitiveType.Sphere, "RingIce", p, new Vector3(sz, sz * (0.45f + Rn() * 0.4f), sz * (0.6f + Rn() * 0.5f)), i % 4 == 0 ? Markers.Additive(0.32f) : ice);
+                // QF46 (6): broken ice with flat faces and sharp edges (700 stretched spheres were a swarm of dark pebbles)
+                if (IceMeshes[0] == null) for (int q = 0; q < IceMeshes.Length; q++) IceMeshes[q] = Markers.Splinter(700 + q);
+                g.GetComponent<MeshFilter>().sharedMesh = IceMeshes[i % IceMeshes.Length];
                 g.transform.rotation = Quaternion.Euler(Rn() * 360f, Rn() * 360f, Rn() * 360f);
                 v._drift.Add((g.transform, bandC, a, rr, h, 0.02f + Rn() * 0.05f));
             }

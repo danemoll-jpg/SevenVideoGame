@@ -137,8 +137,8 @@ namespace Seven
             var city = bay + (MoonLayout.BasinCenter - MoonLayout.SaucerCentre) * 0.35f;
             // (QF26 2) the camera high behind the saucer, above the host's broken pieces, looking down its path to the bay's lights
             var camA = p0 + new Vector3(8f, 46f, -84f);
-            for (float t = 0f; t < 0.2f; t += Time.deltaTime) { Cut(camA, Vector3.Lerp(p0, bay, 0.45f), 47f); yield return null; }
-            for (float t = 0f; t < 3.6f; t += Time.deltaTime) { if (saucer != null) saucer.position = p0 + Vector3.forward * t * 6f + Vector3.down * t * 1.2f; Cut(camA + Vector3.forward * t * 5f, saucer != null ? Vector3.Lerp(saucer.position, bay, 0.3f) : bay, 50f); yield return null; }
+            for (float t = 0f; t < 0.2f; t += Time.deltaTime) { Cut(camA, Vector3.Lerp(p0, bay, 0.3f) + Up * 9f, 46f); yield return null; }
+            for (float t = 0f; t < 3.6f; t += Time.deltaTime) { if (saucer != null) saucer.position = p0 + Vector3.forward * t * 6f + Vector3.down * t * 1.2f; Cut(camA + Vector3.forward * t * 5f, saucer != null ? Vector3.Lerp(saucer.position, bay, 0.3f) + Up * 9f : bay, 46f); yield return null; }
             if (saucer != null) ImageGate.Expect(saucer, "the saucer coming back to the Moon", 0f, "fa01_");
             yield return ShotV("fa01_the_familiar_approach_reversed");
             if (saucer != null) saucer.position = p0;

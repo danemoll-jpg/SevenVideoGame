@@ -66,8 +66,7 @@ namespace Seven
         /// <summary>Riding, hanging, climbing, floating, fighting or being knocked down: no seat.</summary>
         static bool Moving(Transform root)
         {
-            foreach (var r in NpcGlideProbe.Riding) if (r != null && root.IsChildOf(r)) return true;
-            if (root.GetComponentInParent<HoverBike>() != null) return true;
+            if (DrawnBody.Rides(root)) return true;
             var s = root.GetComponentInChildren<ChapterSeven>();
             if (s != null) return s.Riding || s.Current == ChapterSeven.Mode.Hang || s.Current == ChapterSeven.Mode.Climb || s.Current == ChapterSeven.Mode.Air || s.Current == ChapterSeven.Mode.Land || s.Current == ChapterSeven.Mode.Float || s.Current == ChapterSeven.Mode.Fight;
             if (root.GetComponentInChildren<SaucerSeven>() != null) return false;

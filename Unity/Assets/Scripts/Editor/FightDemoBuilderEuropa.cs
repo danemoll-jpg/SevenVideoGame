@@ -285,6 +285,16 @@ namespace Seven.EditorTools
                     for (int i = 0; i < 24; i += 3) AddBox(gv, gt, ring[i] + Vector3.up * 1.3f, Vector3.one * 0.3f);
                     var dome = Lathe(new[] { new Vector2(r * 1.6f, 0f), new Vector2(r * 1.4f, r * 0.8f), new Vector2(r * 0.6f, r * 1.3f), new Vector2(0f, r * 1.4f) }, 0f, 200f, 16, null, new Vector3(x + r * 2.6f, y - 6f, z + r * 1.5f));
                     int b = v.Count; v.AddRange(dome.vertices); t.AddRange(dome.triangles.Select(k => k + b));
+                    {
+                        // QF46 (6): the chamber reads as built: ribs up its shell, a heavy rim along its open edge and its foot, rows of lit
+                        // windows, a strut to its platform (bare, the four shells hung in the water like lumps). All of it hugs the shell:
+                        // the swimming space inside and round it stays as it was
+                        var dc = new Vector3(x + r * 2.6f, y - 6f, z + r * 1.5f); var prof = new[] { new Vector2(r * 1.6f, 0f), new Vector2(r * 1.4f, r * 0.8f), new Vector2(r * 0.6f, r * 1.3f), new Vector2(0f, r * 1.4f) };
+                        for (int q = 0; q <= 8; q++) Sweep(v, t, prof.Select(p => dc + Polar(p.x * 1.01f, q * 25f, p.y)).ToList(), q % 8 == 0 ? 0.42f : 0.2f, false, 6);
+                        foreach (int lv in new[] { 0, 1, 2 }) Sweep(v, t, Enumerable.Range(0, 21).Select(q => dc + Polar(prof[lv].x * 1.01f, q * 10f, prof[lv].y)).ToList(), lv == 0 ? 0.5f : 0.26f, false, 6);
+                        foreach (float f in new[] { 0.3f, 0.65f }) for (int q = 0; q < 16; q++) { float a = 6.25f + q * 12.5f; AddBox(gv, gt, dc + Polar(Mathf.Lerp(prof[0].x, prof[1].x, f) * Mathf.Cos(6.25f * Mathf.Deg2Rad) * 1.015f, a, prof[1].y * f), new Vector3(0.14f, r * 0.12f, r * 0.14f), -a); }
+                        Sweep(v, t, new[] { dc + Polar(r * 1.6f, 200f, 0.2f), new Vector3(x, y, z) + Polar(r, 30f, -0.4f) }, 0.6f, false, 8);
+                    }
                     MeshObject($"Platform{platN}", SaveMesh(SmoothFinish(v, t), $"Europa_Platform{platN}"), m.stone, st); platN++;
                 }
                 v.Clear(); t.Clear();
@@ -712,23 +722,22 @@ namespace Seven.EditorTools
         {
             var root = new GameObject(name).transform; root.SetParent(parent, false);
             var hv = new List<Vector3>(); var ht = new List<int>();
-            Ellipsoid(hv, ht, Vector3.zero, new Vector3(wid * 0.5f, hgt * 0.5f, len * 0.5f), 10, 16);
-            Ellipsoid(hv, ht, new Vector3(0f, -hgt * 0.18f, -len * 0.08f), new Vector3(wid * 0.56f, hgt * 0.22f, len * 0.36f), 6, 12);       // a keel / skirt
-            if (fins) foreach (var sx in new[] { -1f, 1f }) Ellipsoid(hv, ht, new Vector3(sx * wid * 0.55f, 0f, -len * 0.3f), new Vector3(wid * 0.28f, hgt * 0.06f, len * 0.16f), 4, 8);
+            SubmersibleHull(hv, ht, len, wid, hgt, fins);       // QF46 (6): was an ellipsoid with a flatter one under it
             MeshObject(name + "_Hull", SaveMesh(SmoothFinish(hv, ht), meshName + "_Hull"), fins ? m.metalDark : m.pod, root, false);
             var cv = new List<Vector3>(); var ct = new List<int>();
-            Ellipsoid(cv, ct, new Vector3(0f, hgt * 0.32f, len * 0.22f), new Vector3(wid * 0.3f, hgt * 0.26f, len * 0.2f), 8, 12);
-            MeshObject(name + "_Canopy", SaveMesh(SmoothFinish(cv, ct), meshName + "_Canopy"), m.metalDark, root, false);
+            SubmersibleCabin(cv, ct, len, wid, hgt);
+            MeshObject(name + "_Canopy", SaveMesh(Finish(cv, ct), meshName + "_Canopy"), m.metalDark, root, false);
             var lv = new List<Vector3>(); var lt = new List<int>();
             int n = windows ? 5 : 2;
             for (int i = 0; i < n; i++) foreach (var sx in new[] { -1f, 1f })
-                { float z = Mathf.Lerp(len * 0.22f, -len * 0.2f, n == 1 ? 0.5f : i / (float)(n - 1)); AddBox(lv, lt, new Vector3(sx * wid * 0.47f, hgt * 0.08f, z), new Vector3(0.05f, hgt * 0.09f, len * 0.05f)); }
-            AddBox(lv, lt, new Vector3(0f, hgt * 0.05f, len * 0.5f), new Vector3(wid * 0.18f, hgt * 0.08f, 0.06f));                            // the bow light
+                { float z = Mathf.Lerp(len * 0.22f, -len * 0.2f, n == 1 ? 0.5f : i / (float)(n - 1)); AddBox(lv, lt, new Vector3(sx * wid * 0.415f, hgt * 0.1f, z), new Vector3(0.05f, hgt * 0.09f, len * 0.05f)); }
+            foreach (var sx in new[] { -1f, 1f }) AddBox(lv, lt, new Vector3(sx * wid * 0.245f, hgt * 0.49f, len * 0.16f), new Vector3(0.03f, hgt * 0.1f, len * 0.16f));      // the cabin's windows
+            AddBox(lv, lt, new Vector3(0f, -hgt * 0.046f, len * 0.472f), new Vector3(wid * 0.26f, hgt * 0.24f, 0.03f));                            // the bow port, lit
             MeshObject(name + "_Lights", SaveMesh(Finish(lv, lt), meshName + "_Lights"), m.glow, root, false);
             var tv = new List<Vector3>(); var tt = new List<int>();
             Sweep(tv, tt, Enumerable.Range(0, 20).Select(i => new Vector3(Mathf.Cos(i / 20f * Mathf.PI * 2f) * wid * 0.22f, Mathf.Sin(i / 20f * Mathf.PI * 2f) * hgt * 0.22f, -len * 0.47f)).ToList(), Mathf.Max(0.04f, wid * 0.035f), true, 6);
             MeshObject(name + "_ThrusterRing", SaveMesh(SmoothFinish(tv, tt), meshName + "_Ring"), m.metal, root, false);
-            var gv = new List<Vector3>(); var gt = new List<int>(); Ellipsoid(gv, gt, new Vector3(0f, 0f, -len * 0.5f), new Vector3(wid * 0.18f, hgt * 0.18f, len * 0.05f), 6, 10);
+            var gv = new List<Vector3>(); var gt = new List<int>(); Append(gv, gt, Lathe(new[] { new Vector2(0f, 0f), new Vector2(Mathf.Min(wid, hgt) * 0.17f, 0f), new Vector2(Mathf.Min(wid, hgt) * 0.12f, 0.08f), new Vector2(0f, 0.08f) }, 0f, 360f, 14).Rotated(Quaternion.Euler(-90f, 0f, 0f), new Vector3(0f, 0f, -len * 0.5f)));      // the jet's mouth
             MeshObject(name + "_ThrusterGlow", SaveMesh(SmoothFinish(gv, gt), meshName + "_Glow"), m.glow, root, false);
             var l = PointLight(name + "_Light", Vector3.zero, Mathf.Max(5f, len * 1.6f), 0.9f, root); l.transform.localPosition = new Vector3(0f, 0f, -len * 0.62f);
             return root;

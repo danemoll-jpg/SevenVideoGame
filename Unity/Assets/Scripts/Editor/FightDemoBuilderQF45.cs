@@ -532,7 +532,7 @@ namespace Seven.EditorTools
         /// <summary>QF45 (9 / 11 / 15): every chapter with a rune checks it at its exit; no interaction requires the bike for telekinesis.</summary>
         static void QF45SourceChecks()
         {
-            BlobSourceOnce();
+            BlobSourceOnce(); BlobPrefabs();      // QF46 (6)
             var rt = Path.Combine(Application.dataPath, "Scripts", "Runtime"); var miss = new List<string>();
             string All(string prefix) => string.Join("\n", Directory.GetFiles(rt, prefix + "*.cs").Select(File.ReadAllText));
             foreach (var (files, name) in new[] { ("VenusDirector", "Venus"), ("EuropaDirector", "Europa"), ("MarsDirector", "Mars"), ("AsteroidDirector", "the asteroid"), ("BiavehDirector", "the mothership"), ("CattalusDirector", "Cattalus") })

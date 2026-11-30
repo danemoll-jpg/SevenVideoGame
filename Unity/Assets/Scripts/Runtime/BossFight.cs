@@ -1192,6 +1192,21 @@ namespace Seven
             var v = new List<Vector3>(); var t = new List<int>(); ChippedBlock(v, t, Vector3.zero, size * 0.95f, Quaternion.identity, seed);
             var m = new Mesh { name = "Slab" + seed }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
         }
+        /// <summary>A splinter of broken ice that fits a unit box (a sphere primitive's size): a block split five times, every face flat.</summary>
+        public static Mesh Splinter(int seed)
+        {
+            var v = new List<Vector3>(); var t = new List<int>(); ChippedBlock(v, t, Vector3.zero, Vector3.one * 0.5f, Quaternion.identity, seed, 5);
+            var m = new Mesh { name = "Splinter" + seed }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+        static Mesh _puff;
+        /// <summary>A puff of dust / smoke: a flat card for a soft round dot (<see cref="AdditiveMatTex"/>), turned to the camera by
+        /// <see cref="SmokePuff"/>. Never a sphere: that has a hard edge (QF46 6).</summary>
+        public static Mesh Puff()
+        {
+            if (_puff != null) return _puff;
+            _puff = new Mesh { name = "Puff" }; _puff.vertices = new[] { new Vector3(-1f, -1f, 0f), new Vector3(1f, -1f, 0f), new Vector3(1f, 1f, 0f), new Vector3(-1f, 1f, 0f) };
+            _puff.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }; _puff.triangles = new[] { 0, 2, 1, 0, 3, 2 }; _puff.RecalculateNormals(); _puff.RecalculateBounds(); return _puff;
+        }
         /// <summary>The block behind <see cref="Slab"/> (the scene builders use it too): centre, half extents, rotation. A box cut by
         /// planes, so it is always a closed convex solid.</summary>
         public static void ChippedBlock(List<Vector3> v, List<int> t, Vector3 c, Vector3 half, Quaternion rot, int seed, int cuts = 3)

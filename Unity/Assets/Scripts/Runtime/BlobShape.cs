@@ -16,21 +16,50 @@ namespace Seven
     ///  - Rough: how far its points lie from the best-fitting ellipsoid (a clean ellipsoid or dome 0, lumps 0.03-0.11);
     ///  - Mirror / Turned: is one half the mirror of the other, was it turned on an axis (lathed)? Made things are; lumps are not.
     /// A NOISY LUMP = round, no flat faces, rough, neither mirrored nor turned: never allowed, whatever its material.
-    /// A SMOOTH BALL = round, no flat faces, a clean ellipsoid: not allowed in rock, stone, ice, soil or leaf materials (lamps,
-    /// globes, cushions, hulls are fine).
+    /// A SMOOTH BALL = round, no flat faces, a clean (or nearly clean) ellipsoid: not allowed from 0.8 m in ANY material, from 0.5 m in
+    /// rock, stone, ice, soil and leaf ones - a lamp, a helmet, a planet is on the check's short list by its object's name, with
+    /// the reason. (Until build 4 only natural materials failed: the Grand Circuit's carpet and paper "toys" got past.)
+    /// A GUMDROP = one flat or open base and otherwise one bare swelling, 2 m or more: the same rule.
+    /// A HEAP = three or more small balls run together into a clump of 0.8 m or more: the same rule.
     /// The thresholds were set on every mesh of every built scene of 1.1.0-rc9 and checked again on the new props.
     /// </summary>
     public static class BlobShape
     {
-        public const float MinSize = 0.2f, MaxSize = 60f, MinSmooth = 0.5f;
-        public const int MinTris = 24, MaxTris = 6000;
+        public const float MinSize = 0.2f, MaxSize = 400f, MaxNoisy = 60f, MinBall = 0.5f, MinBallAny = 0.8f, NearBall = 0.035f, MinDome = 2f;
+        public const int MinTris = 16, MaxTris = 6000;
+
+        /// <summary>Round things that are meant to be round: scene (* = any), part of the OBJECT's own name, why it is right. Keep it short
+        /// and the names exact: an entry covers every ball in that object. There is no way to allow a noisy lump.</summary>
+        public static readonly (string scene, string name, string why)[] Allowed =
+        {
+            ("*", "GuideLight", "the guide light"), ("*", "BubbleHelmet", "her glass helmet"),
+            ("Mars", "_Roofs", "the Reptilian towers' and houses' masonry domes"), ("Mars", "TempleRoof", "the temple's dome on its stepped roof"),
+            ("Mars", "IslandRock", "the island's core, clad all round in IslandStrata"),
+            ("Venus", "Dais", "the Wormmaster's turned dais"),
+            ("Europa", "BlastShell", "the escape's fireball, its pressure shell"), ("Europa", "BlastCore", "the escape's fireball"),
+            ("Asteroid", "Cradle_Arm", "the padded ends of the repair cradle's arms"), ("Asteroid", "Foundry_Ast_metal", "the boilers' dished ends"),
+            ("Asteroid", "Maint_Body_Ast_metal", "System's riveted body (legs, stack, grille)"), ("Asteroid", "Hall_FloorLanes_Ast_metal", "the banded hoppers on their chains"),
+            ("Asteroid", "Machinist_Coupling", "the Machinist's power couplings, before they are put on him"), ("Asteroid", "Container_Body", "the banded cargo canister on the rollers"),
+            ("Biaveh", "CityLight", "light globes over the city"), ("Biaveh", "District1Light", "the districts' light globes"), ("Biaveh", "District2Light", "the districts' light globes"), ("Biaveh", "District3Light", "the districts' light globes"), ("Biaveh", "Bia_TransitLights", "the transit lines' lights"),
+            ("Biaveh", "Bia_ChamberQF24_Bia_glow", "light globes on cords"), ("Biaveh", "Bia_Temple_Bia_pale_soft", "the memory chamber's vault, seen from inside"),
+            ("Cattalus", "TransitBallBody", "the transit tower's hanging ball (story; seams, a lit band, a cable)"), ("Cattalus", "MeadowHills", "the far meadow's rolling hills, 230-370 m each, in the haze"),
+            ("Finale", "ArchivePlatform", "the archive's turned platform"), ("Finale", "SneakCover_Moon_metal", "the parked pump's drum on its skid (pipes, flywheel)"),
+            ("GrandCircuit", "GcToy_YarnBall", "a ball of yarn: a core wound all over with strands, a loose tail"), ("GrandCircuit", "GcToy_JingleBall", "a jingle ball: raised bands, slots, a seam"),
+            ("GrandCircuit", "GcToy_Mouse", "a toy mouse: ears, eyes, nose, whiskers, a tail"),
+            ("GrandCircuit", "GcMothership_Gc_bia_globe", "light globes on posts and pylons"), ("GrandCircuit", "GcEuropa_Gc_europa_tube_ring", "the lamp on the shortcut's mast"),
+            ("Saucer", "ChairShell", "her egg chair"), ("Saucer", "ChairLining", "her egg chair's lining"), ("Saucer", "PilotShell", "the pilot's chair"), ("Saucer", "PilotLining", "the pilot's chair's lining"), ("Saucer", "PilotSeatCushion", "its cushion"),
+            ("Saucer", "_Arms", "the sofas' rounded arms"), ("Saucer", "Pods", "the console's chrome pods"), ("Saucer", "WindowGlass", "the window's curved glass"),
+            ("Saucer", "Asteroid_Rock", "the asteroid itself, 190 m"), ("Saucer", "Earth", "the Earth"), ("Saucer", "Asteroid_ArchiveLamp", "a lamp"), ("Saucer", "Asteroid_Ring", "rivets on the asteroid's ring, 60 m away and more"), ("Saucer", "Asteroid_RouteLights", "route lights"),
+            ("Venus", "Terrain/Ground_", "the sculpted ground itself (a 49 m patch of the valley floor), not a prop on it"),
+            ("Cattalus", "LeaningTree_Cat_bark", "the knuckles inside the leaning tree's limbs, at their bends"),
+        };
 
         public class Piece
         {
             public int[] Tris;                  // the first index of each of its triangles
             public Vector3 Min, Max, Centre;    // in the space of the vertices given
             public float Size, Aspect, Open, Round, Flat, Rough, Mirror = -1f, Turned = -1f;
-            public bool Noisy, Smooth;
+            public bool Noisy, Smooth, Dome;
             public override string ToString() => $"{Size:0.00} m, round {Round:0.00}, flat faces {Flat:0.00}, rough {Rough:0.000}" + (Mirror >= 0f ? $", mirrored {Mirror:0.00}, turned {Turned:0.00}" : "");
         }
 
@@ -120,6 +149,7 @@ namespace Seven
             if (area < 1e-6) return;
             piece.Round = (float)(System.Math.Pow(System.Math.PI, 1.0 / 3.0) * System.Math.Pow(6.0 * System.Math.Abs(vol), 2.0 / 3.0) / area);
             if (piece.Round <= 0.8f) return;
+            if (piece.Size >= MinDome && piece.Aspect >= 0.3f && faces >= 40) piece.Dome = IsDome(h, f, nrm, ar, area);
             double flat = 0; var left = (float[])ar.Clone();
             for (int k = 0; k < 6; k++)
             {
@@ -129,7 +159,7 @@ namespace Seven
             }
             piece.Flat = (float)(flat / area); if (piece.Flat >= 0.36f) return;
             piece.Rough = EllipsoidMiss(h);
-            if (piece.Rough <= 0.012f) { piece.Smooth = piece.Round >= 0.9f && piece.Aspect >= 0.2f && piece.Size >= MinSmooth; return; }
+            if (piece.Rough <= 0.012f) { piece.Smooth = piece.Round >= 0.9f && piece.Aspect >= 0.2f; return; }
             // rough: is it a made thing (mirrored or turned), in its true proportions?
             var s = new Vector3[n]; var off = mean + ax[0] * mid.x + ax[1] * mid.y + ax[2] * mid.z; for (int i = 0; i < n; i++) s[i] = (pts[i] - off) / big;
             var grid = new Dictionary<(int, int, int), List<int>>(); const float cell = 0.02f;
@@ -153,13 +183,46 @@ namespace Seven
                 }
                 piece.Mirror = Mathf.Max(piece.Mirror, hit / (float)n); piece.Turned = Mathf.Min(piece.Turned, rings.Count / (float)n);
             }
-            piece.Noisy = piece.Mirror < 0.95f && piece.Turned > 0.4f;
+            bool lumpy = piece.Mirror < 0.95f && piece.Turned > 0.4f; piece.Noisy = lumpy && piece.Size <= MaxNoisy;      // (bigger: a cavern's own walls, an asteroid)
+            piece.Smooth = !lumpy && piece.Rough <= NearBall && piece.Round >= 0.92f && piece.Aspect >= 0.2f;      // a lathed egg, a fat capsule
         }
 
-        /// <summary>The best general ellipsoid through the points (least squares); returns the spread of the points round it.</summary>
-        static float EllipsoidMiss(Vector3[] h)
+        /// <summary>A bare gumdrop: one flat base (or none, open underneath) and everything else one smooth swelling with no edges: an
+        /// egg cut off at the bottom. Measured on the swelling alone, over its corners and its faces' middles (so a cylinder's or a
+        /// cone's straight sides never pass for a curve).</summary>
+        static bool IsDome(Vector3[] h, List<int> f, Vector3[] nrm, float[] ar, double area)
         {
-            const int N = 9; var a = new double[N, N + 1]; var row = new double[N];
+            int faces = nrm.Length, best = 0; for (int i = 1; i < faces; i++) if (ar[i] > ar[best]) best = i;
+            // the base: the largest flat face there is (a fan of small triangles counts together)
+            double baseArea = 0; var dir = Vector3.zero;
+            foreach (var d in new[] { nrm[best], Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
+            { double a = 0; for (int i = 0; i < faces; i++) if (Vector3.Dot(nrm[i], d) > 0.998f) a += ar[i]; if (a > baseArea) { baseArea = a; dir = d; } }
+            bool cut = baseArea > 0.14 * area; if (!cut) dir = Vector3.zero;
+            var left = new float[faces]; double side = 0; var pts = new List<Vector3>(); var used = new HashSet<int>();
+            for (int i = 0; i < faces; i++)
+            {
+                if (cut && Vector3.Dot(nrm[i], dir) > 0.998f) continue;
+                left[i] = ar[i]; side += ar[i]; if (ar[i] <= 1e-7f) continue;
+                for (int k = 0; k < 3; k++) if (used.Add(f[i * 3 + k])) pts.Add(h[f[i * 3 + k]]);
+                pts.Add((h[f[i * 3]] + h[f[i * 3 + 1]] + h[f[i * 3 + 2]]) / 3f);
+            }
+            if (side < 0.4 * area || pts.Count < 30) return false;
+            double flat = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                int b = 0; for (int i = 1; i < faces; i++) if (left[i] > left[b]) b = i; if (left[b] <= 0f) break; var d = nrm[b];
+                for (int i = 0; i < faces; i++) if (left[i] > 0f && Vector3.Dot(nrm[i], d) > 0.99255f) { flat += left[i]; left[i] = 0f; }
+            }
+            if (flat > 0.4 * side) return false;
+            return EllipsoidMiss(pts.ToArray(), out bool closed) < 0.075f && closed;
+        }
+
+        static float EllipsoidMiss(Vector3[] h) => EllipsoidMiss(h, out _);
+        /// <summary>The best general ellipsoid through the points (least squares); returns the spread of the points round it. closed =
+        /// it really is an ellipsoid (not a cylinder, a cone or a saddle).</summary>
+        static float EllipsoidMiss(Vector3[] h, out bool closed)
+        {
+            closed = false; const int N = 9; var a = new double[N, N + 1]; var row = new double[N];
             void Row(Vector3 p) { row[0] = p.x * p.x; row[1] = p.y * p.y; row[2] = p.z * p.z; row[3] = p.x * p.y; row[4] = p.y * p.z; row[5] = p.z * p.x; row[6] = p.x; row[7] = p.y; row[8] = p.z; }
             foreach (var p in h) { Row(p); for (int i = 0; i < N; i++) { for (int j = 0; j < N; j++) a[i, j] += row[i] * row[j]; a[i, N] += row[i]; } }
             for (int i = 0; i < N; i++) a[i, i] += 1e-7;
@@ -170,6 +233,13 @@ namespace Seven
                 if (System.Math.Abs(a[c, c]) < 1e-12) return 9f;
                 for (int r = 0; r < N; r++) { if (r == c) continue; double k = a[r, c] / a[c, c]; for (int j = c; j <= N; j++) a[r, j] -= k * a[c, j]; }
             }
+            // its own quadratic form: every axis curves the same way, none more than ~8 times flatter than another
+            double X(int i) => a[i, N] / a[i, i];
+            var q = new double[3, 3] { { X(0), X(3) / 2, X(5) / 2 }, { X(3) / 2, X(1), X(4) / 2 }, { X(5) / 2, X(4) / 2, X(2) } };
+            var e = Axes((double[,])q.Clone()); double least = double.MaxValue, most = double.MinValue;
+            foreach (var x in e) { double y = 0; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) y += x[i] * q[i, j] * x[j]; least = System.Math.Min(least, y); most = System.Math.Max(most, y); }
+            // (the fit's own centre may lie outside the points: x'Qx + b'x = 1 is an ellipsoid when Q has one sign and the rest agrees)
+            closed = least > 0 ? most / least < 60 : most < 0 && least / most < 60;
             double sum = 0, sq = 0;
             foreach (var p in h) { Row(p); double y = 0; for (int i = 0; i < N; i++) y += row[i] * a[i, N] / a[i, i]; sum += y; sq += y * y; }
             double mean = sum / h.Length; return (float)(System.Math.Sqrt(System.Math.Max(0, sq / h.Length - mean * mean)) / 2.0);
@@ -189,6 +259,40 @@ namespace Seven
             }
             var o = new Vector3[3]; for (int i = 0; i < 3; i++) o[i] = new Vector3((float)q[0, i], (float)q[1, i], (float)q[2, i]).normalized;
             return o;
+        }
+
+        // ---------------------------------------------------------------------------------------- balls
+        /// <summary>One smooth ball in the world, for <see cref="Heaps"/>.</summary>
+        public class Ball { public string Name, Mat; public Vector3 Centre, Half; internal int Up; }
+
+        /// <summary>Is this piece a failure on its own (allow-list aside)? A noisy lump always; a smooth ball from 0.8 m in ANY material
+        /// (the Grand Circuit's carpet and paper "toys" got past a rule about stone and leaves), from 0.5 m in natural ones.</summary>
+        public static bool Fails(Piece p, string material) => p.Noisy || p.Dome || p.Smooth && p.Size >= (NaturalMaterial(material) ? MinBall : MinBallAny);
+
+        /// <summary>Heaps: three or more smooth balls (each may be small) running into each other, together 0.8 m or more - a clump
+        /// standing in for a thing (a yarn pile, a bush, a cloud).</summary>
+        public static List<List<Ball>> Heaps(List<Ball> all)
+        {
+            // (several in one place - a helmet per guard, parts waiting to be attached - are one)
+            var balls = new List<Ball>(); var taken = new HashSet<(int, int, int)>(); foreach (var b in all) if (taken.Add((Mathf.RoundToInt(b.Centre.x * 20f), Mathf.RoundToInt(b.Centre.y * 20f), Mathf.RoundToInt(b.Centre.z * 20f)))) balls.Add(b);
+            for (int i = 0; i < balls.Count; i++) balls[i].Up = i;
+            int Root(int a) { while (balls[a].Up != a) { balls[a].Up = balls[balls[a].Up].Up; a = balls[a].Up; } return a; }
+            var order = Enumerable.Range(0, balls.Count).OrderBy(i => balls[i].Centre.x - balls[i].Half.x).ToList();
+            for (int i = 0; i < order.Count; i++)
+                for (int j = i + 1; j < order.Count; j++)
+                {
+                    var a = balls[order[i]]; var b = balls[order[j]]; if (b.Centre.x - b.Half.x > a.Centre.x + a.Half.x) break;
+                    var d = b.Centre - a.Centre; var s = a.Half + b.Half; d = new Vector3(d.x / Mathf.Max(1e-5f, s.x), d.y / Mathf.Max(1e-5f, s.y), d.z / Mathf.Max(1e-5f, s.z));
+                    if (d.magnitude < 0.9f) balls[Root(order[j])].Up = Root(order[i]);
+                }
+            var res = new List<List<Ball>>();
+            foreach (var g in Enumerable.Range(0, balls.Count).GroupBy(Root))
+            {
+                var l = g.Select(i => balls[i]).ToList(); if (l.Count < 3) continue;
+                var lo = Vector3.positiveInfinity; var hi = Vector3.negativeInfinity; foreach (var b in l) { lo = Vector3.Min(lo, b.Centre - b.Half); hi = Vector3.Max(hi, b.Centre + b.Half); }
+                var e = hi - lo; if (Mathf.Max(e.x, Mathf.Max(e.y, e.z)) >= MinBallAny) res.Add(l);
+            }
+            return res;
         }
 
         // ---------------------------------------------------------------------------------------- floating
@@ -293,7 +397,7 @@ namespace Seven
             {
                 if (mesh.GetTopology(s) != MeshTopology.Triangles) continue;
                 var t = mesh.GetTriangles(s);
-                foreach (var tris in Split(v, t, out var weld)) { if (tris.Length < MinTris) continue; var p = Box(v, t, weld, tris); if (p == null) continue; Measure(v, t, weld, p); if (p.Noisy || p.Smooth) res.Add(p); }
+                foreach (var tris in Split(v, t, out var weld)) { if (tris.Length < MinTris) continue; var p = Box(v, t, weld, tris); if (p == null) continue; Measure(v, t, weld, p); if (p.Noisy || p.Smooth || p.Dome) res.Add(p); }
             }
             return res;
         }
@@ -308,7 +412,13 @@ namespace Seven
     /// </summary>
     public class BlobWatch : MonoBehaviour
     {
-        static readonly HashSet<Mesh> Known = new HashSet<Mesh>();
+        static readonly HashSet<Mesh> Known = new HashSet<Mesh>(); static readonly HashSet<string> Names = new HashSet<string>();
+        /// <summary>Round things made while playing that are meant to be round: how the object's name starts, and why.</summary>
+        static readonly (string name, string why)[] Allowed =
+        {
+            ("Veyra", "the planet"), ("Mothership", "the egg-shaped mothership (seams, hull lights, the iris)"), ("GuardianOrb", "the mothership's guardian orbs (story)"),
+            ("MsIn_Tower", "the mothership's towers, ringed with terraces"), ("GuideLight", "the guide light"), ("Shield", "the Grand Circuit's shield"), ("BubbleHelmet", "her helmet"),
+        };
         static int _checked, _bad; float _at; BossFight _fight; float _fightAt = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -373,13 +483,18 @@ namespace Seven
         {
             foreach (var f in Resources.FindObjectsOfTypeAll<MeshFilter>())
             {
-                var m = f.sharedMesh; if (m == null || !f.gameObject.activeInHierarchy || Known.Contains(m)) continue;
-                Known.Add(m); if (m.vertexCount > 6000 || !f.gameObject.scene.IsValid()) continue;
+                // (Unity's own sphere is one mesh for everything: those are told apart by their names)
+                var m = f.sharedMesh; if (m == null || !f.gameObject.activeInHierarchy || !f.gameObject.scene.IsValid()) continue;
+                bool unitys = m.name == "Sphere" || m.name == "Capsule";
+                if (unitys ? !Names.Add(SceneManager.GetActiveScene().name + "/" + f.name) : !Known.Add(m)) continue;
+                if (m.vertexCount > 6000) continue;
                 _checked++; var r = f.GetComponent<Renderer>(); string mat = r != null && r.sharedMaterial != null ? r.sharedMaterial.name : "";
+                // light, not a thing: what is drawn additively (glows, shields, beams)
+                bool light = r != null && r.sharedMaterial != null && r.sharedMaterial.shader != null && r.sharedMaterial.shader.name.Contains("Additive");
                 foreach (var p in BlobShape.Blobs(m, f.transform.lossyScale))
                 {
-                    if (!p.Noisy && !BlobShape.NaturalMaterial(mat)) continue;
-                    _bad++; if (_bad <= 40) QF45Watch.Log($"BLOB PROPS (QF46 6) runtime {SceneManager.GetActiveScene().name}: '{f.name}' ({mat}) at {f.transform.position} is a {(p.Noisy ? "noisy lump" : "smooth ball")} ({p}) - FAIL");
+                    if (!BlobShape.Fails(p, mat) || !p.Noisy && (light || (Allowed.Any(a => f.name.StartsWith(a.name)) || BlobShape.Allowed.Any(a => f.name.Contains(a.name)) || f.transform.parent != null && f.transform.parent.name.StartsWith("GcToy_")))) continue;
+                    _bad++; if (_bad <= 40) QF45Watch.Log($"BLOB PROPS (QF46 6) runtime {SceneManager.GetActiveScene().name}: '{f.name}' ({mat}) at {f.transform.position} is a {(p.Noisy ? "noisy lump" : p.Smooth ? "smooth ball" : "bare gumdrop")} ({p}) - FAIL");
                 }
             }
         }

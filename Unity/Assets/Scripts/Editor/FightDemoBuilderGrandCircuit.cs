@@ -323,9 +323,7 @@ namespace Seven.EditorTools
                     {
                         var at = t.P[i] + rt * sg * (15f + R() * 6f); at.y = gy; float rr = 2.4f + R() * 2.2f;
                         int kind = (q / 7 + (sg > 0 ? 1 : 0)) % 3;
-                        if (kind == 0) { Ellipsoid(lv, lt, at + Vector3.up * rr, Vector3.one * rr, 8, 14); for (int s2 = -1; s2 <= 1; s2++) Ellipsoid(dv, dt, at + Vector3.up * (rr + s2 * rr * 0.45f), new Vector3(rr * 1.02f * Mathf.Sqrt(1f - 0.2f * s2 * s2), 0.25f, rr * 1.02f * Mathf.Sqrt(1f - 0.2f * s2 * s2)), 3, 14); }
-                        else if (kind == 1) { for (int y2 = 0; y2 < 3; y2++) Ellipsoid(yv, yt, at + Vector3.up * (rr * 0.9f) + GcJitter(rnd) * rr * 0.5f, Vector3.one * rr * 0.9f, 6, 10); }
-                        else { Ellipsoid(lv, lt, at + Vector3.up * rr * 0.6f, new Vector3(rr * 0.8f, rr * 0.6f, rr * 1.4f), 6, 12); Ellipsoid(dv, dt, at + Vector3.up * rr * 1.1f + dir * rr * 1.2f, Vector3.one * rr * 0.35f, 4, 8); }
+                        GcToy(kind, at, rr, R() * 360f, m.paper, m.cardDark, m.carpetDark, set);          // QF46 (6): real toys (they were bare ellipsoids: blobs)
                     }
                 }
             }

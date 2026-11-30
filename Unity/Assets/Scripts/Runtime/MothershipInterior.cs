@@ -91,7 +91,8 @@ namespace Seven
                 float x = side * (40f + R() * 55f);
                 float h = 35f + R() * 95f, w = 7f + R() * 12f;
                 var m = z < 220f ? near : z < 520f ? mid : far;
-                Prim(PrimitiveType.Capsule, "MsIn_Tower", new Vector3(x, FloorY + h * 0.5f, z), new Vector3(w, h * 0.5f, w), m);
+                Prim(PrimitiveType.Capsule, "MsIn_Tower", new Vector3(x, FloorY + h * 0.5f - w * 0.5f, z), new Vector3(w, h * 0.5f, w), m);      // QF46 (6): its round foot under the floor (it hung above it), on a broad plinth
+                Prim(PrimitiveType.Cylinder, "MsIn_TowerFoot", new Vector3(x, FloorY + 0.9f, z), new Vector3(w * 1.7f, 1.2f, w * 1.7f), z < 220f ? dark : near);
                 // terraces: flat discs round the tower at intervals, planted rims (dark)
                 for (float y = FloorY + 14f; y < FloorY + h - 6f; y += 16f + R() * 8f)
                 {

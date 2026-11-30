@@ -22,7 +22,7 @@ namespace Seven
             dir = dir.normalized;
             var centre = eye + dir * dist + Vector3.down * r * 0.18f;
             var moonT = new Texture2D(1024, 512, TextureFormat.RGBA32, true) { name = "MoonFace", wrapMode = TextureWrapMode.Clamp };
-            var L = new Vector3(-0.82f, 0.36f, 0.34f).normalized;              // the sun: upper left, from behind the viewer - a lit face, the terminator on the right
+            var L = new Vector3(-0.82f, 0.36f, 0.34f).normalized;              // the sun: high to one side of the viewer - a lit face, the shadow line down the other side
             Bake(moonT, L, MoonAlbedo, 0.08f, CraterNormal);
             m.Moon = Sphere("ApproachMoon", root.transform, centre, r, Quaternion.LookRotation(-dir), moonT);
             // the lunar entrance: a small dark opening on the near face, a little left of and below the centre. QF46 (16): it had
@@ -46,7 +46,7 @@ namespace Seven
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, rot); go.transform.localScale = Vector3.one * r;
             go.AddComponent<MeshFilter>().sharedMesh = UVSphere(96, 48);
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_mat" }; mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white);
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_mat" }; mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white * 1.45f);      // QF46 (16): in sunlight it is brighter than the haze behind it (it was the same gray)
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go.transform;
         }

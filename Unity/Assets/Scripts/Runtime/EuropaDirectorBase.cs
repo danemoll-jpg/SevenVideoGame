@@ -231,6 +231,7 @@ namespace Seven
                 if (BasePanels != null && BasePanels.Length > 2) Glow(BasePanels[2], 1.4f);
                 Shoot(EuropaLayout.SchematicAt + new Vector3(-2.4f, 1.75f, -4.6f), EuropaLayout.SchematicAt + new Vector3(0.1f, 1.5f, -0.9f), 46f, 0.01f);      // QF45 (6): the board, 7 and the worker before it (the old panel was inside the wall)
                 yield return Wait(0.6f);
+                WorkerToMachineDoor();                           // QF46 (8): under the schematic's close shots, out of sight in the other room
                 yield return Shot("e19_the_schematic");
                 yield return Say("EUR_09", 5, 8);
                 Complete("EUR_09");
@@ -238,7 +239,7 @@ namespace Seven
             }
             // section 10: the demolition devices (abstract), detonation only once everyone is clear - no timer
             Objective($"Place the demolition devices ({EuropaState.Devices.Count}/3)");
-            if (DoorMachine != null && DoorMachine.activeSelf) { if (Scree != null && Scree.Length > 2 && Scree[2] != null) Scree[2].position = EuropaLayout.MachineDoor + new Vector3(-1.4f, 0f, -1.5f); yield return Drop(DoorMachine, true); Log("a worker opens the machinery section for her (agency)"); }
+            if (DoorMachine != null && DoorMachine.activeSelf) { WorkerToMachineDoor(); Anim(_doorWorker, "work"); yield return Drop(DoorMachine, true); Anim(_doorWorker, "idle"); Log("a worker opens the machinery section for her (agency)"); }
             SetZone("MachineDoor", true);
             var panther = StartCoroutine(PantherTracksTransports());
             for (int i = 0; i < 3; i++)
@@ -310,6 +311,7 @@ namespace Seven
             Anim(w, "walk");
             for (float t0 = Time.time; Flat(to - w.position).magnitude > 0.3f && Time.time - t0 < 30f;)
             {
+                if (w == _doorWorker) yield break;               // QF46 (8): he has gone to open the machinery door
                 var d = Flat(to - w.position);
                 w.position += d.normalized * Mathf.Min(d.magnitude, speed * Time.deltaTime);
                 if (d.sqrMagnitude > 1e-3f) w.rotation = Quaternion.RotateTowards(w.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime);

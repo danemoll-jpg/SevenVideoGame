@@ -197,7 +197,7 @@ namespace Seven
         static bool Walking(Transform root, Animator a)
         {
             if (_allowed.TryGetValue(root, out float until) && Time.time < until) return false;
-            foreach (var r in NpcGlideProbe.Riding) if (r != null && root.IsChildOf(r)) return false;
+            if (DrawnBody.Rides(root)) return false;
             if (a == null) return false;                                 // a swimmer / a craft: its own checks (KEEPER FACING, VEHICLE FRONT)
             var s = root.GetComponentInChildren<ChapterSeven>();
             if (s != null && (s.Riding || s.Current == ChapterSeven.Mode.Fight || s.Current == ChapterSeven.Mode.Hang || s.Current == ChapterSeven.Mode.Climb || s.Current == ChapterSeven.Mode.Air || s.Current == ChapterSeven.Mode.Land || s.Current == ChapterSeven.Mode.Float)) return false;
@@ -343,12 +343,15 @@ namespace Seven
     /// <summary>KIT CARRIED (QF46 21): what of her kit a fight offers, checked against what her save owns.</summary>
     public static class KitCarried
     {
-        public static int Fights, Failed; static readonly List<string> _bad = new List<string>();
+        public static int Fights, Failed, Before; static readonly List<string> _bad = new List<string>();
         public static void Fight(string id, bool owned, bool offered)
         {
+            // the blades are found on the asteroid: the Venus and Mars fights always come first (a replay on a later save owns them, but
+            // those fights never offer them)
+            if (id == "wormmaster" || id == "viper") { Before++; QF45Watch.Log($"KIT CARRIED (QF46 21) {id}: before the blades (they are found on the asteroid) - not judged (in this save {(owned ? "yes" : "no")}, offered {(offered ? "yes" : "no")})"); return; }
             Fights++; bool ok = owned == offered; if (!ok) { Failed++; _bad.Add(id); }
             QF45Watch.Log($"KIT CARRIED (QF46 21) {id}: the arc blades - in her save {(owned ? "yes" : "no")}, offered in the fight {(offered ? "yes" : "no")} - {(ok ? "PASS" : "FAIL")}");
         }
-        public static string Summary() => $"KIT CARRIED (QF46 21) SUMMARY: {Fights} fights, the blades not as her save has them in {Failed} (must be 0){(_bad.Count > 0 ? ": " + string.Join(", ", _bad) : "")}";
+        public static string Summary() => $"KIT CARRIED (QF46 21) SUMMARY: {Fights} fights after the blades are found, not as her save has them in {Failed} (must be 0); {Before} before them, not judged{(_bad.Count > 0 ? ": " + string.Join(", ", _bad) : "")}";
     }
 }

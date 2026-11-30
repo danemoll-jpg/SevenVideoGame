@@ -63,7 +63,7 @@ namespace Seven
         void Start()
         {
             Yaw = Seven.transform.eulerAngles.y; Pitch = WalkPitch;
-            _focus = WantedFocus(); _dist = WalkDistance;
+            _focus = WantedFocus(); _dist = WalkDistance; BuildSolids();
             transform.position = Clamp(_focus - Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward * _dist, _focus);
             transform.rotation = Quaternion.LookRotation(_focus - transform.position);
         }
@@ -129,6 +129,13 @@ namespace Seven
             _focus = Vector3.SmoothDamp(_focus, WantedFocus(), ref _focusVel, Current == Mode.Walk ? 0.2f : 0.8f);
             _dist = Mathf.SmoothDamp(_dist, wantDist, ref _distVel, Current == Mode.Revealed ? 1.4f : 0.6f);
             var want = Clamp(_focus - Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward * _dist, _focus);
+            if (Current == Mode.Walk)
+            {
+                // QF46: never against (or inside) a cabinet, the fridge or a wall: in at once, out again gently
+                float far = (want - _focus).magnitude, clear = Clear(_focus, want);
+                _clear = clear < _clear ? clear : Mathf.MoveTowards(_clear, clear, 1.8f * dt);
+                if (_clear < far) want = _focus + (want - _focus).normalized * _clear;
+            }
             transform.position = Current == Mode.Walk ? want : Vector3.SmoothDamp(transform.position, want, ref _posVel, 0.12f);
             transform.rotation = Quaternion.LookRotation(_focus - transform.position);
             if (_blendT < 1f)
@@ -138,6 +145,56 @@ namespace Seven
                 transform.position = Vector3.Lerp(transform.position, _blendPos, w);
                 transform.rotation = Quaternion.Slerp(transform.rotation, _blendRot, w);
             }
+        }
+
+        // ---------------------------------------------------------------- QF46: the tall solid things in the cabin
+        PhysicsScene _solids; bool _hasSolids; float _clear = 99f; UnityEngine.SceneManagement.Scene _solidScene;
+        /// <summary>The tall fittings (over 1.45 m: cabinets, the fridge, walls between the nooks) as colliders in a physics scene of
+        /// their own, for this camera only. Until rc9 it knew just the hull's round shape: with her back to the galley (every Continue
+        /// into free exploration starts there) it came up against a white cabinet and the whole screen was white.</summary>
+        void BuildSolids()
+        {
+            if (_hasSolids) return;
+            _solidScene = UnityEngine.SceneManagement.SceneManager.CreateScene("SaucerCameraSolids" + GetHashCode(), new UnityEngine.SceneManagement.CreateSceneParameters(UnityEngine.SceneManagement.LocalPhysicsMode.Physics3D));
+            int n = 0;
+            foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var r = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                if (r == null || !r.enabled || mesh == null || !mesh.isReadable || r.sharedMaterial == null || r.sharedMaterial.renderQueue > 2500) continue;
+                if (mf.GetComponentInParent<Animator>() != null || Seven != null && mf.transform.IsChildOf(Seven.transform) || Chair != null && mf.transform.IsChildOf(Chair)) continue;
+                var b = r.bounds; if (b.max.y < 1.45f || b.min.y > 2.6f || b.min.y < -1f || b.size.x > 9f || b.size.z > 9f) continue;       // low furniture, the dome, the hull, what is outside
+                if (new Vector2(b.center.x, b.center.z).magnitude > 11f) continue;
+                var g = new GameObject(mf.name); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(g, _solidScene);
+                g.transform.SetPositionAndRotation(mf.transform.position, mf.transform.rotation); g.transform.localScale = mf.transform.lossyScale;
+                g.AddComponent<MeshCollider>().sharedMesh = mesh; n++;
+            }
+            _solids = _solidScene.GetPhysicsScene(); _hasSolids = true;
+            Debug.Log($"[Seven] SAUCER CAMERA (QF46): {n} tall fittings the follow camera stays clear of");
+        }
+        void OnDestroy() { if (_hasSolids && _solidScene.IsValid()) UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(_solidScene); }
+        /// <summary>How far from <paramref name="from"/> toward <paramref name="to"/> the camera can stand, clear of the fittings.</summary>
+        float Clear(Vector3 from, Vector3 to)
+        {
+            var d = to - from; float len = d.magnitude; if (!_hasSolids || !InsideShip || len < 0.05f) return len;
+            bool bf = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true;
+            bool hit = _solids.SphereCast(from, 0.16f, d / len, out var h, len + 0.1f, ~0, QueryTriggerInteraction.Ignore);
+            Physics.queriesHitBackfaces = bf;
+            return hit ? Mathf.Max(0.7f, h.distance - 0.1f) : len;
+        }
+        /// <summary>Control comes back: the view with the most room behind her, as near to straight behind as it can be.</summary>
+        public void FreshView()
+        {
+            BuildSolids(); if (Seven == null) return;
+            float behind = Seven.transform.eulerAngles.y, best = behind, score = -99f; var f = Seven.transform.position + Vector3.up * WalkLookHeight;
+            for (int k = 0; k < 24; k++)
+            {
+                float off = ((k + 1) / 2) * 15f * (k % 2 == 0 ? 1f : -1f), y = behind + off;
+                var want = Clamp(f - Quaternion.Euler(WalkPitch, y, 0f) * Vector3.forward * WalkDistance, f);
+                float s = Mathf.Min(Clear(f, want), (want - f).magnitude) - Mathf.Abs(off) * 0.006f; if (s > score + 0.01f) { score = s; best = y; }
+            }
+            Yaw = best; Pitch = WalkPitch; _yawVel = _pitchVel = 0f; _recentering = false; _focus = f; _focusVel = Vector3.zero; _dist = WalkDistance; _distVel = 0f;
+            _clear = Clear(f, Clamp(f - Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward * _dist, f));
+            Debug.Log($"[Seven] SAUCER CAMERA (QF46): control back - {Mathf.DeltaAngle(behind, best):0} deg from straight behind her, {_clear:0.0} m of room");
         }
 
         /// <summary>Highest the camera may go at this radius (under the dome).</summary>

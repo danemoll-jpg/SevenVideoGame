@@ -418,7 +418,7 @@ namespace Seven
 
         void LateUpdate()
         {
-            BaseCutaway();
+            BaseCutaway(); ClosedLeaves();                       // QF46 (8): nobody stands in a closed leaf
             if (Bike != null && Bike.Riding && Shots && Time.frameCount % 300 == 0) Log($"bike (QF13 10/13): at {Bike.transform.position:0.0}, speed {Bike.Speed:0.0} m/s, pitch {Bike.SwimPitch:0} deg, wall slides so far {Bike.WallSlides} (last along '{Bike.LastSlide}', depenetrations {Bike.Depenetrations}), camera speed push {Cam.SpeedKick:0.00}");
             // hidden during cutscenes (marker too); inside the base's small rooms the light stays small (no halo filling the room)
             // QF40 (6): the one shared guide light (GuideOrb) - eased lead ahead of her, never through a wall, fades near / in cutscenes

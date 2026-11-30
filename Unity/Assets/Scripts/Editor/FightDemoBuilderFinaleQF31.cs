@@ -77,7 +77,7 @@ namespace Seven.EditorTools
                   for (int r = 0; r < 2; r++) foreach (var sz in new[] { -1f, 1f }) MBox(bv, bt, bc + new Vector3(0f, 0.35f + r * 0.6f, sz * (bw * 0.4f + 0.06f)), new Vector3(bw + 0.06f, 0.07f, 0.04f), 0f, 0f);   // riveted bands
               }
             }
-            { var (v, t) = k.Of(dust); var rnd = new System.Random(77); for (int i = 0; i < 46; i++) Ellipsoid(v, t, new Vector3(Mathf.Lerp(x0 + 2f, x1 - 2f, (float)rnd.NextDouble()), y, Mathf.Lerp(z0 + 2f, z1 - 1.5f, (float)rnd.NextDouble())), new Vector3(0.6f + (float)rnd.NextDouble() * 1.4f, 0.03f, 0.5f + (float)rnd.NextDouble() * 1.2f), 3, 12); }
+            { var (v, t) = k.Of(Dissolve("Fin_cavern_dust", Gray(0.17f), 0.04f, false)); var rnd = new System.Random(77); for (int i = 0; i < 46; i++) Ellipsoid(v, t, new Vector3(Mathf.Lerp(x0 + 2f, x1 - 2f, (float)rnd.NextDouble()), y, Mathf.Lerp(z0 + 2f, z1 - 1.5f, (float)rnd.NextDouble())), new Vector3(0.6f + (float)rnd.NextDouble() * 1.4f, 0.03f, 0.5f + (float)rnd.NextDouble() * 1.2f), 3, 12); }
             k.Save("CavernWall", root, false);
             // parked drill carts (a chassis, a boom, a spiral bit) and light masts (a pole, a lamp head, a real light)
             var ck = new AK();

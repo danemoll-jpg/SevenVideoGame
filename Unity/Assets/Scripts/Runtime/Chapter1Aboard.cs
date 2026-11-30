@@ -561,7 +561,7 @@ namespace Seven
             if (Chapter1State.GalleyStart)
             {
                 // QF6 Scene Select / Continue: straight into scene 10 at the open fridge (the cat already by the table)
-                Seven.transform.SetPositionAndRotation(FridgeSpot, Quaternion.LookRotation(Flat(FridgeFacing)));
+                Seven.transform.SetPositionAndRotation(FridgeStand, Quaternion.LookRotation(Flat(FridgeFacing)));      // QF46 (8): clear of the door
                 Cat.transform.SetPositionAndRotation(TableCentre - TableAlong * 0.75f - TableOut * 0.55f, Quaternion.LookRotation(Flat(FridgeSpot - TableCentre)));
                 yield return Wait(0.4f);
                 StartCoroutine(UI.Fade(0f, 1.2f));
@@ -599,6 +599,26 @@ namespace Seven
             yield return Explore(false);
         }
 
+        /// <summary>QF46 (8): where she stands at the fridge: on the handle's side, the whole door's swing (0.83 m round its hinge) clear
+        /// of her and her raised hands. She used to open it from wherever she had pressed the button (up to 1.1 m round FridgeSpot,
+        /// 5 cm outside the swing).</summary>
+        Vector3 FridgeStand { get { var p = FridgeDoor != null && FridgeDoor.parent != null ? FridgeDoor.parent.TransformPoint(new Vector3(0.25f, 0f, 1.4f)) : FridgeSpot; p.y = FridgeSpot.y; return p; } }
+        /// <summary>She walks there, facing the way she goes.</summary>
+        IEnumerator StepClearOfFridge()
+        {
+            var to = FridgeStand; var d = Flat(to - Seven.transform.position);
+            if (d.magnitude < 0.04f) yield break;
+            if (d.magnitude > 0.2f) yield return Turn(Seven.transform, to, 0.4f, 500f);
+            Seven.PlayClip("walk", 0.15f, 0.75f);
+            for (float t0 = Time.time; Time.time - t0 < 4f;)
+            {
+                d = Flat(to - Seven.transform.position); if (d.magnitude < 0.015f) break;
+                Seven.transform.position += d.normalized * Mathf.Min(d.magnitude, 1.1f * Time.deltaTime);
+                yield return null;
+            }
+            Seven.PlayClip("idle", 0.25f);
+        }
+
         /// <summary>Docs/DIALOGUE.md scene 10 "The galley" (Round 10), start to finish.</summary>
         IEnumerator Galley()
         {
@@ -625,6 +645,7 @@ namespace Seven
             // 7 at the fridge: the wide galley framing from the deck (fridge + table + the cat)
             // side-on, from the table end of the counter: her upper body at the open fridge (no body-focused angle)
             CamTo(PolarDeck(7.7f, 205.5f, 1.62f), FridgeSpot + Up * 1.42f + FridgeFacing * 0.3f, 0.9f, 42f);
+            yield return StepClearOfFridge();                        // QF46 (8)
             yield return Turn(Seven.transform, Seven.transform.position + FridgeFacing, 0.5f, 400f);
             bool clip = Seven.HasState("open_fridge");
             if (clip) Seven.PlayClip("open_fridge", 0.25f);
@@ -1199,12 +1220,13 @@ namespace Seven
             if (fromContinue)
             {
                 Seven.transform.SetPositionAndRotation(new Vector3(-1.2f, 0f, -4.6f), Quaternion.LookRotation(new Vector3(0.2f, 0f, 1f)));
+                Director.Cam.FreshView();                  // QF46: with her back to the galley the camera stood in a white cabinet
                 yield return Wait(0.3f);
                 yield return UI.Fade(0f, 1.4f);
             }
             else
             {
-                Director.Cam.Hold = false;
+                Director.Cam.FreshView(); Director.Cam.Hold = false;
                 MusicSystem.Play("aboard_saucer", 4f);
                 yield return UI.Fade(0f, 1.6f);
             }

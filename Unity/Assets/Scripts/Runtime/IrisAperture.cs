@@ -160,6 +160,7 @@ namespace Seven
         /// <summary>0 = shut, 1 = open (the swing solved at build).</summary>
         public void Set(float k)
         {
+            if (Root != null && Mathf.Abs(Mathf.Clamp01(k) - Open) > 1e-4f) DoorSweep.Begin("the mothership's iris (all its leaves)", Root, 1f);      // QF46 (8): one door
             Open = Mathf.Clamp01(k);
             float deg = _openDeg * _sign * Open;
             foreach (var p in _pivots) p.localRotation = Quaternion.Euler(0f, 0f, deg);

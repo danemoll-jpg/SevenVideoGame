@@ -11,7 +11,7 @@ namespace Seven
     {
         static readonly string[] DoorNames = { "Door", "Gate", "Shutter", "Leaf", "Hatch", "Grille", "Partition", "Barrier" };
         static readonly string[] NotDoors = { "Frame", "Rim", "Glow", "Light", "Lamp", "Sign", "Beam", "Halo", "Post", "Lintel", "Jamb", "Panel", "Console", "Switch", "Handle", "Cap", "Seam", "Lock", "Cable", "Feed" };
-        class D { public Transform T; public Vector3 P; public Quaternion Q; }
+        class D { public Transform T; public Vector3 P, Mid; public Quaternion Q; public Renderer R; }
         readonly List<D> _doors = new List<D>(); float _doorsAt, _peopleAt, _seatAt; int _scene = -1;
         List<(Transform root, Animator anim)> _people = new List<(Transform, Animator)>();
         DialoguePlayer[] _dlg = new DialoguePlayer[0]; float _dlgAt, _quiet = 9f; string _line;
@@ -52,7 +52,7 @@ namespace Seven
                         if (t.name.StartsWith("Outside_") || t.name.StartsWith("Holo_")) { top = null; break; }
                         if (IsDoor(t.name) && (t == r.transform || t.childCount < 24)) top = t;
                     }
-                    if (top != null && have.Add(top)) _doors.Add(new D { T = top, P = top.localPosition, Q = top.localRotation });
+                    if (top != null && have.Add(top)) _doors.Add(new D { T = top, P = top.localPosition, Q = top.localRotation, R = r, Mid = r.bounds.center });
                 }
             }
             foreach (var d in _doors)
@@ -60,7 +60,11 @@ namespace Seven
                 if (d.T == null) continue;
                 var p = d.T.localPosition; var q = d.T.localRotation;
                 float dp = d.T.parent != null ? d.T.parent.TransformVector(p - d.P).magnitude : (p - d.P).magnitude, dq = Quaternion.Angle(q, d.Q);
+                // turning on the spot (a hand wheel, a dial): its own middle stays where it is - it sweeps nothing. A hinged leaf's moves.
+                bool spot = dp < 0.0015f && d.R != null && (d.R.bounds.center - d.Mid).magnitude < 0.07f * dq * Mathf.Deg2Rad * d.R.bounds.size.magnitude;
+                if (d.R != null) d.Mid = d.R.bounds.center;
                 d.P = p; d.Q = q;
+                if (spot) continue;
                 if (dp < 0.0015f && dq < 0.1f || dp > 1.2f || dq > 40f) continue;            // still, or placed
                 if (!d.T.gameObject.activeInHierarchy || DoorSweep.Watching(d.T) || d.T.GetComponentInParent<Animator>() != null || d.T.GetComponentInParent<HoverBike>() != null) continue;
                 DoorSweep.Start(d.T.name, d.T, 4f, true);

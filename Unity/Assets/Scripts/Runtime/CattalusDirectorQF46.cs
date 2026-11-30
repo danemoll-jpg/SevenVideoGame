@@ -502,7 +502,7 @@ namespace Seven
             Duchess.Gaze = BoxPoint(deep ? "ShelfPoint" : "BoxPoint"); Duchess.GazeOffset = Vector3.zero;
             Duchess.WalkTo(spot, 0.45f);
             for (float t = 0f; t < 2.6f && Duchess.Busy; t += Time.deltaTime) yield return null;
-            yield return Duchess.TurnTo(Retreat.position);
+            yield return Duchess.TurnTo(Retreat.position, 80f);
         }
         /// <summary>The entry from the front quarter, low: her face in profile, the box and the way into it.</summary>
         void ShootEntry(float side = 1f)
@@ -540,7 +540,7 @@ namespace Seven
             {
                 Duchess.Pose.Lean = 0f; Duchess.Gaze = BoxPoint("PaperPoint");
                 ShootEntry(-1f);
-                yield return Duchess.TurnTo(BoxPoint("PaperPoint").position);
+                yield return Duchess.TurnTo(BoxPoint("PaperPoint").position, 80f);
                 Duchess.Pose.EatGain = 1f; Duchess.Pose.Eat = 0.75f;
                 AudioKit.Play("paper_crinkle", BoxPoint("PaperPoint").position, 0.5f);
                 yield return Wait(0.6f);
@@ -560,7 +560,7 @@ namespace Seven
                 Shoot(tp - away * 1.1f + sd * 2.1f + Vector3.up * 0.75f, tp + away * 0.3f + Vector3.up * 0.4f, 42f, 0.01f);   // the trophy beside her in the picture, not over her
                 Duchess.WalkTo(spot, 0.45f);
                 for (float t = 0f; t < 1.8f && Duchess.Busy; t += Time.deltaTime) yield return null;
-                yield return Duchess.TurnTo(P7);
+                yield return Duchess.TurnTo(P7, 80f);
                 Duchess.Gaze = Seven.Bone(HumanBodyBones.Head); Duchess.GazeOffset = Vector3.zero;
                 Look7(Duchess.Head);
                 yield return Wait(0.5f);
@@ -578,7 +578,7 @@ namespace Seven
                 var d = Duchess.transform.position; var sd = Vector3.Cross(Vector3.up, Flat(Retreat.position - d).normalized);
                 Duchess.Gaze = BoxPoint("BoxPoint"); Duchess.GazeOffset = Vector3.zero;
                 var c = d + sd * (Vector3.Dot(sd, Vector3.back) > 0f ? 1.9f : -1.9f) + Vector3.up * 0.55f; Shoot(c, d + Flat(Retreat.position - d).normalized * 0.25f + Vector3.up * 0.3f, 42f, 0.01f);
-                yield return Duchess.TurnTo(Retreat.position);
+                yield return Duchess.TurnTo(Retreat.position, 80f);
             }
             yield return Say("CAT_08L", 13, 13);                  // I have trophies.
             Look7(null);
@@ -626,7 +626,7 @@ namespace Seven
             var e = Front(bx, 0f);
             Shoot(e + new Vector3(2.3f, 0.95f, -1.7f), e + new Vector3(0f, 0.62f, 0.15f), 44f, 0.01f);
             if (Flat(Duchess.transform.position - start).magnitude > 0.12f) { Duchess.WalkTo(start, 0.45f); for (float t = 0f; t < 2f && Duchess.Busy; t += Time.deltaTime) yield return null; }
-            yield return Duchess.TurnTo(Retreat.position);
+            yield return Duchess.TurnTo(Retreat.position, 80f);
             ImageGate.Expect(Duchess.transform, "Duchess looks up at the box's rim", 0f, "c35_");
             yield return Shot("c35_duchess_climbs_into_the_box");
             // gathers herself, and up

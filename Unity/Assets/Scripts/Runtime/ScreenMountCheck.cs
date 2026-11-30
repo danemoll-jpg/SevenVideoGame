@@ -65,8 +65,10 @@ namespace Seven
             void From(Vector3 v, Vector3 her)
             {
                 views++; if (!m.IsBehind(v)) return;
-                behind++;
-                foreach (var p in pts) if (!Blocked(v, Short(p, v), own, null)) { bare++; if (bareAt == null) bareAt = v.ToString("0.0"); return; }
+                // a camera is never left inside a wall unless that wall is cut away: such a point counts only in the cut-away test
+                bool inWall = CameraOccluders.Ready && RideProbe.Overlap(v, 0.12f, own, null, false);
+                if (!inWall) behind++;
+                if (!inWall) foreach (var p in pts) if (!Blocked(v, Short(p, v), own, null)) { bare++; if (bareAt == null) bareAt = v.ToString("0.0"); return; }
                 if (WouldCut == null || CutSet == null || CutWhere != null && !CutWhere(her)) return;
                 skip.Clear(); foreach (var r in CutSet) if (r != null && WouldCut(r, v, her)) skip.Add(r);
                 if (skip.Count == 0) return;
@@ -84,10 +86,10 @@ namespace Seven
                 for (int k = 0; k < 8; k++)
                 {
                     var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * (cutting ? 2.5f : 3.7f) + Vector3.up * (cutting ? 1.1f : 0.95f); float u1 = 1f;      // the base's camera / the follow camera
-                    if (!cutting && CameraOccluders.Ready && RideProbe.Crosses(head, head + d, own, null, false, out _))      // an ordinary follow camera comes in before a wall
+                    if (!cutting && m.IsBehind(head + d) && Blocked(head, head + d, own, null))      // an ordinary follow camera comes in before a wall
                     {
                         float a = 0f, b = 1f;
-                        for (int i = 0; i < 5; i++) { float u = (a + b) * 0.5f; if (RideProbe.Crosses(head, head + d * u, own, null, false, out _)) b = u; else a = u; }
+                        for (int i = 0; i < 5; i++) { float u = (a + b) * 0.5f; if (Blocked(head, head + d * u, own, null)) b = u; else a = u; }
                         u1 = Mathf.Max(0f, a - 0.05f);
                     }
                     From(head + d * u1, foot);

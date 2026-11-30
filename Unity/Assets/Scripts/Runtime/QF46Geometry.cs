@@ -109,6 +109,19 @@ namespace Seven
     public static class DrawnBody
     {
         static Mesh _tmp; static readonly List<Vector3> _v = new List<Vector3>();
+        /// <summary>Where a mesh baked with its scale (BakeMesh(m, true)) is drawn. Which placement is the drawn one (the FUR SURFACE lesson,
+        /// QF32): the one whose size matches the renderer's own bounds.</summary>
+        public static Matrix4x4 Placement(SkinnedMeshRenderer s, List<Vector3> v)
+        {
+            float sc = Mathf.Abs(s.transform.lossyScale.x), want = s.bounds.size.magnitude;
+            if (v.Count > 8 && want > 1e-4f && Mathf.Abs(sc - 1f) > 0.02f)
+            {
+                var lb = new Bounds(v[0], Vector3.zero); for (int i = 1; i < v.Count; i += 5) lb.Encapsulate(v[i]);
+                float l = Mathf.Max(1e-6f, lb.size.magnitude);
+                if (Mathf.Abs(Mathf.Log(l / want)) < Mathf.Abs(Mathf.Log(l * sc / want))) return Matrix4x4.TRS(s.transform.position, s.transform.rotation, Vector3.one);
+            }
+            return s.transform.localToWorldMatrix;
+        }
         /// <summary>Up to about <paramref name="max"/> points of the body, in the world.</summary>
         public static void Sample(Transform root, List<Vector3> into, int max = 1200)
         {
@@ -123,14 +136,7 @@ namespace Seven
                 {
                     if (!DrawnMesh.Drawn(s) || s.sharedMesh == null) continue;
                     s.BakeMesh(_tmp, true); _tmp.GetVertices(_v);
-                    var m = s.transform.localToWorldMatrix;
-                    // which placement is the drawn one (the FUR SURFACE lesson, QF32): the one whose size matches the renderer's own bounds
-                    if (_v.Count > 8)
-                    {
-                        var lb = new Bounds(_v[0], Vector3.zero); for (int i = 1; i < _v.Count; i += 5) lb.Encapsulate(_v[i]);
-                        float want = s.bounds.size.magnitude, sc = Mathf.Abs(s.transform.lossyScale.x);
-                        if (want > 1e-4f && Mathf.Abs(sc - 1f) > 0.02f && Mathf.Abs(Mathf.Log(lb.size.magnitude / want)) < Mathf.Abs(Mathf.Log(Mathf.Max(1e-6f, lb.size.magnitude * sc) / want))) m = Matrix4x4.TRS(s.transform.position, s.transform.rotation, Vector3.one);
-                    }
+                    var m = Placement(s, _v);
                     for (int i = 0; i < _v.Count; i += stride) into.Add(m.MultiplyPoint3x4(_v[i]));
                 }
                 return;
@@ -164,6 +170,13 @@ namespace Seven
             if (c == null) c = a.GetComponentInParent<ChapterCat>(); if (c == null) c = a.GetComponentInParent<CatCompanion>(); if (c == null) c = a.GetComponentInParent<FighterBase>();
             return c != null ? c.transform : a.transform;
         }
+        /// <summary>Carried by a vehicle: declared (NpcGlideProbe.Riding), under a bike or a racer, or posed on a saddle
+        /// (GcSevenRider: straddling it, whatever clip the pose starts from - in the Grand Circuit's races and its menus).</summary>
+        public static bool Rides(Transform root)
+        {
+            foreach (var r in NpcGlideProbe.Riding) if (r != null && root.IsChildOf(r)) return true;
+            return root.GetComponentInParent<HoverBike>() != null || root.GetComponentInParent<GcRacer>() != null || root.GetComponentInParent<GcSevenRider>() != null || root.GetComponentInChildren<GcSevenRider>() != null;
+        }
         /// <summary>Which way the BODY faces, read off its bones (never transform.forward): a person = across the shoulders and hips;
         /// an animal = from its hips / tail end to its head. False when the rig cannot say.</summary>
         public static bool Front(Transform root, Animator a, out Vector3 front)
@@ -173,9 +186,12 @@ namespace Seven
             {
                 var r = Vector3.zero;
                 foreach (var (l, rr) in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm), (HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg) })
-                { var tl = a.GetBoneTransform(l); var tr = a.GetBoneTransform(rr); if (tl != null && tr != null) { var d = tr.position - tl.position; d.y = 0f; r += d.normalized; } }
-                if (r.sqrMagnitude < 0.04f) return false;
-                front = Vector3.Cross(r.normalized, Vector3.up); return true;
+                { var tl = a.GetBoneTransform(l); var tr = a.GetBoneTransform(rr); if (tl != null && tr != null) r += (tr.position - tl.position).normalized; }
+                // right x the BODY's own up (hips to head), so it holds for someone upside down or leaning (Tunneler's studio hangs)
+                var hp = a.GetBoneTransform(HumanBodyBones.Hips); var hd = a.GetBoneTransform(HumanBodyBones.Head);
+                front = Vector3.Cross(r, hp != null && hd != null ? hd.position - hp.position : a.transform.up); front.y = 0f;
+                if (r.sqrMagnitude < 0.04f || front.sqrMagnitude < 1e-4f) return false;
+                front.Normalize(); return true;
             }
             if (root == null) return false;
             Transform head = null, back = null;

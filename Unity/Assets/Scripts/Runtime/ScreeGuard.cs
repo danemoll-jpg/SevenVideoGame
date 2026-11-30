@@ -123,9 +123,14 @@ namespace Seven
         {
             var d = to - transform.position; d.y = 0f;
             if (d.magnitude <= stopAt) { Play("idle", 0.3f, 1f, false); return true; }
-            var step = d.normalized * Mathf.Min(d.magnitude - stopAt + 0.01f, WalkSpeed * Time.deltaTime);
-            transform.position += step;
+            // QF46 (10): it turns first. It used to set off at full speed while it turned (220 deg/s), so after a turn round it walked
+            // backwards for 0.7 s. The step grows as it comes to face its way (none over 60 deg off, all of it under 15), and it
+            // stands while it turns on the spot; nothing else about the walk changes, so it always arrives.
             FaceTowards(transform.position + d, 220f);
+            float off = Vector3.Angle(Vector3.ProjectOnPlane(transform.forward, Vector3.up), d);
+            float go = Mathf.InverseLerp(60f, 15f, off);
+            if (go <= 0f) { if (State == "walk") Play("idle", 0.2f, 1f, false); return false; }
+            transform.position += d.normalized * Mathf.Min(d.magnitude - stopAt + 0.01f, WalkSpeed * go * Time.deltaTime);
             if (State != "walk") Play("walk", 0.25f, 0.75f, false);
             return false;
         }
