@@ -332,6 +332,15 @@
     hiding before the next shot was ready, or the old camera reactivating for a frame).
     Same check after every full-screen video in the game (the visions, the Cat-a-tron ads if full-screen, the heaven clip, the credits):
     `VIDEO HANDOFF` logs the frames between the clip ending and the next shot; it must be 0 frames of the earlier scene.
+16. **The Moon from space: a bright ring shows on its surface** (Dan; most likely the landing-pad circle / guide ring from the landing area,
+    drawn at full brightness and ignoring distance). It shouldn't be visible from orbit / on the approach (CAT_12 the way back, the
+    finale approach, any travel shot of the Moon). Find what it is (name the object) and fix it:
+    - The landing ring only appears when the saucer is close and landing (enable it within a short range of the pad, or fade its
+      brightness with distance to 0 well before the space view), and it never adds bloom / glow visible from orbit.
+    - If it's a different ring (a portal / entrance glow, a guide light, an atmosphere shell), say so and hide or scale it the same way.
+    - Check every planet / moon seen from space (the Moon, Venus, Europa, Mars, the asteroid, the mothership, Cattalus): no gameplay
+      markers, guide lights, pad rings or UI-like glows visible from orbit (`ORBIT CLEAN`). Captures of the Moon from space before
+      and after, and of the landing with the ring still working up close.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
