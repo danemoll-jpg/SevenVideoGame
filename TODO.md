@@ -221,6 +221,16 @@
      hang from (a beam, a lip, struts). An upside-down hang pose/clip for his rig (retarget or rotate his idle with the feet IK on the
      beam), and say how it was done.
    - Captures: the look-up shot, one of his lines upside down, the drop.
+6. **The black blobs are in the mothership's garden too** (Dan). This is the third time (QF40 8 the Moon, QF45 3 Europa). Why it got
+   through: QF45 3 only made `BLOB PROPS` fail the build for **Europa** using `Lump()` and merely *listed* the other callers, so every
+   other chapter kept them. Fix it everywhere this time:
+   - Replace every remaining `Lump()` caller in every chapter (the mothership garden first; then whatever else `BLOB PROPS` listed) with
+     props that belong there: in the garden, **planters, shaped shrubs / hedges, flower beds, garden stones set into the ground, small
+     sculptures or benches** in the Biavian style; elsewhere the approved prop kinds per area (QF40 8). Nothing floating, nothing a
+     shapeless dark lump.
+   - Delete `Lump()` (or make `BLOB PROPS` fail the build for **any** caller in any chapter, not just Europa). Say which callers there
+     were and what each became.
+   - Before / after captures of the garden from the gameplay camera, and one per other place that had them.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
