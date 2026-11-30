@@ -352,6 +352,30 @@
     - When the story stops the mining (the "cranes stopped" shot), they finish the motion they're in and stop, bucket hanging still
       (no snap). Say how it was done; any other place still using the drill spin on something that isn't a drill gets the same fix.
     - A short capture / clip of one crane through a cycle.
+18. **Finale, FIN_03: the Scree are suddenly helpful, but in the opening they were adversarial** (Dan). Bridge it: 7 and Panther come in
+    **sneaking**, get **caught by Scree workers**, and the workers recognise her from Europa and ask for help. Then the existing
+    FIN_03 helping scene follows. Proposed (use unless Dan changes it):
+    - **Sneaking (short, about 45–60 s):** after FIN_02, the passage into the work level is watched. She moves cover to cover (crates,
+      machinery, pillars) with a slower, crouched sneak walk, past a sweeping surveillance light / one of Tunneler's fixtures and a
+      couple of Scree working with their backs turned. Panther pads beside her, low. Light enough to be a moment, not a stealth system:
+      if the sweep catches her, a short alarm tone and a reset to the last cover (no fail screen). Panther (proposed):
+      **FIN_03_S1 Panther:** "Quietly. This is still his mine." (telepathic, low)
+    - **Caught (scripted, at the junction):** as she slips past the damaged service junction, several Scree step out of the shadows
+      around her, tools raised; one puts a hand on an alarm lever. A tense beat, the camera tight on 7 and the ring of workers.
+      - **FIN_03_C1 Scree Worker:** "Don't move."
+      - **FIN_03_C2 Panther:** "So much for quietly."
+      - **FIN_03_C3 7:** "We're not here to hurt anyone." (open hands)
+      - The worker steps closer, looks at her face, lowers the tool. The hand comes off the lever.
+      - **FIN_03_C4 Scree Worker:** "We know you. You freed our people on Europa. They came home and told us."
+      - **FIN_03_C5 Second Scree Voice:** "Can you free us too?"
+      - **FIN_03_C6 7:** "That's why we came back."
+    - Then FIN_03 continues as written, starting at FIN_03_02 ("We're looking for a chamber beneath this level."), with **FIN_03_01
+      "You came back." cut** (C4–C6 replace it). The worker who spoke leads the rest of FIN_03 (the same named worker / model as the
+      opening if one exists, the spec's rule).
+    - The other Scree drift back to their stations / keep watch (one looks out toward the surveillance fixture), so later scenes
+      (FIN_07 "We are at our stations") follow on.
+    - Voices: `ScreeWorker` / `ScreeWorker2` as in VOICES.md; update Docs/CHAPTER_FINALE.md and the finale lines doc. Captures of the
+      sneak, the moment they're surrounded, and the recognition.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
