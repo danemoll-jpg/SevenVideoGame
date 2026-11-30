@@ -40,6 +40,8 @@ namespace Seven
         }
         public void Focus(float focus) => _dof.focusDistance.Override(focus);
         public bool On => _target > 0.5f;
+        /// <summary>QF46: a journey starts sharp - the last close-up's focus stayed on for the whole trip to Cattalus (rc9 too).</summary>
+        public static void AllOff() { foreach (var f in FindObjectsByType<CloseUpFocus>(FindObjectsInactive.Exclude)) f.Set(false); }
 
         /// <summary>QF24 (24) - Dan's blurry "Set course" screen: a talk's close-up depth of field (the lap / objects inserts)
         /// stayed on after the talk ended, so free play aboard was soft. ReleaseOnControl: whenever the player has control (no

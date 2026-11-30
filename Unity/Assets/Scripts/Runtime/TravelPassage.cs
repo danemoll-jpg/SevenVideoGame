@@ -43,6 +43,7 @@ namespace Seven
         public static IEnumerator Run(string to, bool holdOpen = false)
         {
             WorldFlags.UseOwnSaves($"setting course for {to}");      // QF38 (8): a Scene Select session ends when the story travels on
+            CloseUpFocus.AllOff();
             var go = new GameObject("TravelPassage"); var tp = go.AddComponent<TravelPassage>();
             yield return tp.Play(to, holdOpen);
             if (!holdOpen) Destroy(go);
