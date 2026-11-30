@@ -563,6 +563,10 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
      (becomes Latest; `--resume-draft` if the draft isn't listed yet).
   4. Starter zip for new players: `python Tools/Package-LauncherStarter.py --release Builds/LauncherRelease-<n> --out Builds/LauncherStarter-<n>`,
      then publish it the same way (never Latest; after step 3).
+  5. **Disk space (Dan, 2026-11-30):** keep only the newest local release folder. After a release is published, copy the previous
+     one's `INVENTORY.json` and `assets/*.json` to `Builds/ReleaseCatalogs/<prev>/` and delete `Builds/LauncherRelease-<prev>`
+     (the published copy on GitHub is untouched; the next update only needs the newest folder). Old build logs and capture
+     folders from finished rounds can go too. Builds 800–2015 were cleared this way (about 50 GB).
 
 ## Kyle's art gallery (TV on the saucer) — how to add or change art
 - The art lives in `Art/Gallery/` (Git LFS) with `Art/Gallery/gallery.json`: one line per image, in display order:
