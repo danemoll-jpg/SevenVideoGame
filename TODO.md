@@ -163,6 +163,17 @@
 6. **The runes:** is the size right when she holds one in both hands (44–48 cm across)? And the case with all seven?
 7. **Each vision touch:** her hand lands on the rune now, so each of these will look different from rc8.
 
+## Quick fix QF46: Dan's playthrough list, part 6 (Dan, 2026-11-29) — Dan is still adding items — wait for the prompt
+
+1. **Europa: Tunneler's screen, check it from the way back too** (Dan). QF45 5 moved it out of the hallway onto a wall-mounted bank
+   (`Docs/Previews/qf45/after_05_tunneler_screen.png`), but that capture is only from the front. Before QF45 you could see the
+   **back of the screen** on the way back to the bike; make sure that's gone now. The screen must be set **into** a real wall (or
+   on a wall that's solid and thick from both sides), so walking the return route (after the escape, back to the bike) shows only a
+   plain wall / the corridor from behind: no screen back, frame, brackets, cables or anything poking through, and no z-fighting.
+   Extend `SCREEN MOUNT` to look at each screen **from behind and from the sides along every route that passes it** (both
+   directions, the outward trip and the escape / return), not just from the front. Same for every screen it covers. Captures from
+   the return route looking at where the screen is, plus the front view.
+
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
 1. **Europa, EUR_03_09: "Tell me." gets no answer** (7 says "I wish you could see this." and then says nothing). Replace Panther's line with
