@@ -341,6 +341,17 @@
     - Check every planet / moon seen from space (the Moon, Venus, Europa, Mars, the asteroid, the mothership, Cattalus): no gameplay
       markers, guide lights, pad rings or UI-like glows visible from orbit (`ORBIT CLEAN`). Captures of the Moon from space before
       and after, and of the landing with the ring still working up close.
+17. **Finale, the Moon's mining cranes: the bucket spins quickly and endlessly** (Dan: it should act like it has a real use). Cause to
+    check: QF34 5 turned the old drills into cranes (`FightDemoBuilderFinale` "CraneMast" / "CraneHead"), but `FinaleDirectorFlow` still
+    drives them as `MiningDrills` with the drill spin (`_drillRate` up to 7), so the whole head / bucket keeps rotating like a drill
+    bit. Replace the spin with a **working crane cycle** (loop, each crane offset in time so they don't move in sync):
+    1. The jib slews slowly (a few degrees per second, easing in and out) over the dig / ore pile and stops.
+    2. The bucket lowers on its cable, pauses (a small dust puff where it bites), rises full (slightly heavier sway).
+    3. The jib slews round to the dump point (a hopper / cart / conveyor), the bucket tips and empties (falling ore, dust), rights
+       itself, and the jib slews back. About 20–30 s per cycle, small pendulum sway on the cable, the work light following.
+    - When the story stops the mining (the "cranes stopped" shot), they finish the motion they're in and stop, bucket hanging still
+      (no snap). Say how it was done; any other place still using the drill spin on something that isn't a drill gets the same fix.
+    - A short capture / clip of one crane through a cycle.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
