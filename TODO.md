@@ -231,6 +231,21 @@
    - Delete `Lump()` (or make `BLOB PROPS` fail the build for **any** caller in any chapter, not just Europa). Say which callers there
      were and what each became.
    - Before / after captures of the garden from the gameplay camera, and one per other place that had them.
+7. **Mothership: put a climb ("Lara Crofting") in the airlock of the quiet passage (BIA_08)** (Dan: the airlock would be a good place for
+   it). It's her solo stretch without Panther's voice, so it suits a quiet, careful climb. Proposed (use unless Dan changes it):
+   - The airlock is a **tall chamber** (shielded, the archive's style). The outer door seals behind her. The inner door has no power:
+     its **coupling has been knocked loose high up** on the chamber wall where the conduit runs in (move it there from the floor).
+   - Change **BIA_08_N3 7:** "No power. Its coupling's on the floor." → "No power. The coupling's knocked loose… all the way up
+     there." (looks up). Voice with 7.
+   - A `ClimbSection` with purpose, about 45–60 s: up the wall on the conduit brackets / vent ribs → a **shimmy** along a narrow ledge
+     round the curved wall → a **jump / reach** to a hanging service frame → she pulls up beside the coupling and pushes it home by hand
+     (a heavy clunk, lights come up along the conduit, the inner door cycles open below). She climbs / drops back down safely (a short
+     ladder or a controlled drop onto a ledge, never a damaging fall), then goes through.
+   - Readable lit holds, the guide light leads, a fall resets her safely to the floor (never a soft-lock), the camera pulled back to
+     show her and the next hold, no clipping into the wall (QF45 12's `CLIMB CLEARANCE`).
+   - The existing mothership climb (the relay housing to the bridge controls) can stay; if two climbs feel like too much, keep the
+     airlock one and say what was done.
+   - Captures of each beat and the door opening.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
