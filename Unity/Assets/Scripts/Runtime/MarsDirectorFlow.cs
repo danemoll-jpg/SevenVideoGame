@@ -630,6 +630,7 @@ namespace Seven
             ServiceGate.gameObject.SetActive(false);
             SetZone("ServiceGateZ", true);
             CameraOccluders.SyncAll();
+            ImageGate.ExpectPoint(L.ServiceGateAt + Vector3.up * 2f, "the open gateway", 0f, "m11c_");
             yield return Shot("m11c_the_service_gate_open");
             yield return Cutscene(false);
         }
@@ -702,7 +703,7 @@ namespace Seven
                 // as it passes her, the driver raises a hand to her
                 if (!waved && Drivers != null && Drivers.Length > 0 && Drivers[0] != null && Flat(Drivers[0].transform.position - P7).magnitude < 6f) { waved = true; Drivers[0].Face(P7); Drivers[0].Play("wave", 0.2f); StartCoroutine(Shot("m11d_the_driver_raises_a_hand")); }
                 Cam.Shot(camAt, p + Vector3.up * 1.5f, 1.0f, false, 50f);
-                if (DemoBoot.CaptureDir != null && !sideShot && p.z > -36f) { sideShot = true; ImageGate.Expect(Transport, "the transport on the ramp"); StartCoroutine(Cap.ShotFrom("qf44_02a_transport_on_the_ramp_side", p + new Vector3(-13f, 3f, 0f), p + Vector3.up, 46f)); }
+                if (DemoBoot.CaptureDir != null && !sideShot && p.z > -36f) { sideShot = true; ImageGate.Expect(Transport, "the transport on the ramp"); StartCoroutine(Cap.ShotFrom("qf44_02a_transport_on_the_ramp_threequarter", p + new Vector3(-4.5f, 3f, -10.5f), p + Vector3.up, 50f)); }
                 if (DemoBoot.CaptureDir != null && !topShot && p.z > -14.5f) { topShot = true; ImageGate.Expect(Transport, "the transport at the top"); StartCoroutine(Cap.ShotFrom("qf44_02b_transport_at_the_top", p + new Vector3(-9f, 3.5f, 7f), p + Vector3.up, 48f)); }
                 if (!s && p.z > -11.5f) { s = true; StartCoroutine(Shot("m11e_the_transport_comes_through_the_gate")); if (DemoBoot.CaptureDir != null) StartCoroutine(Cap.ShotFrom("qf44_02c_transport_through_the_passage", L.ServiceGateAt + new Vector3(0f, 3f, 11f), p + Vector3.up, 52f)); }
                 yield return null;

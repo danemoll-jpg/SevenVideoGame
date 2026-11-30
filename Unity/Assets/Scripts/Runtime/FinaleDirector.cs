@@ -196,6 +196,7 @@ namespace Seven
                     foreach (var hk in new[] { 0f, 1.2f, 2.6f })
                     {
                         var cam = mid + side * sg * dist * dk + Vector3.up * (h + hk);
+                        if (RideProbe.Overlap(cam, 0.4f, null, null, true)) continue;       // QF46: never inside a prop (a ray from inside one doesn't see it: FIN_03's camera was in the parked pump)
                         if (!ChapterCamera.ClearLine(cam, look) || !ChapterCamera.ClearLine(cam, look + axis * 1.4f) || !ChapterCamera.ClearLine(cam, look - axis * 1.4f)) continue;
                         Shoot(cam, look, fov, ease); return;
                     }

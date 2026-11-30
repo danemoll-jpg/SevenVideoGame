@@ -247,4 +247,4 @@ Both of these only showed at normal speed; at `-testspeed 2` the bike jumps past
 | # | Place | Before -> now | Verdict |
 | --- | --- | --- | --- |
 | M1 | The lowered drawbridge | its chain crossed the middle of the riding lane and held the bike's nose -> it runs from the side beam, outside the lane | ok |
-| M2 | The arcade (`Maint[6]` -> `Maint[7]`) | the guide light's line ran at a column (1.2 m clear) -> it passes midway between two columns (3.1 m clear) | ok |
+| M2 | The arcade (`Maint[6]`, `Maint[7]`), both ways | the guide light's line led to a column (x 41.5, z -77); moving one point only moved the snag to the bank's corner (50, -72) -> it now goes straight through one bay (z about -67 to -68) and the way back uses `Maint[7]` too | ok (normal-speed ride: 0.3 s there, no snag on the way back) |

@@ -89,7 +89,9 @@ namespace Seven
         {
             bool control = false; try { control = MusicSystem.HasControl != null && MusicSystem.HasControl(); } catch { }
             if (!control) { _noControlFor += Time.unscaledDeltaTime; _hadControl = false; return; }
-            if (!_hadControl && _noControlFor > 1.0f && _ctlShots < 40) { _ctlAt = Time.unscaledTime + 0.8f; _ctlWait = 0f; }
+            // QF46: a frame still waiting when the next scene starts waits its time again when control comes back (it was taken on the
+            // very first frame, before the camera and the next objective: the finale's rune 3)
+            if (!_hadControl && (_noControlFor > 1.0f || _ctlAt > 0f) && _ctlShots < 40) { _ctlAt = Time.unscaledTime + 0.8f; _ctlWait = 0f; _ctlSettle = 0f; _ctlStill = 0; }
             _hadControl = true; _noControlFor = 0f;
             if (_ctlAt > 0f && Time.unscaledTime >= _ctlAt && ChapterUI.Live != null && ChapterUI.Live.FadeAlpha > 0.05f) _ctlAt = Time.unscaledTime + 0.3f;   // still fading in: the frame the player first sees clearly
             // QF28 pass: never a capture (a long frame) while she rides fast - the check run's own hitch drove the Europa bike into the

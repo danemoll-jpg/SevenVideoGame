@@ -648,6 +648,14 @@ the finale). Why each repeat got through, decisions and "For Dan to check (QF46)
   - **A whole-game run fails unless the race result is the one wanted.** rc9's "win" run had lost, and nobody noticed.
   - **Anything set per director must be set in EVERY director:** the finale never gave her the arc blades she owns.
   - **A whole-game or gate run must see control come back.** The white screen after the galley was in rc9's captures (86.5 % white).
+  - **Ride every route at normal speed too.** `-testspeed 2` (the whole-game runs, the gate) takes 0.04 s steps and jumps past thin
+    obstacles: at normal speed the bike hung on the Mars drawbridge's chain and the arcade for 40-120 s, in rc9 as well. Lay a route
+    out against ALL the geometry near it: moving one point moved the snag to the next corner.
+  - **A setback must not repeat itself.** A race crash put her back one whole toy swing (3.2 s) earlier: the same toy hit her five times
+    running. The toys from there to the one she hit now stay aside until she is past it (`CattalusRace.HoldAside`).
+  - **The order of `Start` calls is not fixed:** `SaucerCamera.Start` leaves the camera alone once a scene holds it (`Hold`).
+  - A build or test script must pass on the exit code of what it runs. The gate only checks the subject it is given: name it, and look.
+  - `HoverBike.Held` (the bike takes no input in a talk: every director but Venus), `MarsDirector.GoUnseen` (moves a person out of view).
   - Never edit scripts while Unity builds. Very long heredocs fail in Git Bash: write the script to a file and run that.
 **QF45 (2026-11-29): 1.1.0-rc9 (build 2016, `game-2016`) PUBLISHED, Latest - Dan's playthrough list part 5 (16 items, Europa + the
 asteroid). Status, causes, decisions and "For Dan to check (QF45)" in `TODO.md`.**

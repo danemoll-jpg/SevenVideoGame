@@ -227,7 +227,7 @@ namespace Seven
             Seven.Place(L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f), Flat(L.WorkerAt - (L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f))));
             if (Cat != null) Cat.Place(L.WorkerAt + new Vector3(-2.6f, 0f, 2.6f), Vector3.back);
             WatcherInPlace();                                       // QF46 (18)
-            TwoShot((P7 + L.WorkerAt) * 0.5f, Vector3.forward, 3.2f, 1.0f, 1.3f, 44f, 0.01f);      // QF46: them both (from the other side Tunneler's terminal filled the frame and hid the worker)
+            TwoShot((P7 + L.WorkerAt) * 0.5f, new Vector3(-0.54f, 0f, -0.84f), 3.4f, 1.6f, 1.2f, 44f, 0.01f);      // QF46: them both, from the open floor (from the other side Tunneler's terminal filled the frame and hid the worker)
             if (Worker != null) ImageGate.Expect(Worker.transform, "the Scree worker at the junction", 0f, "f05_");
             yield return Wait(0.6f);
             yield return Shot("f05_the_scree_worker_at_the_damaged_junction");
@@ -237,7 +237,7 @@ namespace Seven
             if (TerminalScreen != null) ImageGate.Expect(TerminalScreen.transform, "the terminal with Tunneler's restricted markings");
             yield return DialogueFraming.Over("the terminal the worker looks at (QF24 7)", Say("FIN_03", 3, 3));   // That section is sealed.
             yield return Shot("f06_the_terminal_tunnelers_restricted_markings");
-            TwoShot((P7 + L.WorkerAt) * 0.5f, Vector3.forward, 3.2f, 1.0f, 1.3f, 44f, 0.3f);
+            TwoShot((P7 + L.WorkerAt) * 0.5f, new Vector3(-0.54f, 0f, -0.84f), 3.4f, 1.6f, 1.2f, 44f, 0.01f);
             yield return Say("FIN_03", 4, 12);                      // By Tunneler? ... We'll bring it back.
             // the junction objective comes from the worker: power through the panel, the rusted lock, the crossing
             Shoot(L.PowerPanel + new Vector3(4f, 2f, 2.4f), L.PowerPanel + Vector3.up * 1.2f, 46f, 0.3f);
