@@ -211,7 +211,7 @@ namespace Seven.EditorTools
         /// paper, and over it an open top: a nest of crumpled paper between folded-out flaps.</summary>
         static Transform BuildDeluxeRetreat(CtMats m, Transform parent, out Transform paper)
         {
-            const float W = 1.3f, H = 0.95f, D = 1.0f, th = 0.03f, ew = 0.22f, ey = 0.36f, sill = 0.05f, deck = 0.77f;
+            const float W = 1.3f, H = 0.95f, D = 1.0f, th = 0.03f, ew = 0.22f, ey = 0.27f, sill = 0.05f, deck = 0.53f;
             var root = new GameObject("DeluxeRetreat").transform; root.SetParent(parent, false);
             var k = new AK(); float hx = W * 0.5f, hz = D * 0.5f, zi = hz - th;
             {
@@ -234,13 +234,13 @@ namespace Seven.EditorTools
                 Sheet(v, t, new Vector3(0f, deck - 0.0125f, 0f), new Vector3(W - th * 2f - 0.004f, 0.025f, D - th * 2f - 0.004f), 0f);
             }
             {
-                var (v, t) = k.Of(m.cardLight); Sheet(v, t, new Vector3(0f, 0.335f, -hz + th + 0.16f), new Vector3(W - th * 2f - 0.01f, 0.026f, 0.32f), 0f);
+                var (v, t) = k.Of(m.cardLight); Sheet(v, t, new Vector3(0f, 0.29f, -hz + th + 0.16f), new Vector3(W - th * 2f - 0.01f, 0.026f, 0.32f), 0f);
                 // a pale trim round the entry
                 var trim = new List<Vector3> { new Vector3(-ew, sill, hz + 0.006f) }; for (int i = 0; i <= 14; i++) { float a = Mathf.PI * (1f - i / 14f); trim.Add(new Vector3(Mathf.Cos(a) * ew, ey + Mathf.Sin(a) * ew, hz + 0.006f)); } trim.Add(new Vector3(ew, sill, hz + 0.006f));
                 Sweep(v, t, trim, 0.012f, false, 5);
             }
-            { var (v, t) = k.Of(m.metal); foreach (var s in new[] { -1f, 1f }) foreach (var z in new[] { -hz + th + 0.05f, -hz + th + 0.27f }) Sweep(v, t, new[] { new Vector3(s * (hx - th), 0.315f, z), new Vector3(s * (hx - th - 0.06f), 0.315f, z) }, 0.009f, false, 6); }
-            { var (v, t) = k.Of(m.cardDark); foreach (var s in new[] { -1f, 1f }) for (float y = 0.15f; y < 0.66f; y += 0.085f) foreach (var z in new[] { -hz + th + 0.05f, -hz + th + 0.27f }) Ellipsoid(v, t, new Vector3(s * (hx - th - 0.002f), y, z), new Vector3(0.003f, 0.011f, 0.011f), 3, 8); }
+            { var (v, t) = k.Of(m.metal); foreach (var s in new[] { -1f, 1f }) foreach (var z in new[] { -hz + th + 0.05f, -hz + th + 0.27f }) Sweep(v, t, new[] { new Vector3(s * (hx - th), 0.27f, z), new Vector3(s * (hx - th - 0.06f), 0.27f, z) }, 0.009f, false, 6); }
+            { var (v, t) = k.Of(m.cardDark); foreach (var s in new[] { -1f, 1f }) for (float y = 0.10f; y < 0.48f; y += 0.085f) foreach (var z in new[] { -hz + th + 0.05f, -hz + th + 0.27f }) Ellipsoid(v, t, new Vector3(s * (hx - th - 0.002f), y, z), new Vector3(0.003f, 0.011f, 0.011f), 3, 8); }
             // premium corrugation on the sides and the back; tape at the corners
             Corrugation(k, m, new Vector3(0f, 0f, -hz - 0.006f), Vector3.right, hx, H, 0.075f, 0.006f);
             foreach (var s in new[] { -1f, 1f }) Corrugation(k, m, new Vector3(s * (hx + 0.006f), 0f, 0f), Vector3.forward, hz, H, 0.075f, 0.006f);
@@ -265,13 +265,13 @@ namespace Seven.EditorTools
                 var pv = new List<Vector3>(); var pt = new List<int>();
                 CrumpledSheet(pv, pt, new Vector3(0f, 0f, 0f), hx - 0.07f, hz - 0.07f, 12, 9, (u, w) => th + 0.015f, 0.07f, 5);
                 CrumpledSheet(pv, pt, new Vector3(0.38f, 0f, hz + 0.17f), 0.20f, 0.13f, 5, 4, (u, w) => 0.008f, 0.055f, 6);
-                CrumpledSheet(pv, pt, new Vector3(0f, 0f, 0f), hx - 0.045f, hz - 0.045f, 15, 12, (u, w) => { float e = Mathf.Sqrt(u * u * 0.9f + w * w); return deck + 0.012f + 0.10f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.95f, e)); }, 0.045f, 8);
+                CrumpledSheet(pv, pt, new Vector3(0f, 0f, 0f), hx - 0.045f, hz - 0.045f, 15, 12, (u, w) => { float e = Mathf.Sqrt(u * u * 0.9f + w * w); return deck + 0.012f + 0.24f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1.0f, e)); }, 0.045f, 8);
                 MeshObject("PaperCrinkle", SaveMesh(Finish(pv, pt), "Cat_PaperCrinkle"), m.paper, paper, true);
             }
             // a soft light in the den, so the shelf reads through the entry
-            var lamp = PointLight("RetreatLight", root.position, 0.95f, 0.55f, root); lamp.transform.localPosition = new Vector3(0f, 0.60f, 0.12f);
+            var lamp = PointLight("RetreatLight", root.position, 0.8f, 0.28f, root); lamp.transform.localPosition = new Vector3(0f, 0.45f, 0.10f);
             // what people look at
-            foreach (var (n, p) in new[] { ("EntryPoint", new Vector3(0f, 0.34f, hz)), ("ShelfPoint", new Vector3(0f, 0.36f, -0.2f)), ("PaperPoint", new Vector3(0.36f, 0.03f, hz + 0.15f)), ("NestPoint", new Vector3(0f, deck, 0f)), ("RimPoint", new Vector3(0f, H, 0f)), ("BoxPoint", new Vector3(0f, 0.55f, 0f)) })
+            foreach (var (n, p) in new[] { ("EntryPoint", new Vector3(0f, 0.30f, hz)), ("ShelfPoint", new Vector3(0f, 0.31f, -0.2f)), ("PaperPoint", new Vector3(0.36f, 0.03f, hz + 0.15f)), ("NestPoint", new Vector3(0f, deck, 0f)), ("RimPoint", new Vector3(0f, H, 0f)), ("BoxPoint", new Vector3(0f, 0.55f, 0f)) })
             { var e = new GameObject(n).transform; e.SetParent(root, false); e.localPosition = p; }
             return root;
         }
@@ -307,7 +307,7 @@ namespace Seven.EditorTools
                     for (int j = 0; j < 95; j++) { var bp = c + d * ((R() - 0.5f) * (bl - 0.15f)) + n * ((R() - 0.5f) * 0.62f) + Vector3.up * 0.70f; Blade(bp, 1.15f + R() * 0.65f, 0.055f + R() * 0.035f, 0.12f + R() * 0.3f); }
                 }
             }
-            Hedge(q0 + new Vector3(-3.9f, 0f, 3.5f), q0 + new Vector3(4.2f, 0f, 3.5f), 0);
+            Hedge(q0 + new Vector3(-2.6f, 0f, 3.5f), q0 + new Vector3(4.2f, 0f, 3.5f), 0);
             Hedge(q0 + new Vector3(4.9f, 0f, 3.2f), q0 + new Vector3(4.9f, 0f, -2.4f), 1);
             // the other two round planters: low tufts of the same grass
             foreach (var p in new[] { q0 + new Vector3(-2.4f, 0.6f, 1.6f), q0 + new Vector3(2.8f, 0.6f, -1.4f) })

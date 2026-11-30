@@ -223,7 +223,7 @@ namespace Seven
             ImageGate.ExpectPoint(L.ChamberC + new Vector3(0f, 1f, -8f), "the arena: the chamber's open floor, the breach, the cavern");
             yield return Shot("f36c_the_arena_from_the_fight_camera");
             ImageGate.ExpectPoint(L.CavernC + Vector3.up * 1f, "the mining cavern (the arena's far side)");
-            yield return Cap.ShotFrom("f36d_the_arena_wide_chamber_and_cavern", L.TunnelerStart + new Vector3(1.6f, 3.6f, 1.2f), L.CavernC + new Vector3(0f, 0.5f, 2f), 70f);   // from above the breach, down into the cavern
+            yield return Cap.ShotFrom("f36d_the_arena_wide_chamber_and_cavern", new Vector3(L.CavernX0 + 7.5f, L.Y + 4.6f, -201.5f), new Vector3(L.BayX + 1.5f, L.Y + 1.6f, -184f), 62f);   // from above the breach, down into the cavern
         }
         IEnumerator Received(string still, string what, System.Func<IEnumerator> lines, string sfx, float hold = 2.4f)
         {

@@ -27,6 +27,8 @@ namespace Seven
         static ChapterSeven _live;
         public Animator AnimNow => Anim;
         [System.NonSerialized] public bool Sneak;
+        /// <summary>QF46: where she is being steered this frame (walking free).</summary>
+        public Vector3 WantMove { get; private set; }
         [System.NonSerialized] public bool ScriptDriven;
         [System.NonSerialized] public Vector3 ScriptMove;      // world direction * 0..1 (check runs / cutscenes)
         [System.NonSerialized] public bool ScriptRun;
@@ -238,7 +240,7 @@ namespace Seven
         void UpdateFree()
         {
             BladeInput();                                 // Round 16: RB / G draws / sheathes the arc blades
-            var v = MoveInput(out bool run);
+            var v = MoveInput(out bool run); WantMove = v;
             bool jump = PressedJump(), crouch = PressedCrouch();
             if (crouch)
             {

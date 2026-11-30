@@ -177,18 +177,22 @@ namespace Seven
             {
                 _ratSpokeAt = Time.time;
                 var toHer = Flat(P7 - h).normalized; if (toHer.sqrMagnitude < 0.01f) toHer = Flat(-RRig.HeadBone.up);
-                bool medium = (RatCloseUps % 3) == 2;                                   // mostly close-ups, every third a medium (the wings)
-                foreach (var a in new[] { 0f, 25f, -25f, 45f, -45f, 70f, -70f })
+                bool hangs = RRig.Now == RatwingRig.Mode.Hang;                          // QF46 (5): upside down his body is above his face
+                bool medium = !hangs && (RatCloseUps % 3) == 2;                          // mostly close-ups, every third a medium (the wings)
+                foreach (var dk in hangs ? new[] { 1f, 0.8f, 1.35f } : new[] { 1f })
+                foreach (var a in new[] { 0f, 12f, -12f, 25f, -25f, 45f, -45f, 70f, -70f })
                 {
+                    if (!hangs && Mathf.Abs(a) == 12f) continue;
                     var d = Quaternion.Euler(0f, a, 0f) * toHer;
-                    var pos = h + d * (medium ? 3.6f : 2.2f) + Vector3.down * (above ? (medium ? 1.6f : 1.0f) : (medium ? 0.5f : 0.25f));
-                    bool hangs = RRig.Now == RatwingRig.Mode.Hang;                          // QF46 (5): upside down his body is above his face
-                    var look = h + (hangs ? Vector3.up * (medium ? 0.55f : 0.17f) : Vector3.down * (medium ? 0.45f : 0.08f));
-                    float fov = medium ? 40f : 30f;
+                    var pos = hangs ? h + d * 2.5f * dk + Vector3.down * 0.75f * dk : h + d * (medium ? 3.6f : 2.2f) + Vector3.down * (above ? (medium ? 1.6f : 1.0f) : (medium ? 0.5f : 0.25f));
+                    // hanging: his whole head stands in the upper part of the frame (about 60 % up), clear of the subtitles; his chest above it
+                    var look = h + (hangs ? Vector3.down * 0.17f * dk : Vector3.down * (medium ? 0.45f : 0.08f));
+                    float fov = hangs ? 38f : medium ? 40f : 30f;
                     if (RideProbe.Overlap(pos, 0.25f, null, null, false)) continue;
                     if (!DialogueFraming.Sees(cam, pos, look, fov, Ratwing, new[] { Seven.transform, Nela != null ? Nela.transform : null })) continue;
                     Cam.Subjects.Clear(); Cam.Shot(pos, look, 0.01f, true, fov); RatCloseUps++;
-                    RatKey(true, pos, h);
+                    RatKey(true, pos, h, hangs);
+                    if (hangs) { var v = cam.WorldToViewportPoint(h); Log($"RATWING LINE (QF46 5) {l.Id}: his head at ({v.x:0.00}, {v.y:0.00}) of the frame (0 = bottom; the subtitles end at 0.30) - {(v.y > 0.45f && v.y < 0.85f && v.x > 0.25f && v.x < 0.75f ? "PASS" : "FAIL")}"); }
                     Log($"RATWING CLOSE-UP (QF24 9): {l.Id} - {(medium ? "medium close-up" : "close-up")} of his face{(above ? ", low angle (he is above her)" : "")}, {Vector3.Distance(pos, h):0.0} m, key light on his face");
                     if (DemoBoot.CaptureDir != null && hangs) { ImageGate.Expect(Ratwing, "Ratwing talking upside down", 0f, "q46_5"); Log(RRig.HangReport()); StartCoroutine(ShotSoonB($"q46_5_upside_down_{l.Id}", 0.45f)); }
                     else if (DemoBoot.CaptureDir != null && RatCloseUps <= 6) StartCoroutine(Shot($"qf24_09_ratwing_closeup_{l.Id}"));
@@ -254,11 +258,12 @@ namespace Seven
         }
 
         Vector3 HerHeadB() => Seven.Bone(HumanBodyBones.Head) != null ? Seven.Bone(HumanBodyBones.Head).position : P7 + Vector3.up * 1.6f;
-        void RatKey(bool on, Vector3 cam = default, Vector3 face = default)
+        void RatKey(bool on, Vector3 cam = default, Vector3 face = default, bool hangs = false)
         {
             if (!on) { if (_ratKey != null) _ratKey.enabled = false; return; }
             if (_ratKey == null) { var go = new GameObject("RatwingKeyLight"); _ratKey = go.AddComponent<Light>(); _ratKey.type = LightType.Spot; _ratKey.color = Color.white; _ratKey.range = 8f; _ratKey.spotAngle = 40f; _ratKey.intensity = 6f; _ratKey.shadows = LightShadows.None; }
-            _ratKey.enabled = true; var from = Vector3.Lerp(cam, face, 0.35f) + Vector3.up * 0.4f;
+            _ratKey.enabled = true; _ratKey.spotAngle = hangs ? 24f : 40f; _ratKey.intensity = hangs ? 9f : 6f;
+            var from = Vector3.Lerp(cam, face, 0.35f) + Vector3.up * (hangs ? -0.35f : 0.4f);        // (hanging: from below, on his face - not on the chest above it)
             _ratKey.transform.SetPositionAndRotation(from, Quaternion.LookRotation(face - from));
         }
 

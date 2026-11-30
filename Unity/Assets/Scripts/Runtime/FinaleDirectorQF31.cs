@@ -254,6 +254,7 @@ namespace Seven
         IEnumerator TheLeap()
         {
             yield return Cutscene(true);
+            Seven.DrawBlades(false, true);                                                  // QF46 (21): away before her hands are needed
             UI.HideBossBar();
             if (_fight != null) { _fight.End(); _fight.enabled = false; }
             ChapterSevenOff();

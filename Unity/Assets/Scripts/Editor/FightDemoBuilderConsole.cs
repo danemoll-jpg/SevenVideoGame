@@ -153,7 +153,9 @@ namespace Seven.EditorTools
             Part("PilotPedestal", Lathe(Resample(new[] { new Vector2(0f, 0f), new Vector2(0.34f, 0f), new Vector2(0.32f, 0.03f), new Vector2(0.09f, 0.09f),
                 new Vector2(0.05f, 0.18f), new Vector2(0.045f, 0.36f), new Vector2(0.13f, 0.40f), new Vector2(0f, 0.41f) }, 0.03f), 0f, 360f, 40), chrome, chair);
             var seatV = new List<Vector3>(); var seatT = new List<int>();
-            Ellipsoid(seatV, seatT, new Vector3(0f, 0.445f, 0.02f), new Vector3(0.29f, 0.075f, 0.28f), 12, 28);
+            // QF46 (9): her hips are pinned at 0.60 m (PilotSeat) and her body is 13.6 cm deep under them (measured in Blender on
+            // sit_idle): 0.464 m. The cushion's crown was at 0.52 m, so she really sat 6 cm inside it. Now 0.475 m: 1 cm, a soft cushion.
+            Ellipsoid(seatV, seatT, new Vector3(0f, 0.402f, 0.02f), new Vector3(0.29f, 0.073f, 0.28f), 12, 28);
             Part("PilotSeatCushion", SmoothFinish(seatV, seatT), cushion, chair);
             var shV = new List<Vector3>(); var shT = new List<int>();
             Ellipsoid(shV, shT, new Vector3(0f, 0.72f, -0.06f), new Vector3(0.36f, 0.46f, 0.3f), 22, 32, d => d.z > -0.08f && d.y > -0.62f);

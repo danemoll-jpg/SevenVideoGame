@@ -28,6 +28,7 @@ namespace Seven.EditorTools
         static readonly (string scene, string name, string why)[] BlobAllowed =
         {
             ("Mars", "_Roofs", "the Reptilian towers' and houses' masonry domes"),
+            ("Venus", "Terrain/Ground_", "the sculpted ground itself (a 49 m patch of the valley floor), not a prop on it"),
             ("Cattalus", "LeaningTree_Cat_bark", "the knuckles inside the leaning tree's limbs, at their bends"),
         };
 
@@ -53,6 +54,8 @@ namespace Seven.EditorTools
                 // generated meshes and Unity's own sphere / capsule; imported models (the cats, the bike) are sculpted, not generated
                 var asset = AssetDatabase.GetAssetPath(m); bool model = asset.StartsWith("Assets/") && !asset.EndsWith(".asset");
                 var mat = r.sharedMaterial; var s = r.transform.lossyScale; string path = r.transform.parent != null ? r.transform.parent.name + "/" + r.name : r.name;
+                // Dan's two ShiftStorm jets are imported models too: the Grand Circuit bakes them to a mesh asset (GcShiftStormJet)
+                if (name == "GrandCircuit" && (path.StartsWith("JetstreamModel/LOD") || path.StartsWith("ScramblerModel/LOD"))) model = true;
                 if (!model)
                 {
                     meshes++; string key = $"{m.GetHashCode()}|{s.x:0.000}|{s.y:0.000}|{s.z:0.000}";

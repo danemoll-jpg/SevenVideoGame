@@ -5,8 +5,8 @@ namespace Seven
 {
     /// <summary>
     /// QF46 (9): sitting on a real seat (the cardboard crate on Cattalus). The old "low step" (CAT_03) was the floor-sitting pose with
-    /// nothing under it. Here the hips go to a declared seat top, the boots stay planted where they stood (two-bone legs, so she never
-    /// slides), she leans forward on the way down and up, and the hands lie on top of the thighs. Everything is fitted to the DRAWN
+    /// nothing under it. Here the hips go to a declared seat top, she steps back so both boots stand in front of it (lifted, never slid - her
+    /// idle stance has one boot 35 cm behind her, inside the seat) and the boots stay planted there, she leans forward on the way down and up, and the hands lie on top of the thighs. Everything is fitted to the DRAWN
     /// body (baked): the underside of her seat against the crate's top, the hands against the top of the thighs.
     /// </summary>
     public partial class SevenRestPose
@@ -17,13 +17,16 @@ namespace Seven
             upL = new Vector3(0.30f, -0.92f, 0.26f), foreL = new Vector3(0.90f, -0.36f, -0.22f),
             upR = new Vector3(0.30f, -0.92f, 0.26f), foreR = new Vector3(0.90f, -0.36f, -0.22f),
         };
-        public float SitTime = 1.4f;
+        public float SitTime = 2.3f;
+        /// <summary>How far ahead of her hip joints the ankles stand, and how far apart (half).</summary>
+        const float AnkleAhead = 0.47f, AnkleHalf = 0.125f;
+        float _sit;
         /// <summary>The seat: where her hip joints rest (xz) and the height of its top.</summary>
         public Vector3 SeatAt; public float SeatTop;
         /// <summary>Her right hand goes to this point instead of her thigh (beside Panther, on him); null = the thigh.</summary>
-        public Vector3? ReachRight; public Vector3 ReachNormal = Vector3.up;
+        public Vector3? ReachRight; public Vector3 ReachNormal = Vector3.up, ReachAlong;
         // the thigh's half-thickness starts 9 cm too large: the hands hover clear of the legs until the drawn thighs have been measured
-        float _flesh = 0.125f, _fleshTo = 0.125f, _thigh = 0.215f, _thighTo = 0.215f, _reach; Vector3 _reachP; int _fits; float _fitT;
+        float _flesh = 0.10f, _fleshTo = 0.10f, _thigh = 0.215f, _thighTo = 0.215f, _reach; Vector3 _reachP; int _fits; float _fitT;
         readonly Vector3[] _ankle = new Vector3[2]; readonly Quaternion[] _ankleR = new Quaternion[2]; readonly Vector3[] _kneeDir = new Vector3[2];
         /// <summary>The last fit (mm): seat gap (+ = above the top), the boots against the floor, the lowest finger joint above the thigh.</summary>
         public string FitReport { get; private set; } = "not measured";
@@ -33,15 +36,18 @@ namespace Seven
         public static SevenRestPose SitOn(GameObject seven, Vector3 hipsAt, float top)
         {
             var r = On(seven, Kind.SitSeat);
-            r.SeatAt = hipsAt; r.SeatTop = top; r.EaseIn = true; r.RiseTime = 1.3f; r.ReachRight = null; r._reach = 0f;
-            r._flesh = r._fleshTo = 0.125f; r._thigh = r._thighTo = 0.215f; r._fits = 0; r._fitT = 0f; r.FitOk = false; r.FitReport = "not measured"; r.Bow = r.Sob = 0f;
+            r.SeatAt = hipsAt; r.SeatTop = top; r.EaseIn = true; r.RiseTime = 2.1f; r.ReachRight = null; r._reach = 0f;
+            r._flesh = r._fleshTo = 0.10f; r._thigh = r._thighTo = 0.215f; r._fits = 0; r._fitT = 0f; r.FitOk = false; r.FitReport = "not measured"; r.Bow = r.Sob = 0f;
             r.PinHere();
             return r;
         }
 
-        /// <summary>Before the spine: the planted ankles are remembered, the hips go back and down onto the seat. Returns the extra lean.</summary>
+        /// <summary>Before the spine: she steps back (first 45 %: one boot, then the other, the pelvis with them), then the hips go back and
+        /// down onto the seat. Returns the extra lean; the rest of the pose only follows the sitting part.</summary>
         float SeatBegin(Transform hips, float w)
         {
+            var F = Flat(transform.forward).normalized; var R = Flat(transform.right).normalized;
+            float step = Mathf.Clamp01(w / 0.45f); _sit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 1f, w)); _w = _sit;
             for (int i = 0; i < 2; i++)
             {
                 var ul = B(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
@@ -49,21 +55,39 @@ namespace Seven
                 var ft = B(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
                 if (ul == null || ll == null || ft == null) continue;
                 _ankle[i] = ft.position; _ankleR[i] = ft.rotation; _kneeDir[i] = (ll.position - (ul.position + ft.position) * 0.5f).normalized;
+                // the further foot goes first; each is lifted 5 cm on the way and turned (about the vertical only: the sole stays flat)
+                var other = B(i == 0 ? HumanBodyBones.RightFoot : HumanBodyBones.LeftFoot);
+                var goal = SeatAt + F * AnkleAhead + R * (i == 0 ? -AnkleHalf : AnkleHalf); goal.y = ft.position.y;
+                bool first = other == null || (Flat(goal - ft.position)).sqrMagnitude >= Flat(SeatAt + F * AnkleAhead - other.position).sqrMagnitude;
+                float s = Mathf.SmoothStep(0f, 1f, first ? Mathf.InverseLerp(0f, 0.58f, step) : Mathf.InverseLerp(0.42f, 1f, step));
+                var toe = B(i == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                float yaw = toe != null ? Vector3.SignedAngle(Flat(toe.position - ft.position), F + R * (i == 0 ? -0.16f : 0.16f), Vector3.up) : 0f;
+                _ankle[i] = Vector3.Lerp(ft.position, goal, s) + Vector3.up * (0.05f * Mathf.Sin(s * Mathf.PI));
+                _ankleR[i] = Quaternion.AngleAxis(yaw * s, Vector3.up) * ft.rotation;
             }
             var a = B(HumanBodyBones.LeftUpperLeg); var b = B(HumanBodyBones.RightUpperLeg); if (a == null || b == null) return 0f;
+            // her idle pelvis is turned (one knee ended 12 cm further out than the other): it squares up as she sits, the spine turned back
+            // by as much, so her upper body stays as it is
+            {
+                var across = Flat(b.position - a.position); float yaw = across.sqrMagnitude > 1e-4f ? Vector3.SignedAngle(across, R, Vector3.up) * _sit : 0f;
+                var spine = B(HumanBodyBones.Spine); var keep = spine != null ? spine.rotation : Quaternion.identity;
+                hips.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * hips.rotation; if (spine != null) spine.rotation = keep;
+            }
             _flesh = Mathf.MoveTowards(_flesh, _fleshTo, Time.deltaTime * 0.12f);
             var mid = (a.position + b.position) * 0.5f;
             // back first, then down
-            float back = 1f - Mathf.Pow(1f - w, 1.6f), down = Mathf.Pow(w, 1.35f);
-            var to = new Vector3(Mathf.Lerp(mid.x, SeatAt.x, back), Mathf.Lerp(mid.y, SeatTop + _flesh, down), Mathf.Lerp(mid.z, SeatAt.z, back));
+            var stand = SeatAt + F * (AnkleAhead - 0.03f); float st = Mathf.SmoothStep(0f, 1f, step);
+            var m0 = new Vector3(Mathf.Lerp(mid.x, stand.x, st), mid.y - 0.015f * st, Mathf.Lerp(mid.z, stand.z, st));
+            float back = 1f - Mathf.Pow(1f - _sit, 1.6f), down = Mathf.Pow(_sit, 1.35f);
+            var to = new Vector3(Mathf.Lerp(m0.x, SeatAt.x, back), Mathf.Lerp(m0.y, SeatTop + _flesh, down), Mathf.Lerp(m0.z, SeatAt.z, back));
             hips.position += to - mid;
-            return 30f * Mathf.Sin(Mathf.Clamp01(w) * Mathf.PI);
+            return 32f * Mathf.Sin(Mathf.Clamp01(_sit) * Mathf.PI);
         }
 
         void SeatLeg(bool left, Transform u, Transform l, Transform f, float w)
         {
             if (u == null || l == null || f == null) return;
-            int i = left ? 0 : 1; var side = left ? -transform.right : transform.right;
+            w = _sit; int i = left ? 0 : 1; var side = left ? -transform.right : transform.right;
             var pole = Vector3.Slerp(_kneeDir[i].sqrMagnitude > 0.1f ? _kneeDir[i] : transform.forward, (transform.forward + transform.up * 0.5f + side * 0.1f).normalized, w);
             float la = Vector3.Distance(u.position, l.position), lb = Vector3.Distance(l.position, f.position);
             var toT = _ankle[i] - u.position; float d = Mathf.Clamp(toT.magnitude, Mathf.Abs(la - lb) + 0.01f, (la + lb) * 0.9995f); var dir = toT.normalized;
@@ -78,6 +102,7 @@ namespace Seven
         /// <summary>After the arms: the hands on the thighs (or the right one on its reach point), the fingers laid along the top.</summary>
         void SeatEnd(float w)
         {
+            w = _sit;
             float hw = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, w));
             _thigh = Mathf.MoveTowards(_thigh, _thighTo, Time.deltaTime * 0.18f);
             if (ReachRight.HasValue) _reachP = _reach < 0.05f ? ReachRight.Value : Vector3.MoveTowards(_reachP, ReachRight.Value, Time.deltaTime * 0.25f);
@@ -132,7 +157,7 @@ namespace Seven
                 // lifted clear of her leg on the way over
                 at = Vector3.Lerp(at, _reachP, reach) + Vector3.up * (0.07f * Mathf.Sin(reach * Mathf.PI));
                 var rn = ReachNormal.sqrMagnitude > 0.1f ? ReachNormal.normalized : up; n = Vector3.Slerp(n, rn, reach).normalized;
-                var ra = Vector3.ProjectOnPlane(Vector3.Slerp(wantAlong, (transform.forward + side * 0.5f).normalized, reach), n);
+                var ra = Vector3.ProjectOnPlane(Vector3.Slerp(wantAlong, ReachAlong.sqrMagnitude > 0.1f ? ReachAlong.normalized : (transform.forward + side * 0.5f).normalized, reach), n);
                 if (ra.sqrMagnitude > 0.01f) wantAlong = ra.normalized;
             }
             HandHold.ArmTo(_a, right, at, elbow.position + side * 0.10f - transform.forward * 0.15f - Vector3.up * 0.10f, w);
@@ -172,15 +197,13 @@ namespace Seven
                 foreach (var v in _bv) _pts.Add(m.MultiplyPoint3x4(v));
             }
             if (_pts.Count == 0) return;
-            var f = Flat(transform.forward).normalized; var r = Flat(transform.right).normalized;
-            float seat = float.MaxValue; var boot = new[] { float.MaxValue, float.MaxValue };
+            var boot = new[] { float.MaxValue, float.MaxValue };
             foreach (var v in _pts)
             {
-                var d = Flat(v - SeatAt); float a = Vector3.Dot(d, f), s = Vector3.Dot(d, r);
-                if (a > -0.17f && a < 0.12f && Mathf.Abs(s) < 0.21f && v.y > SeatTop - 0.2f) seat = Mathf.Min(seat, v.y);
                 for (int i = 0; i < 2; i++) if (Flat(v - _ankle[i]).sqrMagnitude < 0.2f * 0.2f && v.y < _ankle[i].y) boot[i] = Mathf.Min(boot[i], v.y);
             }
-            float gap = seat < float.MaxValue ? seat - SeatTop : 0f;
+            bool found = SeatSurface.Lowest(_a, _pts, out float seat, out var seatAt); float gap = found ? seat - SeatTop : 0f;
+            float within = Vector3.Dot(Flat(seatAt - SeatAt), Flat(transform.forward).normalized);
             // the top of each thigh under the hand. The first pass leaves the arm and hand out (they still hover a few cm above the legs);
             // later passes keep that height and only check the fingers against it.
             float top = 0f, finger = float.MaxValue;
@@ -213,14 +236,15 @@ namespace Seven
             }
             if (_fits == 1)
             {
-                _fleshTo = Mathf.Clamp(_flesh - gap, 0.06f, 0.2f);
+                _fleshTo = Mathf.Clamp(_flesh - gap, 0.06f, 0.16f);
                 _thighTop = top > 0.05f ? top : 0.122f;
                 _thighTo = Mathf.Clamp(_thighTop + 0.003f, 0.09f, 0.17f);
             }
-            else if (Mathf.Abs(gap) > 0.006f) _fleshTo = Mathf.Clamp(_flesh - gap, 0.06f, 0.2f);
+            else if (Mathf.Abs(gap) > 0.006f) _fleshTo = Mathf.Clamp(_flesh - gap, 0.06f, 0.16f);
+            bool clamped = _fleshTo <= 0.061f || _fleshTo >= 0.159f;
             float g0 = Ground.Height(_ankle[0].x, _ankle[0].z), g1 = Ground.Height(_ankle[1].x, _ankle[1].z);
-            FitOk = _fits > 1 && Mathf.Abs(gap) < 0.02f && Mathf.Abs(boot[0] - g0) < 0.03f && Mathf.Abs(boot[1] - g1) < 0.03f && finger > 0f;
-            FitReport = $"pass {_fits}: the underside of her seat {gap * 1000f:0} mm from the top ({SeatTop:0.00} m), boots {(boot[0] - g0) * 1000f:0} / {(boot[1] - g1) * 1000f:0} mm from the floor, thigh top {top * 1000f:0} mm over the bone, lowest finger joint {finger * 1000f:0} mm above the thigh ({(FitOk ? "ok" : _fits < 3 ? "fitting" : "FAIL")})";
+            FitOk = _fits > 1 && found && !clamped && Mathf.Abs(gap) < 0.02f && Mathf.Abs(boot[0] - g0) < 0.03f && Mathf.Abs(boot[1] - g1) < 0.03f && finger > 0f;
+            FitReport = $"pass {_fits}: the underside of her seat {(found ? $"{gap * 1000f:0} mm" : "NOT FOUND")} from the top ({SeatTop:0.00} m), resting {within * 100f:0} cm ahead of her hip joints, {_flesh * 100f:0.0} cm under them{(clamped ? " (AT ITS LIMIT)" : "")}, boots {(boot[0] - g0) * 1000f:0} / {(boot[1] - g1) * 1000f:0} mm from the floor, thigh top {top * 1000f:0} mm over the bone, lowest finger joint {finger * 1000f:0} mm above the thigh ({(FitOk ? "ok" : _fits < 3 ? "fitting" : "FAIL")})";
             string msg = "SEAT FIT (QF46 9): " + FitReport;
             Debug.Log("[Seven] " + msg);
             if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) ChapterCapture.I.Log(msg);

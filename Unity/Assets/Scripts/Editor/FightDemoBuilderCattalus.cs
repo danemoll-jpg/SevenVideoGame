@@ -72,6 +72,7 @@ namespace Seven.EditorTools
             mat = TexturedMat("Cat_duchess_fur", CharRoot + "/duchess/Textures/duchess_v1_basecolor.jpg", 0.3f);
             mat.SetFloat("_Rim", 0.3f); mat.SetFloat("_RimPower", 3f); EditorUtility.SetDirty(mat);
             var imp = (ModelImporter)AssetImporter.GetAtPath(path);
+            imp.isReadable = true;                                                       // QF46 (10): CatDrawnBody measures her by her bone weights
             imp.animationType = ModelImporterAnimationType.Generic; imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel; imp.importAnimation = true;
             imp.materialImportMode = ModelImporterMaterialImportMode.None; imp.animationCompression = ModelImporterAnimationCompression.KeyframeReduction; imp.SaveAndReimport();
             var loops = new[] { "idle", "walk", "sit", "wash", "sleep", "lie_down" };
@@ -488,7 +489,7 @@ namespace Seven.EditorTools
                 var an = dm.GetComponent<Animator>() ?? dm.AddComponent<Animator>(); an.runtimeAnimatorController = dCtl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 foreach (var smr in dm.GetComponentsInChildren<SkinnedMeshRenderer>()) { smr.updateWhenOffscreen = true; smr.sharedMaterials = smr.sharedMaterials.Select(mm => mm != null && mm.name.Contains("whisker") ? catWhisker : dMat).ToArray(); }
                 droot.transform.localScale = Vector3.one * 1.25f;
-                duchess = droot.AddComponent<Seven.CatFolk>(); duchess.Anim = an; duchess.Role = "Duchess"; duchess.StrideSpeed = 0.19f;
+                duchess = droot.AddComponent<Seven.CatFolk>(); duchess.Anim = an; duchess.Role = "Duchess"; duchess.StrideSpeed = 0.28f;   // QF46 (10): measured on the new rig (a carrying paw goes 0.30 m/s in front, 0.25 behind; was 0.19 for the rig fitted back to front: her paws ran 1.5x too fast)
                 duchess.ClipMap = "wash=idle,lie_down=idle,sleep=idle,stretch=idle,sit=idle";      // QF46: the old fit distorted her (it was back to front); sitting works now, but her plume goes through the floor - she stands
                     // QF46 (10): the rig itself must be the right way round. Every check compared bones with bones (head vs pelvis), so a
                     // rig fitted back to front (the 'head' bone in her tail plume) passed them all. The ears only exist at the face end.

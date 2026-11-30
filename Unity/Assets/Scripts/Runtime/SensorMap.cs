@@ -20,7 +20,12 @@ namespace Seven
     /// </summary>
     public class SensorMap : MonoBehaviour
     {
-        public class Point { public Vector3 At; public bool Lit; public string Label; public bool Ring; }
+        public class Point
+        {
+            public Vector3 At; public bool Lit, Ring; public string Label;
+            /// <summary>Where its label stands (mm from its icon, to the label's left edge) - a thin line joins them.</summary>
+            public Vector2 LabelAt = new Vector2(62f, 0f);
+        }
         public class Bar { public Vector3 A, B; public bool Closed; }
         /// <summary>What a chapter's map shows.</summary>
         public class Feed
@@ -30,8 +35,9 @@ namespace Seven
             public bool Linked = true;
             /// <summary>Metres of the level from the bottom of the map to its top, and the level direction that points up it.</summary>
             public float Span = 110f; public Vector3 Up = Vector3.forward;
-            /// <summary>The map never scrolls below this (metres along Up), so the whole district stays on it.</summary>
-            public float MinUp = float.NegativeInfinity;
+            /// <summary>A fixed map of this whole area (x0, z0, width, depth), as large as the display holds; none = it scrolls with the
+            /// marker. Shell = the mothership's shell curving up round it, drawn as rising bands round the edge.</summary>
+            public Rect? Fit; public bool Shell;
             /// <summary>The area traced for the ground's outline (x0, z0, width, depth); none = round 7.</summary>
             public Rect? Area; public float Step = 1.5f;
             /// <summary>Height of the level's own surface for the contour lines (none = the sensors' rays), and its levels.</summary>
@@ -46,7 +52,7 @@ namespace Seven
         public static readonly Vector2 Anchor = new Vector2(0.535f, 0.30f);
 
         Vector2 _size; Font _font; RectTransform _clip, _still; Text _head, _l7, _lRat; readonly List<Text> _labels = new List<Text>();
-        SensorLines _grid, _ground, _live; Feed _feed; Vector3 _builtAt; bool _built; float _scale = 1f; Vector2 _viewMin;
+        SensorLines _grid, _shell, _ground, _live, _top; Transform _text; Feed _feed; Vector3 _builtAt; bool _built; float _scale = 1f; Vector2 _viewMin;
         readonly List<(Vector3 p, float t)> _trail = new List<(Vector3, float)>(); Vector2 _ripple; float _rippleT = 99f;
         public string Header => _head != null ? _head.text : "";
         public bool RatShown { get; private set; }
@@ -84,13 +90,14 @@ namespace Seven
             Panel("Back", Vector2.zero, _size, 0.018f);
             float mapH = _size.y - HeaderH;
             _clip = Rt("Map", transform, new Vector2(0f, -HeaderH * 0.5f), new Vector2(_size.x - 12f, mapH - 8f)); _clip.gameObject.AddComponent<RectMask2D>();
-            _grid = Layer("Grid", _clip); _still = Rt("Scroll", _clip, Vector2.zero, Vector2.one * 10f); _ground = Layer("Ground", _still); _live = Layer("Live", _clip);
+            _grid = Layer("Grid", _clip); _shell = Layer("Shell", _clip); _still = Rt("Scroll", _clip, Vector2.zero, Vector2.one * 10f); _ground = Layer("Ground", _still); _live = Layer("Live", _clip);
+            _text = Rt("Tags", _clip, Vector2.zero, Vector2.one * 10f); _top = Layer("Markers", _clip);       // the markers and their two labels are above everything
             // the header: the one line of text a glance takes in, with a rule under it
             Panel("HeaderBar", new Vector2(0f, _size.y * 0.5f - HeaderH * 0.5f), new Vector2(_size.x, HeaderH), 0.11f);
             Panel("Rule", new Vector2(0f, _size.y * 0.5f - HeaderH), new Vector2(_size.x, 4f), 0.85f);
             _head = Label("Header", transform, 46, G(0.95f));
             _head.rectTransform.sizeDelta = new Vector2(_size.x - 60f, HeaderH); _head.rectTransform.anchoredPosition = new Vector2(0f, _size.y * 0.5f - HeaderH * 0.5f);
-            _l7 = Label("Label7", _clip, 62, G(1f)); _l7.text = "7"; _lRat = Label("LabelRatwing", _clip, 36, G(0.95f)); _lRat.text = "RATWING";
+            _l7 = Label("Label7", _clip, 64, G(1f)); _l7.text = "7"; _lRat = Label("LabelRatwing", _clip, 38, G(1f)); _lRat.text = "RATWING";
             _l7.rectTransform.pivot = _lRat.rectTransform.pivot = new Vector2(0f, 0.5f);
             // the display's own grid, the same on every world
             float hx = _size.x * 0.5f, hy = mapH * 0.5f;
@@ -111,6 +118,14 @@ namespace Seven
         {
             _feed = feed ?? Default(); _head.text = _feed.Header; _builtAt = about; _built = true;
             _scale = _clip.sizeDelta.y / Mathf.Max(10f, _feed.Span);
+            if (_feed.Fit.HasValue)
+            {
+                Vector2 a = M(new Vector3(_feed.Fit.Value.xMin, 0f, _feed.Fit.Value.yMin)), b = M(new Vector3(_feed.Fit.Value.xMax, 0f, _feed.Fit.Value.yMax));
+                var lo = Vector2.Min(a, b); var size = Vector2.Max(a, b) - lo; float edge = _feed.Shell ? 0.86f : 0.96f;
+                _scale = Mathf.Min(_clip.sizeDelta.x * edge / size.x, _clip.sizeDelta.y * edge / size.y);
+                _viewMin = lo + size * 0.5f - _clip.sizeDelta * 0.5f / _scale;
+            }
+            ShellBands(_feed.Linked && _feed.Shell);
             _ground.Clear();
             if (_feed.Linked)
             {
@@ -134,6 +149,20 @@ namespace Seven
                 for (int i = 0; i + 1 < segs.Count; i += 2) _ground.Add(M(segs[i]) * _scale, M(segs[i + 1]) * _scale, 5f, 0.80f);
             }
             _ground.Done();
+        }
+        /// <summary>The shell: the floor of the city bends up on every side - five nested egg-shaped bands closing up toward the edge of
+        /// the display (as it rises, the bands come closer together), joined by ribs.</summary>
+        void ShellBands(bool on)
+        {
+            _shell.Clear();
+            if (on)
+            {
+                var h = _clip.sizeDelta * 0.5f - Vector2.one * 5f; var k = new[] { 1f, 0.984f, 0.963f, 0.937f, 0.905f }; const int n = 96;
+                Vector2 E(float a, float s) { float c = Mathf.Cos(a), q = Mathf.Sin(a); return new Vector2(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.34f) * h.x, Mathf.Sign(q) * Mathf.Pow(Mathf.Abs(q), 0.34f) * h.y) * s; }
+                for (int b = 0; b < k.Length; b++) for (int i = 0; i < n; i++) _shell.Add(E(i * Mathf.PI * 2f / n, k[b]), E((i + 1) * Mathf.PI * 2f / n, k[b]), 6.5f - b, 0.78f - b * 0.12f);
+                for (int i = 0; i < 40; i++) { float a = (i + 0.5f) * Mathf.PI * 2f / 40f; _shell.Add(E(a, k[4]), E(a, k[0]), 2.5f, 0.42f); }
+            }
+            _shell.Done();
         }
         static bool Walk(float x, float z, float y)
         {
@@ -190,21 +219,43 @@ namespace Seven
             if (!_built) Refresh(null, seven);
             float t = Time.time; _rippleT += Time.deltaTime;
             var track = rat ?? seven;
-            if (_feed.Area == null && new Vector2(track.x - _builtAt.x, track.z - _builtAt.z).magnitude > 25f) Refresh(_feed, track);
-            // the tracked marker sits low on the map; the map scrolls under it
-            var anchor = new Vector2(Anchor.x * _size.x - (_size.x - _clip.sizeDelta.x) * 0.5f, Anchor.y * _size.y);
-            _viewMin = M(track) - anchor / _scale; _viewMin.y = Mathf.Max(_viewMin.y, _feed.MinUp);
+            if (!_feed.Fit.HasValue)
+            {
+                if (_feed.Area == null && new Vector2(track.x - _builtAt.x, track.z - _builtAt.z).magnitude > 25f) Refresh(_feed, track);
+                // the tracked marker sits low on the map; the map scrolls under it
+                var anchor = new Vector2(Anchor.x * _size.x - (_size.x - _clip.sizeDelta.x) * 0.5f, Anchor.y * _size.y);
+                _viewMin = M(track) - anchor / _scale;
+            }
             _still.anchoredPosition = -_viewMin * _scale - _clip.sizeDelta * 0.5f;
-            _live.Clear();
+            _live.Clear(); _top.Clear(); _taken.Clear();
             _l7.enabled = _feed.Linked; RatShown = _feed.Linked && rat.HasValue; _lRat.enabled = RatShown;
             int nl = 0;
             if (_feed.Linked)
             {
                 if (_feed.Lines != null) { var ls = _feed.Lines(); for (int i = 0; i + 1 < ls.Count; i += 2) _live.Add(C(ls[i]), C(ls[i + 1]), 5f, 0.80f); }
                 if (_feed.Bars != null) foreach (var b in _feed.Bars()) Barrier(C(b.A), C(b.B), b.Closed);
-                if (_feed.Points != null) foreach (var p in _feed.Points()) { Icon(C(p.At), p, t); if (!string.IsNullOrEmpty(p.Label)) Tag(nl++, C(p.At) + new Vector2(62f, 0f), p.Label, p.Lit ? 0.95f : 0.5f); }
-                if (RatShown) RatIcon(C(rat.Value), t);
-                SevenIcon(C(seven), t);
+                var pts = _feed.Points != null ? _feed.Points() : null;
+                if (pts != null) foreach (var p in pts) Take(C(p.At), new Vector2(64f, 64f));
+                // the places' labels: each in its own free spot, on a dark plate, joined to its icon by a thin line
+                if (pts != null)
+                    foreach (var p in pts)
+                    {
+                        var c = C(p.At);
+                        if (!string.IsNullOrEmpty(p.Label))
+                        {
+                            var size = TextSize(p.Label, 30); var at = Inside(c + p.LabelAt, size); Take(at + new Vector2(size.x * 0.5f, 0f), size);
+                            var near = new Vector2(Mathf.Clamp(c.x, at.x - 5f, at.x + size.x + 5f), Mathf.Clamp(c.y, at.y - size.y * 0.5f, at.y + size.y * 0.5f));
+                            _live.Add(near, c + (near - c).normalized * 36f, 2.5f, p.Lit ? 0.75f : 0.45f);
+                            Plate(_live, at, size); Tag(nl++, at, p.Label, p.Lit ? 1f : 0.72f);
+                        }
+                        Icon(c, p, t);
+                    }
+                Vector2 s7 = C(seven), sr = rat.HasValue ? C(rat.Value) : Vector2.zero;
+                // the two markers never sit on top of each other: hers is drawn last, his steps aside with a line to his real place
+                if (RatShown && (s7 - sr).magnitude < 88f) { var real = sr; var away = sr - s7; if (away.sqrMagnitude < 1f) away = new Vector2(0.6f, 0.8f); sr = Keep(s7 + away.normalized * 92f, 66f); _top.Add(real, sr, 3f, 0.8f); }
+                Take(s7, new Vector2(70f, 70f)); if (RatShown) Take(sr, new Vector2(116f, 76f));
+                if (RatShown) { RatIcon(sr, t); Free(_lRat, sr, "RATWING", 38, 74f, 56f); }
+                SevenIcon(s7, t); Free(_l7, s7, "7", 64, 46f, 52f);
             }
             else { float y = -_clip.sizeDelta.y * 0.5f + Mathf.Repeat(t * 0.22f, 1f) * _clip.sizeDelta.y; _live.Add(new Vector2(-_size.x, y), new Vector2(_size.x, y), 3f, 0.35f); }
             for (int i = nl; i < _labels.Count; i++) _labels[i].enabled = false;
@@ -213,40 +264,67 @@ namespace Seven
                 float u = _rippleT / 0.8f;
                 foreach (var k in new[] { 0f, 0.28f }) if (u > k) Circle(_ripple, 16f + 100f * (u - k), 6f, 1f - u, 28);
             }
-            _live.Done();
+            _live.Done(); _top.Done();
+        }
+        // ---- labels that never cover each other
+        readonly List<Rect> _taken = new List<Rect>();
+        void Take(Vector2 c, Vector2 size) => _taken.Add(new Rect(c - size * 0.5f, size));
+        static Vector2 TextSize(string s, int font) => new Vector2(s.Length * font * 0.69f, font * 1.15f);
+        Vector2 Keep(Vector2 p, float r) { var h = _clip.sizeDelta * 0.5f - Vector2.one * r; return new Vector2(Mathf.Clamp(p.x, -h.x, h.x), Mathf.Clamp(p.y, -h.y, h.y)); }
+        /// <summary>A label (its left edge's middle) kept on the map.</summary>
+        Vector2 Inside(Vector2 at, Vector2 size) { var h = _clip.sizeDelta * 0.5f - Vector2.one * 12f; return new Vector2(Mathf.Clamp(at.x, -h.x, h.x - size.x), Mathf.Clamp(at.y, -h.y + size.y * 0.5f, h.y - size.y * 0.5f)); }
+        void Plate(SensorLines on, Vector2 at, Vector2 size)
+        {
+            float x0 = at.x - 7f, x1 = at.x + size.x + 5f, y0 = at.y - size.y * 0.5f, y1 = at.y + size.y * 0.5f;
+            on.Poly(0.018f, new[] { new Vector2(x0, y0), new Vector2(x0, y1), new Vector2(x1, y1), new Vector2(x1, y0) });
+        }
+        /// <summary>A marker's label goes to the side of it where nothing else is (right, left, above, below, the corners).</summary>
+        void Free(Text label, Vector2 c, string s, int font, float dx, float dy)
+        {
+            var size = TextSize(s, font); Vector2 best = c; float bestHit = float.MaxValue;
+            foreach (var o in new[] { new Vector2(dx, 0f), new Vector2(-dx - size.x, 0f), new Vector2(dx * 0.7f, dy), new Vector2(dx * 0.7f, -dy), new Vector2(-dx * 0.7f - size.x, dy), new Vector2(-dx * 0.7f - size.x, -dy), new Vector2(-size.x * 0.5f, dy * 1.45f), new Vector2(-size.x * 0.5f, -dy * 1.45f), new Vector2(dx * 1.6f, dy * 1.5f), new Vector2(-dx * 1.6f - size.x, -dy * 1.5f) })
+            {
+                var at = Inside(c + o, size); var r = new Rect(at.x - 6f, at.y - size.y * 0.5f, size.x + 12f, size.y); float hit = (at - c - o).magnitude * 20f;
+                foreach (var q in _taken) { float w = Mathf.Min(q.xMax, r.xMax) - Mathf.Max(q.xMin, r.xMin), h = Mathf.Min(q.yMax, r.yMax) - Mathf.Max(q.yMin, r.yMin); if (w > 0f && h > 0f) hit += w * h; }
+                if (hit < bestHit - 1f) { bestHit = hit; best = at; }
+            }
+            Plate(_top, best, size); Take(best + new Vector2(size.x * 0.5f, 0f), size); label.rectTransform.anchoredPosition = best;
         }
         void Tag(int i, Vector2 at, string s, float v)
         {
-            while (_labels.Count <= i) { var l = Label("Tag", _clip, 30, G(0.9f)); l.rectTransform.pivot = new Vector2(0f, 0.5f); _labels.Add(l); }
+            while (_labels.Count <= i) { var l = Label("Tag", _text, 30, G(0.9f)); l.rectTransform.pivot = new Vector2(0f, 0.5f); _labels.Add(l); }
             var t = _labels[i]; t.enabled = true; t.text = s; t.color = G(v); t.rectTransform.anchoredPosition = at;
+        }
+        void Ring(SensorLines on, Vector2 c, float r, float w, float v, int n = 28)
+        {
+            for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n, b = (i + 1) * Mathf.PI * 2f / n; on.Add(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r, c + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * r, w, v); }
+        }
+        void Dot(SensorLines on, Vector2 c, float r, float v)
+        {
+            var p = new Vector2[16]; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8f; p[i] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
+            on.Poly(v, p);
         }
         void Circle(Vector2 c, float r, float w, float v, int n = 24)
         {
             for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n, b = (i + 1) * Mathf.PI * 2f / n; _live.Add(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r, c + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * r, w, v); }
         }
-        void Disc(Vector2 c, float r, float v)
-        {
-            var p = new Vector2[16]; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8f; p[i] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
-            _live.Poly(v, p);
-        }
+        void Disc(Vector2 c, float r, float v) => Dot(_live, c, r, v);
         void SevenIcon(Vector2 c, float t)
         {
             float u = Mathf.Repeat(t * 0.9f, 1f);
-            Disc(c, 24f, 0.02f); Disc(c, 15f + 2.5f * Mathf.Sin(t * 5f), 1f); Circle(c, 27f, 6f, 1f); Circle(c, 30f + 48f * u, 5f, 0.95f * (1f - u), 32);
-            _l7.rectTransform.anchoredPosition = c + new Vector2(38f, 22f);
+            Dot(_top, c, 30f, 0.02f); Dot(_top, c, 16f + 2.5f * Mathf.Sin(t * 5f), 1f); Ring(_top, c, 28f, 6.5f, 1f); Ring(_top, c, 32f + 42f * u, 5f, 0.95f * (1f - u), 32);
         }
         static readonly Vector2[] Wing = { new Vector2(0f, 13f), new Vector2(9f, 24f), new Vector2(17f, 13f), new Vector2(50f, 31f), new Vector2(41f, 5f), new Vector2(32f, 10f), new Vector2(26f, -9f), new Vector2(16f, -1f), new Vector2(0f, -28f) };
         void RatIcon(Vector2 c, float t)
         {
             for (int i = 1; i < _trail.Count; i++) { float k = i / (float)_trail.Count; _live.Add(C(_trail[i - 1].p), C(_trail[i].p), 3f + 5f * k, 0.15f + 0.65f * k); }
-            if (_trail.Count > 0) _live.Add(C(_trail[_trail.Count - 1].p), c, 8f, 0.8f);
+            Dot(_top, c, 56f, 0.02f);
             float f = 1f + 0.10f * Mathf.Sin(t * 8f);
             // jagged wings (each half filled as a fan from his chest)
             foreach (var s in new[] { 1f, -1f })
                 for (int i = 0; i + 1 < Wing.Length; i++)
-                    _live.Poly(0.95f, new[] { c, c + new Vector2(Wing[i].x * s * f, Wing[i].y), c + new Vector2(Wing[i + 1].x * s * f, Wing[i + 1].y) });
-            Circle(c, 62f, 3f, 0.35f + 0.3f * Mathf.Sin(t * 4f), 28);
-            _lRat.rectTransform.anchoredPosition = c + new Vector2(70f, -26f);
+                    _top.Poly(0.97f, new[] { c, c + new Vector2(Wing[i].x * s * f, Wing[i].y), c + new Vector2(Wing[i + 1].x * s * f, Wing[i + 1].y) });
+            Ring(_top, c, 60f, 4f, 0.45f + 0.3f * Mathf.Sin(t * 4f), 28);
         }
         void Icon(Vector2 c, Point p, float t)
         {

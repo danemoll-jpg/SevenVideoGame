@@ -386,11 +386,11 @@ namespace Seven.EditorTools
             PointLight("LampLight", at + Vector3.up * 3f, 11f, 0.8f, parent);
         }
         /// <summary>The barrier's field: a soft additive white sheet.</summary>
-        static Material Markers_Field()
+        static Material Markers_Field(float k = 0.18f)
         {
             var sh = Shader.Find("Seven/Additive"); var mat = new Material(sh != null ? sh : Shader.Find("Universal Render Pipeline/Unlit")) { name = "Fin_barrier_field" };
-            if (mat.HasProperty("_Intensity")) mat.SetFloat("_Intensity", 0.18f);
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white * 0.18f);
+            if (mat.HasProperty("_Intensity")) mat.SetFloat("_Intensity", k);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white * k);
             var path = "Assets/Art/Materials/Fin_barrier_field.mat"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mat, path);
             return mat;
         }

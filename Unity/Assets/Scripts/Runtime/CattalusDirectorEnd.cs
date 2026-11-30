@@ -175,7 +175,8 @@ namespace Seven
             yield return Cutscene(false);
             Objective("Take the trophy somewhere quiet - behind the planters");
             if (Trophy != null) Trophy.gameObject.SetActive(false);   // she carries it (a cut at the corner sets it down)
-            yield return GuideWalk(new[] { new Vector3(-6f, 0f, 122f), new Vector3(-23f, 0f, 124.2f), L.QuietCorner + new Vector3(-0.2f, 0f, -0.6f) }, "to the quiet corner", 2f);
+            RouteClear("to the quiet corner", P7, L.WalkToCorner);
+            yield return GuideWalk(L.WalkToCorner, "to the quiet corner", 2f);
             yield return Cutscene(true);
             var ledge = L.TrophyLedge;
             if (Trophy != null) { Trophy.gameObject.SetActive(true); Trophy.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_09 the trophy on the planter's rim", Trophy, ledge, 1.1f, 0.62f, QuietPlanters); }
@@ -233,7 +234,7 @@ namespace Seven
             // she traces the tree's shape in the air
             // QF28 (5): the sphere rests in her LEFT palm (cupped under it) while the right hand traces the shape
             if (Sphere != null) { var lp = held - r * 0.04f - Vector3.up * 0.02f; for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { Sphere.position = Vector3.Lerp(held, lp, Mathf.SmoothStep(0f, 1f, t)); yield return null; } hold.Hold(Sphere, true, false, "the sphere (left palm)", RuneSizes.SphereR); }
-            tik.RightPos = P7 + Vector3.up * 1.5f + f * 0.45f + r * 0.2f; tik.RightW = 1f;
+            tik.Ease = 1.1f; tik.RightPos = P7 + Vector3.up * 1.5f + f * 0.45f + r * 0.2f; tik.RightW = 1f;   // QF46 (7): her hand leaves the sphere at an ordinary speed
             yield return Say("CAT_09", 9, 9);                     // And a tree. Out in a field. Leaning over, with a low branch like this.
             var pose = Cat != null ? Cat.GetComponent<CatPoseOverlay>() : null; if (pose != null) pose.EarToward = P7;
             TwoShot((P7 + (Cat != null ? Cat.transform.position : P7)) * 0.5f, Vector3.right, 2.2f, 0.8f, 0.8f, 40f, 0.3f);
@@ -325,11 +326,13 @@ namespace Seven
             Objective("Follow Panther");
             // QF46 (12): out of the quiet corner round the west end of its screen first
             var way = new List<Vector3>(); if (P7.z < L.QuietCorner.z + 3.5f && Mathf.Abs(P7.x - L.QuietCorner.x) < 7f) way.AddRange(L.QuietWayOut); way.AddRange(L.WalkToMeadow);
+            RouteClear("from the quiet corner to the meadow", P7, way);
             if (Cat != null) { Cat.gameObject.SetActive(true); Cat.transform.localScale = Vector3.one; Cat.Lead(new List<Vector3>(way), 6f); }
             if (Race != null) CattalusCourse.Around(-1);
             yield return GuideWalk(way.ToArray(), "following Panther to the meadow", 3f);
             _noVocals = true;                                      // QF46 (13): the meadow
             yield return Cutscene(true);
+            Objective(null);                                       // she is there (it was still up in the first shot after the clip)
             bool video = MeadowClips != null && MeadowClips.Length > 0 && MeadowClips[0] != null && !DemoBoot.NoVideo;
             if (!video) MusicSystem.Play("cattalus_meadow", 3f);   // QF27: with the video, the meadow track starts WITH the clip
             if (_amb != null) StartCoroutine(AudioKit.Fade(_amb, 0f, 2f));
@@ -362,7 +365,9 @@ namespace Seven
             Bike.gameObject.SetActive(true); if (Riding) Bike.Dismount(true); Bike.Place(L.BikePad, 90f);
             Seven.Place(L.SaucerAt + new Vector3(-2.4f, 0f, 2.2f), Vector3.right); Seven.Lock(true);
             if (Cat != null) { Cat.Place(L.SaucerAt + new Vector3(-1.4f, 0f, 2.4f), Vector3.left); Cat.Hold(P7, "sit"); }
-            TwoShot((P7 + (Cat != null ? Cat.transform.position : P7)) * 0.5f, Vector3.forward, 2.2f, 0.8f, 0.7f, 42f, 0.01f);
+            if (_objective != null) Objective(null);
+            // both of them whole, feet to crown (the two-shot cut 7 off at the eyes)
+            FullTwoShot(P7, 1.72f, Cat != null ? Cat.transform.position : P7 + Vector3.right, 0.45f, new Vector3(0.35f, 0f, 1f), 3.7f);
         }
 
         // QF27: what is on screen when (Dan's clip, 78.8 s): 0-13 she stands by the leaning tree, small Panther chases a seedhead,

@@ -135,13 +135,24 @@ namespace Seven
                 var toe = Bone(right ? HumanBodyBones.RightToes : HumanBodyBones.LeftToes);
                 if (f == null || up == null || lo == null) continue;
                 var tip = toe != null ? toe.position : f.position;
+                // QF46 (7): the leg as the clip has it (the body's push already keeps its knee out of the wall)
+                Quaternion qu = up.rotation, ql = lo.rotation, qf = f.rotation;
+                float Worst() { float m = 9f; foreach (var b in new[] { lo.position, f.position, toe != null ? toe.position : f.position }) { var d = WallAhead(b); if (d.HasValue) m = Mathf.Min(m, d.Value); } return m; }
+                float asClip = Worst();
                 var w = WallAhead(tip + _climbF * _climbPush); var now = WallAhead(tip);
                 if (w.HasValue && now.HasValue && w.Value < 0.12f && now.Value > 0.05f && now.Value < 0.45f)
                 {
-                    LegTo(up, lo, f, f.position + _climbF * (now.Value - 0.045f), lo.position - _climbF * 0.2f + transform.right * (right ? 0.15f : -0.15f));
-                    // the knee stays out of the wall: turn the whole leg out again if it went in
-                    var kw = WallAhead(lo.position); if (kw.HasValue && kw.Value < 0.075f) LegTo(up, lo, f, f.position - _climbF * (0.08f - kw.Value), lo.position - _climbF * 0.4f + transform.right * (right ? 0.4f : -0.4f));
-                    ClimbClearance.FootTouch++;
+                    // QF46 (7): only as far as the knee stays clear of the wall. Before, a knee that went in was swung 0.4 m out to the side:
+                    // on the airlock's round wall both knees stood out like a frog's
+                    var pole = lo.position - _climbF * 0.2f + transform.right * (right ? 0.15f : -0.15f); var from = f.position; bool braced = false;
+                    foreach (var k in new[] { 1f, 0.7f, 0.4f })
+                    {
+                        up.rotation = qu; lo.rotation = ql; f.rotation = qf;
+                        LegTo(up, lo, f, from + _climbF * (now.Value - 0.045f) * k, pole);
+                        var kw = WallAhead(lo.position); if (!kw.HasValue || kw.Value >= 0.07f) { braced = k > 0.99f; break; }
+                        if (k < 0.5f) { up.rotation = qu; lo.rotation = ql; f.rotation = qf; }
+                    }
+                    if (braced) ClimbClearance.FootTouch++;
                 }
                 // whatever was done: toes and sole end outside
                 for (int k = 0; k < 5; k++)
@@ -150,6 +161,9 @@ namespace Seven
                     float inw = Mathf.Max(tw.HasValue ? 0.02f - tw.Value : 0f, sw.HasValue ? 0.03f - sw.Value : 0f); if (inw <= 0f) break;
                     LegTo(up, lo, f, f.position - _climbF * (inw + 0.02f), lo.position - _climbF * 0.3f + transform.right * (right ? 0.2f : -0.2f));
                 }
+                // QF46 (7): a solve that turned the leg through the wall (then the whole body was pushed 82 cm off it for that one leg)
+                // is never kept: the clip's own leg is nearer the truth
+                { float after = Worst(); if (after < -0.02f && after < asClip - 0.01f) { up.rotation = qu; lo.rotation = ql; f.rotation = qf; } }
             }
         }
         static void LegTo(Transform u, Transform lo, Transform f, Vector3 target, Vector3 pole)

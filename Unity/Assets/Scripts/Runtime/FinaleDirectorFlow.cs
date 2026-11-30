@@ -600,7 +600,7 @@ namespace Seven
             yield return Wait(Auto ? 3.5f : 5f);
             yield return Shot("f30_the_drilling_slows_and_stops");
             var dr = MiningDrills != null && MiningDrills.Length > 0 ? MiningDrills[0] : null;
-            if (dr != null && Cranes != null && Cranes.Length > 0) { CraneShotAt(Cranes[0], out var cc1, out var cl1); Shoot(cc1, cl1, 52f, 0.01f); ImageGate.Expect(dr, "the mining cranes stopped"); yield return Wait(0.6f); yield return Shot("f30b_the_drill_towers_stopped"); }
+            if (dr != null && Cranes != null && Cranes.Length > 0) { CraneShotAt(Cranes[0], out var cc1, out var cl1); Shoot(cc1, cl1, 52f, 0.01f); ImageGate.Expect(dr, "the mining cranes stopped"); for (float w = 0f; w < 0.6f || w < 9f && !Cranes[0].Still; w += Time.deltaTime) yield return null; yield return Shot("f30b_the_drill_towers_stopped"); }
             Log($"QF30 (6): the drilling stopped - the wall drills spin {_wallRate:0} deg/s, the cranes: {(Cranes != null ? string.Join(", ", System.Array.ConvertAll(Cranes, c => c == null ? "-" : c.Still ? "still" : "finishing step " + c.Step)) : "none")} (QF46 17: each finishes the motion it is in, then stands still)");
             // Tunneler over the industrial speakers (his voice heard over the chamber; no worker answers)
             Shoot(L.ChamberC + new Vector3(0f, 3.4f, 9.6f), L.MiningAccess + Vector3.up * 3f, 52f, 0.01f);

@@ -36,9 +36,12 @@ namespace Seven
         /// <summary>QF46 (9): the cardboard crate she sits on (she faces +x, the avenue), and the smaller box beside her right knee where
         /// Panther sits. Between the citizens' lanes (|x| 5.9 and more). Tops measured at runtime.</summary>
         public static readonly Vector3 CrateAt = new Vector3(-4.3f, 0f, 71.6f), CrateSize = new Vector3(0.50f, 0.42f, 0.62f);
-        public static readonly Vector3 CatBoxAt = new Vector3(-4.02f, 0f, 70.96f), CatBoxSize = new Vector3(0.42f, 0.36f, 0.36f);
-        /// <summary>Where she stands to sit down (her back to the crate).</summary>
-        public static readonly Vector3 CrateStand = CrateAt + new Vector3(0.45f, 0f, 0f);
+        public static readonly Vector3 CatBoxAt = new Vector3(-4.22f, 0f, 71.08f), CatBoxSize = new Vector3(0.46f, 0.36f, 0.36f);
+        /// <summary>Where her hip joints rest: 4 cm behind the crate's middle (her seat reaches 14 cm further back, all of it on the top).</summary>
+        public static readonly Vector3 CrateSeat = CrateAt + new Vector3(-0.04f, 0f, 0f);
+        /// <summary>Where she stands before she sits (her back to the crate): far enough that her idle stance's back boot is clear of it
+        /// (35 cm behind her root); the pose steps her back to it.</summary>
+        public static readonly Vector3 CrateStand = CrateAt + new Vector3(0.76f, 0f, 0f);
         // CAT_04 / 05 / 06: the square
         public static readonly Vector3 SquareC = new Vector3(0f, 0f, 145f);
         public const float SquareHalf = 34f;
@@ -66,11 +69,16 @@ namespace Seven
         public static readonly Vector3 PodiumAt = new Vector3(6f, 0f, 168f);          // CAT_08: the presentation
         /// <summary>QF46 (12): the podium (two upholstered steps): its size, and the heights of the two steps (the prizes stand on the
         /// lower one, the steward sits on the upper; the real tops are measured where something is put down).</summary>
-        public const float PodiumW = 6.4f, PodiumD = 5f, PodiumLow = 0.545f, PodiumHigh = 1.095f;
+        public const float PodiumW = 6.4f, PodiumD = 5.6f, PodiumLow = 0.545f, PodiumHigh = 1.095f;
         /// <summary>The box is this far in front of the podium's middle; its entry faces the square (-z). Half its depth.</summary>
         public const float PrizeZ = -1.0f, RetreatHalf = 0.5f;
         /// <summary>Where the way out of the quiet corner runs (west of its hedge).</summary>
-        public static readonly Vector3[] QuietWayOut = { new Vector3(-31.8f, 0f, 127.4f), new Vector3(-31.8f, 0f, 134f) };
+        /// (QF46: the first version's second point, (-31.8, 134), was INSIDE one of the transit rail's posts, which stands at (-32, 134):
+        /// nobody could ever reach it. Every leg is at least 0.8 m clear of every post, planter and hedge now - and ROUTE CLEAR checks
+        /// it in every check run.)
+        public static readonly Vector3[] QuietWayOut = { new Vector3(-30.8f, 0f, 127.2f), new Vector3(-30.4f, 0f, 133f), new Vector3(-30f, 0f, 141f) };
+        /// <summary>Into the quiet corner, round the third planter.</summary>
+        public static readonly Vector3[] WalkToCorner = { new Vector3(-6f, 0f, 122f), new Vector3(-23f, 0f, 124.0f), new Vector3(-25.4f, 0f, 124.8f), QuietCorner + new Vector3(-0.2f, 0f, -0.6f) };
         // CAT_10: the meadow (west)
         public static readonly Vector3 MeadowGate = new Vector3(-48f, 0f, 150f);
         public static readonly Vector3 MeadowEdge = new Vector3(-118f, 0f, 150f);     // the city path opens onto the meadow
@@ -122,7 +130,7 @@ namespace Seven
 
         // ---- routes (the guide light)
         public static readonly Vector3[] WalkToSquare = { new Vector3(0f, 0f, 40f), new Vector3(0f, 0f, 70f), new Vector3(0f, 0f, 110f), ScreenView };
-        public static readonly Vector3[] WalkToMeadow = { new Vector3(-30f, 0f, 150f), MeadowGate, new Vector3(-90f, 0f, 150f), TreeView };
+        public static readonly Vector3[] WalkToMeadow = { new Vector3(-31f, 0f, 147f), new Vector3(-48f, 0f, 146.6f), new Vector3(-90f, 0f, 149f), TreeView };   // QF46: past the transit post at (-44, 150), not into it
         public static readonly Vector3[] WalkHome = { new Vector3(-90f, 0f, 150f), MeadowGate, new Vector3(-10f, 0f, 140f), new Vector3(0f, 0f, 110f), new Vector3(0f, 0f, 40f), new Vector3(0f, 0f, 8f) };
 
         /// <summary>The meadow's ground (the builder's terrain and the Meadow zone's height field): gently rolling, with low hills

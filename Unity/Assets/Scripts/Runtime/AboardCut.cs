@@ -21,7 +21,7 @@ namespace Seven
         public Transform Interior, Cat, Display, PilotSeat, Cable;
         /// <summary>QF24 (8): his two measured places - the pilot's chair (larger form) and the console top (batting the screen).</summary>
         public Transform ChairSpot, DeskSpot; public float ChairScale = 2.1f; public Vector2 ChairHalf, DeskHalf;
-        int _placeLogs;
+        int _placeLogs; float _deskShift;
         public Animator CatAnim; public CatPoseOverlay Pose;
         /// <summary>QF46 (3): the display's size (m); the sensor map is built on it. A chapter's own map (none = the ground round 7),
         /// and where Ratwing is now (also while he is out of sight - the ship's sensors follow him).</summary>
@@ -89,7 +89,7 @@ namespace Seven
             switch (kind)
             {
                 case "screen": return k > 1.5f ? (c - toD * 0.12f + side * 0.78f + Vector3.up * 1.0f, d - Vector3.up * 0.05f)   // beside and above the chair (its shell is behind him)
-                                               : (c - toD * 0.74f + side * 0.46f + Vector3.up * 0.56f, d - Vector3.up * 0.03f);   // QF46 (3): the whole map in frame, past his shoulder, his paw on the glass
+                                               : (DeskSpot.position - toD * 0.92f + side * 0.56f + Vector3.up * 0.62f, d);   // QF46 (3): the whole map in frame, past his shoulder, his paw on the glass
                 case "him": return k > 1.5f ? (c + side * 1.3f + toD * 0.5f + Vector3.up * 1.0f, c + Vector3.up * 0.32f * k)   // in the pilot's chair: from beside it (the console is in front, the shell behind)
                                             : (c + toD * 0.65f + side * 0.55f + Vector3.up * 0.2f, c + Vector3.up * 0.18f);
                 default: return (c - toD * 2.3f + side * 1.6f + Vector3.up * 0.9f * k, (c + d) * 0.5f);
@@ -103,6 +103,8 @@ namespace Seven
             bool desk = m == Mood.Bat || m == Mood.Hunt;
             var spot = desk ? DeskSpot : ChairSpot;
             _catHome = spot.position; _catRot = spot.rotation;
+            // QF46 (3): he sits in front of the marker, as far along the desk as its clear top allows (the lever is on his other side)
+            if (desk) { var along = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(spot.forward, Vector3.up).normalized); _catHome += along * _deskShift; }
             Cat.SetPositionAndRotation(_catHome, _catRot); Cat.localScale = Vector3.one * (desk ? 1f : m == Mood.Purr ? ChairScale * 0.72f : ChairScale);   // curled asleep he takes the cushion, not more
         }
         /// <summary>QF24 (8): his paws vs the surface he is on (inside its footprint, on its top) - logged for each cut.</summary>
@@ -114,7 +116,7 @@ namespace Seven
             float k = Cat.localScale.x;
             string Paw(Vector3 p)
             {
-                var l = spot.InverseTransformPoint(p); l.Scale(spot.lossyScale);
+                var l = spot.InverseTransformPoint(p); l.Scale(spot.lossyScale); if (desk) l.x -= _deskShift;
                 bool inside = Mathf.Abs(l.z) <= half.x + 0.02f && Mathf.Abs(l.x) <= half.y + 0.02f;
                 return $"{(l.y - 0.032f * k) * 100f:+0.0;-0.0} cm{(inside ? "" : " OFF THE EDGE")}";   // the paw bone sits ~3.2 cm (x his size) above the sole
             }
@@ -128,7 +130,11 @@ namespace Seven
             SetVisible(true); Showing = true; Cuts++; Now = m; _moodT = 0f; PlaceFor(m); _logPending = true; AboardCutPaw.NewCut();
             if (CatAnim != null) { Play(m == Mood.Purr ? "sleep" : "sit", true); CatAnim.Update(0f); }       // QF46 (3): in his pose from the first frame
             if (Follow == null) { var s7 = FindAnyObjectByType<ChapterSeven>(FindObjectsInactive.Include); if (s7 != null) Follow = s7.transform; }
-            if (_map != null && Follow != null) _map.Refresh(MapFeed?.Invoke(), Follow.position);
+            if (_map != null && Follow != null)
+            {
+                _map.Refresh(MapFeed?.Invoke(), Follow.position); _map.Show(Follow.position, RatNow());
+                if (DeskSpot != null && Display != null) { var along = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(DeskSpot.forward, Vector3.up).normalized); _deskShift = Mathf.Clamp(Vector3.Dot(_map.WorldOf(RatNow() ?? Follow.position) - DeskSpot.position, along) - 0.035f, -0.04f, 0.24f); PlaceFor(m); }
+            }
             if (Cable != null) Cable.gameObject.SetActive(false);                // QF24 (8a): no toy
             _atmo = FindAnyObjectByType<Atmosphere>();
             if (_atmo != null) { _d = _atmo.DistanceDensity; _m = _atmo.MaxFog; _g = _atmo.GroundDensity; _atmo.DistanceDensity = _d * 0.05f; _atmo.MaxFog = _m * 0.2f; _atmo.GroundDensity = 0f; }

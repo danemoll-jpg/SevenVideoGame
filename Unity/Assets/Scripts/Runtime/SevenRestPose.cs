@@ -128,6 +128,7 @@ namespace Seven
                 var toe = B(l ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
                 if (Pose == Kind.SitSeat) SeatLeg(l, ul, ll, ft, w);
                 else if (Pose == Kind.SitFloor) FloorLeg(l, ul, ll, ft, toe, w);
+                else if (Pose == Kind.Kneel) { Aim(ul, ll, Dir(p.thigh, s)); KneelShin(ll, ft, toe, Dir(new Vector3(-1f, 0f, p.shin.z), s)); }   // QF46 (9)
                 else { Aim(ul, ll, Dir(p.thigh, s)); Aim(ll, ft, Dir(p.shin, s)); Aim(ft, toe, Dir(p.foot, s)); }
                 var ua = B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
                 var la = B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
@@ -138,6 +139,7 @@ namespace Seven
             }
             if (Pose == Kind.SitSeat) SeatEnd(w);
             if (Pose == Kind.SitFloor) FloorEnd(w);
+            if (Pose == Kind.Kneel) KneelEnd(w);
             if (held) ik.SolveHeldArms();                                   // after the spine / bow moved her shoulders
         }
     }

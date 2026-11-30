@@ -14,6 +14,10 @@ namespace Seven
         /// <summary>Hold <paramref name="t"/> (its mesh = the surface; radius &gt; 0 = a sphere of that radius).</summary>
         public void Hold(Transform t, bool left, bool right, string what, float radius = 0f)
         {
+            // QF46 (7): a hand that lets go while the other still holds eases away from where it was (it used to be dropped in one frame:
+            // 7.9 m/s at CAT_09, when her right hand leaves the sphere to trace the tree)
+            if (_w > 0.5f && Right && !right && left) { _dropRight = true; _drop = 1f; _dropAt = _lastR; }
+            else if (_w > 0.5f && Left && !left && right) { _dropRight = false; _drop = 1f; _dropAt = _lastL; }
             Target = t; Left = left; Right = right; _what = what; _want = 1f;
             // QF38 (1): one owner per hand - the table IK lets go of a hand the hold takes (eased by its own weights)
             var ik = GetComponent<SevenTableIK>(); if (ik != null) { if (left && ik.LeftW > 0.01f) ik.LeftW = 0f; if (right && ik.RightW > 0.01f) ik.RightW = 0f; }
@@ -21,6 +25,7 @@ namespace Seven
             _s = radius > 0f ? new HandHold.Surface(t, radius) : mf != null ? new HandHold.Surface(mf.transform, mf.sharedMesh) : null;
         }
         public void Release(string why) { if (_want > 0f) Debug.Log($"[Seven] hold released ({why})"); _want = 0f; }
+        bool _dropRight; float _drop; Vector3 _dropAt, _lastL, _lastR;
         float _freeFor; SevenTableIK _ik;
         void LateUpdate()
         {
@@ -33,6 +38,13 @@ namespace Seven
             if (Target == null) _s = null;                   // QF45: what she held is gone (put away)
             if (_an == null || _s == null || _w <= 0.001f) return;
             HandHold.Cup(_an, transform, _s, Left, Right, Mathf.SmoothStep(0f, 1f, _w));
+            if (_drop > 0f)
+            {
+                _drop = Mathf.MoveTowards(_drop, 0f, Time.deltaTime / 0.9f);
+                var el = _an.GetBoneTransform(_dropRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+                if (el != null) HandHold.ArmTo(_an, _dropRight, transform.TransformPoint(_dropAt), el.position + Vector3.down * 0.15f, Mathf.SmoothStep(0f, 1f, _drop));
+            }
+            { var lh = _an.GetBoneTransform(HumanBodyBones.LeftHand); var rh = _an.GetBoneTransform(HumanBodyBones.RightHand); if (lh != null) _lastL = transform.InverseTransformPoint(lh.position); if (rh != null) _lastR = transform.InverseTransformPoint(rh.position); }
             if (_w > 0.99f && DemoBoot.CaptureDir != null)
             {
                 if (Left) HandHold.Note(_what + " (left)", HandHold.Measure(_an, false, _s));

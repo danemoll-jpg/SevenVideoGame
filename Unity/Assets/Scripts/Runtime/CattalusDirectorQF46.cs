@@ -19,7 +19,7 @@ namespace Seven
         Transform _her7Head; Vector3 _her7Fwd, _catFwd; Transform _catHead;
         /// <summary>She / Panther sit at the crate (its obstacle is lifted: she stands right in front of it).</summary>
         bool _atCrate;
-        CatVocals _vocals;
+        CatVocals _vocals; CatDrawnBody _dBody;
 
         void StartQF46()
         {
@@ -30,6 +30,7 @@ namespace Seven
             }
             _her7Head = Seven.Bone(HumanBodyBones.Head); if (_her7Head != null) _her7Fwd = _her7Head.InverseTransformDirection(Seven.transform.forward).normalized;
             if (Cat != null) foreach (var t in Cat.GetComponentsInChildren<Transform>(true)) if (t.name == "head") { _catHead = t; _catFwd = t.InverseTransformDirection(Cat.transform.forward).normalized; break; }
+            if (Duchess != null) { _dBody = Duchess.GetComponent<CatDrawnBody>(); if (_dBody == null) _dBody = Duchess.gameObject.AddComponent<CatDrawnBody>(); _dBody.Folk = Duchess; }
             _vocals = gameObject.AddComponent<CatVocals>(); _vocals.Dlg = Dlg;
             foreach (var arr in new[] { Citizens, VignetteCats, Spectators }) if (arr != null) _vocals.Cats.AddRange(arr);
             _vocals.Cats.Add(GateCat); _vocals.Cats.Add(Attendant);
@@ -85,6 +86,53 @@ namespace Seven
             var q0 = Seven.transform.rotation; var q1 = Quaternion.LookRotation(d); if (Quaternion.Angle(q0, q1) < 2f) yield break;
             for (float t = 0f; t < 1f; t += Time.deltaTime / secs) { Seven.transform.rotation = Quaternion.Slerp(q0, q1, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             Seven.transform.rotation = q1;
+        }
+        /// <summary>The last steps to an exact spot (WalkSeven stops up to 35 cm short; the rest is walked, never slid).</summary>
+        IEnumerator WalkExact(Vector3 to, float timeout)
+        {
+            yield return WalkSeven(to, timeout);
+            bool sd = Seven.ScriptDriven; Seven.ScriptDriven = true; Seven.Lock(false);
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+            {
+                var d = Flat(to - P7); if (d.magnitude < 0.05f) break;
+                Seven.ScriptMove = d.normalized * Mathf.Clamp(d.magnitude * 3f, 0.3f, 0.7f); yield return null;
+            }
+            Seven.ScriptMove = Vector3.zero; Seven.ScriptDriven = sd || Auto;
+        }
+        /// <summary>QF46 (12): a walking route checked against what really stands there: the ground's zones and obstacles, and every solid
+        /// mesh (a body 0.28 m wide, at shin and waist height). Check runs; must be clear.</summary>
+        void RouteClear(string what, Vector3 from, IList<Vector3> pts)
+        {
+            if (DemoBoot.CaptureDir == null) return;
+            int n = 0, bad = 0; string where = null; var a = from;
+            for (int k = 0; k < pts.Count; k++)
+            {
+                var b = pts[k]; float len = Flat(b - a).magnitude; int steps = Mathf.Max(1, Mathf.CeilToInt(len / 0.25f));
+                for (int i = k == 0 ? Mathf.Min(steps, 3) : 0; i <= steps; i++)
+                {
+                    var p = Vector3.Lerp(a, b, i / (float)steps); p.y = Ground.Height(p.x, p.z); n++;
+                    float push = Flat(Ground.ClampToArena(p) - p).magnitude; string hit = null;
+                    bool solid = RideProbe.Overlap(p + Vector3.up * 0.55f, 0.28f, HoverBike.IgnoreRoots, null, true, out hit) || RideProbe.Overlap(p + Vector3.up * 1.1f, 0.28f, HoverBike.IgnoreRoots, null, true, out hit);
+                    if (push < 0.03f && !solid) continue;
+                    bad++; if (where == null) where = $"{(solid ? "'" + hit + "'" : $"the ground pushes {push:0.00} m")} at {p:0.0} (leg {k + 1})";
+                }
+                a = b;
+            }
+            Log($"ROUTE CLEAR (QF46 12) {what}: {pts.Count} legs, {n} places, blocked {bad} (must be 0){(where != null ? ", first by " + where : "")} - {(bad == 0 ? "PASS" : "FAIL")}");
+        }
+        /// <summary>A framing of two people, both whole (feet to crown) and unblocked: the first clear one of a fan of angles.</summary>
+        void FullTwoShot(Vector3 a, float ha, Vector3 b, float hb, Vector3 prefer, float dist, float fov = 42f)
+        {
+            var mid = (a + b) * 0.5f; float h = Mathf.Max(ha, hb); var look = mid + Vector3.up * h * 0.5f;
+            foreach (var dk in new[] { 1f, 1.2f, 1.45f })
+                foreach (var ang in new[] { 0f, 25f, -25f, 50f, -50f, 80f, -80f, 120f, -120f, 180f })
+                {
+                    var c = mid + Quaternion.Euler(0f, ang, 0f) * prefer.normalized * dist * dk + Vector3.up * (h * 0.5f + 0.35f);
+                    if (RideProbe.Overlap(c, 0.25f, HoverBike.IgnoreRoots, null, false)) continue;
+                    if (!ChapterCamera.ClearLine(c, a + Vector3.up * ha * 0.95f) || !ChapterCamera.ClearLine(c, a + Vector3.up * 0.15f) || !ChapterCamera.ClearLine(c, b + Vector3.up * hb * 0.8f)) continue;
+                    Shoot(c, look, fov, 0.01f); return;
+                }
+            Shoot(mid + prefer.normalized * dist * 1.2f + Vector3.up * (h * 0.5f + 0.8f), look, fov, 0.01f);
         }
         SevenTableIK Ik7 { get { var ik = Seven.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>(); ik.enabled = true; return ik; } }
         Transform _look7; Vector3 _look7Off;
@@ -168,7 +216,7 @@ namespace Seven
             Shoot(L.CrateAt + f * 3.3f + right * 2.6f + Vector3.up * 1.25f, L.CrateAt + f * 0.6f + Vector3.up * 0.75f, 46f, 0.01f);
             if (Juniper != null) Juniper.WalkTo(L.CrateAt + f * 1.55f - right * 0.55f, 0.55f, "sit");
             if (Cat != null) Cat.GoTo(L.CatBoxAt + f * 0.75f + right * 0.1f, 1.2f, L.CatBoxAt);
-            yield return WalkSeven(L.CrateStand, 4f);
+            yield return WalkExact(L.CrateStand, 4f);
             Seven.Lock(true);
             {
                 var p0 = P7; var p1 = new Vector3(L.CrateStand.x, P7.y, L.CrateStand.z); var q0 = Seven.transform.rotation; var q1 = Quaternion.LookRotation(f);
@@ -178,9 +226,9 @@ namespace Seven
             if (Juniper != null) { Juniper.Gaze = Seven.Bone(HumanBodyBones.Head); }
             yield return Wait(0.2f);
             SeatContact.Seat("CAT_03 the crate", Seven.transform, SitCrate);
-            var rest = SevenRestPose.SitOn(Seven.gameObject, L.CrateAt + f * 0.02f, top);
+            var rest = SevenRestPose.SitOn(Seven.gameObject, L.CrateSeat, top);
             Seven.Lock(true);
-            while (rest.Weight < 0.5f) yield return null;
+            while (rest.Weight < 0.72f) yield return null;
             ImageGate.Expect(Seven.transform, "7 sitting down on the crate", 0f, "q46_09_1");
             yield return Shot("q46_09_1_sitting_down_on_the_crate");
             Look7(Juniper != null ? Juniper.Head : null);
@@ -188,6 +236,7 @@ namespace Seven
             if (Cat != null) StartCoroutine(PantherOntoBox(f));
             for (float t = 0f; t < 3.5f && !rest.Settled; t += Time.deltaTime) yield return null;
             Log("CRATE (QF46 9): seated - " + rest.FitReport);
+            if (Shots) yield return CrateShots(f, right);              // before the shallow focus: sharp
             yield return Say("CAT_03", 4, 4);                     // You knew about me?
             // low, across them: Juniper's back to the left, the two of them seated
             Shoot(L.CrateAt + f * 2.7f + right * 1.9f + Vector3.up * 0.85f, L.CrateAt + f * 0.45f + right * 0.1f + Vector3.up * 0.62f, 44f, 0.4f);
@@ -195,8 +244,14 @@ namespace Seven
             Look7(_catHead);
             yield return Say("CAT_03", 8, 9);                     // You volunteered? / There was an opening.
             yield return Say("CAT_03", 10, 10);                   // Mm-hmm.
-            if (Juniper != null) ImageGate.Expect(Seven.transform, "7 on the crate with Juniper and Panther", 0f, "q46_09_2");
-            yield return Shot("q46_09_2_on_the_crate_with_juniper_and_panther");
+            // all three (the last line's framing was over her shoulder)
+            {
+                var jp = Juniper != null ? Juniper.transform.position : L.CrateAt + f * 1.5f; var m3 = (L.CrateAt + L.CatBoxAt + jp) / 3f;
+                Shoot(m3 + right * 2.9f + f * 0.9f + Vector3.up * 1.05f, m3 + Vector3.up * 0.55f, 46f, 0.01f);
+                yield return Wait(0.5f);
+                ImageGate.Expect(Seven.transform, "7 on the crate, Panther beside her, Juniper in front", 0f, "q46_09_2");
+                yield return Shot("q46_09_2_on_the_crate_with_juniper_and_panther");
+            }
             // the acquaintance welcomes them and moves on (she walks out of frame; the camera stays with the two of them)
             if (Juniper != null) { Juniper.Gaze = null; Juniper.LookTarget = null; Juniper.WalkTo(L.CrateAt + f * 9f - right * 9f, 0.7f); }
             if (_amb != null) StartCoroutine(AudioKit.Fade(_amb, 0.12f, 1.5f));
@@ -207,7 +262,6 @@ namespace Seven
             yield return Wait(0.6f);
             yield return Shot("c07_low_quiet_two_shot");
             yield return Say("CAT_03", 11, 15);                   // You told me you were sent. ... / Why?
-            if (Shots) StartCoroutine(CrateShots(mid, f, right));
             yield return Say("CAT_03", 16, 16);                   // Someone needed help. I thought I could help.
             // 17: her hand comes to rest on his shoulder (on his fur: FurPalm)
             bool touch = true; StartCoroutine(HandOnPanther(rest, () => touch));
@@ -218,6 +272,14 @@ namespace Seven
             yield return Say("CAT_03", 20, 20);                   // So am I.
             yield return Wait(2.2f);                             // hold the moment
             yield return Shot("c08_he_leans_against_her_hand_hold_the_moment");
+            if (Shots)
+            {
+                // sharp: her palm on him (the player's shot has the shallow focus)
+                if (Focus != null) Focus.Set(false);
+                yield return Wait(0.5f);
+                var rh = Seven.Bone(HumanBodyBones.RightHand);
+                if (rh != null) { ImageGate.Expect(Cat != null ? Cat.transform : Seven.transform, "her palm on Panther's shoulder", 0f, "q46_09_6"); yield return Cap.ShotFrom("q46_09_6_insert_her_palm_on_his_shoulder", rh.position + f * 0.75f + right * 0.55f + Vector3.up * 0.25f, rh.position, 40f); }
+            }
             touch = false; rest.ReachRight = null;
             if (pose != null) { pose.Lean = 0f; pose.LookAt = null; }
             Log("CRATE (QF46 9): at the end of the talk - " + rest.FitReport + $"; POSE: still on the crate {(rest.Pose == SevenRestPose.Kind.SitSeat ? "yes" : "NO")}");
@@ -228,9 +290,9 @@ namespace Seven
             Look7(null); Ik7.ReleaseAll("CAT_03 the crate talk");
             rest.Rise();
             bool up = false;
-            for (float t = 0f; t < 3f && rest.Pose != SevenRestPose.Kind.None; t += Time.deltaTime)
+            for (float t = 0f; t < 4f && rest.Pose != SevenRestPose.Kind.None; t += Time.deltaTime)
             {
-                if (!up && rest.Weight < 0.5f) { up = true; ImageGate.Expect(Seven.transform, "7 standing up from the crate", 0f, "q46_09_5"); StartCoroutine(Shot("q46_09_5_standing_up")); }
+                if (!up && rest.Weight < 0.72f) { up = true; ImageGate.Expect(Seven.transform, "7 standing up from the crate", 0f, "q46_09_5"); StartCoroutine(Shot("q46_09_5_standing_up")); }
                 yield return null;
             }
             rest.EaseIn = false;
@@ -249,21 +311,24 @@ namespace Seven
             if (Flat(Cat.transform.position - L.CatBoxAt).magnitude > 1.3f) Cat.Place(L.CatBoxAt + f * 0.8f, -f);
             Cat.Hop(new Vector3(L.CatBoxAt.x, bt, L.CatBoxAt.z), 0.6f, 0.25f);
             while (Cat.Current == ChapterCat.Mode.Hop) yield return null;
-            var to = Quaternion.LookRotation(Flat(L.CrateAt + f * 0.55f - L.CatBoxAt));
+            // beside her, facing the street and a little toward her (his near shoulder at her hand, his nose clear of her arm)
+            var to = Quaternion.LookRotation(f + Vector3.forward * 0.55f);
             while (Cat.Current == ChapterCat.Mode.Perched && Quaternion.Angle(Cat.transform.rotation, to) > 1f) { Cat.transform.rotation = Quaternion.RotateTowards(Cat.transform.rotation, to, 170f * Time.deltaTime); yield return null; }
             if (Cat.Current == ChapterCat.Mode.Perched) { Cat.Scripted("sit"); var p = CatPose; if (p != null) p.LookAt = HerHead(); }
             Log($"CRATE (QF46 9): Panther sits on the smaller box (top {bt:0.00} m), his paws at {Cat.transform.position.y:0.00} m");
         }
-        IEnumerator CrateShots(Vector3 mid, Vector3 f, Vector3 right)
+        IEnumerator CrateShots(Vector3 f, Vector3 right)
         {
-            yield return Wait(0.5f);
             ImageGate.Expect(Seven.transform, "7 seated on the crate (from her side)", 0f, "q46_09_3");
             yield return Cap.ShotFrom("q46_09_3_from_her_side_hips_on_the_crate_boots_down", L.CrateAt + f * 0.35f - right * 2.4f + Vector3.up * 0.75f, L.CrateAt + f * 0.2f + Vector3.up * 0.55f, 40f);
             var k = Seven.Bone(HumanBodyBones.LeftHand); if (k == null) yield break;
             ImageGate.Expect(Seven.transform, "her hands on top of her thighs", 0f, "q46_09_4_insert");
-            yield return Cap.ShotFrom("q46_09_4_insert_hands_on_her_thighs", k.position + f * 0.45f - right * 0.35f + Vector3.up * 0.35f, k.position + right * 0.08f, 40f);
+            yield return Cap.ShotFrom("q46_09_4_insert_hands_on_her_thighs", k.position + f * 0.55f - right * 0.40f + Vector3.up * 0.38f, k.position + right * 0.10f, 44f);
+            ImageGate.Expect(Seven.transform, "her seat on the crate's top", 0f, "q46_09_3b_insert");
+            yield return Cap.ShotFrom("q46_09_3b_insert_her_seat_on_the_crates_top", L.CrateSeat - right * 1.15f + Vector3.up * 0.50f, L.CrateSeat + Vector3.up * 0.45f, 40f);
         }
         /// <summary>Her right palm onto Panther's near shoulder while the moment lasts (his drawn fur; FurPalm closes the last gap).</summary>
+        Transform _catChest;
         IEnumerator HandOnPanther(SevenRestPose rest, System.Func<bool> on)
         {
             if (Cat == null) yield break;
@@ -271,12 +336,14 @@ namespace Seven
             while (on() && rest != null && rest.Pose == SevenRestPose.Kind.SitSeat)
             {
                 var sh = Seven.Bone(HumanBodyBones.RightUpperArm); if (sh == null) break;
-                var c = Cat.transform; var from = c.position + c.forward * 0.10f + Vector3.up * 0.24f + (sh.position - c.position).normalized * 0.12f;
+                var c = Cat.transform; if (_catChest == null) foreach (var t in Cat.GetComponentsInChildren<Transform>(true)) if (t.name == "chest") { _catChest = t; break; }
+                // the top of his near shoulder, as drawn
+                var toward0 = Flat(sh.position - c.position).normalized; var from = (_catChest != null ? _catChest.position : c.position + Vector3.up * 0.2f) + Vector3.up * 0.10f + toward0 * 0.05f;
                 if (FurContact.Nearest(c, from, out var surf, out var n, out _))
                 {
                     // the wrist a hand's length short of the point, the palm facing his fur
                     var toward = Vector3.ProjectOnPlane(surf - sh.position, n).normalized;
-                    rest.ReachNormal = n; rest.ReachRight = surf + n * 0.03f - toward * 0.07f;
+                    rest.ReachNormal = n; rest.ReachAlong = toward; rest.ReachRight = surf + n * 0.022f - toward * 0.06f;
                     ik.RightPos = rest.ReachRight.Value; ik.RightW = 1f; ik.RightPalmW = 0f;
                 }
                 w = Mathf.MoveTowards(w, 1f, Time.deltaTime / 0.8f);
@@ -318,28 +385,28 @@ namespace Seven
             if (Trophy != null) Trophy.gameObject.SetActive(false);
             if (Duchess == null || Retreat == null) return;
             var n = BoxPoint("NestPoint").position;
-            Duchess.Place(n, Vector3.back); Duchess.Play("idle", 0f); Duchess.Gaze = null; Duchess.LookTarget = null;
-            if (Duchess.Pose != null) { Duchess.Pose.Ride = 1f; Duchess.Pose.RideNow(); }
-            StartCoroutine(SettleInNest(0f));
+            Duchess.Place(n, Vector3.back); Duchess.PlayRaw("sit", 0f); Duchess.Gaze = null; Duchess.LookTarget = null;
+            if (_dBody != null) _dBody.Tuck = 1f;
+            StartCoroutine(SettleInNest());
         }
-        /// <summary>Her head just over the rim, the rest of her down in the paper (measured from her own head bone).</summary>
-        IEnumerator SettleInNest(float secs)
+        /// <summary>She sits on the nest's floor, her tail wrapped round her: her whole face over the rim. Measured on her drawn face, ears and
+        /// tail. (The first version measured the head JOINT: 2 cm over the rim, with her crouched - the joint is at the back of her neck,
+        /// so her face was half behind the front wall, and her plume, upright in the crouch, was the highest thing.)</summary>
+        IEnumerator SettleInNest()
         {
             if (Duchess == null || Retreat == null) yield break;
-            var pose = Duchess.Pose; float rim = BoxPoint("RimPoint").position.y, nest = BoxPoint("NestPoint").position.y;
-            yield return null; yield return null;
-            float t0 = Time.time, drop = pose != null ? pose.RideDrop : 0.2f, y = Duchess.transform.position.y;
-            const float HeadOver = 0.015f;
-            while (Time.time - t0 < Mathf.Max(secs, 0.1f) + 0.8f)
+            float rim = BoxPoint("RimPoint").position.y, nest = BoxPoint("NestPoint").position.y;
+            yield return Wait(1.1f);                                                     // the sit and the tail have blended in
+            float ears = 0f, muzzle = 0f, chin = 0f, tail = 0f, back = 0f; bool ok = false;
+            if (_dBody != null && _dBody.Face(out ears, out muzzle, out chin, out tail, out back))
             {
-                float want = nest - drop;
-                // the head joint sits HeadOver above the rim; at most 12 cm away from lying on the nest's floor
-                if (Duchess.Head != null) want = Mathf.Clamp(Duchess.transform.position.y + (rim + HeadOver - Duchess.Head.position.y), nest - drop - 0.12f, nest - drop + 0.12f);
-                y = secs <= 0f ? want : Mathf.MoveTowards(y, want, 0.45f * Time.deltaTime);
-                var p = Duchess.transform.position; p.y = y; Duchess.transform.position = p;
+                // her chin 2 cm over the rim; she stays sitting on the nest's floor (its paper gives a few cm)
+                float want = Mathf.Clamp(Duchess.transform.position.y + (rim + 0.02f - chin), nest - 0.04f, nest + 0.06f);
+                while (Mathf.Abs(Duchess.transform.position.y - want) > 0.0005f) { var p = Duchess.transform.position; p.y = Mathf.MoveTowards(p.y, want, 0.12f * Time.deltaTime); Duchess.transform.position = p; yield return null; }
                 yield return null;
+                ok = _dBody.Face(out ears, out muzzle, out chin, out tail, out back) && chin > rim - 0.005f && muzzle > rim + 0.02f && ears > rim + 0.08f && tail < rim && tail < ears;
             }
-            Log($"DUCHESS IN THE BOX (QF46 10): settled in the nest - her head joint {(Duchess.Head != null ? (Duchess.Head.position.y - rim) * 100f : 0f):0} cm over the rim, the rest of her below it (crouched {drop * 100f:0} cm)");
+            Log($"DUCHESS IN THE BOX (QF46 10), her drawn body against the rim: ear tips {(ears - rim) * 100f:0} cm over it, muzzle {(muzzle - rim) * 100f:0}, chin {(chin - rim) * 100f:0}, back {(back - rim) * 100f:0}, the tail's highest point {(tail - rim) * 100f:0} (must be below it and below her ears); she sits {(Duchess.transform.position.y - nest) * 100f:0} cm from the nest's floor, facing {Vector3.Angle(Duchess.transform.forward, Vector3.back):0} deg off the square - {(ok ? "PASS" : "FAIL")}");
         }
 
         /// <summary>The presentation: everyone and everything in place behind a cut (Duchess's racer parked beside the podium), she walks
@@ -368,21 +435,26 @@ namespace Seven
                 Duchess.transform.localScale = Vector3.one * Mathf.Max(0.1f, Duchess.transform.localScale.x);
                 Duchess.Place(from, edge - from); Duchess.LookTarget = null; Duchess.Gaze = BoxPoint("BoxPoint"); Duchess.GazeOffset = Vector3.zero;
                 if (Duchess.Pose != null) { Duchess.Pose.Ride = 0f; Duchess.Pose.RideNow(); Duchess.Pose.Lean = 0f; Duchess.Pose.Eat = 0f; Duchess.Pose.PawW = 0f; }
+                Duchess.Play("idle", 0f); if (_dBody != null) { _dBody.Tuck = 0f; _dBody.Where = "on the ground"; }
+                yield return null; yield return null;
             }
             Log("WALK CUT (QF23 9): CAT_08 - a cut to the podium (everyone in place; Duchess walks the last ~2 m in on screen)");
             if (Duchess != null)
             {
                 Shoot(P + new Vector3(1.5f, 1.05f, -6.9f), P + new Vector3(3.0f, 0.5f, -2.9f), 40f, 0.01f);
-                Duchess.WalkTo(edge, 0.75f);
-                yield return Wait(1.0f);
+                Duchess.WalkTo(edge, 0.6f);
+                if (_dBody != null) _dBody.WatchPaws = true;
+                yield return Wait(1.2f);
                 ImageGate.Expect(Duchess.transform, "Duchess walks in, her head first", 0f, "q46_10_1");
                 if (Shots) StartCoroutine(Cap.ShotFrom("q46_10_1_duchess_walks_in_forwards_side", Duchess.transform.position + new Vector3(-0.5f, 0.6f, -2.4f), Duchess.transform.position + Vector3.up * 0.25f, 38f));
                 yield return null;
                 Log($"DUCHESS WALKS (QF46 10): her head bone {Vector3.Dot(Duchess.Head != null ? Duchess.Head.position - Duchess.transform.position : Vector3.zero, Duchess.transform.forward) * 100f:0} cm ahead of her middle along the way she walks (must be ahead); {Vector3.Angle(Flat(Duchess.transform.forward), Flat(edge - from)):0} deg off her direction");
                 for (float t = 0f; t < 4f && Duchess.Busy; t += Time.deltaTime) yield return null;
-                yield return Duchess.Leap(up, _podTop + 0.28f, 0.65f);
+                if (_dBody != null) { _dBody.WatchPaws = false; _dBody.ReportPaws(); }
+                yield return Duchess.Leap(up, _podTop + 0.13f, 0.6f);
                 AudioKit.Play("paw_1", up, 0.5f);
-                Duchess.Path(new List<Vector3> { new Vector3(P.x + 2.0f, 0f, beside.z - 0.05f), beside }, 0.7f);
+                Duchess.Path(new List<Vector3> { new Vector3(P.x + 2.0f, 0f, beside.z - 0.05f), beside }, 0.6f);
+                if (_dBody != null) { _dBody.Where = "on the podium"; _dBody.WatchPaws = true; }
             }
             // the podium, everyone, the trophy and the box side by side
             Shoot(P + new Vector3(0.2f, 1.75f, -7.4f), P + new Vector3(0f, 0.95f, -0.8f), 46f, 0.01f);
@@ -414,7 +486,7 @@ namespace Seven
         IEnumerator AtTheEntry(bool deep)
         {
             if (Duchess == null || Retreat == null) yield break;
-            var bx = Retreat.position.x; var spot = Front(bx, deep ? 0.17f : 0.40f);
+            var bx = Retreat.position.x; var spot = Front(bx, deep ? 0.20f : 0.40f);
             if (Flat(Duchess.transform.position - spot).magnitude > 0.9f) Duchess.Place(Front(bx, 0.75f), Vector3.forward);
             ShootEntry();
             Duchess.Gaze = BoxPoint(deep ? "ShelfPoint" : "BoxPoint"); Duchess.GazeOffset = Vector3.zero;
@@ -446,7 +518,7 @@ namespace Seven
         {
             // 07: she peers through the entry at the little shelf
             yield return AtTheEntry(true);
-            if (Duchess != null) Duchess.Pose.Lean = 0.55f;
+            if (Duchess != null) Duchess.Pose.Lean = 0.3f;
             yield return Wait(0.5f);
             if (Shots) StartCoroutine(DuchessShot("q46_10_2_the_little_shelf_she_peers_in", "Duchess peers in at the shelf", new Vector3(1.25f, 0.55f, -1.35f)));
             yield return Say("CAT_08L", 7, 7);                    // Does yours have the little shelf inside?
@@ -471,11 +543,11 @@ namespace Seven
             // 11: the trophy: a cut - she comes round behind it (it stands between her and 7), then looks at 7
             if (Duchess != null && Trophy != null)
             {
-                var away = Flat(Trophy.position - P7).normalized; var spot = Trophy.position + away * 0.52f; spot.y = _podTop;
+                var away = Flat(Trophy.position - P7).normalized; var spot = Trophy.position + away * 0.56f; spot.y = _podTop;
                 var start = spot + (away + Vector3.right * 0.8f).normalized * 0.42f; start.y = _podTop;
                 Duchess.Place(start, spot - start); Duchess.Gaze = Trophy; Duchess.GazeOffset = Vector3.up * 0.2f;
                 var tp = Trophy.position; var sd = Vector3.Cross(Vector3.up, away);
-                Shoot(tp - away * 1.5f + sd * 1.5f + Vector3.up * 0.75f, tp + away * 0.2f + Vector3.up * 0.4f, 42f, 0.01f);
+                Shoot(tp - away * 1.1f + sd * 2.1f + Vector3.up * 0.75f, tp + away * 0.3f + Vector3.up * 0.4f, 42f, 0.01f);   // the trophy beside her in the picture, not over her
                 Duchess.WalkTo(spot, 0.45f);
                 for (float t = 0f; t < 1.8f && Duchess.Busy; t += Time.deltaTime) yield return null;
                 yield return Duchess.TurnTo(P7);
@@ -536,9 +608,10 @@ namespace Seven
         IEnumerator DuchessClimbsIn()
         {
             if (Duchess == null || Retreat == null) yield break;
-            var bx = Retreat.position.x; var start = Front(bx, 0.50f); var nest = BoxPoint("NestPoint").position; float rim = BoxPoint("RimPoint").position.y;
+            var bx = Retreat.position.x; if (_dBody != null && _dBody.WatchPaws) { _dBody.WatchPaws = false; _dBody.ReportPaws(); }
+            var start = Front(bx, 0.60f); var nest = BoxPoint("NestPoint").position; float rim = BoxPoint("RimPoint").position.y;
             Duchess.Pose.Lean = 0f; Duchess.Pose.Eat = 0f; Duchess.Pose.PawW = 0f;
-            if (Flat(Duchess.transform.position - start).magnitude > 0.35f) Duchess.Place(Front(bx, 0.80f), Vector3.forward);
+            if (Flat(Duchess.transform.position - start).magnitude > 0.35f) Duchess.Place(Front(bx, 0.92f), Vector3.forward);
             Duchess.Gaze = BoxPoint("RimPoint"); Duchess.GazeOffset = Vector3.zero;
             var e = Front(bx, 0f);
             Shoot(e + new Vector3(2.3f, 0.95f, -1.7f), e + new Vector3(0f, 0.62f, 0.15f), 44f, 0.01f);
@@ -550,28 +623,45 @@ namespace Seven
             Duchess.Pose.Crouch = 0f; Duchess.Pose.Lean = 0.5f; yield return Wait(0.35f); Duchess.Pose.Lean = 0f;
             AudioKit.Play("paw_2", start, 0.5f);
             if (Shots) StartCoroutine(LeapShot(e, rim));
-            yield return Duchess.Leap(nest + Vector3.forward * 0.02f, rim + 0.27f, 0.9f);
+            StartCoroutine(LeapWatch(e, rim));
+            yield return Duchess.Leap(new Vector3(nest.x, nest.y, Retreat.position.z), rim + 0.15f, 0.85f);
             AudioKit.Play("cardboard_rustle", Retreat.position, 0.9f); AudioKit.Play("paper_crinkle", Retreat.position, 0.8f);
             if (RetreatPaper != null) StartCoroutine(Crinkle());
             Duchess.Gaze = null;
-            // she turns round in the paper as she folds down, to face them
-            Duchess.Pose.Ride = 1f;
+            // she turns round in the paper, sits, and wraps her tail round her, facing them
+            if (_dBody != null) _dBody.Tuck = 1f;
             var q0 = Duchess.transform.rotation; var q1 = Quaternion.LookRotation(Vector3.back);
-            var settle = StartCoroutine(SettleInNest(0.9f));
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f) { Duchess.transform.rotation = Quaternion.Slerp(q0, q1, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             Duchess.transform.rotation = q1;
-            yield return settle;
+            Duchess.PlayRaw("sit", 0.5f);
             Duchess.Gaze = Seven.Bone(HumanBodyBones.Head); Duchess.GazeOffset = Vector3.zero;
-            Shoot(e + new Vector3(0.9f, 1.15f, -2.3f), e + new Vector3(0f, 0.8f, 0.3f), 38f, 0.3f);
+            Shoot(e + new Vector3(0.25f, 1.12f, -1.75f), e + new Vector3(0f, 0.88f, 0.4f), 34f, 0.4f);
+            yield return SettleInNest();
             yield return Wait(0.7f);
             ImageGate.Expect(Duchess.transform, "Duchess settled in the box, only her head showing", 0f, "q46_10_7");
             yield return Shot("q46_10_7_settled_only_her_head_showing");
             SeatContact.Prop("CAT_08 the Deluxe Retreat with her in it", Retreat, Podium);
             Log("CAT_08: Duchess leaps into the Deluxe Retreat and settles in its paper (only her head shows)");
         }
+        /// <summary>The leap on her drawn body: the closest she comes to the front rim as she goes over it, and how high she goes.</summary>
+        IEnumerator LeapWatch(Vector3 e, float rim)
+        {
+            if (DemoBoot.CaptureDir == null || _dBody == null) yield break;
+            float close = float.MaxValue, peak = float.MinValue; int over = 0;
+            while (!Duchess.Leaping) yield return null;
+            while (Duchess.Leaping)
+            {
+                yield return new WaitForEndOfFrame();
+                if (!Duchess.Leaping) break;
+                if (_dBody.LowestOver(new Vector3(e.x, 0f, e.z), new Vector3(0.65f, 0f, 0.03f), out float y)) { close = Mathf.Min(close, y - rim); over++; }
+                if (_dBody.LowestOver(Duchess.transform.position, new Vector3(2f, 0f, 2f), out float low)) peak = Mathf.Max(peak, low - rim);
+            }
+            bool ok = over > 0 && close > 0.08f && peak < 0.30f;
+            Log($"LEAP (QF46 10): her drawn body clears the front rim by {(over > 0 ? close * 100f : 0f):0} cm at the closest ({over} frames over it), and her lowest point is at most {peak * 100f:0} cm over the rim (a hop: 15-25) - {(ok ? "PASS" : "FAIL")}");
+        }
         IEnumerator LeapShot(Vector3 e, float rim)
         {
-            yield return Wait(0.42f);
+            yield return Wait(0.40f);
             ImageGate.Expect(Duchess.transform, "Duchess in mid-leap over the rim", 0f, "q46_10_6");
             yield return Cap.ShotFrom("q46_10_6_duchess_leaps_over_the_rim", e + new Vector3(2.4f, 0.8f, -1.2f), new Vector3(e.x, rim + 0.1f, e.z + 0.05f), 42f);
         }

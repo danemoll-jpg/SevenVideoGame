@@ -46,7 +46,7 @@ namespace Seven
                 if (RRig != null) RRig.Now = RatwingRig.Mode.Fly;     // he spreads his wings
                 yield return Say("BIA_09", 3, 4);                // They leave it sitting here. I could make it worth something. / It already is.
                 // QF23 (19): the partitions explained before the fight
-                Shoot(L.Partitions[0] + new Vector3(-10f, 6f, -10f), L.Partitions[0] + Vector3.up * 6f, 52f, 0.4f);
+                ShootFace("the partition waiting above the shaft", L.Partitions[0] + Vector3.up * 18f, Vector3.forward, 20f, 7f, 26f, InArena, "b35a_");       // (QF46: the old camera stood outside the chamber)
                 Network(0.9f);                                   // QF46 (4): the links from the three districts run in across the floor, lit
                 yield return SayIds("BIA_09_N1");                // Our partitions can wall off sections of this shaft...
                 yield return Shot("b35a_the_partitions_explained");
@@ -98,7 +98,7 @@ namespace Seven
         {
             // the partition she just closed, from the side: his space is smaller now
             var p = L.Partitions[Mathf.Clamp(ended, 0, 1)];
-            Shoot(p + new Vector3(-12f, 6f, ended == 0 ? 12f : -12f), p + Vector3.up * 4f, 54f, 0.3f);
+            ShootFace("the partition she has closed", p + Vector3.up * 6f, ended == 0 ? Vector3.forward : Vector3.left, 12f, 7f, 24f, InArena, "b36_");       // (QF46: from in front of it - it was a blank wall at a grazing angle)
             yield return Wait(1.6f);
             yield return Shot($"b36_phase{ended + 1}_ends_a_partition_shrinks_his_space");
             FollowCamera();
@@ -264,6 +264,7 @@ namespace Seven
                 StartCoroutine(FogThin(0.7f, 1.5f));
                 if (CityLights != null) StartCoroutine(Ripple());
                 yield return Wait(2.6f);
+                { var q = new Vector3(150f, 100f, 330f); foreach (var z in new[] { 300f, 330f, 360f, 280f }) { var up = new Vector3(150f, L.ShellRise(150f, z) + 14f, z); if (ChapterCamera.ClearLine(Cam.transform.position, up)) { q = up; break; } } ImageGate.ExpectPoint(q, "the city's lights", 0f, "b43_"); }
                 yield return Shot("b43_lights_ripple_through_the_city");
                 StartCoroutine(FogThin(0f, 1.5f));
                 Seven.Release(); Seven.Lock(true);
@@ -400,6 +401,7 @@ namespace Seven
             yield return Cutscene(true);
             Checkpoint(L.CpHome);
             Shoot(new Vector3(16f, 6f, -14f), L.SaucerAt + Vector3.up * 2f, 50f, 0.01f);
+            if (Saucer != null) ImageGate.Expect(Saucer, "the saucer at its berth", 0f, "b49_");
             yield return Shot("b49_back_at_the_berth");
             if (Riding) { if (!Bike.Dismount()) Bike.Dismount(true); }
             Seven.Place(L.SaucerHome + new Vector3(-2.5f, 0f, 0f), Vector3.right);

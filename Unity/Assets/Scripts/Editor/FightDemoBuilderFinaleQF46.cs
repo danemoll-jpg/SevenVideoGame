@@ -36,11 +36,11 @@ namespace Seven.EditorTools
                 foreach (var z in new[] { zf, zr })
                 {
                     float dz = z == zf ? 0f : -0.1f;
-                    foreach (var s in new[] { -1f, 1f }) { MBox(v, t, new Vector3(x + s * (hw + 0.31f), y + cl * 0.5f, z + dz), new Vector3(0.6f, cl, 1.15f), 0f, 0.0f); MBox(v, t, new Vector3(x + s * (hw + 0.28f), y + 0.16f, z + dz), new Vector3(0.78f, 0.32f, 1.34f), 0f, 0.02f); }
+                    foreach (var s in new[] { -1f, 1f }) { MBox(v, t, new Vector3(x + s * (hw + 0.31f), y + cl * 0.5f, z + dz), new Vector3(0.6f, cl, 1.15f), 0f, 0.0f); MBox(v, t, new Vector3(x + s * (hw + 0.28f), y + 0.14f, z + dz), new Vector3(0.78f, 0.32f, 1.34f), 0f, 0.02f); }
                     MBox(v, t, new Vector3(x, y + cl + 0.46f, z - 0.2f + dz), new Vector3(hw * 2f + 1.5f, 0.92f, 1.7f), 0f, 0.0f);
                 }
                 var (rv, rt) = k.Of(m.metal);
-                foreach (var z in new[] { zf, zr }) { AddBox(rv, rt, new Vector3(x, y + 0.012f, z + 0.16f), new Vector3(hw * 2f, 0.02f, 0.07f)); AddBox(rv, rt, new Vector3(x, y + 0.012f, z - 0.16f), new Vector3(hw * 2f, 0.02f, 0.07f)); foreach (var s in new[] { -1f, 1f }) foreach (var q in new[] { 0.16f, -0.16f }) AddBox(rv, rt, new Vector3(x + s * (hw - 0.012f), y + cl * 0.5f, z + q), new Vector3(0.05f, cl, 0.06f)); }
+                foreach (var z in new[] { zf, zr }) { AddBox(rv, rt, new Vector3(x, y + 0.012f, z + 0.16f), new Vector3(hw * 2f, 0.02f, 0.07f)); AddBox(rv, rt, new Vector3(x, y + 0.012f, z - 0.16f), new Vector3(hw * 2f, 0.02f, 0.07f)); foreach (var s in new[] { -1f, 1f }) foreach (var q in new[] { 0.16f, -0.16f }) AddBox(rv, rt, new Vector3(x + s * (hw - 0.012f), y + cl * 0.5f, z + q), new Vector3(0.05f, cl - 0.08f, 0.06f)); }
                 for (int i = 0; i < 9; i++) foreach (var s in new[] { -1f, 1f }) Append(rv, rt, Lathe(new[] { new Vector2(0f, 0.05f), new Vector2(0.05f, 0.04f), new Vector2(0.065f, 0f) }, 0f, 360f, 8, null, Vector3.zero), new Vector3(x + s * (hw + 0.45f), y + 0.6f + i * 0.55f, zf + 0.575f), Quaternion.Euler(90f, 0f, 0f));
                 // worn glyphs cut into the posts' faces (dull), as on the archive's consoles
                 var (iv, it) = k.Of(m.ancientDark);
@@ -67,7 +67,7 @@ namespace Seven.EditorTools
             // the pale field between the front shutter's bars
             var field = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(field.GetComponent<Collider>()); field.name = "BarrierField"; field.transform.SetParent(chamber, false);
             field.transform.position = new Vector3(x, y + cl * 0.5f, zf - 0.02f); field.transform.rotation = Quaternion.LookRotation(Vector3.back); field.transform.localScale = new Vector3(hw * 2f - 0.1f, cl - 0.1f, 1f);
-            field.GetComponent<Renderer>().sharedMaterial = Markers_Field(); field.SetActive(false); o.fieldFront = field.transform;
+            field.GetComponent<Renderer>().sharedMaterial = Markers_Field(0.05f); field.SetActive(false); o.fieldFront = field.transform;
             // the external lock on the frame's east post
             o.lockT = new GameObject("ExternalLock").transform; o.lockT.SetParent(chamber, false); o.lockT.position = new Vector3(x + hw + 0.3f, y + 3.1f, zf + 0.8f);
             { var lk = new AK(); var (v, t) = lk.Of(m.metalDark); MBox(v, t, Vector3.zero, new Vector3(0.46f, 0.62f, 0.4f), 0f, 0.02f); Append(v, t, Lathe(new[] { new Vector2(0f, 0.1f), new Vector2(0.12f, 0.1f), new Vector2(0.16f, 0f) }, 0f, 360f, 16), new Vector3(0f, 0f, 0.2f), Quaternion.Euler(90f, 0f, 0f)); foreach (var g in lk.Save("Lock", o.lockT, false)) g.transform.localPosition = Vector3.zero; }
@@ -148,11 +148,13 @@ namespace Seven.EditorTools
             switch (i)
             {
                 case 0: // the Moon: a five-sided stone collar, its front side open
-                    for (int s = 0; s < 5; s++) { if (s == 2) continue; float a0 = s * 72f - 36f + 72f, a1 = a0 + 72f; a0 -= 36f; a1 -= 36f; float am = (a0 + a1) * 0.5f; if (Mathf.Abs(Mathf.DeltaAngle(am, 180f)) < 40f) continue; MBox(v, t, P(am, 0.37f, 1.2f), new Vector3(0.5f, 0.24f, 0.08f), am, 0.02f); }
+                    for (int s = 0; s < 5; s++) Sweep(dv, dt, new[] { P(s * 72f, 0.4f, 1.08f), P(s * 72f, 0.4f, s == 2 || s == 3 ? 1.2f : 1.36f) }, 0.024f, false, 6);
+                    Sweep(v, t, new[] { P(216f, 0.4f, 1.17f), P(288f, 0.4f, 1.17f), P(0f, 0.4f, 1.17f), P(72f, 0.4f, 1.17f), P(144f, 0.4f, 1.17f) }, 0.018f, false, 6);
+                    Sweep(v, t, new[] { P(288f, 0.4f, 1.32f), P(0f, 0.4f, 1.32f), P(72f, 0.4f, 1.32f) }, 0.018f, false, 6);
                     break;
                 case 1: // Venus: the cage of grown stems, meeting above; the front stems left out
-                    for (int s = 0; s < 7; s++) { float a = -120f + s * 40f; Sweep(v, t, new[] { P(a, 0.38f, 1.02f), P(a + 6f, 0.44f, 1.28f), P(a + 12f, 0.38f, 1.58f), P(a + 24f, 0.2f, 1.82f), P(a + 40f, 0.05f, 1.92f) }, 0.02f, false, 6); }
-                    Sweep(v, t, Enumerable.Range(0, 13).Select(q => P(-120f + q * 20f, 0.44f, 1.3f)).ToList(), 0.014f, false, 5);
+                    for (int s = 0; s < 7; s++) { float a = -120f + s * 40f; Sweep(v, t, new[] { P(a, 0.38f, 1.02f), P(a + 6f, 0.42f, 1.24f), P(a + 12f, 0.36f, 1.46f), P(a + 24f, 0.2f, 1.62f), P(a + 40f, 0.04f, 1.69f) }, 0.016f, false, 6); }
+                    Sweep(v, t, Enumerable.Range(0, 13).Select(q => P(-114f + q * 20f, 0.422f, 1.25f)).ToList(), 0.011f, false, 5);
                     break;
                 case 2: // Europa: three prongs
                     for (int s = 0; s < 3; s++) { float a = s * 120f; Sweep(v, t, new[] { P(a, 0.1f, 1.06f), P(a, 0.2f, 1.1f), P(a, 0.27f, 1.24f), P(a, 0.27f, 1.46f), P(a, 0.23f, 1.56f) }, 0.022f, false, 6); }
@@ -182,23 +184,28 @@ namespace Seven.EditorTools
         /// seven short strokes round the base's front.</summary>
         static Renderer PedestalMarks(int i, Transform socket, Vector3 inward, Material soft)
         {
-            var v = new List<Vector3>(); var t = new List<int>(); var q = Quaternion.LookRotation(inward); var side = q * Vector3.right;
-            int[] sides = { 5, 4, 3, 3, 8, 4, 24 }; float[] turn = { 0f, 45f, 180f, 0f, 22.5f, 0f, 0f }; int n = sides[i];
-            var c = inward * 0.365f + Vector3.up * 0.68f;
-            var outl = Enumerable.Range(0, n).Select(s => { float a = (turn[i] + s * 360f / n) * Mathf.Deg2Rad; return c + (side * Mathf.Sin(a) + Vector3.up * Mathf.Cos(a)) * 0.105f; }).ToList();
-            Sweep(v, t, outl, 0.007f, true, 4);
-            // the inner lines that tell the solids apart (their front edges)
-            if (i == 0) for (int s = 0; s < 5; s++) Sweep(v, t, new[] { Vector3.Lerp(c, outl[s], 0.5f), outl[s] }, 0.005f, false, 3);
-            if (i == 1) Sweep(v, t, outl.Select(p => Vector3.Lerp(c, p, 0.55f)).ToList(), 0.005f, true, 3);
-            if (i == 2) Sweep(v, t, Enumerable.Range(0, 3).Select(s => Vector3.Lerp(outl[s], outl[(s + 1) % 3], 0.5f)).ToList(), 0.005f, true, 3);
-            if (i == 3) for (int s = 0; s < 3; s++) Sweep(v, t, new[] { c, outl[s] }, 0.005f, false, 3);
-            if (i == 4) Sweep(v, t, Enumerable.Range(0, 4).Select(s => outl[s * 2]).ToList(), 0.005f, true, 3);
-            if (i == 5) Sweep(v, t, new[] { outl[1], outl[3] }, 0.005f, false, 3);
-            for (int s = 0; s <= i; s++)
+            var v = new List<Vector3>(); var t = new List<int>();
+            // a point on the shaft: x across, y up (its cone: r 0.40 at 0.30 to 0.28 at 0.95), a hair proud - the lines lie on the stone
+            Vector3 On(Vector2 m) { float r = Mathf.Lerp(0.4f, 0.28f, (m.y - 0.3f) / 0.65f) + 0.004f; return Quaternion.AngleAxis(m.x / r * Mathf.Rad2Deg, Vector3.up) * inward * r + Vector3.up * m.y; }
+            void Cut(float w, params Vector2[] pts)
             {
-                float a = (s - i * 0.5f) * 8.5f; var d = Quaternion.Euler(0f, a, 0f) * inward; var p = d * 0.535f;
-                Sweep(v, t, new[] { p + Vector3.up * 0.045f, d * 0.487f + Vector3.up * 0.135f }, 0.0085f, false, 4);
+                var l = new List<Vector3>();
+                for (int a = 0; a + 1 < pts.Length; a++) for (int h = 0; h < 5; h++) l.Add(On(Vector2.Lerp(pts[a], pts[a + 1], h / 5f)));
+                l.Add(On(pts[pts.Length - 1])); Sweep(v, t, l, w, false, 4);
             }
+            int[] sides = { 5, 4, 3, 3, 8, 4, 24 }; float[] turn = { 0f, 45f, 180f, 0f, 22.5f, 0f, 0f }; int n = sides[i];
+            var c = new Vector2(0f, 0.74f);
+            var o = Enumerable.Range(0, n).Select(s => { float a = (turn[i] + s * 360f / n) * Mathf.Deg2Rad; return c + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * 0.1f; }).ToList();
+            Cut(0.007f, o.Concat(new[] { o[0] }).ToArray());
+            // the inner lines that tell the solids apart (their front edges)
+            if (i == 0) { for (int s = 0; s < 5; s++) Cut(0.005f, Vector2.Lerp(c, o[s], 0.5f), o[s]); Cut(0.005f, Enumerable.Range(0, 6).Select(s => Vector2.Lerp(c, o[s % 5], 0.5f)).ToArray()); }
+            if (i == 1) Cut(0.005f, Enumerable.Range(0, 5).Select(s => Vector2.Lerp(c, o[s % 4], 0.55f)).ToArray());
+            if (i == 2) Cut(0.005f, Enumerable.Range(0, 4).Select(s => Vector2.Lerp(o[s % 3], o[(s + 1) % 3], 0.5f)).ToArray());
+            if (i == 3) for (int s = 0; s < 3; s++) Cut(0.005f, c, o[s]);
+            if (i == 4) Cut(0.005f, Enumerable.Range(0, 5).Select(s => o[s * 2 % 8]).ToArray());
+            if (i == 5) Cut(0.005f, o[1], o[3]);
+            // its place in the order: one to seven strokes in a row under the mark (above the light channel that runs to the archive)
+            for (int s = 0; s <= i; s++) { float x = (s - i * 0.5f) * 0.048f; Cut(0.009f, new Vector2(x, 0.46f), new Vector2(x, 0.56f)); }
             return MeshObject("SocketMarks" + i, SaveMesh(SmoothFinish(v, t), "Fin_SocketMarks" + i), new Material(soft) { name = "Fin_socket_marks_" + i }, socket, false).GetComponent<Renderer>();
         }
         /// <summary>The dust that hides the twin: a soft drift over the cup's rim and a cloth-thin skin over the holder (it goes when brushed
@@ -206,13 +213,11 @@ namespace Seven.EditorTools
         static Transform PedestalDust(int i, Transform socket, Material dust)
         {
             var d = new GameObject("SocketDust" + i).transform; d.SetParent(socket, false);
-            var v = new List<Vector3>(); var t = new List<int>(); var rnd = new System.Random(i + 900); var prof = new List<Vector2>();
+            var v = new List<Vector3>(); var t = new List<int>();
             // a low sloping drift filling the cup and lying over its rim, with an uneven edge
             int seg = 28; float[] rr = { 0f, 0.16f, 0.3f, 0.41f, 0.47f }; float[] yy = { 1.15f, 1.145f, 1.13f, 1.125f, 1.105f };
             for (int a = 0; a <= seg; a++) for (int q = 0; q < 5; q++) { float an = a % seg * Mathf.PI * 2f / seg; float w = 1f + (q == 4 ? 0.06f : 0.02f) * Mathf.Sin(an * 5f + i) + (q == 4 ? 0.04f * Mathf.Sin(an * 11f) : 0f); v.Add(new Vector3(Mathf.Sin(an) * rr[q] * w, yy[q] + (q > 0 && q < 4 ? 0.012f * Mathf.Sin(an * 3f + q * 2f + i) : 0f), Mathf.Cos(an) * rr[q] * w)); }
             for (int a = 0; a < seg; a++) for (int q = 0; q < 4; q++) { int b0 = a * 5 + q; if (q > 0) { t.Add(b0); t.Add(b0 + 1); t.Add(b0 + 5); } t.Add(b0 + 1); t.Add(b0 + 6); t.Add(b0 + 5); }
-            // drifts in the corners of the base's step
-            for (int s = 0; s < 5; s++) { float a0 = (float)rnd.NextDouble() * 360f, len = 24f + (float)rnd.NextDouble() * 30f; Append(v, t, Lathe(new[] { new Vector2(0.56f, 0.004f), new Vector2(0.5f, 0.085f), new Vector2(0.45f, 0.2f) }, a0, a0 + len, 6)); }
             MeshObject("SocketDustMesh" + i, SaveMesh(SmoothFinish(v, t), "Fin_SocketDust" + i), dust, d, false).transform.localPosition = Vector3.zero;
             return d;
         }

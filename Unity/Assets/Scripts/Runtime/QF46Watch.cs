@@ -173,6 +173,8 @@ namespace Seven
                 var v = (p - l[0].p) / span; v.y = 0f; float sp = v.magnitude;
                 if (sp < 0.25f || sp > 9f || !Walking(root, a)) { Done(root, x); continue; }
                 if (!DrawnBody.Front(root, a, out var f)) { _noFront.Add(root.name); continue; }
+                // walking free along a wall or round a prop she faces the way she is steered while the surface slides her: judged by that
+                var me = root.GetComponentInChildren<ChapterSeven>(); if (me != null && me.Current == ChapterSeven.Mode.Free && me.WantMove.sqrMagnitude > 0.04f && Vector3.Angle(me.WantMove, v) > 15f) v = me.WantMove;
                 Samples++; float deg = Vector3.Angle(f, v);
                 bool turning = deg < x.Deg - 30f * dt;                                    // turning into its way: fine while it keeps turning
                 x.Deg = deg;

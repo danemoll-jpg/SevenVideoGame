@@ -45,13 +45,14 @@ namespace Seven
             if (q > 0.001f && _handL != null && _reach != null)
             {
                 // two bones to the lever's grip, the elbow out and down
+                var grip = _reach.position - (_reach.position - _foreL.position).normalized * 0.1f;   // the palm on the grip: the wrist a palm short of it
                 var s = _upL.position; float a = (_foreL.position - s).magnitude, b = (_handL.position - _foreL.position).magnitude;
-                var to = _reach.position - s; float d = Mathf.Clamp(to.magnitude, 0.05f, a + b - 0.004f); var dir = to.normalized;
+                var to = grip - s; float d = Mathf.Clamp(to.magnitude, 0.05f, a + b - 0.004f); var dir = to.normalized;
                 float ca = Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f); var pole = Vector3.ProjectOnPlane(-transform.right * 0.6f + Vector3.down, dir).normalized;
                 var elbow = s + dir * (a * ca) + pole * (a * Mathf.Sqrt(Mathf.Max(0f, 1f - ca * ca)));
                 Aim(_upL, _foreL, (elbow - s).normalized, q);
-                Aim(_foreL, _handL, (_reach.position - _foreL.position).normalized, q);
-                ReachGap = (_handL.position - _reach.position).magnitude;
+                Aim(_foreL, _handL, (grip - _foreL.position).normalized, q);
+                ReachGap = (_handL.position - grip).magnitude;
             }
         }
         static void Aim(Transform bone, Transform child, Vector3 dir, float w)

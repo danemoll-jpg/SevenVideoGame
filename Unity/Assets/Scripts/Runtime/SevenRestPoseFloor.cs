@@ -48,10 +48,35 @@ namespace Seven
             DrawnBody.Sample(transform, _fPts, 9000); if (_fPts.Count < 200) return;
             var a = B(HumanBodyBones.LeftUpperLeg); var b = B(HumanBodyBones.RightUpperLeg); var fl = B(HumanBodyBones.LeftFoot); var fr = B(HumanBodyBones.RightFoot);
             if (a == null || b == null || fl == null || fr == null) return;
-            float floor = transform.position.y, seat = FloorLow((a.position + b.position) * 0.5f, 0.17f), sole = Mathf.Min(FloorLow(fl.position + transform.forward * 0.06f, 0.14f), FloorLow(fr.position + transform.forward * 0.06f, 0.14f));
+            float floor = transform.position.y, seat = SeatSurface.Lowest(_a, _fPts, out float sy, out _) ? sy : float.PositiveInfinity, sole = Mathf.Min(FloorLow(fl.position + transform.forward * 0.06f, 0.14f), FloorLow(fr.position + transform.forward * 0.06f, 0.14f));
             if (!float.IsInfinity(seat)) _fSeat = Mathf.Clamp(_fSeat - (seat - floor), 0.05f, 0.25f);
             if (!float.IsInfinity(sole)) _fSole = Mathf.Clamp(_fSole - (sole - floor), 0.04f, 0.2f);
             if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) ChapterCapture.I.Log($"floor seat (QF46 9) fit {_fFits}: her seat was {(seat - floor) * 100f:0.0} cm and her lower sole {(sole - floor) * 100f:0.0} cm above the floor - hip joints now {_fSeat:0.000} m, ankles {_fSole:0.000} m up");
+        }
+        float _kAnkle = 0.1f, _kAt; int _kFits; Kind _kFor = Kind.None;
+        /// <summary>QF46 (9): kneeling, the shin runs back along the floor and the instep lies on it. Before (Round 19 - rc9) the shin and
+        /// the foot had fixed angles tipped down, which put both boots ~15 cm through the floor in FIN_10.</summary>
+        void KneelShin(Transform l, Transform f, Transform toe, Vector3 back)
+        {
+            if (l == null || f == null) return;
+            if (_kFor != Pose) { _kFor = Pose; _kFits = 0; _kAt = 0f; }
+            float len = Vector3.Distance(l.position, f.position), dy = Mathf.Clamp((transform.position.y + _kAnkle - l.position.y) / Mathf.Max(0.05f, len), -0.6f, 0.6f);
+            back = Vector3.ProjectOnPlane(back, Vector3.up).normalized;
+            Aim(l, f, back * Mathf.Sqrt(1f - dy * dy) + Vector3.up * dy);
+            Aim(f, toe, back * 0.985f + Vector3.down * 0.17f);
+        }
+        /// <summary>Fitted to her drawn body: the lowest point of the lower boot on the floor.</summary>
+        void KneelEnd(float w)
+        {
+            if (w < 0.999f || _rising || _kFits >= 3) return;
+            _kAt += Time.deltaTime; if (_kAt < 0.1f * (_kFits + 1)) return;
+            _kFits++;
+            DrawnBody.Sample(transform, _fPts, 9000); if (_fPts.Count < 200) return;
+            var fl = B(HumanBodyBones.LeftFoot); var fr = B(HumanBodyBones.RightFoot); if (fl == null || fr == null) return;
+            var b = -transform.forward * 0.08f + Vector3.up * 0.1f; float floor = transform.position.y, low = Mathf.Min(FloorLow(fl.position + b, 0.16f), FloorLow(fr.position + b, 0.16f));
+            if (float.IsInfinity(low)) return;
+            _kAnkle = Mathf.Clamp(_kAnkle - (low - floor), 0.05f, 0.3f);
+            if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) ChapterCapture.I.Log($"kneel (QF46 9) fit {_kFits}: her lower boot was {(low - floor) * 100f:0.0} cm above the floor -> ankles at {_kAnkle * 100f:0.0} cm");
         }
         static float FloorLow(Vector3 c, float r)
         {

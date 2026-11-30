@@ -186,7 +186,13 @@ namespace Seven
             Shoot(c0, P7 + new Vector3(-20f, 2f, 0f), 52f, 0.01f);
             StartCoroutine(RevealAir(true));
             for (float t = 0f; t < 1f; t += Time.deltaTime / 5f) { float u = Mathf.SmoothStep(0f, 1f, t); Cam.Shot(Vector3.Lerp(c0, c1, u), Vector3.Lerp(P7 + new Vector3(-20f, 2f, 0f), new Vector3(-230f, 120f, 10f), u), 1.2f, false, Mathf.Lerp(52f, 66f, u)); yield return null; }
-            ImageGate.ExpectPoint(new Vector3(-230f, 120f, 10f), "the city curving up the shell", 0f, "b04_");   // QF26 (2)
+            {
+                // QF46: the subject is the city the camera sees on the shell (the old point lay behind a tower): the first of these
+                // places up the curve that is in open view
+                var from = Cam.transform.position; var city = new Vector3(-230f, 120f, 10f);
+                foreach (var q in new[] { new Vector3(-190f, 70f, 10f), new Vector3(-190f, 70f, 45f), new Vector3(-190f, 70f, -30f), new Vector3(-150f, 45f, 25f), new Vector3(-150f, 45f, -15f), new Vector3(-120f, 30f, 5f) }) { var up = new Vector3(q.x, L.ShellRise(q.x, q.z) + 6f, q.z); if (ChapterCamera.ClearLine(from, up)) { city = up; break; } }
+                ImageGate.ExpectPoint(city, "the city curving up the shell", 0f, "b04_");
+            }
             yield return Shot("b04_the_city_curves_up_the_shell");
             yield return Say("BIA_03", 1, 3);                    // People live all the way up there? / Yes. Most of us never visit every district. / I can believe that.
             TwoShot((P7 + L.NelaAt) * 0.5f, Vector3.Cross(Vector3.up, Flat(L.NelaAt - P7).normalized), 3.0f, 1.3f, 1.3f, 44f, 0.5f);
@@ -196,7 +202,9 @@ namespace Seven
             // echo, and the line plays OVER a shot of the memory itself (the fading seated figures, the disoriented resident)
             Seven.transform.rotation = Quaternion.LookRotation(Flat(L.EchoAt - P7));
             if (EchoBerth != null) EchoBerth.Set(true);
-            if (ResidentA != null) { ResidentA.Face(L.EchoAt); ResidentA.Play(ResidentA.HasState("kneel") ? "kneel" : "idle", 0.5f); }
+            // QF46 (9): the resident STOPS, a hand to their head, swaying (the script). The "kneel" clip never kneels: its whole body
+            // hung 31-46 cm over the floor (SEAT CONTACT was right)
+            if (ResidentA != null) { ResidentA.Face(L.EchoAt); ResidentA.Play("idle", 0.5f); BiavehDazed.On(ResidentA, true); }
             var toHer = Flat(P7 - L.EchoAt).normalized; var echoSide = Vector3.Cross(Vector3.up, toHer);
             Shoot(L.EchoAt + toHer * 3.4f + echoSide * 1.3f + Vector3.up * 1.5f, (L.EchoAt + (ResidentA != null ? ResidentA.transform.position : L.EchoAt)) * 0.5f + Vector3.up * 0.9f, 46f, 0.6f);
             yield return Wait(1.6f);
@@ -204,7 +212,7 @@ namespace Seven
             yield return DialogueFraming.Over("the memory echo she asks about (QF24 7)", Say("BIA_03", 6, 6));   // What was that? (her voice over the memory)
             yield return Shot("qf24_07_what_was_that_over_the_memory");
             // QF23 (9): never hold 7 still while someone walks - a cut: Nela is already beside the resident
-            if (Nela != null) { Nela.Stop(); var nAt = L.ResidentAAt + new Vector3(-0.9f, 0f, 0.6f); Nela.Place(nAt, L.ResidentAAt - nAt); Nela.Play(Nela.HasState("kneel") ? "kneel" : "idle", 0.2f); Log("WALK CUT (QF23 9): BIA_03 - Nela is already beside the resident (no walk on screen)"); }
+            if (Nela != null) { Nela.Stop(); var nAt = L.ResidentAAt + new Vector3(-0.9f, 0f, 0.6f); Nela.Place(nAt, L.ResidentAAt - nAt); Nela.Play("idle", 0.2f); Log("WALK CUT (QF23 9): BIA_03 - Nela is already beside the resident (no walk on screen)"); }
             Seven.Release(); Seven.Lock(true);
             Seven.transform.rotation = Quaternion.LookRotation(Flat(L.ResidentAAt - P7));
             TwoShot((P7 + L.ResidentAAt) * 0.5f, Vector3.Cross(Vector3.up, Flat(L.ResidentAAt - P7).normalized), 3.4f, 1.1f, 1.0f, 44f, 0.5f);
@@ -216,21 +224,24 @@ namespace Seven
             yield return Shot("b06_the_sealed_gate");
             yield return Cutaway("b06b_aboard_ratwing_his_ears_snap_forward", AboardCut.Mood.Watch, "him", 0.6f, "BIA_03_10");   // QF23 (10): Ratwing? - his ears snap forward
             yield return Say("BIA_03", 11, 12);                  // You heard that part, then. / I'm listening to all of it.
-            if (ResidentA != null) ResidentA.Play("idle", 0.6f);
+            BiavehDazed.On(ResidentA, false);
             if (Nela != null) { Nela.Play("idle", 0.2f); Nela.Place(L.NelaAt, L.DisplayAt - L.NelaAt); }      // QF23 (9): a cut, not a walk
             Complete("BIA_03");
             // ------------------------------------------------------------------ BIA_04: something worth stealing (at the display)
             if (Nela != null) Nela.Face(L.DisplayAt, true);
             Seven.Place(L.DisplayAt + new Vector3(1.6f, 0f, -0.4f), Vector3.left); Seven.Lock(true);
             Shoot(L.DisplayAt + new Vector3(2.6f, 1.9f, 2.4f), L.DisplayAt + Vector3.up * 1.1f, 44f, 0.01f);
-            if (RouteDisplay != null) Glow(RouteDisplay.GetComponentInChildren<Renderer>(), 0.9f);
+            // (QF46 4: only the light above it - this lit the first renderer it found, the table itself: the white disc)
+            if (RouteDisplay != null) foreach (var rr in RouteDisplay.GetComponentsInChildren<Renderer>()) if (rr.name == "RouteDisplay_Holo") Glow(rr, 0.9f);
+            Glow(RouteLine, 0.12f); if (RouteMarks != null) foreach (var rr in RouteMarks) Glow(rr, 0.15f);
             yield return Wait(0.6f);
             yield return Shot("b07_the_temple_route_on_the_display");
             yield return Say("BIA_04", 1, 4);                    // He wants the archive... / To sell? / Or to make us pay... / Why the relays?
             // three routes illuminate: the three relays round the protected archive (shown, not captioned)
             if (RouteMarks != null) for (int i = 0; i < RouteMarks.Length; i++) { Glow(RouteMarks[i], 1.8f); AudioKit.Play("console_select", L.DisplayAt, 0.4f); yield return Wait(0.35f); }
             Glow(RouteLine, 1.2f);
-            Shoot(L.DisplayAt + new Vector3(1.3f, 1.6f, 0.9f), L.DisplayAt + Vector3.up * 1.05f, 34f, 0.01f);
+            Shoot(L.DisplayAt + new Vector3(0.95f, 2.15f, 1.05f), L.DisplayAt + Vector3.up * 1.03f, 46f, 0.01f);
+            ImageGate.ExpectPoint(L.DisplayAt + Vector3.up * 1.12f, "the three relays and their routes on the display", 4f);
             // QF46 (4): by id - the numbered range 5 also takes the inserted 05b / 05c
             StartCoroutine(ShotSoonB("q46_4_why_the_relays_the_three_routes", 1.0f));
             yield return DialogueFraming.Over("the three relays on the display (QF46 4)", SayIds("BIA_04_05"));   // They carry our thoughts between the districts. He broke them...
@@ -266,7 +277,17 @@ namespace Seven
             var pts = new[] { P7, new Vector3(40f, 0f, 0f), new Vector3(120f, 0f, 0f), L.CabinetAt, new Vector3(200f, 0f, 0f), new Vector3(260f, 0f, 30f), L.Relay2At, new Vector3(230f, 0f, 66f), L.Relay3At };
             var dots = new System.Collections.Generic.List<GameObject>();
             var mat = Markers.Additive(1.6f);
-            Shoot(P7 + new Vector3(-8f, 36f, -20f), new Vector3(130f, 0f, 30f), 58f, 0.01f);   // P3 (1): higher - from 22 m the towers hid the relays (b10 "blocked")
+            // QF46: the place that sees most of the three relays' beacons and the road to them (from the old spot a tower stood before them)
+            var view = P7 + new Vector3(-8f, 36f, -20f); var relays = new[] { L.CabinetAt, L.Relay2At, L.Relay3At }; var seenRelay = L.Relay2At; int most = -1; float bestV = 1e9f;
+            foreach (var x in new[] { -25f, 0f, 30f, 60f, 85f }) foreach (var z in new[] { -22f, -45f, -70f, 20f, 40f }) foreach (var y in new[] { 36f, 50f, 66f })
+            {
+                var c = new Vector3(x, y, z); if (RideProbe.Overlap(c, 0.6f, null, null, false)) continue;
+                int n = 0; var first = L.Relay2At; foreach (var q in relays) if (ChapterCamera.ClearLine(c, q + Vector3.up * 14f)) { n++; first = q; }
+                if (ChapterCamera.ClearLine(c, new Vector3(90f, 1f, 0f))) n++;
+                float score = (c - view).magnitude; if (n > most || n == most && score < bestV) { most = n; bestV = score; view = c; seenRelay = first; }
+            }
+            Log($"b10 (QF46): camera {view}, {most} of 4 (the three relays' beacons, the road) in open view");
+            Shoot(view, new Vector3(170f, 0f, 35f), 58f, 0.01f);
             for (int i = 0; i + 1 < pts.Length; i++)
             {
                 int n = Mathf.CeilToInt(Vector3.Distance(pts[i], pts[i + 1]) / 4f);
@@ -280,7 +301,7 @@ namespace Seven
             foreach (var p in new[] { L.CabinetAt, L.Relay2At, L.Relay3At })
             { var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(g.GetComponent<Collider>()); g.transform.position = p + Vector3.up * 30f; g.transform.localScale = new Vector3(0.6f, 30f, 0.6f); g.GetComponent<Renderer>().sharedMaterial = Markers.Additive(0.8f); beacons.Add(g); }
             yield return Wait(1.2f);
-            ImageGate.ExpectPoint(L.Relay2At + Vector3.up * 2f, "the relays and the line of light", 0f, "b10_");   // QF26 (2)
+            ImageGate.ExpectPoint(seenRelay + Vector3.up * 14f, "the relays and the line of light", 0f, "b10_");   // QF26 (2)
             yield return Shot("b10_the_shared_route_a_line_of_light_to_the_three_relays");
             Log("BIA_04: the route shared one way - a line of light along the roads to the three relays (a navigation impression, not a vision)");
             foreach (var g in dots) Destroy(g, 0.6f);
@@ -344,18 +365,31 @@ namespace Seven
                 yield return Say("BIA_05", 4, 7);                // You've made quite a mess. / They can tidy up... (a wing flicks open) / For their own archive? / They seem very attached to it.
                 RatKey(false);
                 // he unfolds his wings, lets go and drops, swoops past cutting the junction's control cable, and launches into the shaft
-                var wide = lowCam + new Vector3(-2.2f, 0.4f, 0f); if (RideProbe.Overlap(wide, 0.3f, HoverBike.IgnoreRoots, null, false) || !ChapterCamera.ClearLine(wide, hangAt)) wide = lowCam;
-                Shoot(wide, hangAt + Vector3.down * 0.6f, 50f, 0.01f);
+                // (4) close enough to read: the wings opening from in front of him under the platform, then the fall from below it
+                // (the camera stays on his chest through the drop and the swing upright), then the cable from beside it
+                var wings = L.RatwingPerch + new Vector3(-4.3f, -2.7f, 1.1f); var fall = L.RatwingPerch + new Vector3(-4.6f, -6.0f, 2.3f);
+                Vector3 Chest() => RRig != null && RRig.ChestBone != null ? RRig.ChestBone.position : hangAt;
+                Shoot(wings, L.RatwingPerch + Vector3.down * 1.35f, 56f, 0.01f);
                 if (RRig != null)
                 {
-                    yield return RRig.LetGo(() => StartCoroutine(Shot("q46_5_he_unfolds_his_wings")), () => { if (Ratwing != null) ImageGate.Expect(Ratwing, "Ratwing dropping", 0f, "q46_5_the_drop"); StartCoroutine(Shot("q46_5_the_drop")); });
-                    var cutAt = Vector3.Lerp(L.ControlCableA, L.ControlCableB, 0.3f); bool done = false;
-                    yield return SwoopPath(new[] { new Vector3(132.4f, 5.0f, -2.6f), new Vector3(131.0f, 5.3f, -0.6f), new Vector3(cutAt.x, cutAt.y - 1.15f, cutAt.z), new Vector3(136.6f, 8.2f, 4.4f), new Vector3(143f, 13f, 7f) }, 2.3f, u =>      // (round in front of her, up through the cable, clear of the pillar, the platform's legs and the bridge)
+                    bool falling = false; var track = StartCoroutine(TrackRat(() => falling ? fall : wings, () => falling ? Chest() : L.RatwingPerch + Vector3.down * 1.35f, 50f));
+                    yield return RRig.LetGo(() =>
                     {
-                        Cam.Shot(wide, new Vector3(Ratwing.position.x, RRig.Height + 1.2f, Ratwing.position.z), 0.35f, false, 50f);
-                        if (done || (new Vector3(Ratwing.position.x, RRig.Height + 1.2f, Ratwing.position.z) - cutAt).magnitude > 1.5f && u < 0.7f) return;
+                        ImageGate.Expect(Ratwing, "Ratwing's wings wide open under the platform", 0f, "q46_5_he_unfolds"); StartCoroutine(Shot("q46_5_he_unfolds_his_wings"));
+                    }, u =>
+                    {
+                        if (u == 0) { falling = true; Shoot(fall, Chest(), 50f, 0.01f); }
+                        else { ImageGate.Expect(Ratwing, u == 1 ? "Ratwing falling head first" : "Ratwing swinging upright", 0f, u == 1 ? "q46_5_the_drop" : "q46_5_he_swings"); StartCoroutine(Shot(u == 1 ? "q46_5_the_drop_head_first" : "q46_5_he_swings_upright")); }
+                    });
+                    StopCoroutine(track);
+                    var cutAt = Vector3.Lerp(L.ControlCableA, L.ControlCableB, 0.3f); bool done = false;
+                    var by = new Vector3(135.6f, 5.2f, 5.6f); Shoot(by, cutAt + Vector3.down * 0.8f, 58f, 0.01f);
+                    yield return SwoopPath(new[] { new Vector3(132.4f, 5.0f, -2.6f), new Vector3(131.0f, 5.3f, -0.6f), new Vector3(cutAt.x, cutAt.y - 1.15f, cutAt.z), new Vector3(137.4f, 8.6f, 3.6f), new Vector3(143f, 13f, 6f) }, 2.3f, u =>      // (round in front of her, up through the cable, clear of the pillar, the platform's legs and the bridge)
+                    {
+                        Cam.Shot(by, Vector3.Lerp(cutAt, Chest(), 0.75f), 0.25f, false, 58f);
+                        if (done || (Chest() - cutAt).magnitude > 1.5f && u < 0.7f) return;
                         done = true; Cable(true); Sparks(cutAt, 110); AudioKit.Play("ast_power_down", cutAt, 0.8f, 0f, AudioKit.Bus.Sfx, 60f); CameraShake.Quake(0.08f, 0.15f);
-                        StartCoroutine(ShotSoonB("q46_5_he_cuts_the_control_cable", 0.04f));
+                        ImageGate.Expect(Ratwing, "Ratwing tearing through the control cable", 0f, "q46_5_he_cuts"); StartCoroutine(ShotSoonB("q46_5_he_cuts_the_control_cable", 0.04f));
                     });
                     StartCoroutine(SwoopPath(new[] { new Vector3(148f, 24f, 3f), new Vector3(158f, 36f, -16f), L.ShaftTop }, 3.6f));
                     Log("BIA_05 (QF46 5): he let go, dropped, swung upright, cut the control cable and flew for the shaft - " + RatwingRig.HangSummary());
@@ -392,9 +426,9 @@ namespace Seven
                 Shoot(new Vector3(146f, 6f, 10f), new Vector3(178f, -2f, -1f), 50f, 0.01f);
                 if (EchoBridge != null) EchoBridge.Set(true);
                 yield return Wait(1.4f);
-                yield return Shot("b15_the_bridge_out_of_line_the_echo_of_an_old_span");
+                ImageGate.ExpectPoint(BridgeSegments != null && BridgeSegments.Length > 1 && BridgeSegments[1] != null ? BridgeSegments[1].position + Vector3.up * 0.5f : new Vector3(170f, 0f, 0f), "the bridge out of line", 0f, "b15_"); yield return Shot("b15_the_bridge_out_of_line_the_echo_of_an_old_span");
                 yield return SayIds("BIA_06_N1");                // QF23 (12, 13a): that relay held the bridge in line - our people are stranded
-                Shoot(new Vector3(150f, 2f, 4f), L.FarSide + Vector3.up * 1.4f, 32f, 0.4f);
+                Shoot(new Vector3(150f, 2f, 4f), L.FarSide + new Vector3(3f, 1.2f, -0.6f), 13f, 0.01f);       // (QF46: a long lens - they were specks)
                 if (Crossers != null && Crossers.Length > 0 && Crossers[0] != null) Crossers[0].Play(Crossers[0].HasState("wave") ? "wave" : "idle", 0.3f);
                 yield return Wait(1.2f);
                 yield return Shot("b16_residents_stranded_on_the_far_side");
@@ -424,7 +458,7 @@ namespace Seven
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 3f) { PlaceSegments(Mathf.SmoothStep(0f, 1f, t)); yield return null; }
                 PlaceSegments(1f); SetZone("Bridge", true); BiavehState.DoStep("bridge");
                 CameraShake.Quake(0.25f, 0.25f);
-                yield return Shot("b17_the_bridge_settles_into_line");
+                ImageGate.ExpectPoint(new Vector3(170f, 0.6f, 0f), "the bridge in line", 0f, "b17_"); yield return Shot("b17_the_bridge_settles_into_line");
                 // the waiting residents cross; one struggles with a container of seedlings
                 // QF23 (13c, 9): no long wait - a cut: the residents are already most of the way across; the one with the
                 // seedlings walks the last couple of metres to her (a carrying walk: legs stepping, the tray held in both arms)
@@ -460,7 +494,7 @@ namespace Seven
                 yield return DialogueFraming.Over("the first district's lights coming back (QF46 4)", SayIds("BIA_06_N3"));   // That district can hear us again.
                 ImageGate.ExpectPoint(new Vector3(146f, 7f, 14f), "the first district's lights", 0f, "q46_4"); yield return Wait(0.5f);
                 yield return Shot("q46_4_relay_1_the_districts_lights_return");
-                Shoot(new Vector3(150f, 3f, -8f), L.PartitionA, 50f, 0.01f);
+                ShootFace("the barrier closing across his way", L.PartitionA, Vector3.forward, 15f, 12f, 42f, null, "b19_");
                 if (PartitionA != null) StartCoroutine(Drop(PartitionA, 26f, 0f, 2.2f));
                 AudioKit.Play("bia_partition", L.PartitionA, 1f, 0f, AudioKit.Bus.Sfx, 200f);
                 yield return Wait(2.4f);
@@ -494,7 +528,7 @@ namespace Seven
                 // QF46 (6): the garden from the player's camera, then each kind of bed close up
                 ImageGate.Expect(Seven.transform, "7 in the garden", 0f, "q46_6"); yield return Shot("q46_6_the_garden_the_players_view");
                 var beds = L.GardenPlanters(); var kinds = new[] { "tree", "clipped_shrub", "nursery", "ring_sculpture", "bench_and_flowers" };
-                for (int b = 0; b < 5 && b < beds.Count; b++) { ImageGate.ExpectPoint(beds[b] + Vector3.up * 0.9f, "a garden bed: " + kinds[b], 0f, "q46_6_bed_"); yield return Cap.ShotFrom("q46_6_bed_" + kinds[b], beds[b] + new Vector3(2.9f, 2.0f, -3.1f), beds[b] + Vector3.up * (b == 0 ? 2.2f : 0.9f), b == 0 ? 60f : 46f); }
+                for (int b = 0; b < 5 && b < beds.Count; b++) { ImageGate.ExpectPoint(beds[b] + new Vector3(1.0f, 0.62f, -1.07f), "a garden bed: " + kinds[b], 0f, "q46_6_bed_"); yield return Cap.ShotFrom("q46_6_bed_" + kinds[b], beds[b] + new Vector3(2.9f, 2.0f, -3.1f), beds[b] + Vector3.up * (b == 0 ? 2.2f : 0.9f), b == 0 ? 60f : 46f); }
             }
             yield return Cutscene(true);
             Seven.Place(L.EchoDoor + new Vector3(0.6f, -1.6f, -2.2f), Vector3.forward); Seven.Lock(true);
@@ -519,10 +553,10 @@ namespace Seven
                 yield return Say("BIA_07", 3, 3);                // Mm. Found it.
                 AudioKit.Play("bia_seam", L.SeamAt, 1f, 0f, AudioKit.Bus.Sfx, 30f);
                 if (SeamPanel != null) { DoorSweep.Begin("mothership SeamPanel opens", SeamPanel, 1.2f); var a = SeamPanel.localPosition; for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { SeamPanel.localPosition = Vector3.Lerp(a, Home(SeamPanel) + new Vector3(1.9f, 0f, 0f), Mathf.SmoothStep(0f, 1f, t)); yield return null; } }
-                BiavehState.DoStep("seam");
+                BiavehState.DoStep("seam"); Beacon(1, false);       // (QF46: the beacon's light column stood over the very relay this shot shows)
                 Shoot(L.Relay2At + new Vector3(-2.4f, 1.8f, -3f), L.Relay2At + Vector3.up * 1.2f, 42f, 0.01f);
                 yield return Wait(0.5f);
-                yield return Shot("b22_the_panel_slides_back_the_relay_behind_it");
+                ImageGate.ExpectPoint(L.Relay2At + new Vector3(-0.12f, 1.35f, -0.32f), "the relay behind the panel", 0f, "b22_"); yield return Shot("b22_the_panel_slides_back_the_relay_behind_it");
                 Seven.Release();
                 yield return Cutscene(false);
             }
@@ -584,7 +618,7 @@ namespace Seven
             yield return DialogueFraming.Over("the garden district coming back (QF46 4)", SayIds("BIA_07_N5"));   // Two districts. He's running out of room.
             yield return Wait(0.8f);
             ImageGate.ExpectPoint(new Vector3(262f, 2f, 88f), "the garden district", 0f, "q46_4"); yield return Shot("q46_4_relay_2_the_garden_is_back");
-            yield return Shot("b26_the_garden_clears_district_two_reconnects");
+            ImageGate.ExpectPoint(new Vector3(262f, 2f, 88f), "the garden, clear again", 0f, "b26_"); yield return Shot("b26_the_garden_clears_district_two_reconnects");
             Complete("BIA_07");
             Log($"relay 2 restored: the seam found, the upper opening shut on him - Relays {RelaysDone} / 3");
             yield return Cutscene(false);
@@ -652,10 +686,10 @@ namespace Seven
             ImageGate.ExpectPoint(L.Relay3At + Vector3.up * 1.2f, "the third relay", 0f, "q46_4"); yield return Shot("q46_4_relay_3_the_memory_fades_the_lights_return");
             if (PartitionC != null)
             {
-                Shoot(new Vector3(200f, 3.4f, 4f), L.PartitionC, 52f, 0.01f);
+                ShootFace("the third barrier", L.PartitionC + Vector3.up * 3f, Vector3.right, 15f, 14f, 42f, null, "q46_4_relay_3_the_third"); StartCoroutine(ShotSoonB("q46_4_relay_3_the_third_barrier_coming_down", 1.1f));
                 StartCoroutine(Drop(PartitionC, 26f, 0f, 1.8f)); AudioKit.Play("bia_partition", L.PartitionC, 1f, 0f, AudioKit.Bus.Sfx, 200f);
-                yield return Wait(2.0f);
-                ImageGate.ExpectPoint(L.PartitionC, "the third barrier closed", 0f, "q46_4"); yield return Shot("q46_4_relay_3_the_third_barrier_closes");
+                yield return Wait(2.3f);
+                ImageGate.ExpectPoint(L.PartitionC + (Cam.transform.position - L.PartitionC).normalized * 1.8f, "the third barrier closed", 0f, "q46_4"); yield return Shot("q46_4_relay_3_the_third_barrier_closes");
             }
             // she opens the exit: the doors stand open back to the road
             StartCoroutine(DoorMove(LockDoorA, true)); SetZone("LockDoorA", true);
@@ -763,7 +797,7 @@ namespace Seven
             if (Atmo == null) yield break;
             if (on) { _rvD = Atmo.DistanceDensity; _rvM = Atmo.MaxFog; _rvG = Atmo.GroundDensity; _rvF = Atmo.FarBrightness; }
             float d0 = Atmo.DistanceDensity, m0 = Atmo.MaxFog, g0 = Atmo.GroundDensity, f0 = Atmo.FarBrightness;
-            float d1 = on ? _rvD * 0.22f : _rvD, m1 = on ? _rvM * 0.5f : _rvM, g1 = on ? _rvG * 0.3f : _rvG, f1 = on ? _rvF * 0.8f : _rvF;
+            float d1 = on ? _rvD * 0.13f : _rvD, m1 = on ? _rvM * 0.38f : _rvM, g1 = on ? _rvG * 0.2f : _rvG, f1 = on ? _rvF * 0.92f : _rvF;       // (QF46: b04 was one flat tone)
             for (float t = 0f; t < 1f; t += Time.deltaTime / 2f)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t);

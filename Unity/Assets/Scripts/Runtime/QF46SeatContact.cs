@@ -120,8 +120,9 @@ namespace Seven
             bool ok = true; var say = new List<string>();
             if (p.Kind == "sits")
             {
-                float low = Low(hips, 0.17f * k, 0.02f, out var at), g = float.PositiveInfinity; MeshRenderer r = null;
-                if (!float.IsNaN(low) && Under(set, at, hips.y, 0.05f, out float y, out r)) g = low - y;
+                // the seat itself, by the nearest bone (SeatSurface) - a circle round the hips also took in a shin beside the seat
+                float g = float.PositiveInfinity; MeshRenderer r = null;
+                if (SeatSurface.Lowest(a, _pts, out float low, out var at) && Under(set, at, hips.y, 0.05f, out float y, out r)) g = low - y;
                 bool good = g <= Gap && g >= -Sink;
                 if (good && p.Surface != null && r != null && !r.transform.IsChildOf(p.Surface)) { good = false; say.Add($"NOT on the declared '{p.Surface.name}'"); }
                 ok &= good; say.Add($"the seat {Cm(g)}{(r != null ? $" ('{r.name}')" : "")}");

@@ -112,15 +112,6 @@ namespace Seven.EditorTools
             var e = root.gameObject.AddComponent<Seven.MemoryEcho>(); e.Strength = 0.6f;
             return e;
         }
-        static void SeatedFigure(List<Vector3> v, List<int> t, Vector3 at, float yaw)
-        {
-            var q = Quaternion.Euler(0f, yaw, 0f);
-            Ellipsoid(v, t, at + q * new Vector3(0f, 1.25f, 0f), new Vector3(0.2f, 0.26f, 0.22f), 6, 10);           // head
-            Ellipsoid(v, t, at + q * new Vector3(0f, 0.8f, 0f), new Vector3(0.22f, 0.32f, 0.16f), 6, 10);           // torso
-            Ellipsoid(v, t, at + q * new Vector3(0f, 0.45f, 0.2f), new Vector3(0.2f, 0.1f, 0.3f), 4, 8);            // lap
-            Ellipsoid(v, t, at + q * new Vector3(0f, 0.42f, -0.05f), new Vector3(0.32f, 0.04f, 0.3f), 3, 8);        // the seat
-        }
-
         static void BuildBiavehScene(AnimatorController sevenCtl, Seven.VoiceBank bank, GameObject atmoP, GameObject bia, AnimatorController biaCtl, Material biaMat, GameObject bike, AnimatorController ratCtl)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -224,16 +215,11 @@ namespace Seven.EditorTools
             // the temple-route display: a holo table, the temple at its centre, the three relays round it (they light in BIA_04)
             var disp = new GameObject("RouteDisplay").transform; disp.SetParent(berth, false); disp.position = B.DisplayAt;
             { var dk = new AK(); var (v, t) = dk.Of(m.pale); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.32f, 0.5f), new Vector2(0.3f, 0.9f), new Vector2(0.75f, 0.95f), new Vector2(0.78f, 1.0f), new Vector2(0f, 1.0f) }, 0f, 360f, 20)); foreach (var g in dk.Save("RouteDisplay_Table", disp)) g.transform.localPosition = Vector3.zero; }
-            var holo = new List<Vector3>(); var holoT = new List<int>(); Sweep(holo, holoT, Enumerable.Range(0, 25).Select(i => new Vector3(Mathf.Cos(i / 24f * Mathf.PI * 2f) * 0.5f, 1.08f, Mathf.Sin(i / 24f * Mathf.PI * 2f) * 0.5f)).ToList(), 0.012f, true, 4);
-            Ellipsoid(holo, holoT, new Vector3(0f, 1.12f, 0f), new Vector3(0.07f, 0.09f, 0.07f), 4, 8);
-            MeshObject("RouteDisplay_Holo", SaveMesh(SmoothFinish(holo, holoT), "Bia_RouteHolo"), new Material(m.glowSoft) { name = "Bia_routeholo" }, disp, false);
-            var marks = new List<Renderer>();
-            for (int i = 0; i < 3; i++) { var a = i * 120f + 30f; var mv = new List<Vector3>(); var mt = new List<int>(); Ellipsoid(mv, mt, new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 0.42f, 1.1f, Mathf.Sin(a * Mathf.Deg2Rad) * 0.42f), Vector3.one * 0.045f, 4, 8); marks.Add(MeshObject("RouteMark" + i, SaveMesh(SmoothFinish(mv, mt), "Bia_RouteMark" + i), new Material(m.glowSoft) { name = "Bia_routemark" + i }, disp, false).GetComponent<Renderer>()); }
-            var rl = new List<Vector3>(); var rlt = new List<int>(); Sweep(rl, rlt, Enumerable.Range(0, 4).Select(i => { var a = (i % 3) * 120f + 30f; return new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 0.42f, 1.1f, Mathf.Sin(a * Mathf.Deg2Rad) * 0.42f); }).ToList(), 0.008f, false, 4);
-            var routeLine = MeshObject("RouteLine", SaveMesh(SmoothFinish(rl, rlt), "Bia_RouteLine"), new Material(m.glowSoft) { name = "Bia_routeline" }, disp, false).GetComponent<Renderer>();
+            BiaRouteDisplay(disp, m, out var marks, out var routeLine);                    // QF46 (4): a dark glass, three relays, three routes (was a white disc with a gray lump)
             foreach (Transform c in disp) if (c.name.StartsWith("Route")) c.localPosition = Vector3.zero;
-            var echoBerth = Echo("Echo_SeatedFigures", berth, m.echo, (v, t) => { SeatedFigure(v, t, B.EchoAt + new Vector3(-0.8f, 0f, 0.6f), 160f); SeatedFigure(v, t, B.EchoAt + new Vector3(0.9f, 0f, 0.3f), 200f); SeatedFigure(v, t, B.EchoAt + new Vector3(0f, 0f, -0.8f), 10f); Sweep(v, t, new[] { B.EchoAt + new Vector3(-2.5f, 0f, -2f), B.EchoAt + new Vector3(-2.5f, 2.8f, -2f), B.EchoAt + new Vector3(2.5f, 2.8f, -2f), B.EchoAt + new Vector3(2.5f, 0f, -2f) }, 0.03f, false, 4); });
+            var echoBerth = Echo("Echo_SeatedFigures", berth, m.echo, (v, t) => { Sweep(v, t, new[] { B.EchoAt + new Vector3(-2.5f, 0f, -2f), B.EchoAt + new Vector3(-2.5f, 2.8f, -2f), B.EchoAt + new Vector3(2.5f, 2.8f, -2f), B.EchoAt + new Vector3(2.5f, 0f, -2f) }, 0.03f, false, 4); });
 
+            BiaRememberedGroup(echoBerth, bia, biaCtl, m.echo, "EchoBerth", new[] { (B.EchoAt + new Vector3(-1.0f, 0f, 0.5f), 150f, true), (B.EchoAt + new Vector3(0.9f, 0f, 0.6f), 205f, true), (B.EchoAt + new Vector3(0.1f, 0f, -1.1f), 10f, false) });      // QF46 (4): Dan's Biavian model, not blobs
             // ---------------------------------------------------------------- BIA_05: the junction, the high bridge, relay 1, the platform, the shaft
             var junc = new GameObject("ServiceJunction").transform; junc.SetParent(world, false);
             var jk = new AK();
@@ -265,10 +251,10 @@ namespace Seven.EditorTools
             var lever = new GameObject("BridgeControl_Lever").transform; lever.SetParent(br, false); lever.position = B.BridgeControl + Vector3.up * 1.25f;
             { var lv = new List<Vector3>(); var lt = new List<int>(); Sweep(lv, lt, new[] { Vector3.zero, new Vector3(0f, 0.6f, 0.2f) }, 0.035f, false, 6); Ellipsoid(lv, lt, new Vector3(0f, 0.63f, 0.21f), Vector3.one * 0.07f, 4, 8); MeshObject("BridgeControl_LeverArm", SaveMesh(SmoothFinish(lv, lt), "Bia_BridgeLever"), m.pale, lever).transform.localPosition = Vector3.zero; }
             var partA = new GameObject("PartitionA").transform; partA.SetParent(world, false); partA.position = B.PartitionA;
-            { var pk = new AK(); var (v, t) = pk.Of(m.paleSoft); MBox(v, t, Vector3.zero, new Vector3(30f, 24f, 1.2f), 0f, 0.5f); var (gv, gt) = pk.Of(m.glowSoft); Sweep(gv, gt, new[] { new Vector3(-15f, -11.6f, -0.7f), new Vector3(15f, -11.6f, -0.7f) }, 0.12f, false, 4); foreach (var g in pk.Save("PartitionA_Mesh", partA)) g.transform.localPosition = Vector3.zero; }
+            { var pk = new AK(); var (v, t) = pk.Of(m.paleSoft); MBox(v, t, Vector3.zero, new Vector3(30f, 24f, 1.2f), 0f, 0f); BiaPanelLines(pk, m, Vector3.zero, 30f, 24f, 1.2f, true, 5f); var (gv, gt) = pk.Of(m.glowSoft); Sweep(gv, gt, new[] { new Vector3(-15f, -11.6f, -0.7f), new Vector3(15f, -11.6f, -0.7f) }, 0.12f, false, 4); foreach (var g in pk.Save("PartitionA_Mesh", partA)) g.transform.localPosition = Vector3.zero; }
             // QF46 (4): the third barrier (relay 3 works it), beside the shaft he uses
             var partC = new GameObject("PartitionC").transform; partC.SetParent(world, false); partC.position = B.PartitionC;
-            { var pk = new AK(); var (v, t) = pk.Of(m.paleSoft); MBox(v, t, Vector3.zero, new Vector3(1.2f, 24f, 30f), 0f, 0.5f); var (gv, gt) = pk.Of(m.glowSoft); foreach (var sx in new[] { -0.7f, 0.7f }) Sweep(gv, gt, new[] { new Vector3(sx, -11.6f, -15f), new Vector3(sx, -11.6f, 15f) }, 0.12f, false, 4); foreach (var g in pk.Save("PartitionC_Mesh", partC)) g.transform.localPosition = Vector3.zero; }
+            { var pk = new AK(); var (v, t) = pk.Of(m.paleSoft); MBox(v, t, Vector3.zero, new Vector3(1.2f, 24f, 30f), 0f, 0f); BiaPanelLines(pk, m, Vector3.zero, 30f, 24f, 1.2f, false, 5f); var (gv, gt) = pk.Of(m.glowSoft); foreach (var sx in new[] { -0.7f, 0.7f }) Sweep(gv, gt, new[] { new Vector3(sx, -11.6f, -15f), new Vector3(sx, -11.6f, 15f) }, 0.12f, false, 4); foreach (var g in pk.Save("PartitionC_Mesh", partC)) g.transform.localPosition = Vector3.zero; }
             var seedlings = new GameObject("Seedlings").transform; seedlings.SetParent(world, false);
             // QF23 (13b): an open tray of young Biavian seedlings - soft leaves with gently glowing tips, a few unfurling fronds -
             // visibly OVERGROWN, spilling over the sides (they grew while she waited); carried in both arms in front of her
@@ -341,15 +327,18 @@ namespace Seven.EditorTools
             BiaAirlock(pas, m, out var coupling, out var conduit);                        // QF46 (7): the tall chamber, the climb, the coupling high up
             var echoRelay3 = Echo("Echo_RelayRoom", pas, m.echo, (v, t) =>                // QF46 (4): the memory leaking through the third break
             {
-                SeatedFigure(v, t, B.Relay3At + new Vector3(3.2f, 0f, 4.3f), 200f); SeatedFigure(v, t, B.Relay3At + new Vector3(4.9f, 0f, 3.4f), 235f); SeatedFigure(v, t, B.Relay3At + new Vector3(4.4f, 0f, 5.6f), 215f);
                 Sweep(v, t, Enumerable.Range(0, 13).Select(i => { float a = i / 12f * Mathf.PI; return B.Relay3At + new Vector3(4.2f + Mathf.Cos(a) * 2.6f, Mathf.Sin(a) * 2.9f, 6.4f); }).ToList(), 0.05f, false, 5);
             });
+            BiaRememberedGroup(echoRelay3, bia, biaCtl, m.echo, "EchoRelay3", new[] { (B.Relay3At + new Vector3(3.1f, 0f, 4.4f), 165f, true), (B.Relay3At + new Vector3(5.2f, 0f, 4.5f), 190f, true), (B.Relay3At + new Vector3(4.2f, 0f, 2.6f), 15f, false) });
+            BiaRelayRoom(pas, m);
             pk2.Save("Bia_Passage", pas);
             Transform Door(string n, Vector3 at)
             {
                 var d = new GameObject(n).transform; d.SetParent(pas, false); d.position = at;
                 var dk = new AK(); var (v, t) = dk.Of(m.paleSoft); MBox(v, t, new Vector3(0f, 2.1f, 0f), new Vector3(0.4f, 4.2f, 5.4f), 0f, 0.05f); var (gv, gt) = dk.Of(m.glowSoft); Sweep(gv, gt, new[] { new Vector3(-0.22f, 0.2f, 0f), new Vector3(-0.22f, 4f, 0f) }, 0.02f, false, 4);
-                foreach (var g in dk.Save(n + "_Mesh", d)) g.transform.localPosition = Vector3.zero; return d;
+                foreach (var g in dk.Save(n + "_Mesh", d)) g.transform.localPosition = Vector3.zero;
+                if (n.StartsWith("LockDoor")) { var bc = d.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 2.1f, 0f); bc.size = new Vector3(0.36f, 4.2f, 5.3f); }      // QF46 (7): the camera stays in the chamber
+                return d;
             }
             var passDoor = Door("PassageDoor", B.PassageDoor); var lockA = Door("LockDoorA", B.LockOuter); var lockB = Door("LockDoorB", B.LockInner);
 
@@ -369,6 +358,7 @@ namespace Seven.EditorTools
             {
                 var d = new GameObject(n).transform; d.SetParent(ch, false); d.position = at;
                 var dk = new AK(); var (v, t) = dk.Of(m.paleSoft); MBox(v, t, new Vector3(0f, size.y * 0.5f, 0f), size, 0f, 0.1f); var (gv, gt) = dk.Of(m.glowSoft); Sweep(gv, gt, new[] { new Vector3(-size.x * 0.5f, 0.2f, -size.z * 0.6f), new Vector3(size.x * 0.5f, 0.2f, -size.z * 0.6f) }, 0.05f, false, 4);
+                if (n.StartsWith("ChamberPartition")) BiaPanelLines(dk, m, new Vector3(0f, size.y * 0.5f, 0f), Mathf.Max(size.x, size.z), size.y, Mathf.Min(size.x, size.z), size.x > size.z, 4.6f);
                 foreach (var g in dk.Save(n + "_Mesh", d)) g.transform.localPosition = Vector3.zero; return d;
             }
             var parts = new[] { Shutter("ChamberPartition1", B.Partitions[0], new Vector3(46f, 14f, 0.8f)), Shutter("ChamberPartition2", B.Partitions[1], new Vector3(0.8f, 14f, 44f)) };
@@ -514,7 +504,7 @@ namespace Seven.EditorTools
             dir.Seven = s7; dir.Cam = ccam; dir.Input = input; dir.Dlg = dlg; dir.UI = ui; dir.Legend = legend; dir.Bike = hb; dir.SaucerBeam = beam; dir.Saucer = saucer; dir.Hold = saucer.GetComponent<Seven.SaucerHold>();
             dir.Atmo = atmo.GetComponent<Seven.Atmosphere>(); dir.GuideLight = guideLight.transform;
             dir.Nela = nela; dir.ResidentA = resA; dir.Crossers = crossers.Where(c => c != null).ToArray(); dir.Seedlings = seedlings; dir.Ratwing = rwRoot.transform; dir.RRig = rrig;
-            dir.EchoBerth = echoBerth; dir.RouteDisplay = disp; dir.RouteMarks = marks.ToArray(); dir.RouteLine = routeLine;
+            dir.EchoBerth = echoBerth; dir.RouteDisplay = disp; dir.RouteMarks = marks; dir.RouteLine = routeLine;
             BiaDetail(world, m);                                                  // QF24 (16): purposeful detail across the mothership
             dir.Relay1Lamp = lamp1; dir.Cabinet1Door = cabDoor; dir.BridgeSegments = segs.ToArray(); dir.SegmentParked = parked.ToArray(); dir.SegmentAligned = aligned.ToArray(); dir.EchoBridge = echoBridge; dir.BridgeLever = lever; dir.PartitionA = partA; dir.DistrictLights1 = d1;
             dir.EchoGarden = echoGarden; dir.SeamPanel = seam; dir.Relay2Lamp = lamp2; dir.UpperShutter = upper; dir.OpeningLamp = lampOp; dir.DistrictLights2 = d2;

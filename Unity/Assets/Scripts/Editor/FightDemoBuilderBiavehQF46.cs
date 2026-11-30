@@ -325,6 +325,145 @@ namespace Seven.EditorTools
             lines = ln.ToArray(); marks = mk.ToArray();
         }
 
+        /// <summary>A big panel's faces: dark joints, two bright edge lines and the districts' ring mark (QF46: a blank wall said nothing).
+        /// c = its middle, thickness across <paramref name="alongX"/> ? z : x.</summary>
+        static void BiaPanelLines(AK k, BiMats m, Vector3 c, float w, float h, float th, bool alongX, float step)
+        {
+            var (dv, dt) = k.Of(m.dark); var (gv, gt) = k.Of(m.glowSoft); var (pv, pt) = k.Of(m.pale);
+            foreach (var s in new[] { -1f, 1f })
+            {
+                Vector3 P(float a, float y, float o) => c + (alongX ? new Vector3(a, y, s * (th * 0.5f + o)) : new Vector3(s * (th * 0.5f + o), y, a));
+                Vector3 S(float a, float y, float o) => alongX ? new Vector3(a, y, o) : new Vector3(o, y, a);
+                for (float a = -w * 0.5f + step; a < w * 0.5f - 0.3f; a += step) AddBox(dv, dt, P(a, 0f, 0f), S(0.16f, h * 0.90f, 0.34f));
+                foreach (var y in new[] { -0.30f, 0.02f, 0.34f }) AddBox(dv, dt, P(0f, y * h, 0f), S(w * 0.95f, 0.14f, 0.29f));
+                foreach (var y in new[] { -0.44f, 0.44f }) Sweep(gv, gt, new[] { P(-w * 0.46f, y * h, 0.16f), P(w * 0.46f, y * h, 0.16f) }, 0.09f, false, 5);
+                for (int r = 0; r < 3; r++) { var ring = new List<Vector3>(); float rad = h * (0.13f + 0.055f * r); for (int i = 0; i < 40; i++) { float a = i / 40f * Mathf.PI * 2f; ring.Add(P(Mathf.Cos(a) * rad, h * 0.18f + Mathf.Sin(a) * rad, 0.22f)); } if (r == 1) Sweep(gv, gt, ring, 0.10f, true, 6); else Sweep(pv, pt, ring, 0.13f, true, 6); }
+            }
+        }
+        /// <summary>The route display's picture: a dark glass top, the archive in its middle (an arch in two rings), three relays as
+        /// standing crystals in their rings and three bright routes to them.</summary>
+        static void BiaRouteDisplay(Transform disp, BiMats m, out Renderer[] marks, out Renderer line)
+        {
+            const float y = 1.012f; var list = new List<Renderer>();
+            var top = new List<Vector3>(); var topT = new List<int>(); Append(top, topT, Lathe(new[] { new Vector2(0.735f, y - 0.03f), new Vector2(0.735f, y), new Vector2(0f, y) }, 0f, 360f, 48));
+            MeshObject("RouteDisplay_Glass", SaveMesh(Finish(top, topT), "Bia_RouteGlass"), Dissolve("Bia_display_glass", Gray(0.035f), 0.25f, false), disp, false);
+            List<Vector3> Circle(Vector3 c, float r, int n = 40) { var l = new List<Vector3>(); for (int i = 0; i < n; i++) { float a = i / (float)n * Mathf.PI * 2f; l.Add(c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r)); } return l; }
+            var hv = new List<Vector3>(); var ht = new List<int>(); var mid = new Vector3(0f, y + 0.012f, 0f);
+            foreach (var r in new[] { 0.10f, 0.135f }) Sweep(hv, ht, Circle(mid, r), 0.006f, true, 6);
+            Sweep(hv, ht, Circle(mid, 0.70f, 72), 0.006f, true, 6);
+            for (int i = 0; i < 2; i++) Sweep(hv, ht, Enumerable.Range(0, 13).Select(q => { float a = q / 12f * Mathf.PI; var o = new Vector3(Mathf.Cos(a) * (0.06f - 0.022f * i), Mathf.Sin(a) * 0.05f + (0.085f - 0.02f * i), 0f); return mid + Quaternion.Euler(0f, 40f, 0f) * o; }).Prepend(mid + Quaternion.Euler(0f, 40f, 0f) * new Vector3(0.06f - 0.022f * i, 0f, 0f)).Append(mid + Quaternion.Euler(0f, 40f, 0f) * new Vector3(-0.06f + 0.022f * i, 0f, 0f)).ToList(), 0.0055f, false, 6);
+            MeshObject("RouteDisplay_Holo", SaveMesh(SmoothFinish(hv, ht), "Bia_RouteHolo"), new Material(m.glowSoft) { name = "Bia_routeholo" }, disp, false);
+            var rv = new List<Vector3>(); var rt = new List<int>(); var oct = Seven.Octahedron.Mesh(1f);
+            for (int i = 0; i < 3; i++)
+            {
+                float a = (i * 120f + 30f) * Mathf.Deg2Rad; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); var side = new Vector3(-d.z, 0f, d.x); var at = mid + d * 0.52f;
+                var mv = new List<Vector3>(); var mt = new List<int>(); int b0 = mv.Count;
+                foreach (var q in oct.vertices) mv.Add(at + new Vector3(q.x * 0.034f, 0.085f + q.y * 0.07f, q.z * 0.034f)); mt.AddRange(oct.triangles.Select(x => x + b0));
+                Sweep(mv, mt, Circle(at, 0.085f), 0.008f, true, 6);
+                for (int q = 0; q < 6; q++) { var e = Quaternion.Euler(0f, q * 60f, 0f) * Vector3.forward; Sweep(mv, mt, new[] { at + e * 0.055f, at + e * 0.10f + Vector3.up * 0.045f }, 0.006f, false, 5); }
+                list.Add(MeshObject("RouteMark" + i, SaveMesh(Finish(mv, mt), "Bia_RouteMark" + i), new Material(m.glowSoft) { name = "Bia_routemark" + i }, disp, false).GetComponent<Renderer>());
+                // its route: from the archive's ring, a turn like the roads', to the relay's ring
+                var p0 = mid + d * 0.15f; var p1 = mid + d * 0.27f + side * 0.07f * (i == 1 ? -1f : 1f); var p2 = mid + d * 0.37f + side * 0.05f * (i == 1 ? -1f : 1f); var p3 = mid + d * 0.43f;
+                Sweep(rv, rt, new[] { p0, p1, p2, p3 }, 0.011f, false, 7);
+                foreach (var q in new[] { 0.35f, 0.65f }) Append(rv, rt, Lathe(new[] { new Vector2(0.017f, -0.004f), new Vector2(0.012f, 0.012f), new Vector2(0f, 0.012f) }, 0f, 360f, 10, null, Vector3.Lerp(p1, p2, q) + Vector3.up * 0.008f));
+            }
+            line = MeshObject("RouteLine", SaveMesh(SmoothFinish(rv, rt), "Bia_RouteLine"), new Material(m.glowSoft) { name = "Bia_routeline" }, disp, false).GetComponent<Renderer>();
+            marks = list.ToArray();
+        }
+        /// <summary>The relay-3 room's walls: the shielding's ribs, a rail of light between them.</summary>
+        static void BiaRelayRoom(Transform pas, BiMats m)
+        {
+            var k = new AK(); var (v, t) = k.Of(m.mid); var (pv, pt) = k.Of(m.pale); var (gv, gt) = k.Of(m.glowSoft);
+            void Wall(Vector3 a, Vector3 b, Vector3 inward)
+            {
+                float len = (b - a).magnitude; var d = (b - a) / len; int n = Mathf.RoundToInt(len / 2f);
+                for (int i = 0; i <= n; i++)
+                {
+                    var p = a + d * (0.4f + (len - 0.8f) * i / n); Sweep(v, t, new[] { p + inward * 0.02f + Vector3.up * 0.05f, p + inward * 0.10f + Vector3.up * 0.6f, p + inward * 0.10f + Vector3.up * 5.0f, p + inward * 0.45f + Vector3.up * 5.9f }, 0.13f, false, 7);
+                    if (i < n) { var q = p + d * (len - 0.8f) / n * 0.5f; Sweep(gv, gt, new[] { q + inward * 0.02f + Vector3.up * 1.2f, q + inward * 0.02f + Vector3.up * 4.4f }, 0.022f, false, 5); }
+                }
+                Sweep(pv, pt, new[] { a + inward * 0.16f + Vector3.up * 2.5f, b + inward * 0.16f + Vector3.up * 2.5f }, 0.07f, false, 6); Sweep(pv, pt, new[] { a + inward * 0.16f + Vector3.up * 0.35f, b + inward * 0.16f + Vector3.up * 0.35f }, 0.07f, false, 6);
+            }
+            Wall(new Vector3(170.1f, 0f, 58.0f), new Vector3(185.9f, 0f, 58.0f), Vector3.forward); Wall(new Vector3(170.1f, 0f, 74.0f), new Vector3(183.6f, 0f, 74.0f), Vector3.back); Wall(new Vector3(170.0f, 0f, 58.2f), new Vector3(170.0f, 0f, 73.8f), Vector3.right);
+            k.Save("Bia_RelayRoomRibs", pas);
+        }
+
+        static AnimationClip BiaClip(UnityEditor.Animations.AnimatorController ctl, string state)
+        {
+            if (ctl == null) return null;
+            foreach (var st in ctl.layers[0].stateMachine.states) if (st.state.name == state) return st.state.motion as AnimationClip;
+            return null;
+        }
+        /// <summary>QF46 (4): one of the remembered people - Dan's own Biavian model in a real pose (a clip's frame; seated = hips and
+        /// knees bent, hands toward the lap), baked to a still mesh standing on the floor. The echoes were ellipsoids: white blobs.</summary>
+        static Mesh BiaRemembered(GameObject bia, UnityEditor.Animations.AnimatorController ctl, string state, float at, bool seated, out float seat)
+        {
+            seat = 0f; if (bia == null) return null;
+            var go = Object.Instantiate(bia); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var an = go.GetComponent<Animator>() ?? go.AddComponent<Animator>(); an.avatar = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(UnityEditor.AssetDatabase.GetAssetPath(bia)).OfType<Avatar>().FirstOrDefault();
+            var clip = BiaClip(ctl, state); var v = new List<Vector3>(); var t = new List<int>();
+            UnityEditor.AnimationMode.StartAnimationMode();
+            try
+            {
+                if (clip != null) { UnityEditor.AnimationMode.BeginSampling(); UnityEditor.AnimationMode.SampleAnimationClip(go, clip, clip.length * at); UnityEditor.AnimationMode.EndSampling(); }
+                Transform Bn(HumanBodyBones b) => an.GetBoneTransform(b);
+                if (seated)
+                {
+                    var right = go.transform.right;
+                    foreach (var (u, l, f) in new[] { (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot), (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot) })
+                    {
+                        var ub = Bn(u); var lb = Bn(l); var fb = Bn(f); if (ub == null || lb == null || fb == null) continue;
+                        ub.rotation = Quaternion.FromToRotation((lb.position - ub.position).normalized, new Vector3(Mathf.Sign(ub.position.x) * 0.10f, -0.06f, 1f).normalized) * ub.rotation;
+                        var fr = fb.rotation; lb.rotation = Quaternion.FromToRotation((fb.position - lb.position).normalized, new Vector3(0f, -1f, -0.06f).normalized) * lb.rotation;
+                    }
+                    foreach (var (u, l, h, s) in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, -1f), (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, 1f) })
+                    {
+                        var ub = Bn(u); var lb = Bn(l); var hb = Bn(h); if (ub == null || lb == null || hb == null) continue;
+                        ub.rotation = Quaternion.FromToRotation((lb.position - ub.position).normalized, new Vector3(s * 0.16f, -1f, 0.25f).normalized) * ub.rotation;
+                        lb.rotation = Quaternion.FromToRotation((hb.position - lb.position).normalized, new Vector3(-s * 0.18f, -0.30f, 1f).normalized) * lb.rotation;
+                    }
+                    var hd = Bn(HumanBodyBones.Head); if (hd != null) hd.rotation = Quaternion.AngleAxis(12f, right) * hd.rotation;
+                }
+                float bones = Mathf.Max(0.5f, (Bn(HumanBodyBones.Head) != null ? Bn(HumanBodyBones.Head).position.y : 1.5f) - Mathf.Min(Bn(HumanBodyBones.LeftFoot) != null ? Bn(HumanBodyBones.LeftFoot).position.y : 0f, Bn(HumanBodyBones.RightFoot) != null ? Bn(HumanBodyBones.RightFoot).position.y : 0f));
+                var hips = Bn(HumanBodyBones.Hips); var hip = hips != null ? hips.position : Vector3.up;
+                foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (smr.sharedMesh == null) continue; var b = new Mesh(); smr.BakeMesh(b, false); var bv = b.vertices; if (bv.Length == 0) continue;
+                    // the matrix whose result is as tall as the skeleton (the bake may or may not hold the scale)
+                    var full = smr.transform.localToWorldMatrix; var plain = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                    float Tall(Matrix4x4 q) { float lo = float.MaxValue, hi = float.MinValue; foreach (var x in bv) { float y = q.MultiplyPoint3x4(x).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); } return Mathf.Max(1e-4f, hi - lo); }
+                    var use = Mathf.Abs(Mathf.Log(Tall(full) / (bones * 1.15f))) <= Mathf.Abs(Mathf.Log(Tall(plain) / (bones * 1.15f))) ? full : plain;
+                    int n = v.Count; foreach (var x in bv) v.Add(use.MultiplyPoint3x4(x)); t.AddRange(b.triangles.Select(i => i + n)); Object.DestroyImmediate(b);
+                }
+                if (v.Count > 0) { float lo = v.Min(q => q.y); seat = hip.y - lo - 0.10f; var o = new Vector3(hip.x, lo, hip.z); for (int i = 0; i < v.Count; i++) v[i] -= o; }
+            }
+            finally { UnityEditor.AnimationMode.StopAnimationMode(); Object.DestroyImmediate(go); }
+            if (v.Count == 0) return null;
+            Log($"REMEMBERED (QF46 4): the Biavian model as a memory - {(clip != null ? "clip " + clip.name : "NO CLIP " + state)}{(seated ? $", seated at {seat:0.00} m" : "")}, {v.Max(q => q.y):0.00} m tall, {t.Count / 3} triangles");
+            return SmoothFinish(v, t);
+        }
+        static Mesh _remSeat, _remTalk; static float _remSeatY;
+        /// <summary>A group of remembered people in an echo: some seated on a bench of light, one standing and talking to them.</summary>
+        static void BiaRememberedGroup(Seven.MemoryEcho e, GameObject bia, UnityEditor.Animations.AnimatorController ctl, Material echo, string name, (Vector3 at, float yaw, bool seated)[] who)
+        {
+            if (_remSeat == null) { _remSeat = BiaRemembered(bia, ctl, "idle", 0.3f, true, out _remSeatY); if (_remSeat != null) _remSeat = SaveMesh(_remSeat, "Bia_RememberedSeated"); }
+            if (_remTalk == null) { _remTalk = BiaRemembered(bia, ctl, BiaClip(ctl, "talk") != null ? "talk" : "idle", 0.45f, false, out _); if (_remTalk != null) _remTalk = SaveMesh(_remTalk, "Bia_RememberedStanding"); }
+            e.Strength = 0.30f;                                          // (a whole body has several layers of light over each other)
+            int i = 0;
+            foreach (var (at, yaw, seated) in who)
+            {
+                var mesh = seated ? _remSeat : _remTalk; if (mesh == null) continue;
+                var g = MeshObject($"{name}_Person{++i}", mesh, echo, e.transform, false); g.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                if (!seated) continue;
+                // the bench under them: its edges only
+                var v = new List<Vector3>(); var t = new List<int>(); float y = Mathf.Clamp(_remSeatY, 0.3f, 0.6f); var q = Quaternion.Euler(0f, yaw, 0f);
+                Vector3 P(float x, float h, float z) => at + q * new Vector3(x, h, z);
+                foreach (var h in new[] { y, y - 0.07f }) Sweep(v, t, new[] { P(-0.42f, h, -0.28f), P(0.42f, h, -0.28f), P(0.42f, h, 0.24f), P(-0.42f, h, 0.24f) }, 0.012f, true, 5);
+                foreach (var (x, z) in new[] { (-0.36f, -0.22f), (0.36f, -0.22f), (0.36f, 0.18f), (-0.36f, 0.18f) }) Sweep(v, t, new[] { P(x, 0.01f, z), P(x, y - 0.07f, z) }, 0.012f, false, 5);
+                MeshObject($"{name}_Bench{i}", SaveMesh(SmoothFinish(v, t), $"Bia_{name}_Bench{i}"), echo, e.transform, false).transform.position = Vector3.zero;
+            }
+        }
+
         // ============================================================================================ (7) the airlock
         static void BiaAirlock(Transform pas, BiMats m, out Transform coupling, out Renderer[] conduit)
         {
@@ -333,9 +472,21 @@ namespace Seven.EditorTools
             { var (v, t) = k.Of(mat); Append(v, t, Lathe(new[] { new Vector2(r0, y0), new Vector2(r1, y1) }, a0, a1, Mathf.Max(1, Mathf.CeilToInt((a1 - a0) / 2.5f)), null, K.C)); }
             void Box(Material mat, float x0, float y0, float z0, float x1, float y1, float z1) { var (v, t) = k.Of(mat); AddBox(v, t, new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, y1 - y0, z1 - z0)); }
             float top = K.Ceiling, roof = K.Ceiling + 0.4f, cx = K.C.x, cz = K.C.z, xe = cx + K.R, xw = cx - K.R;
+            // each part is its own mesh and collider (the camera's sphere cast ignores a collider it starts inside: with the wall she
+            // hangs on and the hanging rack in one mesh, the camera went into the rack)
+            void Part(string name) { foreach (var g in k.Save("Bia_Airlock" + name, root, false)) { g.transform.localPosition = Vector3.zero; g.AddComponent<MeshCollider>().sharedMesh = g.GetComponent<MeshFilter>().sharedMesh; } }
             // ---- the walls: the round apse (the lower wall, the ledge, the wall set back above it, the two alcoves), the lintels over
             // the doors (the door leaves rise behind them), the south wall, the roof; a smooth outer shell
-            Seg(m.mid, K.R, K.Y1, K.R, 0f, 0f, 180f);
+            // the lower wall: flush panels in two tones, dark joints between them (nothing stands proud of it: she climbs on it)
+            for (int i = 0; i < 18; i++)
+            {
+                float a = i * 10f; int row = 0;
+                foreach (var (y0, y1) in new[] { (0.16f, 1.46f), (1.52f, 2.78f), (2.84f, 3.74f) })
+                { Seg((i + row++) % 3 == 0 ? m.pale : (i + row) % 3 == 0 ? m.paleSoft : m.mid, K.R, y1, K.R, y0, a, a + 9.3f); }
+                Seg(m.dark, K.R, 3.74f, K.R, 0.16f, a + 9.3f, a + 10f);
+                foreach (var (y0, y1) in new[] { (1.46f, 1.52f), (2.78f, 2.84f) }) Seg(m.dark, K.R, y1, K.R, y0, a, a + 9.3f);
+            }
+            Seg(m.dark, K.R, 0.16f, K.R, 0f, 0f, 180f); Seg(m.dark, K.R, K.Y1, K.R, 3.74f, 0f, 180f);
             foreach (var (a0, a1) in new[] { (0f, K.N1A), (K.N1B, K.N2A), (K.N2B, 180f) }) { Seg(m.mid, K.RUp, top, K.RUp, K.Y1, a0, a1); Seg(m.paleSoft, K.RUp, K.Y1, K.R, K.Y1, a0, a1); }
             foreach (var (a0, a1) in new[] { (K.N1A, K.N1B), (K.N2A, K.N2B) })
             {
@@ -346,13 +497,17 @@ namespace Seven.EditorTools
                 for (float y = K.Y1 + 0.5f; y < K.NicheTop - 0.3f; y += 0.28f) { var (sv, st) = k.Of(m.mid); Sweep(sv, st, Enumerable.Range(0, 7).Select(i => K.P(Mathf.Lerp(a0 + 2f, a1 - 2f, i / 6f), K.RNiche - 0.05f, y)).ToList(), 0.045f, false, 5); }
                 var (fv, ft) = k.Of(m.pale); Sweep(fv, ft, new[] { K.P(a0 - 0.4f, K.RUp - 0.02f, K.Y1 + 0.02f), K.P(a0 - 0.4f, K.RUp - 0.02f, K.NicheTop + 0.05f), K.P((a0 + a1) * 0.5f, K.RUp - 0.02f, K.NicheTop + 0.16f), K.P(a1 + 0.4f, K.RUp - 0.02f, K.NicheTop + 0.05f), K.P(a1 + 0.4f, K.RUp - 0.02f, K.Y1 + 0.02f) }, 0.07f, false, 8);
             }
-            Seg(m.dark, 0f, top, K.RUp + 0.2f, top, 0f, 180f); Seg(m.floor, 6.0f, 0f, 0f, 0f, 0f, 180f);
+            Seg(m.dark, 0f, top, K.RUp + 0.2f, top, 0f, 180f); foreach (var (r0, r1, fm) in new[] { (4.35f, 3.72f, m.mid), (3.72f, 3.60f, m.dark), (3.60f, 2.45f, m.paleSoft), (2.45f, 2.33f, m.dark), (2.33f, 0f, m.floor) }) Seg(fm, r0, 0f, r1, 0f, 0f, 180f);
             Seg(m.paleSoft, 6.1f, 0f, 6.1f, roof, 0f, 180f); Seg(m.paleSoft, 6.1f, roof, 0f, roof, 0f, 180f);
+            Part("Apse");
+            // (each shell block is a few mm larger than the last, so no two share a face: the first build had 382 fighting faces here)
+            int wn = 0; void WBox(Material mat, float x0, float y0, float z0, float x1, float y1, float z1) { float e = 0.006f * ++wn; Box(mat, x0 - e, y0 - e, z0 - e, x1 + e, y1 + e, z1 + e); }
             // beside the apse's mouth, over the doors, the south wall above the passage's height, the roof
-            Box(m.dark, xe, 0f, cz, xe + 1.6f, roof, cz + 0.8f); Box(m.dark, xw - 1.1f, 0f, cz, xw, roof, cz + 0.8f);
-            Box(m.mid, xe, 4.25f, 62.6f, xe + 0.55f, roof, cz + 0.8f); Box(m.paleSoft, xe + 1.1f, 4.45f, 62.6f, xe + 1.6f, roof, cz + 0.8f);
-            Box(m.mid, xw - 0.55f, 4.25f, 62.6f, xw, roof, cz + 0.8f); Box(m.paleSoft, xw - 1.5f, 4.45f, 62.6f, xw - 1.05f, roof, cz + 0.8f);
-            Box(m.mid, xw - 1.1f, 4.4f, 62.6f, xe + 1.6f, roof, 63.4f); Box(m.dark, xw - 1.5f, top, 62.6f, xe + 1.6f, roof, cz);
+            WBox(m.dark, xe, 0f, cz, xe + 1.6f, roof, cz + 0.8f); WBox(m.dark, xw - 1.1f, 0f, cz, xw, roof, cz + 0.8f);
+            WBox(m.mid, xe, 4.25f, 62.6f, xe + 0.55f, roof, cz + 0.8f); WBox(m.paleSoft, xe + 1.1f, 4.45f, 62.6f, xe + 1.6f, roof, cz + 0.8f);
+            WBox(m.mid, xw - 0.55f, 4.25f, 62.6f, xw, roof, cz + 0.8f); WBox(m.paleSoft, xw - 1.5f, 4.45f, 62.6f, xw - 1.05f, roof, cz + 0.8f);
+            WBox(m.mid, xw - 1.1f, 4.4f, 62.6f, xe + 1.6f, roof, 63.4f); WBox(m.dark, xw - 1.5f, top, 62.6f, xe + 1.6f, roof, cz);
+            Part("Shell");
             // the shielding's ribs and light channels up the set-back wall, two rings, the south wall's ribs
             for (float a = 6f; a < 176f; a += 12f)
             {
@@ -373,6 +528,7 @@ namespace Seven.EditorTools
             }
             // the lit line under the whole ledge, and under the alcoves' lips
             { var (gv, gt) = k.Of(m.glow); Append(gv, gt, Lathe(new[] { new Vector2(K.R - 0.008f, K.Y1 - 0.155f), new Vector2(K.R - 0.008f, K.Y1 - 0.185f) }, K.A0 + 3f, K.A1 - 2f, 56, null, K.C)); }
+            Part("Holds");
             // ---- the hanging service frame: a deck on a rack of panels (its west and south faces are what her boots brace on), four
             // hangers to the roof, a rail on the east side; the step hung under its south edge; the conduit stack below
             float fx0 = cx + K.FX0, fx1 = cx + K.FX1, fz0 = cz + K.FZ0, fz1 = cz + K.FZ1, sx0 = cx + K.SX0, sx1 = cx + K.SX1, sz0 = cz + K.SZ0, sz1 = cz + K.SZ1;
@@ -398,6 +554,7 @@ namespace Seven.EditorTools
                 MBox(v, t, new Vector3((fx0 + fx1) * 0.5f, K.PlinthH * 0.5f, (fz0 + fz1) * 0.5f), new Vector3(fx1 - fx0 - 0.25f, K.PlinthH, fz1 - fz0 - 0.25f), 0f, 0.06f);
                 for (int i = 0; i < 3; i++) { var p = new Vector3(Mathf.Lerp(fx0, fx1, 0.25f + 0.25f * i), 0f, (fz0 + fz1) * 0.5f + (i - 1) * 0.25f); Sweep(rv, rt, new[] { p + Vector3.up * (K.PlinthH - 0.05f), p + Vector3.up * (K.FrameBottom + 0.05f) }, 0.10f, false, 10); foreach (var y in new[] { 1.8f, 3.2f }) Append(v, t, Lathe(new[] { new Vector2(0.10f, y - 0.09f), new Vector2(0.14f, y - 0.07f), new Vector2(0.14f, y + 0.07f), new Vector2(0.10f, y + 0.09f) }, 0f, 360f, 14, null, p)); }
             }
+            Part("Rack");
             // ---- the coupling's housing on the wall beside the frame, its socket
             {
                 var s0 = K.Socket; float z1 = cz + 4.6f; var (v, t) = k.Of(m.paleSoft); var (dv, dt) = k.Of(m.dark);
@@ -407,9 +564,12 @@ namespace Seven.EditorTools
                 Append(dv, dt, BiaAxisZ(Lathe(new[] { new Vector2(0.15f, -0.006f), new Vector2(0f, -0.006f) }, 0f, 360f, 24), s0));
                 var (gv, gt) = k.Of(m.glowSoft); Sweep(gv, gt, new[] { s0 + new Vector3(-0.5f, 0.75f, -0.012f), s0 + new Vector3(0.5f, 0.75f, -0.012f) }, 0.016f, false, 4);
             }
-            foreach (var g in k.Save("Bia_Airlock", root, false)) { g.transform.localPosition = Vector3.zero; g.AddComponent<MeshCollider>().sharedMesh = g.GetComponent<MeshFilter>().sharedMesh; }
-            AstLamp("Airlock_Lamp1", new Vector3(193.4f, top - 0.26f, 65.0f), 15f, 1.5f, m.glow, m.dark, root, 0.22f); AstLamp("Airlock_Lamp2", new Vector3(193.1f, top - 0.26f, 70.6f), 13f, 1.5f, m.glow, m.dark, root, 0.22f);
-            PointLight("Airlock_LowFill", new Vector3(190.2f, 2.6f, 65.4f), 10f, 0.8f, root);
+            Part("Housing");
+            AstLamp("Airlock_Lamp1", new Vector3(193.4f, top - 0.26f, 65.0f), 17f, 3.0f, m.glow, m.dark, root, 0.22f); AstLamp("Airlock_Lamp2", new Vector3(193.1f, top - 0.26f, 70.6f), 15f, 2.6f, m.glow, m.dark, root, 0.22f);
+            // the wall she climbs is lit from inside the apse, low on one side (the light falls off round it: light to dark), and the doors
+            PointLight("Airlock_LowFill", new Vector3(190.2f, 2.6f, 65.2f), 11f, 1.8f, root);
+            PointLight("Airlock_ApseEast", K.C + new Vector3(1.7f, 2.4f, 1.0f), 7.5f, 2.6f, root); PointLight("Airlock_ApseWest", K.C + new Vector3(-2.95f, 3.1f, 0.2f), 5.5f, 1.9f, root);
+            PointLight("Airlock_Upper", K.C + new Vector3(1.9f, 7.4f, 0.6f), 8f, 2.2f, root);
 
             // the coupling itself (its own object - she pushes it home): a ribbed drum with a flat, studded face, a ring of light
             coupling = new GameObject("LockCoupling").transform; coupling.SetParent(root, false);

@@ -127,7 +127,7 @@ namespace Seven
             Ground.Obstacles.Clear();
             foreach (var f in new[] { Juniper, Steward, Duchess, Attendant, GateCat }) if (f != null && f.gameObject.activeInHierarchy) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(f.transform.position.x, f.transform.position.z), R = 0.35f * f.transform.localScale.x });
             foreach (var (c, r) in PropCircles) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(c.x, c.z), R = r });
-            if (!_atCrate) { Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.CrateAt.x, L.CrateAt.z), R = 0.38f }); Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.CatBoxAt.x, L.CatBoxAt.z), R = 0.28f }); }
+            if (!_atCrate) { Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.CrateAt.x, L.CrateAt.z), R = 0.36f }); Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.CatBoxAt.x, L.CatBoxAt.z), R = 0.28f }); }
             TickLook7();
         }
         static readonly (Vector3 c, float r)[] PropCircles =
@@ -135,7 +135,7 @@ namespace Seven
             (L.FountainAt, 4.0f), (L.TrophyAt, 1.2f), (L.RetreatAt, 1.7f), (L.DeskAt, 1.4f), (L.SmallBoxAt, 0.5f),
             (L.PodiumAt + new Vector3(-1.6f, 0f, 0f), 2.55f), (L.PodiumAt + new Vector3(1.6f, 0f, 0f), 2.55f),
             // QF46 (12): the quiet corner's screen (the cat walks by the ground, not by the meshes)
-            (L.QuietCorner + new Vector3(-3.4f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(-2.2f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(-1.0f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(0.2f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(1.4f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(2.6f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(3.8f, 0f, 3.5f), 0.6f),
+            (L.QuietCorner + new Vector3(-2.2f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(-1.0f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(0.2f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(1.4f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(2.6f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(3.8f, 0f, 3.5f), 0.6f),
             (L.QuietCorner + new Vector3(4.9f, 0f, 2.7f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, 1.5f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, 0.3f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, -0.9f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, -1.9f), 0.6f),
             (L.QuietCorner + new Vector3(0.9f, 0f, 1.2f), 1.35f), (L.QuietCorner + new Vector3(-2.4f, 0f, 1.6f), 1.35f), (L.QuietCorner + new Vector3(2.8f, 0f, -1.4f), 1.35f),   // the planters
         };

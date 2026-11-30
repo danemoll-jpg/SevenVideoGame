@@ -38,7 +38,7 @@ namespace Seven
         }
 
         // ------------------------------------------------------------------------------------------ (18) the way in
-        bool _sneaking, _sweepParked, _sweepHit; float _sweepT; int _cover = -1, _sneakCatches; float _holdSince = -1f;
+        bool _sneaking, _sweepParked, _resetting; float _sweepT; int _cover = -1, _sneakCatches; float _holdSince = -1f;
         Vector3 _pool;
         float[] _pathAt;
         /// <summary>Where the pool of light is at sweep time t (there and back along SweepPath, resting a moment at each end).</summary>
@@ -67,9 +67,25 @@ namespace Seven
         /// <summary>Could she go from a to b now without the light crossing her (with a margin)?</summary>
         bool ClearToGo(Vector3 a, Vector3 b)
         {
-            float secs = Flat(b - a).magnitude / Mathf.Max(0.5f, Seven.SneakSpeed);
-            for (float t = 0f; t <= secs + 0.2f; t += 0.15f) { var q = Vector3.Lerp(a, b, t / Mathf.Max(0.1f, secs)); if (!InCover(q) && Flat(PoolAt(_sweepT + t) - q).magnitude < L.SweepR + 0.55f) return false; }
+            var p = a; float at = 0f;
+            for (int leg = 0; leg < 3; leg++)
+            {
+                var n = SneakStep(p, b); float secs = Flat(n - p).magnitude / Mathf.Max(0.5f, Seven.SneakSpeed * 0.8f);
+                for (float t = 0f; t <= secs + 0.2f; t += 0.15f) { var q = Vector3.Lerp(p, n, t / Mathf.Max(0.1f, secs)); if (!InCover(q) && Flat(PoolAt(_sweepT + at + t) - q).magnitude < L.SweepR + 0.45f) return false; }
+                at += secs; p = n; if (n == b) break;
+            }
             return true;
+        }
+        /// <summary>The next point on the way to <paramref name="to"/>: round a cover's open side when the cover stands in the line.</summary>
+        static Vector3 SneakStep(Vector3 from, Vector3 to)
+        {
+            for (int j = 0; j < L.Covers.Length; j++)
+            {
+                var c = L.Covers[j].prop; if (from.z < c.z - 0.2f || to.z > c.z) continue;
+                var ab = Flat(to - from); float t = Mathf.Clamp01(Vector3.Dot(Flat(c - from), ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                var off = Flat(c - (from + ab * t)); if (Mathf.Abs(off.z) < 1.25f && Mathf.Abs(off.x) < 1.75f && Flat(L.CoverRound[j] - from).magnitude > 0.45f) return L.CoverRound[j];
+            }
+            return to;
         }
         Vector3 SneakNext => _cover + 1 < L.Covers.Length ? L.Covers[_cover + 1].hide : L.CaughtAt;
         /// <summary>For a person at the pad it is the moment they would wait: in cover, the light on its way across (the player-style runs).</summary>
@@ -91,7 +107,7 @@ namespace Seven
             var start = new Vector3(11.5f, L.Y, -93.6f);
             Seven.Place(start, Vector3.back); if (Cat != null) Cat.Place(start + new Vector3(0.85f, 0f, 0.35f), Vector3.back);
             _sweepT = 1.2f; _sneaking = true; _cover = -1;
-            Shoot(start + new Vector3(-1.5f, 2.1f, 2.7f), L.SweepAt + new Vector3(0.3f, -2.6f, 3.0f), 50f, 0.01f);
+            Shoot(start + new Vector3(1.7f, 2.5f, 3.2f), new Vector3(11.0f, L.Y + 2.7f, -106f), 44f, 0.01f);
             ImageGate.Expect(SweepHead, "Tunneler's surveillance light sweeping the way down");
             yield return Wait(1.8f);
             yield return Shot("q46_18_a_the_light_over_the_walkway");
@@ -129,14 +145,14 @@ namespace Seven
         {
             yield return Wait(0.4f);
             float t0 = Time.time; while (!ClearToGo(P7, to) && Time.time - t0 < 30f) yield return null;
-            if (_sneaking && _cover < k && !_cut) yield return WalkSeven(to, 14f);
+            for (int leg = 0; leg < 4 && _sneaking && _cover < k && !_cut && Flat(to - P7).magnitude > 0.5f && !_resetting; leg++) yield return WalkSeven(SneakStep(P7, to), 14f);
         }
         IEnumerator SneakShot(int k)
         {
-            yield return Wait(0.5f);
+            yield return Wait(1.1f);
             var c = L.Covers[k]; float s = c.prop.x > 11.5f ? -1f : 1f;
             ImageGate.Expect(Seven.transform, "7 crouched behind cover, the light passing");
-            if (Shots) yield return Cap.ShotFrom($"q46_18_b_cover_{k + 1}_she_waits", c.hide + new Vector3(s * 2.6f, 1.5f, 2.7f), c.prop + new Vector3(s * 0.5f, 0.75f, -0.4f), 52f);
+            if (Shots) yield return Cap.ShotFrom($"q46_18_b_cover_{k + 1}_she_waits", c.hide + new Vector3(s * 3.2f, 1.7f, 0.5f), c.hide + new Vector3(0f, 0.75f, -0.5f), 52f);
         }
         /// <summary>While she sneaks: she stays low, and if the light crosses her outside cover - a short alarm tone, back to the last cover.</summary>
         IEnumerator SneakRules()
@@ -145,7 +161,7 @@ namespace Seven
             {
                 if (!_cut && Seven.Current == ChapterSeven.Mode.Free)
                 {
-                    Seven.Sneak = true; Seven.Crouched = true;
+                    Seven.Sneak = true; Seven.Crouched = true; if (NextMarker.HasValue) ShowGuide(SneakStep(P7, SneakNext));   // the light leads her round the cover's open side
                     if (!InCover(P7) && Flat(P7 - _pool).magnitude < L.SweepR - 0.1f) yield return SweepCatches();
                 }
                 yield return null;
@@ -154,7 +170,7 @@ namespace Seven
         }
         IEnumerator SweepCatches()
         {
-            _sneakCatches++; StopWalks();
+            _sneakCatches++; _resetting = true; StopWalks();
             Seven.Lock(true);
             float i0 = SweepSpot != null ? SweepSpot.intensity : 0f; if (SweepSpot != null) SweepSpot.intensity = i0 * 2f;
             var tone = AudioKit.Play("europa_alarm", SweepHead.position, 0.55f, 0f, AudioKit.Bus.Sfx, 40f);
@@ -167,7 +183,7 @@ namespace Seven
             FollowCamera(); Cam.SnapBehind();
             Log($"SNEAK (QF46 18): the light caught her ({_sneakCatches}x) - the tone, back at {(_cover >= 0 ? "cover " + (_cover + 1) : "the start")}{(_sneakCatches == 3 ? "; from now on it rests longer at its ends" : "")}");
             yield return UI.Fade(0f, 0.4f);
-            Seven.Lock(false);
+            Seven.Lock(false); _resetting = false;
             if (Auto && _sneaking) StartCoroutine(SneakAuto(SneakNext, _cover + 1));
         }
 
@@ -175,6 +191,7 @@ namespace Seven
         IEnumerator Caught()
         {
             yield return Cutscene(true);
+            Objective(null);
             Seven.Sneak = false; Seven.Crouched = false; _sweepParked = true;
             var ring = new[] { Worker, Elder, SneakFolk != null && SneakFolk.Length > 0 ? SneakFolk[0] : null, SneakFolk != null && SneakFolk.Length > 1 ? SneakFolk[1] : null };
             var toW = Flat(L.Ring[0] - L.CaughtAt).normalized;
@@ -213,7 +230,7 @@ namespace Seven
             ik.ReleaseAll("they know her (QF46 18)");
             yield return Wait(0.6f);
             OverHer(Worker);
-            StartCoroutine(ShotAfter(1.4f, "q46_18_f_we_know_you"));
+            yield return Wait(0.3f); yield return Shot("q46_18_f_we_know_you");
             yield return SayIds("FIN_03_C4");                        // We know you. You freed our people on Europa...
             if (Elder != null) { var e = Elder.transform; Shoot(e.position + e.forward * 1.7f + e.right * 0.5f + Vector3.up * 1.75f, e.position + Vector3.up * 1.65f, 40f, 0.01f); }
             yield return SayIds("FIN_03_C5");                        // Can you free us too?
@@ -274,6 +291,7 @@ namespace Seven
         IEnumerator WonderAtPedestals()
         {
             if (FinaleState.StepDone("pedestals")) yield break;
+            Objective(null);
             for (int i = 0; i < 7; i++) { Polish(i, 0f); MarkLit(i, false); }
             // they walk in past the Moon's pedestal, looking round
             Seven.Place(new Vector3(9.9f, L.Y, -151.9f), Vector3.back); if (Cat != null) { Cat.Place(new Vector3(9.0f, L.Y, -151.6f), Vector3.back); Cat.GoTo(new Vector3(8.8f, L.Y, -154.2f), 1.2f, L.ChamberC); }
@@ -281,8 +299,7 @@ namespace Seven
             StartCoroutine(WalkInSlow(new Vector3(9.9f, L.Y, -154.4f)));
             yield return Wait(0.5f);
             Shoot(L.ChamberC + new Vector3(-4.0f, 4.0f, 10.4f), L.ChamberC + new Vector3(-1.5f, 0.6f, -5f), 56f, 6f);
-            ImageGate.ExpectPoint(L.Socket(3) + Vector3.up, "the ring of dull, dusty pedestals");
-            StartCoroutine(ShotAfter(1.2f, "q46_19_a_the_seven_dull_pedestals"));
+            yield return Wait(0.6f); ImageGate.ExpectPoint(L.ChamberC + Vector3.up, "the ring of dull, dusty pedestals"); yield return Shot("q46_19_a_the_seven_dull_pedestals");
             yield return DialogueFraming.Over("the ring of pedestals she turns to look at (QF46 19)", SayIds("FIN_05_A1"));      // Seven of them.
             Seven.ScriptMove = Vector3.zero; StopWalks(); Seven.Lock(true);
             if (Cat != null) { Cat.Place(P7 + new Vector3(-0.95f, 0f, 0.15f), Vector3.back); Cat.Hold(L.Socket(6) + Vector3.up, "sit"); }
@@ -307,21 +324,23 @@ namespace Seven
             HerFaceCloseUp();
             yield return SayIds("FIN_05_A4");                        // Wait. I've seen this. On Venus...
             FinaleState.DoStep("pedestals");
+            if (Shots) { SocketShot(2, 2.1f, 1.75f, 1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(2), "the Europa pedestal's three prongs"); yield return Wait(0.2f); yield return Shot("q46_19_e_the_europa_twin"); SocketShot(6, 2.1f, 1.75f, -1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(6), "the Cattalus pedestal's open cradle"); yield return Wait(0.2f); yield return Shot("q46_19_f_the_trophy_twin"); }
             var pair = StartCoroutine(EuropaThenTrophy());
             yield return DialogueFraming.Over("the Europa pedestal, then the Cattalus one (QF46 19)", SayIds("FIN_05_A5"));      // And that one's the Europa setting. And the cradle from the trophy.
             StopCoroutine(pair);
             // she takes out the runes: the Moon's first, in both hands
-            Seven.Place(s1 - to1 * 1.3f, Flat(L.Socket(0) - (s1 - to1 * 1.3f))); if (Cat != null) { Cat.Place(P7 + Seven.transform.right * -0.9f + Seven.transform.forward * 0.1f, Seven.transform.forward); Cat.Hold(P7 + Vector3.up * 1.2f, "sit"); }
+            Seven.Place(s1 - to1 * 1.3f, Flat(L.Socket(0) - (s1 - to1 * 1.3f))); if (Cat != null) { Cat.Place(P7 + Seven.transform.right * -0.55f + Seven.transform.forward * 0.95f, -Seven.transform.forward); Cat.Hold(P7 + Vector3.up * 1.2f, "sit"); }
             var rune = _runes != null && _runes.Count > 0 ? _runes[0] : null; var hold = HoldPose.On(Seven.gameObject); var home = rune != null ? rune.position : Vector3.zero;
             if (rune != null) { rune.gameObject.SetActive(true); rune.position = P7 + Vector3.up * 1.05f + Seven.transform.forward * 0.34f; hold.Hold(rune, true, true, "the dodecahedron (QF46 19)", RuneR(0)); }
             Shoot(P7 + Seven.transform.forward * 1.9f + Seven.transform.right * 0.9f + Vector3.up * 1.5f, P7 + Vector3.up * 1.25f, 40f, 0.01f);
-            StartCoroutine(ShotAfter(1.5f, "q46_19_d_she_takes_out_the_runes"));
+            yield return Wait(0.8f); yield return Shot("q46_19_d_she_takes_out_the_runes");
             yield return SayIds("FIN_05_A6");                        // They're the same places we found them. Every one.
-            if (Cat != null) { var cp = Cat.transform.position; var cf = Flat(Cat.transform.forward).normalized; Shoot(cp + cf * 1.4f + Vector3.Cross(Vector3.up, cf) * 0.45f + Vector3.up * 0.5f, cp + Vector3.up * 0.28f, 38f, 0.01f); }
+            if (Cat != null) { var cp = Cat.transform.position; var cf = Flat(P7 - cp).normalized; var cs = Vector3.Cross(Vector3.up, cf); Shoot(cp + cf * 0.75f + cs * 1.25f + Vector3.up * 0.5f, cp + Vector3.up * 0.3f + cf * 0.1f, 40f, 0.01f); }
             yield return SayIds("FIN_05_A7");                        // Then they're meant to come home.
             hold.Release("the runes away until each is placed (QF46 19)");
             if (rune != null) { rune.gameObject.SetActive(false); rune.position = home; }
             // the marks round the bases: one by the entrance (already lit), two, three ...
+            if (Shots) foreach (var mi in new[] { 0, 2, 6 }) { Glow(SocketMarks[mi], mi == 0 ? 0.9f : 0.5f); SocketShot(mi, 1.9f, 0.85f, 0.35f, 0.5f, 0.01f, 36f); ImageGate.ExpectPoint(L.Socket(mi) + Vector3.up * 0.5f - Flat(L.Socket(mi) - L.ChamberC).normalized * 0.36f, $"the {mi + 1} mark(s) on pedestal {mi + 1}"); yield return Wait(0.2f); yield return Shot($"q46_19_g_marks_{mi + 1}"); MarkLit(mi, false); }
             var marks = StartCoroutine(MarksShot());
             yield return DialogueFraming.Over("the marks round the pedestals' bases (QF46 19)", SayIds("FIN_05_A8"));            // Not all at once, though. Look: the marks. They go in order.
             StopCoroutine(marks);
@@ -337,20 +356,17 @@ namespace Seven
         IEnumerator WalkInSlow(Vector3 to) { bool sd = Seven.ScriptDriven; Seven.ScriptDriven = true; Seven.Lock(false); for (float t = 0f; t < 4f && Flat(to - P7).magnitude > 0.2f; t += Time.deltaTime) { Seven.ScriptMove = Flat(to - P7).normalized * 0.6f; yield return null; } Seven.ScriptMove = Vector3.zero; Seven.ScriptDriven = sd || Auto; Seven.Lock(true); }
         IEnumerator EuropaThenTrophy()
         {
-            StartCoroutine(DustOff(2, false)); SocketShot(2, 2.1f, 1.75f, 1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(2), "the Europa pedestal's three prongs");
-            yield return Wait(0.5f); yield return Shot("q46_19_e_the_europa_twin");
-            yield return Wait(1.5f);
-            StartCoroutine(DustOff(6, false)); SocketShot(6, 2.1f, 1.75f, -1.0f, 1.15f, 0.01f, 38f); ImageGate.ExpectPoint(L.SocketTop(6), "the Cattalus pedestal's open cradle");
-            yield return Wait(0.5f); yield return Shot("q46_19_f_the_trophy_twin");
+            StartCoroutine(DustOff(2, false)); SocketShot(2, 2.1f, 1.75f, 1.0f, 1.15f, 0.01f, 38f);
+            yield return Wait(2.0f);
+            StartCoroutine(DustOff(6, false)); SocketShot(6, 2.1f, 1.75f, -1.0f, 1.15f, 0.01f, 38f);
             yield return Wait(20f);
         }
         IEnumerator MarksShot()
         {
             for (int i = 0; i < 4; i++)
             {
-                StartCoroutine(MarkPulse(i)); SocketShot(i, 1.9f, 0.85f, 0.35f, 0.4f, 0.01f, 36f); ImageGate.ExpectPoint(L.Socket(i) + Vector3.up * 0.4f - Flat(L.Socket(i) - L.ChamberC).normalized * 0.4f, $"the {i + 1} mark(s) on pedestal {i + 1}");
-                yield return Wait(0.7f); if (i == 0 || i == 2) yield return Shot($"q46_19_g_marks_{i + 1}");
-                yield return Wait(0.9f);
+                StartCoroutine(MarkPulse(i)); SocketShot(i, 1.9f, 0.85f, 0.35f, 0.5f, 0.01f, 36f);
+                yield return Wait(1.6f);
             }
             yield return Wait(20f);
         }

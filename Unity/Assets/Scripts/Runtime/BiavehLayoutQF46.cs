@@ -23,14 +23,25 @@ namespace Seven
         public const float FrameBottom = 4.2f, DeckT = 0.12f, PlinthH = 1.15f;
         /// <summary>The coupling: its socket's face on the housing, and how deep its inner end sits in it (knocked loose / home).</summary>
         public static readonly Vector3 Socket = C + new Vector3(-0.95f, 7.72f, 3.02f);
-        public const float CouplingL = 0.42f, CouplingLoose = 0.05f, CouplingHome = 0.26f;
+        public const float CouplingL = 0.62f, CouplingLoose = 0.05f, CouplingHome = 0.26f;
         /// <summary>The coupling's middle and tilt: 0 = knocked loose, 1 = home.</summary>
         public static void CouplingPose(float k, out Vector3 at, out Quaternion rot)
         {
             at = Socket + new Vector3(0f, Mathf.Lerp(-0.035f, 0f, k), Mathf.Lerp(CouplingLoose, CouplingHome, k) - CouplingL * 0.5f);
             rot = Quaternion.Euler(Mathf.Lerp(-13f, 0f, k), Mathf.Lerp(7f, 0f, k), 0f);
         }
-        public static readonly Vector3 CouplingView = C + new Vector3(-0.95f, Y2, 2.02f);
+        /// <summary>Her spot: 0.40 m from its face (as at the relays' plates). The first build had her 0.63 m away - past her reach (0.55 m),
+        /// so the hand IK's safety net let both hands go.</summary>
+        public static readonly Vector3 CouplingView = C + new Vector3(-0.95f, Y2, 2.05f);
+        /// <summary>Is a camera here inside the chamber and out of everything solid in it (the rack, the step, the housing, the plinth)?</summary>
+        public static bool CameraRoom(Vector3 p, float pad)
+        {
+            float u = p.x - C.x, w = p.z - C.z, y = p.y;
+            if (y < 0.35f || y > Ceiling - 0.45f) return false;
+            if (w <= 0f ? Mathf.Abs(u) > R - 0.1f - pad || p.z < 63.6f + pad : u * u + w * w > (R - 0.08f - pad) * (R - 0.08f - pad)) return false;
+            bool In(float x0, float x1, float y0, float y1, float z0, float z1) => u > x0 - pad && u < x1 + pad && y > y0 - pad && y < y1 + pad && w > z0 - pad && w < z1 + pad;
+            return !In(FX0, FX1, FrameBottom, Y2, FZ0, FZ1) && !In(SX0, SX1, Y1 - 0.1f, Y1, SZ0, SZ1) && !In(FX0, FX1, 0f, PlinthH, FZ0, FZ1) && !In(-1.65f, -0.25f, 6.5f, Ceiling, 3f, 4.6f);
+        }
 
         public static Vector3 P(float deg, float r, float y = 0f) => C + new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad) * r, y, Mathf.Sin(deg * Mathf.Deg2Rad) * r);
         public static Vector3 Out(float deg) => new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad));

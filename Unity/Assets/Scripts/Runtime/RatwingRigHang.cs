@@ -72,18 +72,20 @@ namespace Seven
             _flickTo = 0f;
         }
         /// <summary>He unfolds his wings (still holding on), lets go, drops, brakes and swings upright; then he is flying (Mode.Fly)
-        /// from exactly where he is. <paramref name="unfolded"/> / <paramref name="falling"/> = moments for the camera.</summary>
-        public IEnumerator LetGo(System.Action unfolded = null, System.Action falling = null)
+        /// from exactly where he is. <paramref name="unfolded"/> = the wings are
+        /// wide open; <paramref name="falling"/> = 0 he lets go, 1 he falls head first, 2 he swings upright (for the camera).</summary>
+        public IEnumerator LetGo(System.Action unfolded = null, System.Action<int> falling = null)
         {
             if (Now != Mode.Hang) yield break;
             LookTo = null; _flickTo = 0f; AudioKit.Play("ratwing_flap", HangBar + Vector3.down, 0.9f, 0f, AudioKit.Bus.Sfx, 60f);
             for (_seqT = UnfurlT; _seqT < LetGoT; _seqT += Time.deltaTime * 1.55f) yield return null;
-            _seqT = LetGoT; unfolded?.Invoke(); yield return null;
-            Now = Mode.Drop; bool told = false;
+            _seqT = LetGoT; unfolded?.Invoke();
+            for (float t = 0f; t < 0.25f; t += Time.deltaTime) yield return null;       // (held open a moment: the shot)
+            Now = Mode.Drop; int told = 0; falling?.Invoke(0);
             for (; _seqT < UprightT; _seqT += Time.deltaTime)
             {
                 _hold = Mathf.MoveTowards(_hold, 0f, Time.deltaTime / 0.16f);
-                if (!told && _seqT > LetGoT + 0.42f) { told = true; falling?.Invoke(); }
+                if (told < 2 && _seqT > LetGoT + (told == 0 ? 0.48f : 0.86f)) falling?.Invoke(++told);
                 yield return null;
             }
             // flying on from here: his ground spot and height follow his hips

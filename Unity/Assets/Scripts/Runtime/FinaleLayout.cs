@@ -34,6 +34,8 @@ namespace Seven
             (new Vector3(9.9f, Y, -104.4f), new Vector3(9.9f, Y, -103.25f)), (new Vector3(6.8f, Y, -108.6f), new Vector3(6.8f, Y, -107.45f)),
             (new Vector3(14.4f, Y, -107.4f), new Vector3(14.4f, Y, -106.25f)),
         };
+        /// <summary>The way round each cover's open side.</summary>
+        public static readonly Vector3[] CoverRound = { new Vector3(11.9f, Y, -97.7f), new Vector3(11.0f, Y, -101.1f), new Vector3(11.9f, Y, -104.5f), new Vector3(8.8f, Y, -108.4f), new Vector3(12.4f, Y, -107.6f) };
         public static readonly Vector3 SweepAt = new Vector3(11.5f, Y + 4.3f, -108.2f);  // the surveillance light, under the junction's beam
         /// <summary>Where its pool of light goes over the floor (there and back).</summary>
         public static readonly Vector3[] SweepPath = { new Vector3(13.4f, Y, -96.6f), new Vector3(10.6f, Y, -99.6f), new Vector3(12.4f, Y, -102.6f), new Vector3(8.2f, Y, -105.6f), new Vector3(11.2f, Y, -107.2f), new Vector3(16.4f, Y, -108.4f) };
@@ -41,7 +43,7 @@ namespace Seven
         public static readonly Vector3 CaughtAt = new Vector3(13.6f, Y, -110.4f);        // beside the damaged junction
         public static readonly Vector3 AlarmLever = new Vector3(16.2f, Y + 1.28f, -111.9f);
         /// <summary>Where the workers stand round her (the speaker, the elder at the lever, the two who worked with their backs turned).</summary>
-        public static readonly Vector3[] Ring = { new Vector3(13.5f, Y, -112.9f), new Vector3(15.75f, Y, -112.3f), new Vector3(11.2f, Y, -111.0f), new Vector3(14.9f, Y, -108.9f) };
+        public static readonly Vector3[] Ring = { new Vector3(13.5f, Y, -112.9f), new Vector3(15.3f, Y, -112.6f), new Vector3(11.2f, Y, -111.0f), new Vector3(14.9f, Y, -108.9f) };
         public static readonly (Vector3 at, Vector3 face)[] SneakWorkers = { (new Vector3(3.4f, Y, -110.0f), Vector3.back), (new Vector3(19.9f, Y, -107.9f), Vector3.right) };
         // the maintenance crossing (narrow, a drop either side) and the landing before the door
         public const float CrossX0 = 10.5f, CrossX1 = 12.5f, CrossZ0 = -133f, CrossZ1 = -121f;

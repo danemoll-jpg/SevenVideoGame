@@ -35,6 +35,10 @@ namespace Seven
         public string ClipMap;
         string Mapped(string clip) { if (string.IsNullOrEmpty(ClipMap)) return clip; foreach (var kv in ClipMap.Split(',')) { var p = kv.Split('='); if (p.Length == 2 && p[0].Trim() == clip) return p[1].Trim(); } return clip; }
         public bool Busy => _walk != null;
+        /// <summary>QF46 (10): in the air (a hop / a leap).</summary>
+        public bool Leaping { get; private set; }
+        /// <summary>QF46 (10): this clip itself, whatever <see cref="ClipMap"/> says (Duchess sits in her box, her tail tucked round her).</summary>
+        public void PlayRaw(string clip, float fade = 0.3f) { var m = ClipMap; ClipMap = null; Play(clip, fade); ClipMap = m; }
         Coroutine _walk; float _scale = 1f; readonly float[] _buf = new float[256];
 
         void Awake()
@@ -67,22 +71,25 @@ namespace Seven
             Play("idle", 0.2f);
         }
         /// <summary>QF46 (10): a jump that clears something in between: up and over an apex above both ends, the body pitching up on
-        /// the way and down to land (a parabola through the apex - the old hop was a straight line with a bump on it).</summary>
+        /// the way and down to land. Up first, then over: the forward speed is smoothed and the top is flat. (Tried in Blender on the drawn
+        /// mesh with the jump clip: with even forward speed she reached the height too late - even an apex 27 cm over the
+        /// rim took her paws through it. This path clears it by the apex's own margin.)</summary>
         public IEnumerator Leap(Vector3 to, float apexY, float duration)
         {
-            StopWalk(); var from = transform.position; Play("jump", 0.08f, 0.8f / Mathf.Max(0.2f, duration));
+            Leaping = true; StopWalk(); var from = transform.position; Play("jump", 0.08f, 0.8f / Mathf.Max(0.2f, duration));
             var f = to - from; f.y = 0f; var face = f.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(f) : transform.rotation; transform.rotation = face;
             // y(u) = from + b u + c u^2, with its highest point at apexY
             float h1 = Mathf.Max(0.02f, apexY - from.y), h2 = Mathf.Max(0.02f, apexY - to.y);
             float top = Mathf.Sqrt(h1) / (Mathf.Sqrt(h1) + Mathf.Sqrt(h2));
             for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
             {
-                float y = apexY - (t < top ? h1 * Mathf.Pow((top - t) / top, 2f) : h2 * Mathf.Pow((t - top) / Mathf.Max(1e-3f, 1f - top), 2f));
-                var p = Vector3.Lerp(from, to, t); p.y = y; transform.position = p;
-                transform.rotation = face * Quaternion.Euler(Mathf.Lerp(-32f, 26f, t) * Mathf.Sin(Mathf.Clamp01(t * 1.15f) * Mathf.PI), 0f, 0f);
+                float q = t < top ? (top - t) / top : (t - top) / Mathf.Max(1e-3f, 1f - top);
+                float y = apexY - (t < top ? h1 : h2) * Mathf.Pow(q, 2.8f);
+                var p = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)); p.y = y; transform.position = p;
+                transform.rotation = face * Quaternion.Euler(Mathf.Lerp(-40f, 10f, t) * Mathf.Sin(Mathf.Clamp01(t * 1.15f) * Mathf.PI), 0f, 0f);
                 yield return null;
             }
-            transform.SetPositionAndRotation(to, face); Play("idle", 0.2f);
+            transform.SetPositionAndRotation(to, face); Play("idle", 0.2f); Leaping = false;
         }
         IEnumerator Walk(List<Vector3> pts, float speed, string then, bool loop)
         {
@@ -117,10 +124,10 @@ namespace Seven
         /// <summary>A hop (onto a low wall / into a box): the jump clip along an arc.</summary>
         public IEnumerator Hop(Vector3 to, float duration = 0.7f, float height = 0.4f)
         {
-            StopWalk(); var from = transform.position; Play("jump", 0.1f, 1f);
+            Leaping = true; StopWalk(); var from = transform.position; Play("jump", 0.1f, 1f);
             var f = to - from; f.y = 0f; if (f.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / duration) { transform.position = Vector3.Lerp(from, to, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * height; yield return null; }
-            transform.position = to; Play("idle", 0.2f);
+            transform.position = to; Play("idle", 0.2f); Leaping = false;
         }
 
         void LateUpdate()

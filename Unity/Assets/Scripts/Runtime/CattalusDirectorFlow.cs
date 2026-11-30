@@ -96,9 +96,10 @@ namespace Seven
             yield return GuideWalk(new[] { L.GateAt + new Vector3(-1.6f, 0f, -6f) }, "to the public gate");
             yield return Cutscene(true);
             // QF46 (8): everyone clear of the panel's track, the camera on all three and the gate
-            Seven.Place(L.GateAt + new Vector3(-2.7f, 0f, -3.3f), new Vector3(0.45f, 0f, 1f)); Seven.Lock(true);
-            if (Cat != null) { Cat.Place(L.GateAt + new Vector3(-1.5f, 0f, -3.1f), Vector3.forward); Cat.Hold(L.GateCatAt, "sit"); }
-            Shoot(L.GateAt + new Vector3(3.1f, 1.45f, -7.4f), L.GateAt + new Vector3(-0.7f, 0.85f, 0f), 46f, 0.01f);
+            Seven.Place(L.GateAt + new Vector3(-2.1f, 0f, -2.1f), new Vector3(0.6f, 0f, 1f)); Seven.Lock(true);
+            if (Cat != null) { Cat.Place(L.GateAt + new Vector3(-0.95f, 0f, -1.75f), Vector3.forward); Cat.Hold(L.GateCatAt, "sit"); }
+            // low and close beside the waiting cat: he reads, 7 and Panther stand behind him, the panel runs across behind them all
+            Shoot(L.GateCatAt + new Vector3(1.75f, 0.62f, -1.45f), L.GateCatAt + new Vector3(-0.95f, 0.72f, 0.25f), 46f, 0.01f);
             yield return Wait(0.8f);
             if (GateCat != null) ImageGate.Expect(GateCat.transform, "the waiting cat at the closed gate", 0f, "c03_");
             yield return Shot("c03_a_cat_waits_at_the_public_gate");
@@ -394,7 +395,7 @@ namespace Seven
                 var tik = Seven.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
                 var nose = Cat != null ? Cat.GetComponent<CatPoseOverlay>()?.Muzzle ?? (L.LowWall + Vector3.up * 0.9f) : L.LowWall + Vector3.up * 0.9f;
                 Look7(null);
-                tik.enabled = true; tik.Ease = 3f; tik.RightPos = nose + Vector3.down * 0.02f + Flat(P7 - nose).normalized * 0.05f; tik.RightW = 1f; tik.LookPos = nose; tik.LookW = 0.7f;
+                tik.enabled = true; tik.Ease = 1.1f; tik.RightPos = nose + Vector3.down * 0.02f + Flat(P7 - nose).normalized * 0.05f; tik.RightW = 1f; tik.LookPos = nose; tik.LookW = 0.7f;
                 Shoot(nose + new Vector3(0.35f, 0.2f, -0.95f), nose + Vector3.right * 0.08f, 34f, 0.01f);
                 yield return Wait(1.6f);
                 yield return Shot("c20_he_touches_his_nose_to_her_fingers");
