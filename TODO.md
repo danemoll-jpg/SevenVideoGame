@@ -173,6 +173,10 @@
    Extend `SCREEN MOUNT` to look at each screen **from behind and from the sides along every route that passes it** (both
    directions, the outward trip and the escape / return), not just from the front. Same for every screen it covers. Captures from
    the return route looking at where the screen is, plus the front view.
+2. **Mothership, BIA_03_05: "Little saucer. Enormous wall. Got it." doesn't fit** (Dan: there isn't really an enormous wall). Replace the
+   reply to Panther's "Remember where we parked." (proposed, Dan to confirm; use it unless he changes it):
+   **BIA_03_05 7:** "It's the only saucer in the bay. I think I'll manage." (quietly amused). Voice with 7's voice, update
+   Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md, subtitles match.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
