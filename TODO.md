@@ -193,6 +193,22 @@
      read in the "screen" cut (1.6 s). Same display everywhere `AboardCut` shows it (every chapter where Panther watches her: show what
      he'd see there, the same style).
    - Captures: the "Delighted." cut (paw on the glass, readable map), and a later cut with Ratwing's marker.
+4. **Mothership: no real reason is given for restoring the three relays** (Dan). The spec's reason (CHAPTER_BIAVEH line 12: Ratwing cut
+   them so the districts can't coordinate against him, and the damage leaks archive memories into everyone's minds) only comes across
+   as "And if we reconnect the districts?" / "We can coordinate our barriers and keep him from moving freely.", which is too abstract.
+   Make it plain, at the display in BIA_04 (proposed, Dan to confirm; use them unless he changes them):
+   - **BIA_04_04 7:** "Why the relays?" (studies the three relays)
+   - **BIA_04_05 Guide:** "They carry our thoughts between the districts. He broke them, so each district is alone. We can't warn each
+     other, and we can't close our barriers together." (three routes illuminate)
+   - **BIA_04_05b Guide:** "And the archive's memories are spilling through the breaks. You saw what that does to us."
+   - **BIA_04_05c 7:** "So we fix all three, and he has nowhere left to hide." (then BIA_04_06 Panther "That sounds promising." as now)
+   - The **objective** says why: "Restore the relays so the districts can trap Ratwing (0/3)".
+   - **Each relay pays off on screen:** when one is restored, the district visibly reconnects (its lights come back, a barrier on the
+     display/sensor map (item 3) lights, the memory echoes there fade), and the Guide says it in a short line (proposed): relay 1
+     "That district can hear us again."; relay 2 "Two districts. He's running out of room."; relay 3 "All three. Now we can close
+     on him." Then the containment of Ratwing (BIA_09) clearly happens *because* the barriers work together again, and the archive's
+     entrance needs all three (BIA_10_N1) as now.
+   - Voice with the Guide (Nela) and 7; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
