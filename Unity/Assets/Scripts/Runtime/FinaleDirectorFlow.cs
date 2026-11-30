@@ -227,7 +227,8 @@ namespace Seven
             Seven.Place(L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f), Flat(L.WorkerAt - (L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f))));
             if (Cat != null) Cat.Place(L.WorkerAt + new Vector3(-2.6f, 0f, 2.6f), Vector3.back);
             WatcherInPlace();                                       // QF46 (18)
-            Shoot(L.WorkerAt + new Vector3(2.8f, 1.6f, 3.2f), L.WorkerAt + new Vector3(0.6f, 1.2f, -0.4f), 46f, 0.01f);
+            TwoShot((P7 + L.WorkerAt) * 0.5f, Vector3.forward, 3.2f, 1.0f, 1.3f, 44f, 0.01f);      // QF46: them both (from the other side Tunneler's terminal filled the frame and hid the worker)
+            if (Worker != null) ImageGate.Expect(Worker.transform, "the Scree worker at the junction", 0f, "f05_");
             yield return Wait(0.6f);
             yield return Shot("f05_the_scree_worker_at_the_damaged_junction");
             yield return Say("FIN_03", 2, 2);                       // We're looking for a chamber beneath this level. (QF46 18: FIN_03_01 cut)

@@ -68,7 +68,7 @@ namespace Seven
             if (!slow && r.Toys != null) for (int i = 0; i < r.Toys.Length; i++)
             {
                 float ahead = CattalusCourse.Dist[r.ToyIdx[i]] - CattalusCourse.Dist[r.HerIndex]; if (ahead < 0f) ahead += CattalusCourse.Length;
-                if (ahead > 4f && ahead < 26f) { float eta = ahead / Mathf.Max(4f, bike.Speed); float sw = CattalusCourse.ToySwing(r.ToyTime + eta, r.ToyPeriod[i], r.ToyPhase[i]); if (Mathf.Abs(sw) < 0.45f) { _rt = 0f; _lt = bike.Speed > 9f ? 0.8f : 0f; } }
+                if (ahead > 4f && ahead < 26f) { float eta = ahead / Mathf.Max(4f, bike.Speed); float sw = r.Swing(i, Time.time + eta); if (Mathf.Abs(sw) < 0.45f) { _rt = 0f; _lt = bike.Speed > 9f ? 0.8f : 0f; } }
             }
         }
 
