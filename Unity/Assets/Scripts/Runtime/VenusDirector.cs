@@ -436,6 +436,10 @@ namespace Seven
             Seven.Lock(true);
             yield return Shot("v02_down_the_ramp");
             yield return Say("VEN_C01", 1, 2);
+            // QF46: the hold before her next line is on her and him (it stayed wherever the last line's camera was: empty ground in the runs)
+            { var ch = Cat != null ? Cat.transform.position : P7; var mid = (P7 + ch) * 0.5f; var ax = ch - P7; ax.y = 0f; var sd = Vector3.Cross(Vector3.up, ax.sqrMagnitude > 0.04f ? ax.normalized : Vector3.right); if (sd.z < 0f) sd = -sd;
+              Shoot(mid + sd * Mathf.Max(3.8f, ax.magnitude * 1.1f) + Vector3.up * 1.5f, mid + Vector3.up * 0.8f, 48f, 0.01f); ImageGate.Expect(Seven.transform, "7 and Panther on the landing ground", 0f, "v03_"); }
+            yield return Wait(0.3f);
             yield return Shot("v03_c01_two_shot");
             yield return Wait(0.8f);                                          // QF43 (6): "After all that dust and machinery... I'd forgotten a place could look like this."
             yield return Say("VEN_C01", 3, 3);
@@ -1274,6 +1278,29 @@ namespace Seven
         }
 
         bool _c02Said;
+        /// <summary>QF46: the vessel's camera, with nobody between (the worker steadying it stood in the way: his cape filled the shot).</summary>
+        Vector3 VesselCamera()
+        {
+            var v = VenusLayout.VesselAt; var off = new Vector3(2.6f, 0.9f, -2.4f); var best = v + off; float bestD = -1f;
+            for (int i = 0; i < 12; i++)
+            {
+                var c = v + Quaternion.Euler(0f, (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30f, 0f) * off * 1.25f;
+                float gy = Mathf.Max(Ground.Height(c.x, c.z), VenusTerrain.Height(c.x, c.z)); if (c.y < gy + 0.6f) c.y = gy + 0.6f;
+                if (!ChapterCamera.ClearLine(c, v + Vector3.up * 0.2f)) continue;
+                float d = 2f;
+                if (Workers != null) foreach (var w in Workers)
+                {
+                    if (w == null || !w.gameObject.activeInHierarchy) continue;
+                    var a = c; var b = v; var p = w.transform.position; a.y = b.y = p.y = 0f;
+                    float t = Mathf.Clamp(Vector3.Dot(p - a, b - a) / Mathf.Max(1e-4f, (b - a).sqrMagnitude), 0f, 0.75f);   // (beside or behind the vessel is fine: he steadies it)
+                    d = Mathf.Min(d, (p - Vector3.Lerp(a, b, t)).magnitude);
+                }
+                if (d > bestD + 0.05f) { bestD = d; best = c; }
+                if (d > 1.1f) break;
+            }
+            Log($"v12 (QF46): the vessel's camera has {bestD:0.0} m clear of everyone");
+            return best;
+        }
         /// <summary>QF43 (9): Dan did not see the walkway fall, so the broken way made no sense. Now a short cutscene the moment
         /// she rides up: control is taken and the bike eases to a stop by itself (never into the gap); the tremor - the shake,
         /// the rumble, water shaking in the vessel, a worker steadying it; a cut to a wide of the walkway ahead: cracks race
@@ -1288,7 +1315,8 @@ namespace Seven
             yield return Cutscene(true);
             StartCoroutine(Tremor(5.0f, 1.1f));
             // 1. the tremor: the vessel shaking, the worker steadying it
-            Shoot(VenusLayout.VesselAt + new Vector3(2.6f, 0.9f, -2.4f), VenusLayout.VesselAt + Vector3.up * 0.2f, 44f, 0.01f);
+            yield return null;                                         // (the nearest worker turns to it in Tremor's first frame)
+            Shoot(VesselCamera(), VenusLayout.VesselAt + Vector3.up * 0.2f, 44f, 0.01f);
             ImageGate.ExpectPoint(VenusLayout.VesselAt, "the water vessel shaking, a worker steadying it", 0f, "v12_");
             yield return Wait(0.9f);
             yield return Shot("v12_c02_tremor_vessel");

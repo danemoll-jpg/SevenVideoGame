@@ -297,6 +297,20 @@ namespace Seven
         }
 
         // ------------------------------------------------------------------------------------------ AST_03: the city that still works
+        /// <summary>QF46: the first spot, stepping out along the causeway from <paramref name="cam"/>, that is in nothing solid and has a
+        /// clear line both ways to <paramref name="at"/> (from inside a rock a ray toward the outside meets no surface).</summary>
+        Vector3 ClearAhead(Vector3 cam, Vector3 at, string what)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                var c = cam + Vector3.left * (1.5f * i);
+                if (RideProbe.Overlap(c, 0.5f, null, null, false) || !ChapterCamera.ClearLine(c, at) || !ChapterCamera.ClearLine(at, c)) continue;
+                if (i > 0) Log($"{what} (QF46): its camera moved {1.5f * i:0.0} m out along the causeway, clear of the tunnel's mouth");
+                return c;
+            }
+            Log($"{what} (QF46): no clear spot for its camera ({ChapterCamera.LastBlocker})");
+            return cam;
+        }
         IEnumerator City()
         {
             MusicSystem.Play("asteroid_city", 3f);
@@ -307,11 +321,16 @@ namespace Seven
                 yield return StopBike(1.6f);
                 yield return Cutscene(true);
                 var bp = Bike.transform.position;
-                var c0 = bp + new Vector3(3.2f, 1.9f, 1.2f); var c1 = bp + new Vector3(4.5f, 9f, -4f);
                 var look = new Vector3(-170f, 4f, 70f);
+                // QF46: the bike stops anywhere near the tunnel's mouth; stopped early, the cameras placed from it were inside the rock over the
+                // mouth (both whole-game runs; the gate's run stops 5 m further on). They are placed from outside the mouth now, and the move
+                // goes past her and out of the mouth before it rises
+                var out0 = new Vector3(Mathf.Min(bp.x, L.TunnelEnd.x - 5.5f), bp.y, bp.z); bool early = out0.x < bp.x - 0.5f;
+                var c0 = bp + new Vector3(3.2f, 1.9f, 1.2f); var c1 = ClearAhead(out0 + new Vector3(4.5f, 9f, -4f), look, "a10");
+                var mid = early ? out0 + new Vector3(0.5f, 2.8f, 1.4f) : (c0 + c1) * 0.5f;
                 Shoot(c0, bp + new Vector3(-6f, 1.4f, 0f), 50f, 0.01f);
                 StartCoroutine(FogThin(0.85f, 2f));
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 4.5f) { float u = Mathf.SmoothStep(0f, 1f, t); Cam.Shot(Vector3.Lerp(c0, c1, u), Vector3.Lerp(bp + new Vector3(-6f, 1.4f, 0f), look, u), 1.2f, false, Mathf.Lerp(50f, 62f, u)); yield return null; }
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 4.5f) { float u = Mathf.SmoothStep(0f, 1f, t); Cam.Shot(u < 0.5f ? Vector3.Lerp(c0, mid, u * 2f) : Vector3.Lerp(mid, c1, u * 2f - 1f), Vector3.Lerp(bp + new Vector3(-6f, 1.4f, 0f), look, u), 1.2f, false, Mathf.Lerp(50f, 62f, u)); yield return null; }
                 ImageGate.ExpectPoint(look, "the city that still works", 0f, "a10_");   // QF26 (2)
                 yield return Shot("a10_the_city_that_still_works_wide");
                 yield return Say("AST_03", 1, 2);                 // It's all still going. / Yes.
@@ -333,7 +352,7 @@ namespace Seven
                 yield return Shot("a11_the_empty_workstations");
                 yield return Say("AST_03", 3, 4);                 // But there's nobody at the stations. / I haven't found anyone yet.
                 // the objective's reason: the junctions are set for the carriers, not for her
-                Shoot(bp + new Vector3(2f, 3f, 4f), L.Junctions[0] + Vector3.up * 1f, 44f, 0.01f);
+                Shoot(ClearAhead(out0 + new Vector3(2f, 3f, 4f), L.Junctions[0] + Vector3.up * 1f, "a12"), L.Junctions[0] + Vector3.up * 1f, 44f, 0.01f);
                 yield return Wait(0.4f);
                 ImageGate.ExpectPoint(L.Junctions[0] + Vector3.up * 1f, "the first junction", 0f, "a12_");   // QF26 (2)
                 yield return Shot("a12_the_first_junction_set_for_the_carriers");

@@ -193,6 +193,9 @@ namespace Seven
             return b;
         }
 
+        /// <summary>-oldnearest: the surface point as it was up to rc9 (diagnosis); the furthest it would have been off him.</summary>
+        static readonly bool OldNearest = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-oldnearest") >= 0;
+        public static float WorstOffHim;
         /// <summary>The nearest point of his surface to <paramref name="p"/>: the nearest vertex, the distance taken along its
         /// normal (signed: + outside him). False when nothing of him is drawn.</summary>
         public static bool Nearest(Transform root, Vector3 p, out Vector3 surf, out Vector3 normal, out float signedDist)
@@ -208,8 +211,23 @@ namespace Seven
             normal = nn.sqrMagnitude > 1e-6f ? nn.normalized : b.N[best];
             if (k > 0) cc /= k; else cc = c;
             signedDist = Vector3.Dot(p - cc, normal);
-            if (signedDist > Mathf.Sqrt(bd) * 1.5f) signedDist = Mathf.Sqrt(bd);          // off to the side of him: the straight distance
-            surf = p - normal * signedDist;
+            if (OldNearest)
+            {
+                if (signedDist > Mathf.Sqrt(bd) * 1.5f) signedDist = Mathf.Sqrt(bd);
+                surf = p - normal * signedDist;
+                return true;
+            }
+            // QF46: the surface is ON him. It was p moved along the vertex normal - a point of the flat plane through the vertex, which for a
+            // point beside him (or far off) lies in the air: FIN_10's hands were bound to such points from up to 1.35 m away, and FurPalm then
+            // held them ~13 cm off his fur for the whole scene - or not, depending on which vertex came out nearest
+            var side = p - cc - normal * signedDist; float lim = 0.02f * Mathf.Max(1f, root.lossyScale.x), over = side.magnitude - lim;
+            surf = cc + Vector3.ClampMagnitude(side, lim);
+            if (over > 0f)
+            {
+                WorstOffHim = Mathf.Max(WorstOffHim, over);
+                float dist = Mathf.Sqrt(signedDist * signedDist + over * over);
+                signedDist = signedDist < 0f && -signedDist > over ? -dist : dist;          // beside him is outside him
+            }
             return true;
         }
 

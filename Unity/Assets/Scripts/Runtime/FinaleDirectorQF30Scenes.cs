@@ -241,6 +241,7 @@ namespace Seven
             float dNear = 0.12f;
             if (Cat != null && FurContact.Nearest(Cat.transform, aim + dorsal * 0.6f + Vector3.up * 0.05f, out var sp, out _, out _))
                 dNear = Mathf.Clamp(Vector3.Dot(Flat(sp - aim), dorsal), 0.03f, 0.20f);   // QF46: at most 0.20 (it found his shoulder at 0.35, and she knelt out of reach)
+            { var av = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(av, "-fin10near"); if (DemoBoot.CaptureDir != null && i >= 0 && i + 1 < av.Length && float.TryParse(av[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f10)) dNear = f10; }   // check runs: kneel as one particular run did
             var ul = Seven.Bone(HumanBodyBones.RightUpperLeg); var ll = Seven.Bone(HumanBodyBones.RightLowerLeg);
             float thigh = ul != null && ll != null ? Vector3.Distance(ul.position, ll.position) : 0.42f;
             float kneeFwd = thigh * 0.94f + 0.06f;
@@ -406,6 +407,7 @@ namespace Seven
                 float Pct(System.Collections.Generic.List<float> l, float q) { var c = new System.Collections.Generic.List<float>(l); c.Sort(); return c[Mathf.Min(c.Count - 1, (int)(c.Count * q))]; }
                 Log($"FIN_10 WRIST REACH (QF34 1): each wrist vs the target it was given, after every pass (IK, the kneel, FurPalm) - right (head) median {Pct(_wristErrR, 0.5f) * 100f:0.0} cm, p95 {Pct(_wristErrR, 0.95f) * 100f:0.0} cm; left (neck) median {Pct(_wristErrL, 0.5f) * 100f:0.0} cm, p95 {Pct(_wristErrL, 0.95f) * 100f:0.0} cm; held arms re-solved after the kneel {SevenTableIK.HeldSolves} frames; points out of her reach moved to the nearest fur she can reach {_inReachFrames} frames");
             }
+            Log($"FIN_10 SURFACE (QF46): the old nearest-fur point would have been up to {FurContact.WorstOffHim * 100f:0} cm off his body");
             if (_palmOn > 0) Log($"FIN_10 PALMS (QF46): in her lap, {_palmOn} hand-frames - the palm turned away from his fur in {_palmAway} ({100f * _palmAway / _palmOn:0.0} %; must be under 5 %)");
             _palmOn = _palmAway = 0;
             _wristErrR.Clear(); _wristErrL.Clear(); _ikSet = false;

@@ -726,7 +726,7 @@ namespace Seven
             yield return Say("EUR_13", 1, 7);
             // close-up: her eyes through the helmet; her gaze softens
             var hd = Seven.Bone(HumanBodyBones.Head);
-            if (hd != null) Shoot(hd.position + Bike.transform.forward * 0.8f + Bike.transform.right * 0.2f, hd.position + Vector3.up * 0.03f, 30f, 0.01f);
+            if (hd != null) Shoot(hd.position + Bike.transform.forward * 0.55f + Bike.transform.right * 1.05f + Vector3.up * 0.22f, hd.position + Vector3.up * 0.03f, 34f, 0.01f);   // QF46: from the side - straight ahead the bike's fairing hid her face
             yield return Wait(0.6f);
             yield return Shot("e28_her_eyes_through_the_helmet");
             yield return Say("EUR_13", 8, 8);
