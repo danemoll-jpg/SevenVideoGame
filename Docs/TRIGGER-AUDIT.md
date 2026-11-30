@@ -239,7 +239,7 @@ The sneak is on the story's path and has nothing optional behind it. It is done 
 | S2 | Surrounded at the junction | within 1.5 m of the spot, or anywhere past it (z < -111.2) | ok |
 | S3 | The light catches her out of cover | a short alarm tone, a fade, back at the last cover; after three times the light rests longer each turn | ok (no fail screen, no soft-lock) |
 | S4 | Continue or Scene Select after the sneak | the step is saved, so the light stays parked and she walks straight through | ok |
-| T1 | Tunneler comes in through the side bay (the chime curtain) and is sealed in behind its barrier | scripted at the start of FIN_08 and the end of the fight; the bay is never on her route | ok |
+| T1 | Tunneler comes in through the side bay (the chime curtain) and is sealed in behind its barrier | scripted at the start of FIN_08 and the end of the fight; the bay and the cavern open for the fight and close to her before she drives him in (if she is in there, she is put back at her start first), so she is never behind the barrier | ok |
 
 ## QF46: Mars - the ride across the ravine floor
 Both of these only showed at normal speed; at `-testspeed 2` the bike jumps past thin things between frames.

@@ -405,6 +405,9 @@ namespace Seven
             Objective("Drive him back into the side bay");
             var bb = Highlight("the barrier", L.BarrierAt + new Vector3(0f, 0f, 1.2f), null, BarrierFrameLines);
             if (Seven.InFight) Seven.EndFight(); if (Seven.Current != ChapterSeven.Mode.Free && Seven.Current != ChapterSeven.Mode.Locked) Seven.Release();
+            // QF46 (20): the bay he is driven into and the cavern behind it are closed to her now: never in his way, never behind the shutters
+            if (P7.z < -169.5f) Seven.Place(L.HerFightStart, Flat(TunnelerCraft.position - L.HerFightStart));
+            SetZone("Breach", false); SetZone("Cavern", false);
             yield return TurnTo(TunnelerCraft.position - P7, 0.5f);
             yield return Cutscene(false);
             Cam.SnapBehind();
