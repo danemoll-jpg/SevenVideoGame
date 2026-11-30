@@ -101,7 +101,7 @@ namespace Seven
             var r = DuchessRacer; var p = r.position; var f = r.forward; var rt = r.right;
             // from the side of the road she is NOT on (over the road, never from beyond its rail), and a high chase behind her
             var mid = CattalusCourse.AtDist(Race.DuchessDist); var toMid = Flat(mid - p); var sd = Vector3.Dot(toMid, rt) >= 0f ? rt : -rt;
-            ImageGate.Expect(Duchess.transform, "Duchess racing", 0f, "c22d_"); yield return Cap.ShotFrom("c22d_duchess_mid_race_side", p + sd * 3.6f + f * 0.9f + Vector3.up * 1.0f, p + Vector3.up * 0.4f, 44f);
+            ImageGate.Expect(Duchess.transform, "Duchess racing", 0f, "c22d_"); yield return Cap.ShotFrom("c22d_duchess_mid_race_side", p + sd * 3.0f + f * 0.9f + Vector3.up * 1.0f, p + Vector3.up * 0.4f, 44f);
             yield return null; p = r.position; f = r.forward;
             ImageGate.Expect(Duchess.transform, "Duchess racing", 0f, "c22e_"); yield return Cap.ShotFrom("c22e_duchess_mid_race_chase", p - f * 6.5f + Vector3.up * 2.8f, p + f * 12f + Vector3.up * 1.5f, 50f);
         }
