@@ -78,10 +78,12 @@ namespace Seven
             hips = default; var h = B(HumanBodyBones.Hips); var hd = B(HumanBodyBones.Head); var tl = B(HumanBodyBones.LeftUpperLeg);
             var kl = B(HumanBodyBones.LeftLowerLeg); var kr = B(HumanBodyBones.RightLowerLeg); var fl = B(HumanBodyBones.LeftFoot); var fr = B(HumanBodyBones.RightFoot);
             if (h == null || hd == null || tl == null || kl == null || kr == null || fl == null || fr == null) return null;
-            hips = h.position; float leg = (tl.position - kl.position).magnitude + (kl.position - fl.position).magnitude; if (leg < 0.2f) return null;
+            hips = h.position; var hips0 = hips; float leg = (tl.position - kl.position).magnitude + (kl.position - fl.position).magnitude; if (leg < 0.2f) return null;
             if (hd.position.y - hips.y < 0.35f * leg) return null;                                        // lying down
             float up = hips.y - Mathf.Min(fl.position.y, fr.position.y);
-            bool kneeL = kl.position.y - fl.position.y < 0.15f * leg, kneeR = kr.position.y - fr.position.y < 0.15f * leg;
+            // (legs out in front on the floor are low at the knees too: the ankle is then further out than the knee - that is a seat)
+            bool Out(Vector3 kn, Vector3 ft) { var a1 = kn - hips0; var b1 = ft - kn; a1.y = b1.y = 0f; return a1.magnitude > 0.2f * leg && Vector3.Dot(a1.normalized, b1) > 0.15f * leg; }
+            bool kneeL = !Out(kl.position, fl.position) && kl.position.y - fl.position.y < 0.15f * leg, kneeR = !Out(kr.position, fr.position) && kr.position.y - fr.position.y < 0.15f * leg;
             if ((kneeL || kneeR) && up < 0.85f * leg) return "kneels";
             var mid = (fl.position + fr.position) * 0.5f - hips; mid.y = 0f;
             if (up < 0.78f * leg && mid.magnitude > 0.28f * leg) return "sits";                          // the hips low AND not over the feet (a crouch keeps them over the feet)

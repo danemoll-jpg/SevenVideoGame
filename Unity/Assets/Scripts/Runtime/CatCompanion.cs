@@ -61,7 +61,7 @@ namespace Seven
             _renderers = GetComponentsInChildren<Renderer>(true);
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == "CatLap") _lapMesh = t;
             _skinned = GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            ShowLapMesh(false);
+            if (Current != Mode.OnLap) ShowLapMesh(false);   // QF46: a late Start (switched off until now) must not undo a lap already taken
             _mpb = new MaterialPropertyBlock();
             foreach (var r in _renderers)
                 if (r.sharedMaterial != null && r.sharedMaterial.HasProperty(RimId)) { _baseRim = r.sharedMaterial.GetFloat(RimId); break; }
@@ -288,6 +288,10 @@ namespace Seven
         public void ShowCurled(bool on) => ShowLapMesh(on);
         void ShowLapMesh(bool on)
         {
+            // QF46: BIA_12 switches this component off before its Start has run - the curled body was then never found, the swap silently did
+            // nothing and he 'slept' on his standing legs
+            if (_lapMesh == null) foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == "CatLap") _lapMesh = t;
+            if (_skinned == null) _skinned = GetComponentsInChildren<SkinnedMeshRenderer>(true);
             if (_lapMesh == null) return;
             _lapMesh.gameObject.SetActive(on);
             _lapMesh.localScale = Vector3.one;
@@ -307,9 +311,10 @@ namespace Seven
             return _settle - contact.MinGap;
         }
 
-        public struct LapContact { public int Columns; public float MinGap, MedianGap; public int CatVerts, ThighVerts; }
+        public struct LapContact { public int Columns; public float MinGap, MedianGap, LowGap; public int CatVerts, ThighVerts; }
 
-        public LapContact MeasureLap()
+        /// <param name="from">only the part of her thighs past this share of their length (0 = all; the floor seat leaves out her hips).</param>
+        public LapContact MeasureLap(float from = 0f)
         {
             var up = LapFrameT.up; var o = transform.position;
             var right = LapFrameT.right; var fwd = LapFrameT.forward;
@@ -328,6 +333,7 @@ namespace Seven
             foreach (var p in BakeWorld(Seven.transform))
             {
                 if (Mathf.Min(SegD(p, la, lb), SegD(p, ra, rb)) > 0.12f) continue;
+                if (from > 0f && Mathf.Max(Along(p, la, lb), Along(p, ra, rb)) < from) continue;
                 var d = p - o; long k = Key(Vector3.Dot(d, right), Vector3.Dot(d, fwd), cell);
                 if (!catLow.ContainsKey(k)) continue;
                 float h = Vector3.Dot(d, up); nt++;
@@ -336,10 +342,11 @@ namespace Seven
             var gaps = new System.Collections.Generic.List<float>();
             foreach (var kv in top) gaps.Add(catLow[kv.Key] - kv.Value);
             gaps.Sort();
-            return new LapContact { Columns = gaps.Count, MinGap = gaps.Count > 0 ? gaps[0] : 0f, MedianGap = gaps.Count > 0 ? gaps[gaps.Count / 2] : 0f, CatVerts = nc, ThighVerts = nt };
+            return new LapContact { Columns = gaps.Count, MinGap = gaps.Count > 0 ? gaps[0] : 0f, MedianGap = gaps.Count > 0 ? gaps[gaps.Count / 2] : 0f, LowGap = gaps.Count > 0 ? gaps[gaps.Count / 12] : 0f, CatVerts = nc, ThighVerts = nt };
         }
 
         static long Key(float a, float b, float cell) => ((long)Mathf.FloorToInt(a / cell) << 32) ^ (uint)Mathf.FloorToInt(b / cell);
+        static float Along(Vector3 p, Vector3 a, Vector3 b) { var ab = b - a; return Vector3.Dot(p - a, ab) / ab.sqrMagnitude; }
         static float SegD(Vector3 p, Vector3 a, Vector3 b) { var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude); return (p - (a + ab * t)).magnitude; }
         static readonly System.Collections.Generic.List<Vector3> _bakeVerts = new System.Collections.Generic.List<Vector3>();
         static Mesh _bakeMesh;

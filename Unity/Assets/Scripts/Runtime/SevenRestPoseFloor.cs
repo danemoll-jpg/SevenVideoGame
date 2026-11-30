@@ -29,10 +29,10 @@ namespace Seven
             if (u == null || l == null || f == null) return;
             var F = transform.forward; var side = left ? -transform.right : transform.right;
             float la = Vector3.Distance(u.position, l.position), lb = Vector3.Distance(l.position, f.position);
-            var t = u.position + F * ((la + lb) * 0.56f) + side * 0.05f; t.y = transform.position.y + _fSole;
+            var t = u.position + F * ((la + lb) * LegReach) + side * (LegReach > 0.8f ? 0.02f : 0.05f); t.y = transform.position.y + _fSole;
             t = Vector3.Lerp(f.position, t, w);
             var d0 = t - u.position; float d = Mathf.Clamp(d0.magnitude, Mathf.Abs(la - lb) + 0.01f, (la + lb) * 0.999f); var dir = d0.normalized;
-            var pn = Vector3.ProjectOnPlane(Vector3.up + F * 0.2f + side * 0.12f, dir).normalized; if (pn.sqrMagnitude < 1e-4f) return;
+            var pn = Vector3.ProjectOnPlane(Vector3.up + F * 0.2f + side * (LegReach > 0.8f ? 0.04f : 0.12f), dir).normalized; if (pn.sqrMagnitude < 1e-4f) return;
             float c = Mathf.Clamp((la * la + d * d - lb * lb) / (2f * la * d), -1f, 1f);
             var knee = u.position + dir * (c * la) + pn * (Mathf.Sqrt(1f - c * c) * la);
             u.rotation = Quaternion.FromToRotation(l.position - u.position, knee - u.position) * u.rotation;

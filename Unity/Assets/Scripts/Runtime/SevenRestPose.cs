@@ -36,6 +36,8 @@ namespace Seven
         public float Bow, Sob; float _bow, _sob;
         /// <summary>QF32 (1): extra hip drop (m) - FIN_10's kneel sits lower (knees on the floor, not raised), so her hands reach him.</summary>
         public float Drop;
+        /// <summary>QF46: the floor seat's ankles, as a share of her leg's length: 0.56 = knees up, 0.95 = legs out (a lap).</summary>
+        public float LegReach = 0.56f;
         struct P { public float hipDrop; public Vector3 spine; public float neck, head; public Vector3 thigh, shin, foot, upL, foreL, upR, foreR; }
         static readonly P Lie = new P
         {
@@ -63,7 +65,7 @@ namespace Seven
         public static SevenRestPose On(GameObject seven, Kind k)
         {
             var r = seven.GetComponent<SevenRestPose>() ?? seven.AddComponent<SevenRestPose>();
-            r.Pose = k; r.Drop = 0f; return r;   // QF32: a new pose starts without FIN_10's extra drop (the caller sets it)
+            r.Pose = k; r.Drop = 0f; r.LegReach = 0.56f; return r;   // QF32: a new pose starts without FIN_10's extra drop (the caller sets it)
         }
         void Awake() { _a = GetComponentInChildren<Animator>(); }
         Transform B(HumanBodyBones b) => _a != null ? _a.GetBoneTransform(b) : null;
@@ -95,6 +97,7 @@ namespace Seven
             }
             if (_rising && Weight <= 0f) { Pose = Kind.None; _last = Kind.None; _rising = false; _pinned = false; return; }
             var p = Pose == Kind.Lie ? Lie : Pose == Kind.Kneel ? KneelP : Pose == Kind.SitSeat ? SeatP : Sit;
+            if (Pose == Kind.SitFloor && LegReach > 0.8f) { p.upL = p.upR = new Vector3(-0.08f, -0.93f, 0.36f); p.foreL = p.foreR = new Vector3(0.72f, -0.58f, 0.32f); }   // legs out: her arms open at her sides, her lap free
             float w = Mathf.SmoothStep(0f, 1f, Weight); _w = w;
             var F = transform.forward; var U = transform.up; var L = -transform.right;
             Vector3 Dir(Vector3 v, float side) => (F * v.x + U * v.y + L * (v.z * side)).normalized;
@@ -112,7 +115,7 @@ namespace Seven
                 // the pin then held her root, which never moved)
                 { var flat = Vector3.ProjectOnPlane(hips.position - transform.position, U); hips.position += Vector3.ClampMagnitude(flat, Mathf.Lerp(1f, 0.03f, w)) - flat; }
                 // the hips' height above her root, measured each frame from the animator's pose, then dropped to the floor pose
-                hips.position = transform.position + Vector3.ProjectOnPlane(hips.position - transform.position, U) + U * Mathf.Max(0.12f, Vector3.Dot(hips.position - transform.position, U) - p.hipDrop * w * height / 1.7f - (Drop + (Pose == Kind.Kneel ? _kHip : 0f)) * w);
+                hips.position = transform.position + Vector3.ProjectOnPlane(hips.position - transform.position, U) + U * Mathf.Max(Pose == Kind.SitFloor ? 0.05f : 0.12f, Vector3.Dot(hips.position - transform.position, U) - (Pose == Kind.SitFloor ? 0f : p.hipDrop) * w * height / 1.7f - (Drop + (Pose == Kind.Kneel ? _kHip : 0f)) * w);
             }
             float breath = 0.5f - 0.5f * Mathf.Cos(Time.time * 2f * Mathf.PI / 4f);
             var spine = B(HumanBodyBones.Spine); var chest = B(HumanBodyBones.Chest); var upper = B(HumanBodyBones.UpperChest);

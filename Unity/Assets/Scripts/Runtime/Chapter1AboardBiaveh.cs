@@ -374,47 +374,46 @@ namespace Seven
                 // straight from the beam-up: she sits on the floor at the arrival point; he walks into her lap
                 var at = new Vector3(-1.2f, 0f, -4.6f); var fwd = new Vector3(0.2f, 0f, 1f).normalized; var side = Vector3.Cross(Up, fwd);
                 Seven.transform.SetPositionAndRotation(at, Quaternion.LookRotation(fwd));
-                Seven.PlayClip("idle", 0f); var rest = SevenRestPose.On(Seven.gameObject, SevenRestPose.Kind.SitFloor);
-                yield return null; yield return null;
-                var lap = at + fwd * 0.42f + Up * 0.22f;
-                var catFrom = at + fwd * 2.0f + side * 0.6f;
+                Seven.PlayClip("idle", 0f); var rest = SevenRestPose.On(Seven.gameObject, SevenRestPose.Kind.SitFloor); rest.LegReach = 0.985f;   // QF46: legs out - a lap (Chapter1AboardReunion.cs)
+                yield return Wait(0.5f);                          // (behind the black) the seat is fitted to her drawn body
+                var lap = FloorLapPoint();
+                var catFrom = new Vector3(lap.x, 0f, lap.z) + side * 1.9f + fwd * 0.5f;
                 Cat.transform.SetPositionAndRotation(catFrom, Quaternion.LookRotation(Flat(at - catFrom)));
                 CatClip("walk", 0.05f);
                 var mid = (at + catFrom) * 0.5f;
                 CamTo(mid + side * 2.4f + Up * 0.9f + fwd * 0.2f, mid + Up * 0.4f, 0f, 44f);
                 StartCoroutine(UI.Fade(0f, 0.7f));
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 1.8f) { var p = Vector3.Lerp(catFrom, lap, Mathf.SmoothStep(0f, 1f, t)); p.y = Mathf.Lerp(catFrom.y, lap.y, Mathf.Clamp01((t - 0.75f) / 0.25f)); Cat.transform.position = p; yield return null; }
-                Cat.transform.SetPositionAndRotation(lap, Quaternion.LookRotation(-side, Up));
-                CatState("sit");
+                yield return FloorComeIn(catFrom, side);
+                FloorCurl(side);                                 // on the cut as he lands: curled up, her hands come to him
+                CamTo(lap + side * 1.75f + fwd * 0.75f + Up * 0.5f, (SevenHead + lap) * 0.5f, 0f, 42f);
+                yield return Wait(1.6f);
                 yield return ShotV("ba10_she_sits_on_the_floor_he_walks_into_her_lap");
                 var head = SevenHead;
                 CamTo(head + fwd * 1.6f + side * 0.7f + Up * 0.1f, (head + lap) * 0.5f, 0.4f, 38f);
-                if (_catPose != null) _catPose.LookAt = head;
                 yield return SayB("BIA_12", 1, 3);               // There are chairs. / Mm. This was closer. / Fair enough.
                 var purr = Purr.Loop(Cat.transform, 1f)   /* QF23 (11): loud, on the voice bus */;
-                CatState("sleep");
+                CamTo(head + fwd * 1.7f + side * 0.5f + Up * 0.35f, lap + Up * 0.15f, 0f, 40f);
                 yield return Wait(2.4f);                         // BIA_12_04: a quiet pause, audible purring
                 yield return ShotV("ba11_the_purr_carries_the_pause");
-                _ik.RightW = 1f; _ik.RightPos = lap + Up * 0.18f;
                 yield return SayB("BIA_12", 5, 7);               // Is the ship still vibrating? / Apparently. / Heh.
                 yield return Wait(1.4f);                         // a comfortable silence
                 CamTo(lap + fwd * 0.9f + side * 0.4f + Up * 0.4f, lap + Up * 0.1f, 0.5f, 34f);
                 yield return SayB("BIA_12", 8, 13);              // They asked if I wanted to share the vision... / I think that's why I want to.
                 CamTo(head + fwd * 1.4f - side * 0.6f + Up * 0.15f, head + Down() * 0.2f, 0.5f, 36f);
                 yield return SayB("BIA_12", 14, 16);             // Someone was leaving a memory behind... / But you remember being there. / Mm-hmm. Waiting...
-                if (_catPose != null) _catPose.LookAt = head;    // BIA_12_17: he presses his head into her hand
-                _ik.RightPos = lap + Up * 0.26f + fwd * 0.05f;
+                _floorPress = true;                              // BIA_12_17: he presses his head into her hand
                 yield return Wait(1.6f);
                 yield return ShotV("ba12_he_presses_his_head_into_her_hand");
                 CamTo(mid + side * 2.0f + Up * 0.7f, (head + lap) * 0.5f, 0.6f, 42f);
                 yield return SayB("BIA_12", 18, 22);             // You're very good at that. / Waiting? / Staying. / Well. You are quite warm. / Heh. There it is.
                 yield return ShotV("ba13_there_it_is");
                 if (purr != null) StartCoroutine(AudioKit.Fade(purr, 0f, 1.5f, true));
+                BiavehState.CompleteScene("BIA_12");
+                yield return UI.Fade(1f, 1.2f);                  // end the scene here - no extra joke
+                FloorEndLap(); FloorLeave();                     // behind the black: nothing is let go of on screen
                 _ik.ReleaseAll("the reunion ends");
                 if (rest != null) Destroy(rest);
                 if (_catPose != null) _catPose.LookAt = null;
-                BiavehState.CompleteScene("BIA_12");
-                yield return UI.Fade(1f, 1.2f);                  // end the scene here - no extra joke
             }
             // LATER: the navigation chair, Panther in her lap (the saucer theme already playing since boarding)
             MusicSystem.Play("aboard_saucer", 3f);

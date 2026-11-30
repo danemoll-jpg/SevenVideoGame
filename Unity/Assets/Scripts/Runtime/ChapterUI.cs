@@ -227,9 +227,17 @@ namespace Seven
             Build();
             Objective = text;
             _objective.text = text ?? "";
-            if (_objPanel != null) { float h = Mathf.Max(30f, _objective.preferredHeight); float w = Mathf.Min(560f, Mathf.Max(140f, _objective.preferredWidth)); ((RectTransform)_objPanel.transform).sizeDelta = new Vector2(w + 30f, h + 36f); }
+            LayoutObjective();
             StopCoroutine(nameof(ObjFade));
             StartCoroutine(nameof(ObjFade), string.IsNullOrEmpty(text) ? 0f : 1f);
+        }
+        /// <summary>QF46: with a boss's bar on screen the objective wraps before it (a long one ran under the bar and its name). The bar is
+        /// 560 wide in the middle.</summary>
+        void LayoutObjective()
+        {
+            float max = BossBarVisible ? Mathf.Clamp(((RectTransform)_title.transform.parent).rect.width * 0.5f - 280f - 20f - 32f, 220f, 560f) : 560f;
+            var rt = (RectTransform)_objective.transform; rt.sizeDelta = new Vector2(max, rt.sizeDelta.y);
+            if (_objPanel != null) { float h = Mathf.Max(30f, _objective.preferredHeight); float w = Mathf.Min(max, Mathf.Max(140f, _objective.preferredWidth)); ((RectTransform)_objPanel.transform).sizeDelta = new Vector2(w + 30f, h + 36f); }
         }
         IEnumerator ObjFade(float to)
         {
@@ -345,7 +353,7 @@ namespace Seven
         public void BossBar(string name, float energy, float[] marks, bool stunned)
         {
             BuildBars();
-            _bossRoot.gameObject.SetActive(true);
+            if (!_bossRoot.gameObject.activeSelf) { _bossRoot.gameObject.SetActive(true); LayoutObjective(); }
             _bossName.text = (name ?? "").ToUpperInvariant() + (stunned ? "   ·   STUNNED" : "");
             energy = Mathf.Clamp01(energy);
             if (_bossShown >= 0f && energy < _bossShown - 0.001f) _notchUntil = Time.time + 0.25f;
@@ -375,7 +383,7 @@ namespace Seven
         }
         /// <summary>The stun: the bar shakes and flashes.</summary>
         public void BossStunned() { BuildBars(); _shakeUntil = Time.time + 0.45f; _notchUntil = Time.time + 0.4f; }
-        public void HideBossBar() { if (_bossRoot != null) { _bossRoot.gameObject.SetActive(false); _herRoot.gameObject.SetActive(false); _flash.color = new Color(1f, 1f, 1f, 0f); _bossShown = -1f; _herShown = -1f; } }
+        public void HideBossBar() { if (_bossRoot != null) { _bossRoot.gameObject.SetActive(false); LayoutObjective(); _herRoot.gameObject.SetActive(false); _flash.color = new Color(1f, 1f, 1f, 0f); _bossShown = -1f; _herShown = -1f; } }
         /// <summary>Her state: hits she can still take of max (a white flash when it drops).</summary>
         public void HerBar(int left, int max)
         {
