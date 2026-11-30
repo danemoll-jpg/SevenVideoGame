@@ -396,6 +396,8 @@
     - **No puzzle (Dan):** the player doesn't work out the order. The placement plays **as it does now** (same interaction, same
       sequence); the lines above only explain it. As each rune goes in, its pedestal's mark lights in turn (1 → 7), so the "in order"
       idea is shown, not tested. Nothing can be placed wrong, no refusal tone, no hint line.
+      If today's placement order isn't the order she collected them, change A9 to match what it is (e.g. "Starting with ours,
+      I'd guess." if it simply begins with the Moon's), so the line never contradicts what plays.
     - Then the existing rune placement (each placement restores part of the chamber and recalls its world, kept concise), then
       FIN_05_01 "We carried all of this without knowing what it was for." onward as written.
     - Voice 7 and Panther; update CHAPTER_FINALE.md and its lines doc. Captures: the dull pedestals, the dust brushed off, the marks
