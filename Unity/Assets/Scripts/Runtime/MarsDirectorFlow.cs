@@ -35,6 +35,7 @@ namespace Seven
             bool routeOpen = cp >= L.CpSharedDoor, spans = cp >= L.CpViper, viperDone = cp >= L.CpTemple, back = cp >= L.CpReturn;
             SetZone("Causeway", routeOpen); SetZone("ServiceGateZ", routeOpen);
             if (Drawbridge != null) { Drawbridge.Set(routeOpen ? 1f : 0f); if (routeOpen && Drawbridge.Lock != null) Drawbridge.Lock.gameObject.SetActive(false); }   // QF18 (11)
+            if (routeOpen && CableEndUpper != null && CableEndLower != null) AimCables(CableEndUpper.rotation, CableEndLower.rotation, 1f);      // QF46: joined
             if (ServiceGate != null) ServiceGate.gameObject.SetActive(!routeOpen);
             if (GateLine != null) GateLine.All(routeOpen); if (GateFeed != null) GateFeed.All(routeOpen);
             bool powered = cp >= L.CpViper;
@@ -596,8 +597,7 @@ namespace Seven
                 k = Mathf.MoveTowards(k, held ? 1f : 0f, Time.deltaTime / (held ? need : 1.2f));
                 if (held) { Seven.Gesture(joint); Seven.SetEnergyPoint(1.6f + k, 0.1f); }
                 // the ends swing toward the joint as k rises
-                void Aim(Transform e, Quaternion r0) { if (e == null) return; var tipLocal = e.childCount > 1 ? e.GetChild(1).localPosition : Vector3.down; var want = Quaternion.FromToRotation(r0 * tipLocal.normalized, (joint - e.position).normalized) * r0; e.rotation = Quaternion.Slerp(r0, want, Mathf.SmoothStep(0f, 1f, k)); }
-                Aim(CableEndUpper, up0); Aim(CableEndLower, lo0);
+                AimCables(up0, lo0, k);
                 // sparks arc across the gap
                 spark -= Time.deltaTime;
                 if (k > 0.25f && spark <= 0f) { spark = Random.Range(0.06f, 0.2f); AudioKit.Play("fight_block", joint, 0.25f + 0.4f * k, 0.2f, AudioKit.Bus.Sfx, 25f); if (GateFeed != null) StartCoroutine(GateFeed.Flicker(GateFeed.Count - 1, 0.12f)); if (GateLine != null) StartCoroutine(GateLine.Flicker(0, 0.12f)); }
@@ -610,7 +610,25 @@ namespace Seven
             if (hum != null) StartCoroutine(AudioKit.Fade(hum, 0f, 0.4f, true));
             AudioKit.Play("mars_control_on", joint, 1f, 0.03f, AudioKit.Bus.Sfx, 40f);
             Seven.SetEnergyPoint(1f, 0.8f);
-            Log("the gate's two cut cable ends joined with telekinesis (held)");
+            Log($"the gate's two cut cable ends joined with telekinesis (held); CABLE TIPS (QF46): {CableTipGap(CableEndUpper) * 100f:0.0} / {CableTipGap(CableEndLower) * 100f:0.0} cm from where they meet (must be under 10)");
+        }
+
+        // QF46: the two ends really swing together. Until rc9 they never moved: their direction was read from the tip object's own
+        // position, which is always zero (its offset is in its mesh), so nothing turned them. They stay joined afterwards.
+        Vector3 CableMeet => (CableEndUpper.position + CableEndLower.position) * 0.5f;
+        static Vector3 CableTip(Transform e) { var mf = e.childCount > 1 ? e.GetChild(1).GetComponent<MeshFilter>() : null; return mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center : Vector3.down; }
+        float CableTipGap(Transform e) => e == null || CableEndUpper == null || CableEndLower == null ? -1f : (e.TransformPoint(CableTip(e)) - CableMeet).magnitude;
+        void AimCables(Quaternion up0, Quaternion lo0, float k)
+        {
+            if (CableEndUpper == null || CableEndLower == null) return;
+            float u = Mathf.SmoothStep(0f, 1f, k); var meet = CableMeet;
+            void Aim(Transform e, Quaternion r0)
+            {
+                var tip = CableTip(e); var to = meet - e.position;
+                e.rotation = Quaternion.Slerp(r0, Quaternion.FromToRotation(r0 * tip.normalized, to.normalized) * r0, u);
+                e.localScale = Vector3.one * Mathf.Lerp(1f, to.magnitude / tip.magnitude, u);      // each end just reaches the other
+            }
+            Aim(CableEndUpper, up0); Aim(CableEndLower, lo0);
         }
 
         IEnumerator OpenServiceGate()
@@ -703,7 +721,7 @@ namespace Seven
                 // as it passes her, the driver raises a hand to her
                 if (!waved && Drivers != null && Drivers.Length > 0 && Drivers[0] != null && Flat(Drivers[0].transform.position - P7).magnitude < 6f) { waved = true; Drivers[0].Face(P7); Drivers[0].Play("wave", 0.2f); StartCoroutine(Shot("m11d_the_driver_raises_a_hand")); }
                 Cam.Shot(camAt, p + Vector3.up * 1.5f, 1.0f, false, 50f);
-                if (DemoBoot.CaptureDir != null && !sideShot && p.z > -36f) { sideShot = true; ImageGate.Expect(Transport, "the transport on the ramp"); StartCoroutine(Cap.ShotFrom("qf44_02a_transport_on_the_ramp_threequarter", p + new Vector3(-4.5f, 3f, -10.5f), p + Vector3.up, 50f)); }
+                if (DemoBoot.CaptureDir != null && !sideShot && p.z > -36f) { sideShot = true; ImageGate.Expect(Transport, "the transport on the ramp"); var low = p + new Vector3(-3f, 0f, -10.5f); low.y = Ground.Height(low.x, low.z) + 2f; StartCoroutine(Cap.ShotFrom("qf44_02a_transport_on_the_ramp_threequarter", low, p + Vector3.up * 2f, 54f)); }
                 if (DemoBoot.CaptureDir != null && !topShot && p.z > -14.5f) { topShot = true; ImageGate.Expect(Transport, "the transport at the top"); StartCoroutine(Cap.ShotFrom("qf44_02b_transport_at_the_top", p + new Vector3(-9f, 3.5f, 7f), p + Vector3.up, 48f)); }
                 if (!s && p.z > -11.5f) { s = true; StartCoroutine(Shot("m11e_the_transport_comes_through_the_gate")); if (DemoBoot.CaptureDir != null) StartCoroutine(Cap.ShotFrom("qf44_02c_transport_through_the_passage", L.ServiceGateAt + new Vector3(0f, 3f, 11f), p + Vector3.up, 52f)); }
                 yield return null;
