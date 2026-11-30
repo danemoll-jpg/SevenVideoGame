@@ -376,6 +376,31 @@
       (FIN_07 "We are at our stations") follow on.
     - Voices: `ScreeWorker` / `ScreeWorker2` as in VOICES.md; update Docs/CHAPTER_FINALE.md and the finale lines doc. Captures of the
       sneak, the moment they're surrounded, and the recognition.
+19. **Finale, FIN_05: entering the chamber, let them wonder about the seven pedestals first** (Dan), then work out that they match the ones
+    the runes were found on, and that the runes go in **in the correct order**. Proposed (use unless Dan changes it):
+    - **Make the pedestals readable:** each one is a small, dust-covered twin of the holder its rune was found in (the Moon's socket,
+      the Venus cage, the Europa ruin's setting, the Mars temple mount, the asteroid's archive mechanism, the Biavian cradle, the
+      Cattalus trophy's open cradle), each with a faint engraving of its world's mark. Unlit and dull at first.
+    - **The discussion** as they walk in (camera slowly round the ring of pedestals, then onto each as it's named):
+      - **FIN_05_A1 7:** "Seven of them." (slowly turning)
+      - **FIN_05_A2 Panther:** "Seats? For very small guests?"
+      - **FIN_05_A3 7:** "Too narrow. Pedestals, maybe. For whatever this place used to show."
+      - She brushes dust off one; the cage shape shows. **FIN_05_A4 7:** "Wait. I've seen this. On Venus. The cube sat in one just
+        like it."
+      - **FIN_05_A5 Panther:** "And that one's the Europa setting. And the cradle from the trophy."
+      - **FIN_05_A6 7:** "They're the same places we found them. Every one." (takes out the runes)
+      - **FIN_05_A7 Panther:** "Then they're meant to come home."
+      - **FIN_05_A8 7:** "Not all at once, though. Look: the marks. They go in order." (the engravings: a line of small marks from
+        1 to 7 around the base, the first already lit at the Moon's socket by the entrance)
+      - **FIN_05_A9 Panther:** "In the order you saw them, I'd guess."
+    - **The order:** the order she collected them on this playthrough (the Moon's dodecahedron first, then each world in the order the
+      player visited, the same idea as the Biavian archive in BIA_10_N1). Each pedestal lights its next mark when it's the next one.
+      A wrong rune: the socket gives a low, soft tone and doesn't take it (no penalty); after two wrong tries Panther hints once
+      (proposed): "That one came later. Which world did we see before it?"
+    - Then the existing rune placement (each placement restores part of the chamber and recalls its world, kept concise), then
+      FIN_05_01 "We carried all of this without knowing what it was for." onward as written.
+    - Voice 7 and Panther; update CHAPTER_FINALE.md and its lines doc. Captures: the dull pedestals, the dust brushed off, the first
+      correct placement, a refused wrong one.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
