@@ -269,6 +269,20 @@
    - Add a check: every seated / kneeling pose in the game has a surface under the hips or knees within a couple of cm (`SEAT CONTACT`).
      Say why this one passed.
    - Captures of the sit-down and of this line.
+10. **Cattalus, the presentation after the race: Duchess appears walking backwards, then talks about the box without looking at it**
+    (Dan). The spec's beat is that she barely looks at the trophy because **her attention is on the box** (CAT_08L_07 "Does yours have the
+    little shelf inside?" … CAT_08L_13 "I have trophies." / the win branch CAT_08W, where she's given the Deluxe Retreat).
+    - **Her entrance:** she walks in **forwards** (her front leading, the vehicle-front / walking-direction rule applies to characters
+      too), from where the camera can see her arrive, and stops beside the box. Say why she walked backwards (a reversed facing on her
+      path, a walk clip played on a mirrored root, or `Face()` aimed at the camera instead of her destination).
+    - **She looks at the box** whenever she talks about it: her head and eyes turn to it (look-at on the box, the shelf, the packing
+      paper), she leans in to peek through the entry hole on "Does yours have the little shelf inside?", sniffs the paper on "And the
+      paper?", turns to 7 only for "Would you consider an exchange?" and nudges the trophy toward her (the spec), then **climbs into
+      the box** at the end (the spec: "The champion climbs into the box").
+    - The same in the win branch: she gazes at the box she's given, settles into it.
+    - Add a check: every character's walk logs `WALK FACING` (body forward within ~30° of its movement direction); and a line that
+      names an object ("the box", "the shelf", "that one") has the speaker's look-at on it (ties in with QF45 16's `LINE TARGET
+      VISIBLE`). Captures: her entrance, the shelf line, climbing in.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
