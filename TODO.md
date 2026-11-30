@@ -210,7 +210,7 @@
      entrance needs all three (BIA_10_N1) as now.
    - Voice with the Guide (Nela) and 7; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
 5. **Mothership, BIA_05 first sight of Ratwing: he should hang upside down from the underside of the platform** (Dan: "hanging from
-   the other side of the platform … like a rat" (a rat-bat)). Today he's on top of / standing at the platform. Stage it as the spec's
+   the other side of the platform he is on, like a bat"). Today he's on top of / standing at the platform. Stage it as the spec's
    low-angle shot intends ("Ratwing clings beneath a bridge, partly concealed by its supports"):
    - When Panther says "There. Above you.", the camera looks up and finds him **hanging upside down beneath the platform**, feet /
      claws hooked on its edge or a strut, wings wrapped round him, half in shadow between the supports, his head turned to look down
