@@ -256,6 +256,19 @@
    - Add a check: any door / gate in any chapter logs `DOOR SWEEP` — no character's bounds inside the door's path at any frame of its
      opening or closing. Say why it clipped (a swing gate pivoting into the stand marks).
    - Captures: before, mid-open and open.
+9. **Cattalus, CAT_03 (her talk with Panther, "You knew about me?" … "Someone needed help. I thought I could help."): she sits on a
+   chair that isn't there** (screenshot `Docs/Previews/qf46/dan_cattalus_sitting_on_nothing.png`: a seated pose in mid-air above the
+   pavement, her fingers poking into her knee). Give her something real to sit on (proposed, use unless Dan changes it): a
+   **sturdy cardboard crate** (it's the cardboard city: corrugated edges, tape, a printed stamp) placed beside the walkway, sized so her
+   seat rests on its top and her boots are flat on the ground. Panther sits on the pavement in front of her looking up, as now (or
+   hops onto a second, smaller box so they're closer to eye level; Code's choice, say which).
+   - She **walks to it and sits down** (a sit-down transition, not a pop into the pose), and stands up from it when the talk ends.
+   - Her hands rest on her knees / thighs with the fingers on top, not through them (the hand-contact check).
+   - The spec says "Kneels comfortably" at CAT_03_04: if a kneel reads better than the crate, kneeling on the ground is fine too, but
+     it must be a real kneel on the ground, not a seated pose. Say which was used.
+   - Add a check: every seated / kneeling pose in the game has a surface under the hips or knees within a couple of cm (`SEAT CONTACT`).
+     Say why this one passed.
+   - Captures of the sit-down and of this line.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
