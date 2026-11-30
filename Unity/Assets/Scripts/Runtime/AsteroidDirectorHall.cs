@@ -328,6 +328,7 @@ namespace Seven
                 if (due && !f.Paused && !f.Luring && MRig != null && MRig.LitCoupling != null && MRig.LitLevel > 0.35f)
                 {
                     for (float t = 0f; t < 0.35f; t += Time.deltaTime) yield return null;        // the glow first, then the line
+                    if (f.Over || MRig.LitCoupling == null || MRig.LitLevel <= 0.3f) continue;   // QF46: it went out in that moment - the line waits for the next one
                     LineTarget.Check("AST_07_P1", "the glowing coupling", MRig.LitCoupling, MRig.LitLevel > 0.3f);
                     if (DemoBoot.CaptureDir != null && Cap != null && said == 0) StartCoroutine(CouplingShot());
                     said++; since = Time.time + 30f;
