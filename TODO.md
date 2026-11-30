@@ -423,6 +423,16 @@
     - Optional extra line when he bursts in (proposed): **FIN_08_P0 Panther:** "The side bay. Of course it's the side bay."
     - Update CHAPTER_FINALE.md; captures: the chime curtain before, Panther's look at the frame, Tunneler bursting through, the
       barrier coming down over the same bay.
+21. **Finale fight (FIN_08): she should be able to use the arc blades** (Dan). She found the Machinists' arc blades on the asteroid
+    (AST_05) and "keeps the blades for later chapters (her kit grows)", but they're not available in the final fight. Give her the same
+    moves as in the Machinist fight (the same input, the same strikes, sound and spark effects): **stun Tunneler with telekinesis →
+    close in → arc-blade strikes on his exposed power couplings / drill-arm joints** (glowing when he's stunned: QF45 16's rule), his
+    energy bar drops; hand-to-hand still works. The blades only stun / disable (7 never kills).
+    - Works whichever order the chapters were played in (the asteroid is always done before the finale; check her kit is carried
+      into it from a new save).
+    - Check every fight after the asteroid (the mothership's Ratwing fight if it comes later, the finale) offers the blades, and log
+      `KIT CARRIED` per fight. Say why they were missing.
+    - Captures of a blade strike on Tunneler.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
