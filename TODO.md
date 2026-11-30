@@ -291,6 +291,20 @@
     wherever it stopped. Say why it clipped (the scene using the bike's last position, or its spot overlapping the rail).
     Add a check: at the start of every conversation, the parked bike's bounds don't intersect any level geometry (`BIKE PARK CLEAR`)
     in every chapter. Captures from the scene's cameras.
+12. **Cattalus, after the race: three fixes** (Dan).
+    - **Duchess goes round for another lap after the finish.** When she crosses the line (win or lose), she slows down after the line,
+      pulls off into the finish / podium area and stops (or is shown arriving at the podium by a cut); her racer never starts another
+      lap. Say why (the AI's lap counter / waypoint loop not stopped at the finish). Same for any other racer in the Grand Circuit
+      mode (RACING_MODE): everyone stops after their last lap.
+    - **The premium box (the Deluxe Retreat) sits below the podium, clipping through it** at the presentation. Place it **on top**
+      of the presentation table / the podium step (resting on the surface, not inside it), in clear view beside the trophy, so
+      "Now we have a box." / Duchess peeking into it (item 10) works. Add it to the `SEAT CONTACT` / prop-contact check (props on a
+      surface, never inside one). Captures of the presentation.
+    - **Panther sends her to the planters without a reason.** Give it one (proposed, use unless Dan changes it):
+      **CAT_09_P1 Panther:** "Not out here, with everyone watching. Over there, behind the planters. We can look at it properly."
+      and optionally **CAT_09_P2 7:** "Away from prying eyes. Got it." (playful). Voice with Panther / 7; update CHAPTER_CATTALUS.md /
+      CATTALUS-LINES.md. Stage the planters as a real quiet corner (screened from the crowd by the planters and greenery) so the
+      reason shows.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
