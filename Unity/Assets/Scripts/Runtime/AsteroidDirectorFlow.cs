@@ -327,13 +327,13 @@ namespace Seven
                         if (ChapterCamera.ClearLine(c, ws) && ChapterCamera.ClearLine(ws, c)) { wsCam = c; break; }
                     }
                 Log($"a11 (P3 1): the workstations' camera {wsCam}");
-                Shoot(wsCam, ws, 40f, 0.6f);
+                Shoot(wsCam, ws, 40f, 0.01f);                  // QF46: a cut (it flew ~70 m across the cavern during the line)
                 yield return Wait(0.5f);
                 ImageGate.ExpectPoint(new Vector3(-183f, 1f, 76f), "the empty workstations", 0f, "a11_");   // QF26 (2)
                 yield return Shot("a11_the_empty_workstations");
                 yield return Say("AST_03", 3, 4);                 // But there's nobody at the stations. / I haven't found anyone yet.
                 // the objective's reason: the junctions are set for the carriers, not for her
-                Shoot(bp + new Vector3(2f, 3f, 4f), L.Junctions[0] + Vector3.up * 1f, 44f, 0.6f);
+                Shoot(bp + new Vector3(2f, 3f, 4f), L.Junctions[0] + Vector3.up * 1f, 44f, 0.01f);
                 yield return Wait(0.4f);
                 ImageGate.ExpectPoint(L.Junctions[0] + Vector3.up * 1f, "the first junction", 0f, "a12_");   // QF26 (2)
                 yield return Shot("a12_the_first_junction_set_for_the_carriers");

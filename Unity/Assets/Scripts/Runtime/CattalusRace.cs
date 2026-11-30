@@ -66,7 +66,7 @@ namespace Seven
             for (int i = 0; i < Toys.Length; i++)
             {
                 if (Toys[i] == null) continue;
-                float sw = K.ToySwing(Time.time, ToyPeriod[i], ToyPhase[i]);
+                float sw = K.ToySwing(ToyTime, ToyPeriod[i], ToyPhase[i]);
                 Toys[i].rotation = Quaternion.LookRotation(K.Dir(ToyIdx[i])) * Quaternion.Euler(0f, 0f, sw * 52f);
             }
         }
@@ -313,8 +313,22 @@ namespace Seven
         {
             if (Toys == null || Bike == null || Time.time < _grace) return false;
             var rider = Bike.transform.position + Vector3.up * 1.3f;
-            foreach (var t in Toys) { if (t == null) continue; var body = t.position + t.rotation * (Vector3.down * 8.4f); if ((body - rider).sqrMagnitude < 2.0f * 2.0f) return true; }
+            for (int i = 0; i < Toys.Length; i++) { var t = Toys[i]; if (t == null) continue; var body = t.position + t.rotation * (Vector3.down * 8.4f); if ((body - rider).sqrMagnitude < 2.0f * 2.0f) { _hitToy = i; return true; } }
             return false;
+        }
+        /// <summary>The toys' clock. QF46: a crash used to bring her back to the same toy one whole swing later (3.2 s: the fade and a full-throttle
+        /// run-up), at the same point of its swing - the whole-game run hit it five times running. While the screen is dark the clock now moves on,
+        /// so that a full-throttle rider comes back to it at the far end of its swing.</summary>
+        public float ToyTime => Time.time + _toyShift;
+        float _toyShift; int _hitToy = -1;
+        void SwingClear(float from)
+        {
+            int i = _hitToy; _hitToy = -1; if (i < 0 || ToyIdx == null || i >= ToyIdx.Length) return;
+            float far = K.Dist[ToyIdx[i]] - from; if (far < 1f || far > 250f) return;
+            float tTop = RaceTop / RaceAccel, dTop = 0.5f * RaceTop * tTop;
+            float eta = 0.35f + (far < dTop ? Mathf.Sqrt(2f * far / RaceAccel) : tTop + (far - dTop) / RaceTop);
+            float at = Mathf.Repeat((ToyTime + eta) / ToyPeriod[i] + ToyPhase[i], 1f);
+            _toyShift += Mathf.Repeat(0.75f - at, 1f) * ToyPeriod[i];
         }
         IEnumerator Crash(System.Func<string, IEnumerator> say)
         {
@@ -325,6 +339,7 @@ namespace Seven
             // back on the course at the last gate, facing on
             float at = _lastGate >= 1 ? GateDist(_lastGate) + 4f : Mathf.Max(_startD, HerDist - 30f);
             if (ToyIdx != null) foreach (var ti in ToyIdx) { float ts = K.Dist[ti]; if (at > ts - 18f && at < ts + 3f) at = ts - 18f; }   // never set down just in front of a toy
+            SwingClear(at);
             _grace = Time.time + 2.5f;
             var p = K.AtDist(at); var d = K.Dir(K.IndexAtDist(at));
             _idx = K.IndexAtDist(at); _sPrev = K.Dist[_idx]; HerDist = at; K.Around(_idx);
@@ -344,7 +359,7 @@ namespace Seven
         public void Autopilot(bool slow)
         {
             if (!Running || Bike == null) return;
-            var aim = PilotAim; if (!slow && ToyAhead(45f)) aim += Vector3.Cross(Vector3.up, K.Dir(K.IndexAtDist(HerDist + 12f))) * 5.8f;
+            var aim = PilotAim; if (!slow && ToyAhead(65f)) aim += Vector3.Cross(Vector3.up, K.Dir(K.IndexAtDist(HerDist + 12f))) * 5.8f;
             var f = aim - Bike.transform.position; f.y = 0f;
             float err = Vector3.SignedAngle(Vector3.ProjectOnPlane(Bike.transform.forward, Vector3.up), f, Vector3.up);
             Bike.ScriptSteer = Mathf.Clamp(err / 22f, -1f, 1f);
@@ -354,7 +369,7 @@ namespace Seven
             if (!slow && Toys != null) for (int i = 0; i < Toys.Length; i++)
             {
                 float ahead = K.Dist[ToyIdx[i]] - K.Dist[_idx]; if (ahead < 0f) ahead += K.Length;
-                if (ahead > 4f && ahead < 26f) { float eta = ahead / Mathf.Max(4f, Bike.Speed); float sw = K.ToySwing(Time.time + eta, ToyPeriod[i], ToyPhase[i]); if (Mathf.Abs(sw) < 0.45f) Bike.ScriptThrottle = Mathf.Min(Bike.ScriptThrottle, Bike.Speed > 9f ? -0.6f : 0.2f); }
+                if (ahead > 4f && ahead < 26f) { float eta = ahead / Mathf.Max(4f, Bike.Speed); float sw = K.ToySwing(ToyTime + eta, ToyPeriod[i], ToyPhase[i]); if (Mathf.Abs(sw) < 0.45f) Bike.ScriptThrottle = Mathf.Min(Bike.ScriptThrottle, Bike.Speed > 9f ? -0.6f : 0.2f); }
             }
         }
     }

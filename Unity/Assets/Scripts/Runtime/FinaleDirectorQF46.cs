@@ -238,9 +238,12 @@ namespace Seven
             // the others go back to their stations; one keeps watch on the surveillance light (held on the empty walkway now)
             if (Elder != null) Elder.ReturnTo(new Vector3(19f, L.Y, -114.5f), Vector3.left, "work");
             if (ring[2] != null) ring[2].ReturnTo(L.SneakWorkers[0].at, L.SneakWorkers[0].face, "work");
-            if (ring[3] != null) { var look = new Vector3(17.2f, L.Y, -106.4f); ring[3].ReturnTo(look, Flat(L.SweepAt - look), "idle"); }
+            if (ring[3] != null) { var look = new Vector3(17.2f, L.Y, -106.4f); ring[3].ReturnTo(look, Flat(L.SweepAt - look), "idle"); _watcher = ring[3]; _watchAt = look; }
             Log("SNEAK (QF46 18): caught by the Scree, recognised from Europa (FIN_03_C1-C6); they go back to their stations, one watches the surveillance light");
         }
+        /// <summary>On the cut to the junction the one who keeps watch is at his place (he walked through the next shot's camera).</summary>
+        void WatcherInPlace() { if (_watcher == null) return; _watcher.transform.position = _watchAt; _watcher.ReturnTo(_watchAt, Flat(L.SweepAt - _watchAt), "idle"); _watcher = null; }
+        ScreeGuard _watcher; Vector3 _watchAt;
         IEnumerator OpenHandsShot() { yield return Wait(0.9f); ImageGate.Expect(Seven.transform, "7, open hands"); yield return Shot("q46_18_e_open_hands"); }
         void OverHer(ScreeGuard g)
         {

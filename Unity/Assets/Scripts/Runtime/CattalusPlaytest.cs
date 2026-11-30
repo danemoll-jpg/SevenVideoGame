@@ -59,7 +59,7 @@ namespace Seven
         void RacePad(CattalusRace r, HoverBike bike)
         {
             bool slow = DemoBoot.CatLose;
-            var aimP = r.PilotAim; if (!slow && r.ToyAhead(45f)) aimP += Vector3.Cross(Vector3.up, CattalusCourse.Dir(CattalusCourse.IndexAtDist(r.HerDist + 12f))) * 5.8f;   // a player keeps to the side the swinging toys don't reach
+            var aimP = r.PilotAim; if (!slow && r.ToyAhead(65f)) aimP += Vector3.Cross(Vector3.up, CattalusCourse.Dir(CattalusCourse.IndexAtDist(r.HerDist + 12f))) * 5.8f;   // a player keeps to the side the swinging toys don't reach
             var f = Flat(aimP - bike.transform.position);
             float err = Vector3.SignedAngle(Flat(bike.transform.forward), f, Vector3.up);
             _stick = new Vector2(Mathf.Clamp(err / 22f, -1f, 1f), 0f);
@@ -68,7 +68,7 @@ namespace Seven
             if (!slow && r.Toys != null) for (int i = 0; i < r.Toys.Length; i++)
             {
                 float ahead = CattalusCourse.Dist[r.ToyIdx[i]] - CattalusCourse.Dist[r.HerIndex]; if (ahead < 0f) ahead += CattalusCourse.Length;
-                if (ahead > 4f && ahead < 26f) { float eta = ahead / Mathf.Max(4f, bike.Speed); float sw = CattalusCourse.ToySwing(Time.time + eta, r.ToyPeriod[i], r.ToyPhase[i]); if (Mathf.Abs(sw) < 0.45f) { _rt = 0f; _lt = bike.Speed > 9f ? 0.8f : 0f; } }
+                if (ahead > 4f && ahead < 26f) { float eta = ahead / Mathf.Max(4f, bike.Speed); float sw = CattalusCourse.ToySwing(r.ToyTime + eta, r.ToyPeriod[i], r.ToyPhase[i]); if (Mathf.Abs(sw) < 0.45f) { _rt = 0f; _lt = bike.Speed > 9f ? 0.8f : 0f; } }
             }
         }
 

@@ -195,7 +195,7 @@ Voice"), the Machinist, Nela (the "Biavian Guide").
   gentle and precise, warm underneath, unhurried with small pauses. Clear studio recording." Preview text: "Records received.
   Witness recognized. Living testimony available. Permission to preserve and share? Record complete." In Unity: a faint
   chamber reverb and a very light shimmer, no robotic effect.
-- **ScreeWorker2** — the second Scree voice (FIN_07_04, FIN_12_02), heard over the network. Description:
+- **ScreeWorker2** — the second Scree voice (FIN_07_04, FIN_12_02, heard over the network; QF46: FIN_03_C5, in person). Description:
   "An older, larger humanoid creature of the same weary laboring people, with a low, steady, gravelly voice, slower and calmer than
   the younger workers, worn by years of hard labor but firm and quietly determined, a natural elder others listen to. Speaks in short,
   plain sentences. Gender-neutral, a faint raspy texture, no accent, close to the microphone, studio-quality recording, no background

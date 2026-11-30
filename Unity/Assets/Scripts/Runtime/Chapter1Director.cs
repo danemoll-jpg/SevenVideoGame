@@ -1978,7 +1978,7 @@ namespace Seven
             for (int i = 0; i < 2; i++) { _fighters[i].FightEvent -= OnScreeFight; _fighters[i].FightEvent += OnScreeFight; _fighters[i].BeginFight(Seven, FightSpots[i]); }
             Cat.GoTo(new Vector3(16.9f, MoonLayout.Lower, -41.6f), Cat.TrotSpeed, Seven.transform.position + Vector3.back * 3f);   // keeps his distance
             // from the open terrace, looking back at her (out of the cut) and the two Scree coming between her and the way out
-            Cam.Shot(new Vector3(17.6f, MoonLayout.Lower + 1.9f, -47.6f), new Vector3(16.4f, MoonLayout.Lower + 1.0f, -42.8f), 1.0f, false, 52f);
+            Cam.Shot(new Vector3(17.9f, MoonLayout.Lower + 2.0f, -49.6f), new Vector3(16.0f, MoonLayout.Lower + 1.1f, -43.0f), 1.0f, false, 52f);      // QF46: 2 m further back (one of the two was out of frame)
             for (float t = 0f; t < 2.6f && (_fighters[0].FightState == ScreeGuard.Fight.Approach || _fighters[1].FightState == ScreeGuard.Fight.Approach); t += Time.deltaTime) yield return null;
             yield return Shot("qf9_scree_block_the_way");
             yield return Cutscene(false);

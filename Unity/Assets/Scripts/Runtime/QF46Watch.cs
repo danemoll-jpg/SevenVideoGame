@@ -205,6 +205,7 @@ namespace Seven
             var boss = BossFight.Active;
             if (boss != null && !boss.Over && (root.IsChildOf(boss.transform) || boss.transform.IsChildOf(root))) return false;
             var fb = root.GetComponentInChildren<FighterBase>(); if (fb != null && fb.Sliding) return false;
+            var sg = root.GetComponentInChildren<ScreeGuard>(); if (sg != null && sg.InFight) return false;      // gives ground facing her in the fight, like the bosses
             var st = a.GetCurrentAnimatorStateInfo(0); if (a.IsInTransition(0)) st = a.GetNextAnimatorStateInfo(0);
             foreach (var n in Other) if (st.IsName(n)) return false;
             foreach (var n in Walk) if (st.IsName(n)) return true;

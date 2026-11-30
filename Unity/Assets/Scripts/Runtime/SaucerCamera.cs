@@ -64,6 +64,7 @@ namespace Seven
         {
             Yaw = Seven.transform.eulerAngles.y; Pitch = WalkPitch;
             _focus = WantedFocus(); _dist = WalkDistance; BuildSolids();
+            if (Hold) return;                              // QF46: a scene may have set its first shot already (the order of the Start calls is not fixed): never put the follow view over it
             transform.position = Clamp(_focus - Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward * _dist, _focus);
             transform.rotation = Quaternion.LookRotation(_focus - transform.position);
         }

@@ -42,7 +42,7 @@ namespace Seven
         public static readonly Vector3[] Maint =
         {
             new Vector3(-55.4f, -0.6f, -16f), new Vector3(-55.4f, -10f, -34f), new Vector3(-56f, FloorY, -62f), new Vector3(-34f, FloorY, -72f),
-            new Vector3(-12f, FloorY, -67f), new Vector3(12f, FloorY, -67f), new Vector3(30f, FloorY, -80f), new Vector3(46f, FloorY, -80.2f),
+            new Vector3(-12f, FloorY, -67f), new Vector3(12f, FloorY, -67f), new Vector3(30f, FloorY, -67.25f), new Vector3(46f, FloorY, -68f),   // QF46: straight through one bay of the arcade (its columns stand at x 18.5 / 41.5, z -64, -70.5, -77 ...) and clear of the bank's corner (50, -72): the bike hung up on both
             new Vector3(56f, FloorY, -62f), new Vector3(56f, -10f, -34f), new Vector3(58f, 0f, -16f),
         };
         // QF18 (10, 12a): both ramps run from the bank top down to RampFootZ, then a flat landing RampLanding m long opens onto the floor

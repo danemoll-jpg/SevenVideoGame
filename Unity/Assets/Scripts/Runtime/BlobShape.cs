@@ -446,7 +446,7 @@ namespace Seven
                 ("q46_06_moon_chasm", () => new Vector3(13f, -9.8f, -5f), 14f, "the broken blocks and drums on the chasm's floor"),
                 ("q46_06_moon_hall", () => new Vector3(23.1f, MoonLayout.Lower + 0.35f, -17.95f), 15f, "the fallen rib and blocks in the hall"),
                 ("q46_06_moon_loose_stone", () => MoonLayout.StoneRest, 13f, "the loose block on the pillar"),
-                ("q46_06_moon_lock", () => new Vector3(13.4f, MoonLayout.Lower + 0.5f, -37.0f), 8f, "the collapse over the lock") } },
+                ("q46_06_moon_lock", () => new Vector3(13.4f, MoonLayout.Lower + 0.5f, -37.0f), 5f, "the collapse over the lock") } },
             { "Venus", new (string, System.Func<Vector3>, float, string)[] {
                 ("q46_06_venus_lamp_post", () => Beside(26f, -VenusTerrain.PathHalf - 1.1f, 1.9f), 14f, "the curled root lamp post and the plants"),
                 ("q46_06_venus_arch", () => Beside(46f, -3f, 6.6f), 30f, "the vines on the garden arch"),

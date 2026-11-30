@@ -109,7 +109,7 @@ namespace Seven
     public static class DrawnBody
     {
         static Mesh _tmp; static readonly List<Vector3> _v = new List<Vector3>();
-        static bool IsCape(string n) => n.EndsWith("CapeA") || n.EndsWith("CapeB") || n.EndsWith("CapeA2") || n.EndsWith("CapeB2") || n.StartsWith("Cape");
+        static bool IsCape(string n) => n.EndsWith("CapeA") || n.EndsWith("CapeB") || n.EndsWith("CapeA2") || n.EndsWith("CapeB2") || n.StartsWith("Cape") || n.StartsWith("Cloth_");      // (Cloth_r_c: the bones ElarimCape hangs the cape on at load)
         /// <summary>Where a mesh baked with its scale (BakeMesh(m, true)) is drawn. Which placement is the drawn one (the FUR SURFACE lesson,
         /// QF32): the one whose size matches the renderer's own bounds.</summary>
         public static Matrix4x4 Placement(SkinnedMeshRenderer s, List<Vector3> v)

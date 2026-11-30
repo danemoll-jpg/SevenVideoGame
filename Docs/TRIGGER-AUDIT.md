@@ -229,3 +229,22 @@ The outer door seals behind her; the inner one opens only once the coupling is h
 | L5 | A fall that misses the floor | fade, back on the chamber floor | ok |
 | L6 | The coupling (X, only on the frame) | stays home (Continue: the lock cycles by itself) | ok |
 | L7 | Standing up there, she can't step off an edge | the floor below is off while she stands on a raised place (`LockTick`) | ok |
+
+## QF46 (18, 20): the finale - the sneak down to the junction (FinaleDirectorQF46), and Tunneler's way in
+The sneak is on the story's path and has nothing optional behind it. It is done once (saved step `sneak`).
+
+| # | Trigger | Fires | Verdict |
+| --- | --- | --- | --- |
+| S1 | Cover k of the sneak | within 0.8 m of the hiding place, or past it (at a later cover, or 5.5 m beyond) | ok |
+| S2 | Surrounded at the junction | within 1.5 m of the spot, or anywhere past it (z < -111.2) | ok |
+| S3 | The light catches her out of cover | a short alarm tone, a fade, back at the last cover; after three times the light rests longer each turn | ok (no fail screen, no soft-lock) |
+| S4 | Continue or Scene Select after the sneak | the step is saved, so the light stays parked and she walks straight through | ok |
+| T1 | Tunneler comes in through the side bay (the chime curtain) and is sealed in behind its barrier | scripted at the start of FIN_08 and the end of the fight; the bay is never on her route | ok |
+
+## QF46: Mars - the ride across the ravine floor
+Both of these only showed at normal speed; at `-testspeed 2` the bike jumps past thin things between frames.
+
+| # | Place | Before -> now | Verdict |
+| --- | --- | --- | --- |
+| M1 | The lowered drawbridge | its chain crossed the middle of the riding lane and held the bike's nose -> it runs from the side beam, outside the lane | ok |
+| M2 | The arcade (`Maint[6]` -> `Maint[7]`) | the guide light's line ran at a column (1.2 m clear) -> it passes midway between two columns (3.1 m clear) | ok |

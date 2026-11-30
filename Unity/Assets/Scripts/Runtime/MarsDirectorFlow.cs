@@ -764,7 +764,7 @@ namespace Seven
             if (!Riding) { ShowGuide(Bike.transform.position); if (Auto) { yield return WalkSeven(Bike.transform.position - Bike.transform.right * 1.1f, 12f); PlaceRiding(Bike.transform.position); } yield return Until(() => Riding, "on the bike", 40f, "Walk to the bike and press X", Bike.transform.position, () => PlaceRiding(Bike.transform.position)); HideGuide(); }
             Objective("Back to the west bank with the news - the service route is safe; the caretaker will help");
             if (Caretaker != null) StartCoroutine(GoUnseen(Caretaker, L.EastControl + new Vector3(1.6f, 0f, 0f), Vector3.left));
-            var back = new[] { new Vector3(64f, 0f, 60f), L.RampEntryE, new Vector3(55.2f, -1f, -16f), L.Maint[9], L.Maint[8], L.Maint[6], L.Maint[5], L.Maint[4], L.Maint[3], L.Maint[2], L.Maint[1], L.Maint[0], L.RampEntryW, new Vector3(-62f, 0f, -6f) };   // QF18: through the gateways, never across their piers
+            var back = new[] { new Vector3(64f, 0f, 60f), L.RampEntryE, new Vector3(55.2f, -1f, -16f), L.Maint[9], L.Maint[8], L.Maint[7], L.Maint[6], L.Maint[5], L.Maint[4], L.Maint[3], L.Maint[2], L.Maint[1], L.Maint[0], L.RampEntryW, new Vector3(-62f, 0f, -6f) };   // QF18: through the gateways, never across their piers
             yield return RideRoute(back, "back to the west checkpoint", 8f);
             // QF18 (14): the worker volunteers - spoken, not mimed
             Objective("Talk to the worker by the checkpoint (X)");

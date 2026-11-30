@@ -226,6 +226,7 @@ namespace Seven
             if (Worker != null) { Worker.Stand(); Worker.transform.position = L.WorkerAt; Worker.transform.rotation = Quaternion.LookRotation(Flat(new Vector3(-2.2f, 0f, 1.4f))); }
             Seven.Place(L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f), Flat(L.WorkerAt - (L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f))));
             if (Cat != null) Cat.Place(L.WorkerAt + new Vector3(-2.6f, 0f, 2.6f), Vector3.back);
+            WatcherInPlace();                                       // QF46 (18)
             Shoot(L.WorkerAt + new Vector3(2.8f, 1.6f, 3.2f), L.WorkerAt + new Vector3(0.6f, 1.2f, -0.4f), 46f, 0.01f);
             yield return Wait(0.6f);
             yield return Shot("f05_the_scree_worker_at_the_damaged_junction");
