@@ -277,8 +277,9 @@
       path, a walk clip played on a mirrored root, or `Face()` aimed at the camera instead of her destination).
     - **She looks at the box** whenever she talks about it: her head and eyes turn to it (look-at on the box, the shelf, the packing
       paper), she leans in to peek through the entry hole on "Does yours have the little shelf inside?", sniffs the paper on "And the
-      paper?", turns to 7 only for "Would you consider an exchange?" and nudges the trophy toward her (the spec), then **climbs into
-      the box** at the end (the spec: "The champion climbs into the box").
+      paper?", turns to 7 only for "Would you consider an exchange?" and nudges the trophy toward her (the spec), then **jumps into
+      the box** at the end (Dan: she jumps in; a proper hop through the top / entry and settles inside with only her head showing;
+      the spec: "The champion climbs into the box").
     - The same in the win branch: she gazes at the box she's given, settles into it.
     - Add a check: every character's walk logs `WALK FACING` (body forward within ~30° of its movement direction); and a line that
       names an object ("the box", "the shelf", "that one") has the speaker's look-at on it (ties in with QF45 16's `LINE TARGET
@@ -305,6 +306,16 @@
       and optionally **CAT_09_P2 7:** "Away from prying eyes. Got it." (playful). Voice with Panther / 7; update CHAPTER_CATTALUS.md /
       CATTALUS-LINES.md. Stage the planters as a real quiet corner (screened from the crowd by the planters and greenery) so the
       reason shows.
+13. **Cattalus: too much meowing, and it's the same meow over and over** (Dan: some is fine). Find every source of it (the city's cat
+    citizens' barks, `cat_crowd_ambience` / `cat_crowd_cheer` if the meow is baked into them, any one-shot played on NPCs or in the race)
+    and name them. Then:
+    - **Cut it way down:** an occasional meow, not a constant one: at most one cat vocal every ~8–15 s in the city (a cooldown shared
+      by all cats, only from cats near the camera), and none under dialogue (duck or skip while anyone is speaking).
+    - **Variety:** a pool of different cat sounds (short meows of different pitches and lengths, trills / chirps, a mrrp, a yawn, purrs
+      nearby), never the same clip twice in a row, small random pitch / volume. Generate the new ones with ElevenLabs Sound Effects
+      (the key stays in Dan's environment) and list them.
+    - Crowd beds (the square, the race stands) keep a soft murmur; cheers at the race stay. Panther doesn't meow (he talks).
+    - Say how many vocal plays a full Cattalus run had before and after.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
