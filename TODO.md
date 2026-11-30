@@ -283,6 +283,14 @@
     - Add a check: every character's walk logs `WALK FACING` (body forward within ~30° of its movement direction); and a line that
       names an object ("the box", "the shelf", "that one") has the speaker's look-at on it (ties in with QF45 16's `LINE TARGET
       VISIBLE`). Captures: her entrance, the shelf line, climbing in.
+11. **Cattalus, before the race (CAT_06: 7 checks her bike, Panther on a low wall beside her): the bike clips through the railing**
+    (Dan). Park the bike for this scene in open space on the starting grid / her pit spot, clear of the railing and the low wall by at
+    least half a metre on every side, facing forward along the course (the vehicle-front rule), with 7 standing beside it and Panther
+    on the wall where the camera sees all three. If the player can ride up and trigger the scene from anywhere, **move the bike to its
+    marked spot** first (she rides / wheels it in, or the scene starts from a cut with it already parked there): never leave it
+    wherever it stopped. Say why it clipped (the scene using the bike's last position, or its spot overlapping the rail).
+    Add a check: at the start of every conversation, the parked bike's bounds don't intersect any level geometry (`BIKE PARK CLEAR`)
+    in every chapter. Captures from the scene's cameras.
 
 ## Quick fix QF45: Dan's playthrough list, part 5 (Europa + asteroid) (Dan, 2026-11-28/29) — done (status above; items 1–16)
 
