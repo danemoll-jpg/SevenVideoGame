@@ -189,33 +189,6 @@ namespace Seven.EditorTools
             return SmoothFinish(v, t);
         }
 
-        /// <summary>Noisy lump: ellipsoid with rock noise; points below flatY are clamped to it (flat underside).</summary>
-        static void Lump(List<Vector3> v, List<int> t, Vector3 c, Vector3 r, float noise, int seed, float flatY = float.NegativeInfinity)
-        {
-            int start = v.Count;
-            const int lat = 18, lon = 28;
-            var off = new Vector3(seed * 3.7f, seed * 1.3f, seed * 5.1f);
-            for (int i = 0; i <= lat; i++)
-            {
-                float th = Mathf.PI * i / lat;
-                for (int j = 0; j <= lon; j++)
-                {
-                    float ph = Mathf.PI * 2f * j / lon;
-                    var d = new Vector3(Mathf.Sin(th) * Mathf.Cos(ph), -Mathf.Cos(th), Mathf.Sin(th) * Mathf.Sin(ph));
-                    var p = c + Vector3.Scale(d, r) * (1f + noise * Noise3(d * 2.2f + off, 1f));
-                    if (p.y < flatY) p.y = flatY;
-                    v.Add(p);
-                }
-            }
-            for (int i = 0; i < lat; i++)
-                for (int j = 0; j < lon; j++)
-                {
-                    int a = start + i * (lon + 1) + j, b = a + 1, cc = a + lon + 1, dd = cc + 1;
-                    t.Add(a); t.Add(cc); t.Add(b);
-                    t.Add(b); t.Add(cc); t.Add(dd);
-                }
-        }
-
         /// <summary>Hanging (tip down) or standing (tip up) rock spike.</summary>
         static void Spike(List<Vector3> v, List<int> t, Vector3 baseC, float radius, float length, bool down, System.Random rnd)
         {
@@ -366,11 +339,21 @@ namespace Seven.EditorTools
 
             // The ledge he hangs from: a rock outcrop from the ceiling with a flat underside at RatwingCeil.
             var lv = new List<Vector3>(); var lt = new List<int>();
-            Lump(lv, lt, new Vector3(0f, RatwingCeil + 0.75f, 0.1f), new Vector3(1.8f, 0.9f, 1.35f), 0.28f, 3, RatwingCeil);
-            Lump(lv, lt, new Vector3(-1.1f, RatwingCeil + 0.5f, -0.4f), new Vector3(0.7f, 0.6f, 0.6f), 0.35f, 5, RatwingCeil + 0.05f);
-            Lump(lv, lt, new Vector3(1.2f, RatwingCeil + 0.55f, 0.7f), new Vector3(0.8f, 0.55f, 0.7f), 0.35f, 6, RatwingCeil + 0.08f);
-            Lump(lv, lt, new Vector3(0.4f, CaveCeilingY(0.4f, 0.3f) - 0.2f, 0.3f), new Vector3(1.4f, 1.3f, 1.2f), 0.2f, 4);
-            // Rock lumps along the mouth rim: a ragged dark frame instead of the shell's cut edge.
+            // QF46 (6): beds of layered rock stepping up to the ceiling. The lowest bed's underside is flat, level and exactly at
+            // RatwingCeil under him (his feet hook there); the beds either side sit 5 and 8 cm higher, as before
+            float ceilTop = CaveCeilingY(0.4f, 0.3f) + 0.45f, bedY = RatwingCeil;
+            Plate(lv, lt, new Vector3(0f, RatwingCeil, 0.1f), new Vector3(3.5f, 0.42f, 2.6f), Quaternion.identity, 3, 1.04f);
+            Plate(lv, lt, new Vector3(-1.2f, RatwingCeil + 0.05f, -0.4f), new Vector3(1.5f, 0.5f, 1.2f), Quaternion.Euler(0f, 25f, 0f), 5, 1.05f);
+            Plate(lv, lt, new Vector3(1.3f, RatwingCeil + 0.08f, 0.7f), new Vector3(1.7f, 0.5f, 1.4f), Quaternion.Euler(0f, -18f, 0f), 6, 1.05f);
+            bedY += 0.34f;
+            for (int bed = 0; bed < 5; bed++)
+            {
+                float bh = (ceilTop - bedY) / (5 - bed) + 0.06f;
+                Plate(lv, lt, new Vector3(0.15f + bed * 0.06f, bedY, 0.15f + bed * 0.05f), new Vector3(3.0f + (bed % 2) * 0.45f, bh, 2.3f + ((bed + 1) % 2) * 0.35f), Quaternion.Euler(0f, bed * 31f, 0f), 40 + bed, bed < 3 ? 0.97f : 1.1f);
+                bedY += bh - 0.06f;
+            }
+            // Broken beds of rock along the mouth's rim: a ragged dark frame instead of the shell's cut edge (QF46 6: tilted with the
+            // rim, each overlapping its neighbours)
             var mv = new List<Vector3>(); var mt = new List<int>();
             var rrim = new System.Random(77);
             for (float ang = -40f; ang <= 220f; ang += 7.5f)
@@ -381,11 +364,13 @@ namespace Seven.EditorTools
                 var p = CaveC + Vector3.Scale(dd, CaveR);
                 if (p.y < -0.5f) continue;
                 float s = Mathf.Lerp(0.7f, 1.6f, (float)rrim.NextDouble());
-                Lump(mv, mt, p, new Vector3(s, s * 0.9f, s * 1.3f), 0.35f, 30 + (int)ang);
+                var inward = (new Vector3(CaveC.x, CaveC.y, p.z) - p).normalized; var rq = Quaternion.LookRotation(Vector3.forward, inward);
+                for (int bed = 0; bed < 2; bed++)
+                    Plate(mv, mt, p + inward * (bed * 0.5f - 0.55f) * s + Vector3.forward * (bed * 0.2f - 0.1f) * s, new Vector3(s * (2.1f - bed * 0.5f), s * 0.62f, s * (2.6f - bed * 0.7f)), rq * Quaternion.Euler(0f, ang * 1.7f, 0f), 130 + (int)ang * 2 + bed);
             }
-            MeshObject("MouthRim", SaveMesh(SmoothFinish(mv, mt), "Cave_MouthRim"), rockDark, world);
+            MeshObject("MouthRim", SaveMesh(Finish(mv, mt), "Cave_MouthRim"), rockDark, world);
 
-            var ledge = MeshObject("Ledge", SaveMesh(SmoothFinish(lv, lt), "Cave_Ledge"), rockDark, world);
+            var ledge = MeshObject("Ledge", SaveMesh(Finish(lv, lt), "Cave_Ledge"), rockDark, world);
             ledge.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.TwoSided;
             ledge.AddComponent<MeshCollider>();
 
@@ -429,7 +414,7 @@ namespace Seven.EditorTools
                 }
                 MeshObject("Crystals", SaveMesh(Finish(cryV, cryT), "Cave_Crystals"), crys, world, false);
             }
-            // Loose boulders along the walls.
+            // Low strata ledges along the walls, standing in the floor (QF46 6).
             var bv = new List<Vector3>(); var bt = new List<int>();
             for (int i = 0; i < 26; i++)
             {
@@ -437,9 +422,9 @@ namespace Seven.EditorTools
                 var p = new Vector3(Mathf.Cos(a) * r, 0f, 3f + Mathf.Sin(a) * r * 1.4f);
                 if (p.z > 10f || (Mathf.Abs(p.x) < 1.8f && p.z < -2f)) continue;
                 float s = Mathf.Lerp(0.25f, 0.9f, R() * R());
-                Lump(bv, bt, p + Vector3.up * s * 0.3f, new Vector3(s, s * 0.7f, s * 0.9f), 0.25f, 10 + i);
+                Ledge(bv, bt, p, new Vector3(s * 2.2f, s * 0.95f, s * 1.7f), i * 47f, 10 + i, s > 0.5f ? 3 : 2);
             }
-            MeshObject("Boulders", SaveMesh(SmoothFinish(bv, bt), "Cave_Boulders"), rock, world);
+            MeshObject("FloorLedges", SaveMesh(Finish(bv, bt), "Cave_FloorLedges"), rock, world);
 
             // Outside the mouth: ground falling away into the fog and huge spires fading into the haze.
             var ov = new List<Vector3>(); var ot = new List<int>();

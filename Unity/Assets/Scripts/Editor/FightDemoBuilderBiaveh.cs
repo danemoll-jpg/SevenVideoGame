@@ -80,12 +80,13 @@ namespace Seven.EditorTools
             var (gv, gt) = k.Of(m.glowSoft);
             for (int i = 1; i < 4; i++) { float y = h * (0.25f + i * 0.18f); float rr = Mathf.Lerp(r, r * 0.86f, Mathf.InverseLerp(h * 0.08f, h * 0.55f, y)) + 0.05f; Append(gv, gt, Lathe(new[] { new Vector2(rr, y - 0.25f), new Vector2(rr, y + 0.25f) }, 0f, 360f, 16, null, at)); }
         }
-        /// <summary>A hanging garden: a shallow bowl hung by four cables, foliage spilling over its rim.</summary>
-        static void HangingGarden(AK k, BiMats m, Vector3 at, float r)
+        /// <summary>A hanging garden: a shallow bowl hung by four cables, vines spilling over its rim, ferns on top (QF46 6: real leaves -
+        /// the old foliage was ellipsoids). near = full detail (the garden she walks in).</summary>
+        static void HangingGarden(AK k, BiMats m, Vector3 at, float r, bool near = false)
         {
             var (v, t) = k.Of(m.mid); Append(v, t, Lathe(new[] { new Vector2(0f, -r * 0.5f), new Vector2(r * 0.7f, -r * 0.35f), new Vector2(r, 0f), new Vector2(r * 0.95f, 0.1f), new Vector2(0f, 0.1f) }, 0f, 360f, 14, null, at));
-            var (lv, lt) = k.Of(m.leaf);
-            for (int i = 0; i < 10; i++) { var d = Quaternion.Euler(0f, i * 36f, 0f) * Vector3.right; Sweep(lv, lt, new[] { at + d * r * 0.95f, at + d * r * 1.05f + Vector3.down * r * 0.5f, at + d * r * 1.0f + Vector3.down * r * 0.9f }, r * 0.12f, false, 5); Ellipsoid(lv, lt, at + d * r * 0.4f + Vector3.up * r * 0.25f, new Vector3(r * 0.35f, r * 0.3f, r * 0.35f), 4, 7); }
+            { var (lv, lt) = k.Of(m.leaf); for (int i = 0; i < 10; i++) { var d = Quaternion.Euler(0f, i * 36f, 0f) * Vector3.right; LeafCrown(lv, lt, at + d * r * 0.4f + Vector3.up * r * 0.25f, new Vector3(r * 0.35f, r * 0.3f, r * 0.35f) * 1.3f, 7, i); } }
+            BiaBowlPlants(k, m, at, r, near);
             var (cv, ct) = k.Of(m.dark); for (int i = 0; i < 4; i++) { var d = Quaternion.Euler(0f, 45f + i * 90f, 0f) * Vector3.right; Sweep(cv, ct, new[] { at + d * r * 0.9f, at + d * r * 0.3f + Vector3.up * 60f }, 0.06f, false, 4); }
         }
         /// <summary>A smooth arched bridge between two points (high overhead).</summary>
@@ -245,6 +246,7 @@ namespace Seven.EditorTools
             var lamp1 = RelayPylon(m, B.CabinetAt, B.CabinetView - B.CabinetAt, Vector3.left, "Relay1_Lamp", junc);   // QF24 (10): the redesigned relay (was a cabinet + a lamp)
             // QF24 (10): the old cabinet housing is gone - the relay pylon stands here
             jk.Save("Bia_Junction", junc);
+            BiaHangPlatform(junc, m, out var cableWhole, out var cableCut);              // QF46 (5)
             Transform cabDoor = null;   // QF24 (10): no cabinet door - the relay is open to her hand (its resonance plate)
 
             // ---------------------------------------------------------------- BIA_06: the suspended bridge (three segments), the echo span, the partition
@@ -264,6 +266,9 @@ namespace Seven.EditorTools
             { var lv = new List<Vector3>(); var lt = new List<int>(); Sweep(lv, lt, new[] { Vector3.zero, new Vector3(0f, 0.6f, 0.2f) }, 0.035f, false, 6); Ellipsoid(lv, lt, new Vector3(0f, 0.63f, 0.21f), Vector3.one * 0.07f, 4, 8); MeshObject("BridgeControl_LeverArm", SaveMesh(SmoothFinish(lv, lt), "Bia_BridgeLever"), m.pale, lever).transform.localPosition = Vector3.zero; }
             var partA = new GameObject("PartitionA").transform; partA.SetParent(world, false); partA.position = B.PartitionA;
             { var pk = new AK(); var (v, t) = pk.Of(m.paleSoft); MBox(v, t, Vector3.zero, new Vector3(30f, 24f, 1.2f), 0f, 0.5f); var (gv, gt) = pk.Of(m.glowSoft); Sweep(gv, gt, new[] { new Vector3(-15f, -11.6f, -0.7f), new Vector3(15f, -11.6f, -0.7f) }, 0.12f, false, 4); foreach (var g in pk.Save("PartitionA_Mesh", partA)) g.transform.localPosition = Vector3.zero; }
+            // QF46 (4): the third barrier (relay 3 works it), beside the shaft he uses
+            var partC = new GameObject("PartitionC").transform; partC.SetParent(world, false); partC.position = B.PartitionC;
+            { var pk = new AK(); var (v, t) = pk.Of(m.paleSoft); MBox(v, t, Vector3.zero, new Vector3(1.2f, 24f, 30f), 0f, 0.5f); var (gv, gt) = pk.Of(m.glowSoft); foreach (var sx in new[] { -0.7f, 0.7f }) Sweep(gv, gt, new[] { new Vector3(sx, -11.6f, -15f), new Vector3(sx, -11.6f, 15f) }, 0.12f, false, 4); foreach (var g in pk.Save("PartitionC_Mesh", partC)) g.transform.localPosition = Vector3.zero; }
             var seedlings = new GameObject("Seedlings").transform; seedlings.SetParent(world, false);
             // QF23 (13b): an open tray of young Biavian seedlings - soft leaves with gently glowing tips, a few unfurling fronds -
             // visibly OVERGROWN, spilling over the sides (they grew while she waited); carried in both arms in front of her
@@ -326,22 +331,19 @@ namespace Seven.EditorTools
             // ---------------------------------------------------------------- BIA_08: the quiet passage, the airlock pair, relay 3
             var pas = new GameObject("QuietPassage").transform; pas.SetParent(world, false);
             var pk2 = new AK();
-            { var (v, t) = pk2.Of(m.dark); foreach (var z in new[] { 63.0f, 69.0f }) MBox(v, t, new Vector3(195f, 2.2f, z), new Vector3(20f, 4.4f, 0.8f), 0f, 0.1f); MBox(v, t, new Vector3(195f, 4.6f, 66f), new Vector3(20f, 0.4f, 6.8f), 0f, 0f); }   // the shielded tube
+            // the shielded tube (QF46 7: up to the airlock - the airlock itself is the tall chamber, BiaAirlock; its south wall runs through)
+            { var (v, t) = pk2.Of(m.dark); MBox(v, t, new Vector3(195f, 2.2f, 63f), new Vector3(20f, 4.4f, 0.8f), 0f, 0f); MBox(v, t, new Vector3(201f, 2.2f, 69f), new Vector3(8.2f, 4.4f, 0.8f), 0f, 0f); MBox(v, t, new Vector3(200.95f, 4.6f, 66f), new Vector3(8.1f, 0.4f, 6.8f), 0f, 0f); }
             { var (v, t) = pk2.Of(m.dark); foreach (var (a, b2) in new[] { (new Vector3(170f, 0f, 57.6f), new Vector3(186f, 0f, 57.6f)), (new Vector3(170f, 0f, 74.4f), new Vector3(186f, 0f, 74.4f)), (new Vector3(169.6f, 0f, 57.6f), new Vector3(169.6f, 0f, 74.4f)) }) { var d = b2 - a; MBox(v, t, (a + b2) * 0.5f + Vector3.up * 3f, new Vector3(Mathf.Abs(d.x) > 0.1f ? d.magnitude : 0.8f, 6f, Mathf.Abs(d.z) > 0.1f ? d.magnitude : 0.8f), 0f, 0.1f); } }
-            { var (gv, gt) = pk2.Of(m.glowSoft); foreach (var z in new[] { 63.6f, 68.4f }) Sweep(gv, gt, new[] { new Vector3(186f, 0.3f, z), new Vector3(205f, 0.3f, z) }, 0.03f, false, 4); }
+            { var (gv, gt) = pk2.Of(m.glowSoft); foreach (var (z, x0) in new[] { (63.6f, 186f), (68.4f, 196.9f) }) Sweep(gv, gt, new[] { new Vector3(x0, 0.3f, z), new Vector3(205f, 0.3f, z) }, 0.03f, false, 4); }
             var lampA = Pedestal(pk2, m, B.LockPanelA, 1.2f, "PanelA_Lamp", pas); var lampB = Pedestal(pk2, m, B.LockPanelB, 1.2f, "PanelB_Lamp", pas);
             var lamp3 = RelayPylon(m, B.Relay3At, B.Relay3View - B.Relay3At, Vector3.left, "Relay3_Lamp", pas);   // QF24 (10)
             /* QF24 (10): the old relay-3 housing removed (the pylon stands at Relay3At) */
-            // QF24 (14): the loose coupling is its OWN object (it was baked into the passage's static mesh, so her telekinesis
-            // could never move it): a short ribbed cylinder lying on the lock floor, lifted into the socket by the director
-            var coupling = new GameObject("LockCoupling").transform; coupling.SetParent(pas, false); coupling.position = B.LockPanelB + new Vector3(-0.6f, 0.12f, -1.6f);
+            BiaAirlock(pas, m, out var coupling, out var conduit);                        // QF46 (7): the tall chamber, the climb, the coupling high up
+            var echoRelay3 = Echo("Echo_RelayRoom", pas, m.echo, (v, t) =>                // QF46 (4): the memory leaking through the third break
             {
-                var cv = new List<Vector3>(); var ct = new List<int>();
-                Append(cv, ct, RotZ(Lathe(new[] { new Vector2(0f, -0.3f), new Vector2(0.12f, -0.3f), new Vector2(0.12f, -0.22f), new Vector2(0.1f, -0.2f), new Vector2(0.1f, 0.2f), new Vector2(0.12f, 0.22f), new Vector2(0.12f, 0.3f), new Vector2(0f, 0.3f) }, 0f, 360f, 14), Vector3.zero));
-                var cg = MeshObject("LockCoupling_Body", SaveMesh(SmoothFinish(cv, ct), "Bia_LockCoupling"), m.mid, coupling, false); cg.transform.localPosition = Vector3.zero;
-                var gv = new List<Vector3>(); var gt = new List<int>(); Append(gv, gt, RotZ(Lathe(new[] { new Vector2(0.125f, -0.02f), new Vector2(0.13f, 0f), new Vector2(0.125f, 0.02f) }, 0f, 360f, 14), Vector3.zero));
-                var glo = MeshObject("LockCoupling_Glow", SaveMesh(SmoothFinish(gv, gt), "Bia_LockCouplingGlow"), new Material(m.glowSoft) { name = "Bia_coupling_glow" }, coupling, false); glo.transform.localPosition = Vector3.zero;
-            }
+                SeatedFigure(v, t, B.Relay3At + new Vector3(3.2f, 0f, 4.3f), 200f); SeatedFigure(v, t, B.Relay3At + new Vector3(4.9f, 0f, 3.4f), 235f); SeatedFigure(v, t, B.Relay3At + new Vector3(4.4f, 0f, 5.6f), 215f);
+                Sweep(v, t, Enumerable.Range(0, 13).Select(i => { float a = i / 12f * Mathf.PI; return B.Relay3At + new Vector3(4.2f + Mathf.Cos(a) * 2.6f, Mathf.Sin(a) * 2.9f, 6.4f); }).ToList(), 0.05f, false, 5);
+            });
             pk2.Save("Bia_Passage", pas);
             Transform Door(string n, Vector3 at)
             {
@@ -362,6 +364,7 @@ namespace Seven.EditorTools
             { var (v, t) = chk.Of(m.paleSoft); MBox(v, t, new Vector3(143.5f, 4f, 119.4f), new Vector3(15f, 8f, 0.8f), 0f, 0.1f); MBox(v, t, new Vector3(143.5f, 4f, 130.6f), new Vector3(15f, 8f, 0.8f), 0f, 0.1f); MBox(v, t, new Vector3(143.5f, 8.2f, 125f), new Vector3(15f, 0.4f, 12f), 0f, 0f); }   // the maintenance compartment
             { var (v, t) = chk.Of(m.dark); Sweep(v, t, Enumerable.Range(0, 13).Select(i => { float a = i / 12f * Mathf.PI; return B.ArchiveEntrance + new Vector3(Mathf.Cos(a) * 4.5f, 7f + Mathf.Sin(a) * 2.5f, -0.6f); }).ToList(), 0.5f, false, 8); }
             chk.Save("Bia_Chamber", ch);
+            BiaNetwork(ch, m, out var netLines, out var netMarks);                        // QF46 (4)
             Transform Shutter(string n, Vector3 at, Vector3 size)
             {
                 var d = new GameObject(n).transform; d.SetParent(ch, false); d.position = at;
@@ -417,7 +420,7 @@ namespace Seven.EditorTools
             // district lights (each relay's district: lights return when it reconnects)
             Renderer[] District(string n, Vector3 c, int count) { var l = new List<Renderer>(); for (int i = 0; i < count; i++) { var p = c + Quaternion.Euler(0f, i * 360f / count, 0f) * Vector3.forward * (14f + (i % 3) * 6f) + Vector3.up * (6f + (i % 4) * 3f); var lv = new List<Vector3>(); var lt = new List<int>(); Ellipsoid(lv, lt, p, new Vector3(0.6f, 0.4f, 0.6f), 4, 8); l.Add(MeshObject(n + i, SaveMesh(SmoothFinish(lv, lt), "Bia_" + n + i), new Material(m.glowSoft) { name = "Bia_" + n.ToLower() + i }, world, false).GetComponent<Renderer>()); } return l.ToArray(); }
             var d1 = District("District1Light", new Vector3(140f, 0f, 20f), 12); var d2 = District("District2Light", new Vector3(260f, 0f, 70f), 12); var d3 = District("District3Light", new Vector3(178f, 0f, 66f), 10);
-            foreach (var (p, r2) in new[] { (new Vector3(0f, 9f, 10f), 30f), (new Vector3(140f, 9f, 0f), 30f), (new Vector3(260f, 9f, 66f), 34f), (new Vector3(190f, 5f, 66f), 16f), (new Vector3(175f, 14f, 125f), 42f), (new Vector3(175f, 9f, 170f), 22f) }) AstLamp("BiaLamp_" + (int)p.x + "_" + (int)p.z, p, r2, 1.1f, m.glow, m.dark, world, 0.3f);
+            foreach (var (p, r2) in new[] { (new Vector3(0f, 9f, 10f), 30f), (new Vector3(140f, 9f, 0f), 30f), (new Vector3(260f, 9f, 66f), 34f), (new Vector3(201f, 4.05f, 66f), 10f), (new Vector3(178f, 5f, 66f), 14f), (new Vector3(175f, 14f, 125f), 42f), (new Vector3(175f, 9f, 170f), 22f) }) AstLamp("BiaLamp_" + (int)p.x + "_" + (int)p.z, p, r2, 1.1f, m.glow, m.dark, world, 0.3f);
 
             // ---------------------------------------------------------------- the saucer at the berth, ground, 7, camera, the bike
             var saucer = PlaceSaucer(world, B.SaucerAt);
@@ -515,6 +518,7 @@ namespace Seven.EditorTools
             BiaDetail(world, m);                                                  // QF24 (16): purposeful detail across the mothership
             dir.Relay1Lamp = lamp1; dir.Cabinet1Door = cabDoor; dir.BridgeSegments = segs.ToArray(); dir.SegmentParked = parked.ToArray(); dir.SegmentAligned = aligned.ToArray(); dir.EchoBridge = echoBridge; dir.BridgeLever = lever; dir.PartitionA = partA; dir.DistrictLights1 = d1;
             dir.EchoGarden = echoGarden; dir.SeamPanel = seam; dir.Relay2Lamp = lamp2; dir.UpperShutter = upper; dir.OpeningLamp = lampOp; dir.DistrictLights2 = d2;
+            dir.PartitionC = partC; dir.EchoRelay3 = echoRelay3; dir.NetLines = netLines; dir.NetMarks = netMarks; dir.ConduitLine = conduit; dir.CableWhole = cableWhole; dir.CableCut = cableCut;   // QF46
             dir.LockCoupling = coupling; dir.PassageDoor = passDoor; dir.LockDoorA = lockA; dir.LockDoorB = lockB; dir.PanelALamp = lampA; dir.PanelBLamp = lampB; dir.Relay3Lamp = lamp3; dir.DistrictLights3 = d3;
             dir.ChamberPartitions = parts; dir.StationLamps = stationLamps.ToArray(); dir.OuterBarrier = outerB; dir.InnerBarrier = innerB; dir.BarrierLamp = barrierLamp;
             dir.ArchiveDoor = archDoor; dir.RoutingLamp = routingLamp; dir.Octa = octa; dir.RecordOcta = recordOcta; dir.CityLights = cityLights.ToArray();

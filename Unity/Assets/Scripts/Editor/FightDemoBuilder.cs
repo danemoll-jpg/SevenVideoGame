@@ -834,34 +834,12 @@ namespace Seven.EditorTools
             return m;
         }
 
+        /// <summary>A loose chip of stone (QF46 6: flat faces, sharp edges - it was a jittered octahedron).</summary>
         static Mesh RockMesh(int seed)
         {
-            var rnd = new System.Random(seed);
-            // Low-poly jittered octahedron subdivided once.
-            var baseV = new List<Vector3> { Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward, Vector3.back };
-            int[] faces = { 0, 4, 3, 0, 3, 5, 0, 5, 2, 0, 2, 4, 1, 3, 4, 1, 5, 3, 1, 2, 5, 1, 4, 2 };
             var v = new List<Vector3>(); var t = new List<int>();
-            for (int f = 0; f < faces.Length; f += 3)
-            {
-                var a = baseV[faces[f]]; var b = baseV[faces[f + 1]]; var cc = baseV[faces[f + 2]];
-                var ab = (a + b).normalized; var bc = (b + cc).normalized; var ca = (cc + a).normalized;
-                foreach (var tri in new[] { new[] { a, ab, ca }, new[] { ab, b, bc }, new[] { ca, bc, cc }, new[] { ab, bc, ca } })
-                    foreach (var p in tri) { v.Add(p); t.Add(t.Count); }
-            }
-            var jit = new Dictionary<Vector3, Vector3>();
-            for (int i = 0; i < v.Count; i++)
-            {
-                if (!jit.TryGetValue(v[i], out var j))
-                {
-                    j = Vector3.Scale(v[i], new Vector3(1f, 0.6f, 0.85f)) * (0.8f + (float)rnd.NextDouble() * 0.4f);
-                    jit[v[i]] = j;
-                }
-                v[i] = j;
-            }
-            var m = new Mesh();
-            m.SetVertices(v); m.SetTriangles(t, 0);
-            m.RecalculateNormals();
-            return m;
+            Seven.Markers.ChippedBlock(v, t, Vector3.zero, new Vector3(0.9f, 0.5f, 0.75f), Quaternion.identity, seed, 4);
+            return Finish(v, t);
         }
 
         static Mesh ClumpMesh(int seed)
@@ -881,7 +859,6 @@ namespace Seven.EditorTools
                 n.Add(Vector3.up); n.Add(Vector3.up); n.Add(Vector3.up);
                 t.Add(b); t.Add(b + 2); t.Add(b + 1);
             }
-            // A clod of earth under the blades.
             var m = new Mesh();
             m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0);
             return m;

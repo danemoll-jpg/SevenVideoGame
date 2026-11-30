@@ -118,6 +118,7 @@ namespace Seven
                 // QF39 (1): the confrontation through the virtual pad (BossPilot's read of what a player sees, as real buttons) - it was
                 // played through 7's script flags, so the finale's switch presses were never proven on the real input path
                 if (BossFight.Active != null && !BossFight.Active.Over) { if (d.Seven.InFight) FightPad(BossFight.Active, d.Seven); else { _stick = Vector2.zero; } continue; }
+                if (d.WaitForLight) { _stick = Vector2.zero; stuckSince = Time.time; continue; }   // QF46 (18): behind cover until the light has passed, as a player would
                 var seven = d.Seven.transform.position;
                 if (!string.IsNullOrEmpty(d.Prompt) && _phase == 0 && _presses.Count == 0)
                 {
@@ -144,10 +145,11 @@ namespace Seven
             yield return WaitR(1f);
             Cap.Finish($"FINALE PLAYTEST: 1/1, soft-locks {_soft}, skips taken {_skips}, X presses {_xs}, telekinesis {_tks}, ({(Time.time - _t0) / 60f:0.0} game-min) - {FinaleState.Summary()}; {WorldFlags.Summary()}");
         }
-        int _rtTap;
+        int _rtTap; float _nextBlades;
         void FightPad(BossFight f, ChapterSeven s)
         {
             s.ScriptDriven = false;
+            if (s.BladesOwned && !s.BladesDrawn && _phase == 0 && Time.time > _nextBlades) { _nextBlades = Time.time + 3f; Press(GamepadButton.RightShoulder); Log("RB: the arc blades (QF46 21)"); }
             var I = BossPilot.Think(f, s);
             _stick = BossPilot.Stick(I.Move);
             _lt = I.Block ? 1f : 0f; _rt = 0f;

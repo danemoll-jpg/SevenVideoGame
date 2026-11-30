@@ -320,11 +320,26 @@ namespace Seven
             // glass and frames, the screen and the lamps were left out, and the camera sat inside them, black, for a moment)
             if (root != null) foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { var n = r.name; if (n.StartsWith("Floor") || n.StartsWith("DockBulkhead") || n == "WindowShutter") continue; if (r.transform.position.y > EuropaLayout.BaseY + 100f) continue; list.Add(r); }   // QF45 (7): his dock's bulkheads and shutter are never cut away (that is how his ship was seen through the walls); nor his studio
             _baseWalls = list.ToArray(); _baseWallSet = new HashSet<Renderer>(list);
+            ScreenMountCheck.WouldCut = CutsAway; ScreenMountCheck.CutSet = _baseWalls; ScreenMountCheck.CutWhere = InBase;      // QF46 (1): the screens' check looks past the walls this camera cuts away
             Log($"base camera (QF13 7): {_baseWalls.Length} walls / doors can be cut away when they stand between the camera and her");
         }
         // QF14 (6): the camera no longer pulls in for these walls (ChapterCamera.Cutaway) - they are cut away instead,
         // checked on the lines to her head, chest and hips, and kept cut for 0.6 s after the last frame they were in the
         // way (no on / off flicker as the line grazes a wall's edge)
+        /// <summary>The rule: the part is in the way from the camera to her head, chest or hips, or the camera is in it - and it may be cut.</summary>
+        static bool CutsAway(Renderer r, Vector3 cam, Vector3 her)
+        {
+            var b = r.bounds; b.Expand(0.15f);
+            bool inWay = b.Contains(cam);
+            foreach (var h in CutHeights)
+            {
+                if (inWay) break;
+                var q = her + Vector3.up * h; var sq = q - cam; float lq = sq.magnitude;
+                if (lq > 0.05f && b.IntersectRay(new Ray(cam, sq / lq), out float d) && d < lq - 0.25f) inWay = true;
+            }
+            return inWay && CameraOccluders.MayCutAway(r, her);          // QF17 (4): never a floor, a stair or anything under her
+        }
+        static readonly float[] CutHeights = { 1.45f, 1.1f, 0.6f };
         HashSet<Renderer> _baseWallSet; readonly Dictionary<Renderer, float> _cutUntil = new Dictionary<Renderer, float>();
         System.IO.StreamWriter _camCsv;
         void BaseCutaway()
@@ -344,15 +359,7 @@ namespace Seven
                 bool hide = false;
                 if (inside && len > 0.05f)
                 {
-                    var b = r.bounds; b.Expand(0.15f);
-                    bool inWay = b.Contains(cam);
-                    foreach (var h in new[] { 1.45f, 1.1f, 0.6f })
-                    {
-                        if (inWay) break;
-                        var q = P7 + Vector3.up * h; var sq = q - cam; float lq = sq.magnitude;
-                        if (lq > 0.05f && b.IntersectRay(new Ray(cam, sq / lq), out float d) && d < lq - 0.25f) inWay = true;
-                    }
-                    if (inWay && CameraOccluders.MayCutAway(r, P7)) _cutUntil[r] = now + 0.6f;   // QF17 (4): never a floor, a stair or anything under her
+                    if (CutsAway(r, cam, P7)) _cutUntil[r] = now + 0.6f;
                     hide = _cutUntil.TryGetValue(r, out var until) && now < until;
                 }
                 if (r.forceRenderingOff != hide) r.forceRenderingOff = hide;

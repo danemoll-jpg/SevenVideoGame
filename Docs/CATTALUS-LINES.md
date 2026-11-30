@@ -190,7 +190,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_09_10` | Panther | I know that place. |  |
 | `CAT_09_11` | 7 | It’s still here? |  |
 | `CAT_09_12` | Panther | Come with me. | Warm invitation |
-| `CAT_09_P1` | Panther | Somewhere quieter. Over there, by the planters. |  |
+| `CAT_09_P1` | Panther | Not out here, with everyone watching. Over there, behind the planters. We can look at it properly. | Low, quiet |
+| `CAT_09_P2` | 7 | Away from prying eyes. Got it. | Playful |
 
 ## CAT_10 — The field
 
@@ -208,7 +209,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_10_10` | 7 | I’m still not getting you a bigger bowl. |  |
 | `CAT_10_11` | Panther | We could discuss a trough. | Dry |
 | `CAT_10_12` | 7 | Ha! No. | Laughs freely |
-| `CAT_10_13` | 7 | Oh, really? | Laughing challenge |
+| `CAT_10_12b` | Panther | Race you to the tree. | Playful |
+| `CAT_10_13` | 7 | Oh, really? You're on! | Laughing challenge |
 | `CAT_10_14` | 7 | Mm… I needed that. | Happy and breathless |
 | `CAT_10_15` | Panther | So did I. | Deep, relaxed purr |
 | `CAT_10_16` | 7 | When we’re finished, can we come back? | Quiet, comfortable |

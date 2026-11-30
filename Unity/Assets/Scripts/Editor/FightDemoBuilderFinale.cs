@@ -170,21 +170,18 @@ namespace Seven.EditorTools
             var chamber = new GameObject("ArchiveChamber").transform; chamber.SetParent(world, false);
             var ak = new AK();
             var c0 = F.ChamberC; var proj = new List<Renderer>(); var sockets = new List<Transform>(); var socketLights = new List<Renderer>();
-            var breachPanelAt = new List<(Vector3 p, float a)>();
             { var (v, t) = ak.Of(stoneDark);
-              // the wall: 32 dressed panels round the circle, openings at the entrance (north), the mining access (south) and the alcove (east)
+              // the wall: 32 dressed panels round the circle, openings at the entrance (north) and the side bay (south, QF46 20: FinaleBay builds its jambs)
               for (int i = 0; i < 32; i++)
               {
                   float a = (i + 0.5f) * 360f / 32f; float r = a * Mathf.Deg2Rad;
-                  bool north = a < 12f || a > 348f, south = a > 168f && a < 192f, east = a > 79f && a < 101f;
-                  if (north || south || east) continue;
+                  bool north = a < 12f || a > 348f, inBay = F.BayPanels.Any(b => Mathf.Abs(b - a) < 1f);
+                  if (north || inBay) continue;
                   var p = c0 + new Vector3(Mathf.Sin(r) * (F.ChamberR + 0.4f), F.ChamberH * 0.5f, Mathf.Cos(r) * (F.ChamberR + 0.4f));
-                  if (F.BreachPanels.Any(b => Mathf.Abs(b - a) < 1f)) { breachPanelAt.Add((p, a)); continue; }   // QF31 (8): built on their own (his rig tears them out)
                   MBox(v, t, p, new Vector3(2.9f, F.ChamberH, 0.8f), a, 0.03f);
               }
               // over the openings: lintels; the ceiling ring with its oculus (the pale light falls through it in FIN_13)
-              foreach (var a in new[] { 0f, 90f }) { float r = a * Mathf.Deg2Rad; MBox(v, t, c0 + new Vector3(Mathf.Sin(r) * (F.ChamberR + 0.4f), F.ChamberH - 1.6f, Mathf.Cos(r) * (F.ChamberR + 0.4f)), new Vector3(5.4f, 3.2f, 0.9f), a, 0.03f); }
-              breachPanelAt.Add((c0 + new Vector3(0f, F.ChamberH - 1.6f, -(F.ChamberR + 0.4f)), 1000f));   // the access's lintel goes with the breach (QF31 8)
+              foreach (var a in new[] { 0f }) { float r = a * Mathf.Deg2Rad; MBox(v, t, c0 + new Vector3(Mathf.Sin(r) * (F.ChamberR + 0.4f), F.ChamberH - 1.6f, Mathf.Cos(r) * (F.ChamberR + 0.4f)), new Vector3(5.4f, 3.2f, 0.9f), a, 0.03f); }
               Append(v, t, Lathe(new[] { new Vector2(F.ChamberR + 1.2f, F.ChamberH), new Vector2(3.6f, F.ChamberH + 2.2f), new Vector2(3.4f, F.ChamberH + 2.6f), new Vector2(F.ChamberR + 1.2f, F.ChamberH + 0.6f) }, 0f, 360f, 48, null, c0));
               // the floor: one round slab inside the wall (out to the mining access and the alcove)
               { var (flv, flt) = ak.Of(stone); Append(flv, flt, Lathe(new[] { new Vector2(F.WellR, -0.6f), new Vector2(F.WellR, 0f), new Vector2(F.ChamberR + 0.6f, 0f), new Vector2(F.ChamberR + 0.6f, -0.5f), new Vector2(F.WellR + 0.02f, -0.6f) }, 0f, 360f, 48, null, c0)); }   // QF31 (8): an annulus - the archive's table lowers into the hole (the light well)
@@ -210,10 +207,9 @@ namespace Seven.EditorTools
             var platform = BuildArchivePlatform(c0, stoneDark, soft, chamber, out var wellRim);
             // mining dust and rubble over the old floor; the barrier alcove's frame; the mining access passage's mouth
             { var (dv, dt) = ak.Of(dust); var rnd = new System.Random(19); for (int i = 0; i < 70; i++) { float a = (float)rnd.NextDouble() * Mathf.PI * 2f, r = 4f + (float)rnd.NextDouble() * 9.4f; Ellipsoid(dv, dt, c0 + new Vector3(Mathf.Sin(a) * r, 0.0f, Mathf.Cos(a) * r), new Vector3(0.5f + (float)rnd.NextDouble() * 0.9f, 0.035f, 0.4f + (float)rnd.NextDouble() * 0.8f), 3, 14); } }
-            { var (v, t) = ak.Of(m.metalDark); MBox(v, t, F.BarrierAt + new Vector3(0f, 4.6f, 0f), new Vector3(1.2f, 0.8f, 6.4f), 0f, 0.02f); foreach (var sz in new[] { -3.1f, 3.1f }) MBox(v, t, F.BarrierAt + new Vector3(0f, 2.5f, sz), new Vector3(1.0f, 5f, 0.5f), 0f, 0.02f); MBox(v, t, F.BarrierAt + new Vector3(2.2f, 2.5f, 0f), new Vector3(0.6f, 5f, 6.4f), 0f, 0.02f); }
             ak.Save("Chamber", chamber, false);
             // QF31 (8): the wall panels his rig tears out + the mining cavern beyond (the fight spills into it)
-            var breach = BuildBreach(breachPanelAt, stoneDark, chamber);
+            var bay = FinaleBay(chamber, m, stoneDark, soft);                                  // QF46 (20): the one side bay
             BuildMiningCavern(m, dust, world);
             // the archive surface (a shallow light well), the conduits from the sockets, the conduit he damages
             var surf = new List<Vector3>(); var surfT = new List<int>(); surf.AddRange(Lathe(new[] { new Vector2(0f, 0.01f), new Vector2(F.PlatformR - 0.15f, 0.01f) }, 0f, 360f, 32, null, Vector3.zero).vertices); surfT.AddRange(Lathe(new[] { new Vector2(0f, 0.01f), new Vector2(F.PlatformR - 0.15f, 0.01f) }, 0f, 360f, 32, null, Vector3.zero).triangles);
@@ -226,12 +222,14 @@ namespace Seven.EditorTools
             var conduitBreak = MeshObject("DamagedConduit", SaveMesh(SmoothFinish(brk, brkT), "Fin_DamagedConduit"), new Material(soft) { name = "Fin_conduit_west" }, chamber, false);
             var conduitConsole = ArchiveConsole("ConduitConsole", F.ConduitAt, Flat(c0 - F.ConduitAt), c0, m, stone, stoneDark, soft, chamber, true);   // QF30 (11)
             // the seven sockets (lathed pedestals with a cup) and their lights; a projection wall behind each
+            var twins = new List<Transform>(); var socketMarks = new List<Renderer>(); var socketDust = new List<Transform>();
             for (int i = 0; i < 7; i++)
             {
                 var sp = F.Socket(i);
                 var sk = new AK(); var (v, t) = sk.Of(m.ancient);
                 Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.55f, 0f), new Vector2(0.4f, 0.3f), new Vector2(0.28f, 0.95f), new Vector2(0.45f, 1.05f), new Vector2(0.42f, 1.12f), new Vector2(0.2f, 1.02f), new Vector2(0f, 1.0f) }, 0f, 360f, 20, null, Vector3.zero));
                 var so = new GameObject("Socket" + i).transform; so.SetParent(chamber, false); so.position = sp; foreach (var g in sk.Save("Socket" + i, so, false)) g.transform.localPosition = Vector3.zero;
+                twins.Add(TwinHolder(i, so, Flat(sp - c0).normalized, m.ancient, m.ancientDark)); socketMarks.Add(PedestalMarks(i, so, Flat(c0 - sp).normalized, soft)); socketDust.Add(PedestalDust(i, so, dust));   // QF46 (19)
                 sockets.Add(so);
                 var lv = new List<Vector3>(); var lt = new List<int>(); Append(lv, lt, Lathe(new[] { new Vector2(0.43f, 1.1f), new Vector2(0.47f, 1.1f) }, 0f, 360f, 20, null, Vector3.zero));
                 socketLights.Add(MeshObject("SocketLight" + i, SaveMesh(SmoothFinish(lv, lt), "Fin_SocketLight" + i), new Material(soft) { name = "Fin_socket_light_" + i }, so, false).GetComponent<Renderer>());
@@ -243,29 +241,17 @@ namespace Seven.EditorTools
                 var pq = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(pq.GetComponent<Collider>()); pq.name = "ProjectionWall" + i; pq.transform.SetParent(chamber, false); pq.transform.position = wp; pq.transform.rotation = Quaternion.LookRotation(dir); pq.transform.localScale = new Vector3(3.2f, 4.4f, 1f);
                 var pm = new Material(Shader.Find("Seven/GalleryScreen") ?? Shader.Find("Universal Render Pipeline/Unlit")) { name = "Fin_projection_" + i }; pq.GetComponent<Renderer>().sharedMaterial = pm; pq.GetComponent<Renderer>().enabled = false; proj.Add(pq.GetComponent<Renderer>());
             }
-            // the old maintenance barrier (a pale field that closes the alcove) + its control; the external lock
-            var barrier = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(barrier.GetComponent<Collider>()); barrier.name = "BarrierField"; barrier.transform.SetParent(chamber, false);
-            barrier.transform.position = F.BarrierAt + new Vector3(-0.55f, 2.3f, 0f); barrier.transform.rotation = Quaternion.LookRotation(Vector3.left); barrier.transform.localScale = new Vector3(6f, 4.6f, 1f);
-            barrier.GetComponent<Renderer>().sharedMaterial = Markers_Field(); barrier.SetActive(false);
+            // the old maintenance barrier's control (its frame, shutters, field and lock are the bay's: FinaleBay)
             // QF30 (11): the barrier's control in the archive's style, at the room's edge; QF30 (10): the frame lights when it can be used
             var barrierConsole = ArchiveConsole("BarrierConsole", F.BarrierControl, Flat(c0 - F.BarrierControl), F.BarrierAt, m, stone, stoneDark, soft, chamber, false);
             var bctl = barrierConsole.root; Renderer barrierLight = barrierConsole.node;
-            Renderer barrierFrameLines;
-            { var fl = new List<Vector3>(); var ft = new List<int>();
-              // QF34 (3): the south post's strip and the south end of the top strip stood in front of Europa's screen from the room (the
-              // gameplay camera's rays: 664 frames) - the frame's light now runs on the north post and the top's north part only
-              foreach (var sz in new[] { 2.8f }) Sweep(fl, ft, new[] { F.BarrierAt + new Vector3(-0.52f, 0.05f, sz), F.BarrierAt + new Vector3(-0.52f, 4.15f, sz) }, 0.03f, false, 4);
-              Sweep(fl, ft, new[] { F.BarrierAt + new Vector3(-0.62f, 4.2f, -0.6f), F.BarrierAt + new Vector3(-0.62f, 4.2f, 2.8f) }, 0.03f, false, 4);
-              barrierFrameLines = MeshObject("BarrierFrameLines", SaveMesh(SmoothFinish(fl, ft), "Fin_BarrierFrameLines"), new Material(soft) { name = "Fin_barrier_frame" }, chamber, false).GetComponent<Renderer>(); }
             // QF30 (9): the dead cables that lead to each power objective (they light when it is done)
             var powerCable = DeadCable("PowerCable", new[] { new Vector3(11.5f, F.Y + 0.02f, -118.6f), new Vector3(9.4f, F.Y + 0.02f, -117.6f), new Vector3(7.2f, F.Y + 0.02f, -115.6f), F.PowerPanel + new Vector3(0.45f, 0.02f, 0f) }, m, soft, district);
-            var barrierCable = DeadCable("BarrierCable", new[] { F.BarrierAt + new Vector3(-0.6f, 0.02f, -3.1f), F.BarrierAt + new Vector3(-1.4f, 0.02f, -4.4f), F.BarrierControl + Flat(F.BarrierAt - F.BarrierControl).normalized * 0.75f + Vector3.up * 0.02f }, m, soft, chamber);
+            var barrierCable = DeadCable("BarrierCable", new[] { F.BarrierAt + new Vector3(F.BayHalf + 0.5f, 0.02f, 0.75f), F.BarrierAt + new Vector3(6.2f, 0.02f, 3.1f), F.BarrierControl + Flat(F.BarrierAt - F.BarrierControl).normalized * 0.75f + Vector3.up * 0.02f }, m, soft, chamber);
             // QF30 (6): the big mining drills boring into the old structure round the chamber and along the service route
             var wallDrills = new List<Transform>();
             for (int i = 0; i < F.ChamberDrills.Length; i++) { var at = F.ChamberDrillAt(i); wallDrills.Add(WallDrill("ChamberDrill" + i, at, Flat(c0 - at).normalized + Vector3.down * 0.18f, F.ChamberDrills[i].scale, m, chamber)); }
             for (int i = 0; i < F.RouteDrills.Length; i++) wallDrills.Add(WallDrill("RouteDrill" + i, F.RouteDrills[i].at, F.RouteDrills[i].dir, 0.7f, m, district));
-            var lockT = new GameObject("ExternalLock").transform; lockT.SetParent(chamber, false); lockT.position = F.BarrierAt + new Vector3(-0.7f, 4.0f, -3.1f);
-            { var lk = new AK(); var (v, t) = lk.Of(m.metalDark); MBox(v, t, Vector3.zero, new Vector3(0.6f, 0.6f, 0.6f), 0f, 0.02f); foreach (var g in lk.Save("Lock", lockT, false)) g.transform.localPosition = Vector3.zero; }
             // the pale light (FIN_13): a soft column falling through the oculus - plain, no symbols, off until then
             var pale = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.DestroyImmediate(pale.GetComponent<Collider>()); pale.name = "PaleLight"; pale.transform.SetParent(chamber, false);
             pale.transform.position = c0 + Vector3.up * (F.ChamberH * 0.5f + 1.3f); pale.transform.localScale = new Vector3(5.2f, F.ChamberH * 0.5f + 1.3f, 5.2f);
@@ -278,31 +264,13 @@ namespace Seven.EditorTools
             var key = new GameObject("OculusKey").AddComponent<Light>(); key.transform.SetParent(chamber, false); key.transform.position = c0 + Vector3.up * (F.ChamberH + 2f); key.transform.rotation = Quaternion.Euler(90f, 0f, 0f); key.type = LightType.Spot; key.spotAngle = 85f; key.range = 26f; key.intensity = 10f; key.shadows = LightShadows.Soft;
 
             // ---------------------------------------------------------------- mining drills intruding on the city + city terminals
+            var sneak = FinaleSneak(m, soft, district);                                        // QF46 (18)
+            var cranes = new List<Seven.MiningCrane>();
             var drills = new List<Transform>(); var terminals = new List<Renderer>();
             foreach (var (p, h) in new[] { (new Vector3(-16f, F.Y - 80f, -126f), 104f), (new Vector3(40f, F.Y - 70f, -130f), 96f), (new Vector3(-30f, F.Y - 90f, -60f), 120f), (new Vector3(52f, F.Y - 90f, -70f), 116f) })
             {
-                // QF34 (5): a mining crane (rc6: a bare rod with plates and a drill bit at its foot, rising out of the haze and stopping in
-                // mid-air above the berth - one of the "hanging things" Dan never understood): a lattice mast up out of the workings below, a
-                // slewing jib at its head with a work light, a cable down from the trolley to an ore bucket; the jib slews slowly (runtime)
-                var dr = new GameObject("MiningDrill").transform; dr.SetParent(world, false); dr.position = p;
-                var mk = new AK(); var (v, t) = mk.Of(m.metalDark);
-                foreach (var cx in new[] { -1.2f, 1.2f }) foreach (var cz in new[] { -1.2f, 1.2f }) Sweep(v, t, new[] { new Vector3(cx, 0f, cz), new Vector3(cx, h, cz) }, 0.22f, false, 6);
-                for (float y = 0f; y < h - 5f; y += 5f) { Sweep(v, t, new[] { new Vector3(-1.2f, y, -1.2f), new Vector3(1.2f, y + 5f, -1.2f) }, 0.09f, false, 4); Sweep(v, t, new[] { new Vector3(1.2f, y, 1.2f), new Vector3(-1.2f, y + 5f, 1.2f) }, 0.09f, false, 4); Sweep(v, t, new[] { new Vector3(-1.2f, y, 1.2f), new Vector3(-1.2f, y + 5f, -1.2f) }, 0.09f, false, 4); Sweep(v, t, new[] { new Vector3(1.2f, y, -1.2f), new Vector3(1.2f, y + 5f, 1.2f) }, 0.09f, false, 4); }
-                foreach (var g in mk.Save("CraneMast", dr, false)) g.transform.localPosition = Vector3.zero;
-                var bit = new GameObject("CraneHead").transform; bit.SetParent(dr, false); bit.localPosition = Vector3.up * h;
-                var hk = new AK(); var (hv, ht) = hk.Of(m.metalDark); var (mv, mt) = hk.Of(m.metal); var (gv0, gt0) = hk.Of(m.glow);
-                MBox(hv, ht, new Vector3(0f, 0.6f, 0f), new Vector3(3.2f, 1.2f, 3.2f), 0f, 0.02f);                       // the slewing house
-                MBox(mv, mt, new Vector3(0f, 1.4f, 7.5f), new Vector3(0.9f, 0.9f, 17f), 0f, 0f);                         // the jib
-                MBox(mv, mt, new Vector3(0f, 1.4f, -4f), new Vector3(0.9f, 0.9f, 6f), 0f, 0f);                           // the counter-jib
-                MBox(hv, ht, new Vector3(0f, 0.7f, -6.2f), new Vector3(2.2f, 1.8f, 1.6f), 0f, 0.02f);                    // its counterweight
-                Sweep(mv, mt, new[] { new Vector3(0f, 1.8f, 15.5f), new Vector3(0f, 5.2f, 0f), new Vector3(0f, 1.8f, -6.8f) }, 0.06f, false, 4);   // the stays over the apex
-                MBox(hv, ht, new Vector3(0f, 0.75f, 14.5f), new Vector3(1.3f, 0.5f, 1.3f), 0f, 0f);                     // the trolley
-                Sweep(mv, mt, new[] { new Vector3(0f, 0.5f, 14.5f), new Vector3(0f, -13.5f, 14.5f) }, 0.05f, false, 4);  // the hoist cable
-                Append(hv, ht, Lathe(new[] { new Vector2(0f, -16.8f), new Vector2(1.3f, -16.8f), new Vector2(1.7f, -14.2f), new Vector2(1.75f, -13.9f), new Vector2(0f, -13.9f) }, 0f, 360f, 14, null, new Vector3(0f, 0f, 14.5f)));   // the ore bucket
-                var rnd3 = new System.Random(drills.Count + 5); for (int o = 0; o < 7; o++) MBox(mv, mt, new Vector3(((float)rnd3.NextDouble() - 0.5f) * 1.8f, -13.75f, 14.5f + ((float)rnd3.NextDouble() - 0.5f) * 1.8f), new Vector3(0.7f, 0.45f, 0.55f), (float)rnd3.NextDouble() * 90f, 0.2f);   // QF40 (8): broken ore heaped in it (angular, not blobs)
-                MBox(gv0, gt0, new Vector3(0f, 0.95f, 15.8f), new Vector3(0.7f, 0.25f, 0.5f), 0f, 0f);                  // the work light at the jib's end
-                foreach (var g in hk.Save("CraneHead", bit, false)) g.transform.localPosition = Vector3.zero;
-                PointLight("DrillWork", p + Vector3.up * (h + 0.4f) + Vector3.forward * 15.8f, 22f, 1.4f, bit);
+                // QF46 (17): a crane that works (rc9: QF34's crane, still turned endlessly by the old drill code): MiningCrane runs its cycle
+                var bit = WorkingCrane(drills.Count, p, h, m, world, out var crane); cranes.Add(crane);
                 drills.Add(bit);
             }
             foreach (var (p, yaw) in new[] { (new Vector3(3.6f, F.Y, -111f), 90f), (new Vector3(19.4f, F.Y, -116f), -90f), (new Vector3(20.6f, F.Y, -78f), -90f), (new Vector3(2.4f, F.Y, -84f), 90f) })
@@ -342,6 +310,11 @@ namespace Seven.EditorTools
             var worker = Scree("Scree_Worker", F.WorkerAt, Vector3.right, "work");
             var elder = Scree("Scree_Elder", new Vector3(19f, F.Y, -114.5f), Vector3.left, "work"); elder.transform.localScale = Vector3.one * 1.08f;
             var others = new List<Seven.ScreeGuard> { Scree("Scree_BerthWorker", new Vector3(21f, F.Y, -76f), Vector3.left, "work"), Scree("Scree_BerthWorker2", new Vector3(2.2f, F.Y, -86f), Vector3.right, "work") };
+            // QF46 (18): two who work with their backs turned on the way in; the four who step out round her have a tool each
+            var sneakFolk = new List<Seven.ScreeGuard>(); foreach (var (sp0, sf0) in F.SneakWorkers) sneakFolk.Add(Scree("Scree_Sneak" + sneakFolk.Count, sp0, sf0, "work"));
+            var toolMesh = ScreeTool();
+            foreach (var sg0 in new[] { worker, elder, sneakFolk[0], sneakFolk[1] }) { var sp1 = sg0.gameObject.AddComponent<Seven.ScreePose>(); var tg = MeshObject("ScreeTool", toolMesh, m.metal, sg0.transform, true); sp1.Tool = tg.transform; }
+            var alarmLever = AlarmLever(m, district);
             // QF30 (16): the crew who come down after FIN_11_05 and take Tunneler (hidden until then)
             var crew = new List<Seven.ScreeGuard>();
             for (int i = 0; i < 3; i++) { var cr = Scree("Scree_Crew" + i, new Vector3(10.5f + i, F.Y, -146f), Vector3.back, "idle"); cr.gameObject.SetActive(false); crew.Add(cr); }
@@ -383,12 +356,13 @@ namespace Seven.EditorTools
             d.PowerPanelLamp = panelLamp; d.PowerLever = lever; d.GateLockT = gateLock; d.GateLeaf = gateLeaf; d.TerminalScreen = term.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.sharedMaterial == screen);
             d.DoorLeafL = leafL; d.DoorLeafR = leafR; d.DoorMarkings = doorMarks; d.DoorEngrave = doorEngr; d.DoorSymbol = doorSym;   // QF40 (4)
             d.Sockets = sockets.ToArray(); d.SocketLights = socketLights.ToArray(); d.PlatformSurface = surface.GetComponent<Renderer>(); d.ConduitGlow = conduit.GetComponent<Renderer>(); d.ConduitBreak = conduitBreak.GetComponent<Renderer>();
-            d.ProjectionWalls = proj.ToArray(); d.BarrierField = barrier.transform; d.BarrierControlT = bctl; d.Lock = lockT; d.BarrierLight = barrierLight; d.PaleLight = pale.GetComponent<Renderer>();
+            d.ProjectionWalls = proj.ToArray(); d.BarrierField = bay.fieldFront; d.ShutterFront = bay.front; d.ShutterRear = bay.rear; d.Chimes = bay.chimes; bay.chimes.Watch = new[] { seven.transform, catRoot.transform }; d.TwinHolders = twins.ToArray(); d.SocketMarks = socketMarks.ToArray(); d.SocketDust = socketDust.ToArray(); d.Cranes = cranes.ToArray(); d.SweepHead = sneak.head; d.SweepSpot = sneak.spot; d.SweepCone = sneak.cone; d.SweepPool = sneak.pool; d.SneakFolk = sneakFolk.ToArray(); d.AlarmLeverT = alarmLever; d.BarrierControlT = bctl; d.Lock = bay.lockT; d.BarrierLight = barrierLight; d.PaleLight = pale.GetComponent<Renderer>();
             d.MiningDrills = drills.ToArray(); d.CityTerminals = terminals.ToArray(); d.Dodecahedron = dodeca;
+            TunnelerCouplings(rig, rig.Arms, m, soft);                                         // QF46 (21)
             d.Rig = rig; d.WallDrills = wallDrills.ToArray(); d.Crew = crew.ToArray();
-            d.BarrierFrameLines = barrierFrameLines; d.BarrierLines = barrierConsole.lines; d.ConduitLines = conduitConsole.lines; d.ConduitNode = conduitConsole.node; d.ConduitConsoleT = conduitConsole.root;
+            d.BarrierFrameLines = bay.frameLines; d.BarrierLines = barrierConsole.lines; d.ConduitLines = conduitConsole.lines; d.ConduitNode = conduitConsole.node; d.ConduitConsoleT = conduitConsole.root;
             d.PowerCable = powerCable; d.BarrierCable = barrierCable;
-            d.ArchivePlatform = platform; d.WellRim = wellRim; d.BreachPieces = breach;                      // QF31 (8)
+            d.ArchivePlatform = platform; d.WellRim = wellRim; d.BreachPieces = bay.back;                      // QF31 (8)
             d.VisionLoops = VisionLoops(); d.Heaven = HeavenClips(); d.MemoriesVideo = MemoriesVideo(); d.MemoryClips = MemoryClipsIn();   // QF31 (9 / A)
             StagingMarksCheck();
             d.Visions = visions; d.MeadowGray = meadow; d.MeadowColour = colour;

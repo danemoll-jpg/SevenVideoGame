@@ -235,7 +235,7 @@ namespace Seven.EditorTools
                 Gateway(kg.sv, kg.st, new Vector3(-55f, -1.1f, -12.4f), 9.4f, 5.4f, 1.6f, 0f);
                 kg.Save("MaintGateway", land, m.wall, m.rockDark, m.stone, m.glow, m.cloth);
             }
-            // the ravine's walls: rough rock faces (buttresses, ledges) over the block sides - kept clear of the ramps, their
+            // the ravine's walls: strata buttresses (QF46 6: beds of layered rock, no lumps) over the block sides - kept clear of the ramps, their
             // landings and (west) the pier walk under the old bridge
             {
                 var v = new List<Vector3>(); var t = new List<int>();
@@ -246,10 +246,12 @@ namespace Seven.EditorTools
                     {
                         if (z > 134f && z < 184f) continue;                              // the span heads, the pier walk
                         if (z > -6f && z < 10f) { rnd.NextDouble(); rnd.NextDouble(); rnd.Next(1000); continue; }   // QF44 (2): clear of the main crossing (the transport went through these by the bridge heads); the same random draws, so every other lump stays as it was
-                        Lump(v, t, new Vector3(sx * (M.RavineX + 0.6f), fy + 6f + (float)rnd.NextDouble() * 8f, z), new Vector3(2.4f, 9f + (float)rnd.NextDouble() * 6f, 4.5f), 0.5f, rnd.Next(1000));
+                        // up from the ravine's floor (their feet sunk in it), never over the rim
+                        float mid = fy + 6f + (float)rnd.NextDouble() * 8f, hh = 9f + (float)rnd.NextDouble() * 6f;
+                        Buttress(v, t, sx * M.RavineX, -sx, z, fy - 0.6f, Mathf.Min(mid + hh * 0.9f, -0.35f), 7.2f, 2.0f, rnd.Next(1000));
                     }
                 }
-                MeshObject("RavineWallRock", SaveMesh(SmoothFinish(v, t), "Mars_RavineRock"), m.rockDark, land);
+                MeshObject("RavineWallRock", SaveMesh(Finish(v, t), "Mars_RavineRock"), m.rockDark, land);
             }
             // walls, trenches and elevated roads across the plain (outside the play areas)
             {
@@ -316,7 +318,8 @@ namespace Seven.EditorTools
                     {
                         var jp = p + q * new Vector3(-1f + k * 0.65f, 0.9f, 0f);
                         if (k % 2 == 0) { var jar = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.14f, 0f), new Vector2(0.22f, 0.15f), new Vector2(0.18f, 0.32f), new Vector2(0.09f, 0.4f), new Vector2(0.11f, 0.46f), new Vector2(0f, 0.46f) }, 0f, 360f, 10, null, jp); int jb = gv.Count; gv.AddRange(jar.vertices); gt.AddRange(jar.triangles.Select(i => i + jb)); }
-                        else Lump(gv, gt, jp + Vector3.up * 0.18f, new Vector3(0.24f, 0.2f, 0.2f), 0.2f, k * 13 + (int)a);
+                        else   // QF46 (6): a tied grain sack (a lathed bag with a gathered neck), standing on the table
+                        { var sack = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.17f, 0f), new Vector2(0.21f, 0.07f), new Vector2(0.2f, 0.2f), new Vector2(0.13f, 0.3f), new Vector2(0.05f, 0.34f), new Vector2(0.055f, 0.36f), new Vector2(0.11f, 0.43f), new Vector2(0f, 0.41f) }, 0f, 360f, 12, null, jp); int sb = gv.Count; gv.AddRange(sack.vertices); gt.AddRange(sack.triangles.Select(i => i + sb)); }
                     }
                 }
                 MeshObject("MarketAwnings", SaveMesh(Finish(sv, st), "Mars_Awnings"), m.cloth, town);
@@ -493,10 +496,17 @@ namespace Seven.EditorTools
                     MeshObject($"LookoutPost{(int)p.x}", SaveMesh(Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.45f, 0f), new Vector2(0.4f, 0.3f), new Vector2(0.16f, 0.45f), new Vector2(0.12f, 2.9f), new Vector2(0.5f, 3.05f), new Vector2(0.55f, 3.25f), new Vector2(0.3f, 3.6f), new Vector2(0.06f, 3.85f), new Vector2(0f, 3.9f) }, 0f, 360f, 12, null, p), $"Mars_LookoutPost{(int)p.x}"), m.metal, maint);
                     MeshObject($"LookoutLantern{(int)p.x}", SaveMesh(Lathe(new[] { new Vector2(0f, 3.05f), new Vector2(0.28f, 3.08f), new Vector2(0.3f, 3.2f), new Vector2(0f, 3.24f) }, 0f, 360f, 10, null, p), $"Mars_LookoutLantern{(int)p.x}"), m.glow, maint, false);
                 }
-                // rubble along the floor (props, outside the zone edges)
-                for (int i = 0; i < 40; i++) { var p = new Vector3((float)rnd.NextDouble() * 96f - 48f, fy, -96f - (float)rnd.NextDouble() * 60f); Lump(v, t, p + Vector3.up * 0.8f, Vector3.one * (0.8f + (float)rnd.NextDouble() * 1.6f), 0.4f, rnd.Next(1000)); }
-                for (int i = 0; i < 30; i++) { var p = new Vector3((float)rnd.NextDouble() * 96f - 48f, fy, -10f + (float)rnd.NextDouble() * 120f); if (Mathf.Abs(p.x) < 8f) continue; Lump(v, t, p + Vector3.up * 0.8f, Vector3.one * (0.8f + (float)rnd.NextDouble() * 1.8f), 0.4f, rnd.Next(1000)); }
-                MeshObject("FloorRubble", SaveMesh(SmoothFinish(v, t), "Mars_FloorRubble"), m.rock, maint);
+                // along the floor, outside the zone edges (QF46 6): fallen courses of the kingdoms' walls, dressed blocks and low strata
+                // ledges standing in the sand
+                void FloorPiece(Vector3 p, float s, int seed, int i)
+                {
+                    if (Mathf.Abs(p.x) < 7.5f + s * 1.6f) return;      // never out over the channel (five of the old lumps hung there)
+                    if (i % 3 == 0) Ledge(v, t, p, new Vector3(s * 2.6f, s * 1.0f, s * 1.9f), seed * 0.36f, seed, 3, true);
+                    else { LyingStone(v, t, p, new Vector3(s * 1.7f, s * 0.95f, s * 1.15f), seed); if (i % 3 == 1) LyingStone(v, t, p + Quaternion.Euler(0f, seed, 0f) * Vector3.forward * s * 1.05f, new Vector3(s * 0.95f, s * 0.5f, s * 0.7f), seed + 1); }
+                }
+                for (int i = 0; i < 40; i++) { var p = new Vector3((float)rnd.NextDouble() * 96f - 48f, fy, -96f - (float)rnd.NextDouble() * 60f); float s = 0.8f + (float)rnd.NextDouble() * 1.6f; FloorPiece(p, s, rnd.Next(1000), i); }
+                for (int i = 0; i < 30; i++) { var p = new Vector3((float)rnd.NextDouble() * 96f - 48f, fy, -10f + (float)rnd.NextDouble() * 120f); if (Mathf.Abs(p.x) < 8f) continue; float s = 0.8f + (float)rnd.NextDouble() * 1.8f; FloorPiece(p, s, rnd.Next(1000), i); }
+                MeshObject("FloorRubble", SaveMesh(Finish(v, t), "Mars_FloorRubble"), m.rock, maint);
             }
             var bridgeObj = maint.Find("Drawbridge");
             var slab = bridgeObj; var slabEdges = bridgeObj.GetComponent<Seven.MarsDrawbridge>().LockGlow;

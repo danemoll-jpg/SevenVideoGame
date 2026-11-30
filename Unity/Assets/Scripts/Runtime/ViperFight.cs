@@ -61,16 +61,16 @@ namespace Seven
             for (int i = 0; i < spots.Length; i++)
             {
                 var g = new GameObject("PlazaDebris" + i);
-                g.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(40 + i, new Vector3(0.45f, 0.32f, 0.38f));
+                g.AddComponent<MeshFilter>().sharedMesh = Markers.Slab(40 + i, new Vector3(0.45f, 0.32f, 0.38f));   // QF46 (6): dressed blocks of the lane walls, lying flat
                 g.AddComponent<MeshRenderer>().sharedMaterial = rockMat;
-                g.transform.position = spots[i] + Vector3.up * 0.28f; g.transform.rotation = Quaternion.Euler(i * 37f, i * 71f, 0f);
+                g.transform.position = spots[i] + Vector3.up * 0.3f; g.transform.rotation = Quaternion.Euler(0f, i * 71f, 0f);
                 AddDebris(g.transform);
             }
             _globs = new GameObject[4];
             for (int i = 0; i < _globs.Length; i++)
             {
                 var g = new GameObject("VenomGlob" + i);
-                g.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(90 + i, Vector3.one * 0.22f);
+                g.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.22f);
                 g.AddComponent<MeshRenderer>().sharedMaterial = Markers.DarkGloss();
                 g.SetActive(false); _globs[i] = g;
             }

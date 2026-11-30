@@ -210,10 +210,9 @@ namespace Seven
                 for (int i = 0; i < Racers.Count; i++)
                 {
                     var r = Racers[i];
-                    if (r.Finished && r.AI == null && r.Human) { r.In = new GcControls { Throttle = 0.3f }; }
-                    else if (r.AI != null && (!r.Human)) r.In = r.AI.Drive(r, Racers, dt);
+                    if (r.Finished) { r.In = Coast(r, dt); continue; }                 // QF46 (12): over the line = stop
+                    if (r.AI != null && (!r.Human)) r.In = r.AI.Drive(r, Racers, dt);
                     else r.In = humanControls != null ? humanControls(r, Humans.IndexOf(r)) : GcPads.Read(Humans.IndexOf(r), Humans.Count);
-                    if (r.Finished && r.Human) r.In = new GcControls { Throttle = 0.4f, Steer = r.AI != null ? r.AI.Drive(r, Racers, dt).Steer : 0f };
                 }
                 // rubber band (AI only, mild): relative to the best human
                 var bestHuman = Humans.Count > 0 ? Humans.Max(h => h.Distance) : float.NaN;
@@ -230,12 +229,15 @@ namespace Seven
                 {
                     if (r.Finished || r.Lap <= Laps) continue;
                     r.Finished = true; r.FinishTime = Time.time - RaceT0; Moment?.Invoke("finish:" + r.Label);
-                    if (r.Human) { AudioKit.Play("cat_crowd_cheer", null, 0.6f); r.AI = new GcAI(5, 0.8f); }
+                    r.BoostT = 0f; r.Item = GcPickup.None;
+                    if (r.Human) AudioKit.Play("cat_crowd_cheer", null, 0.6f);
+                    if (r.AI == null) r.AI = new GcAI(5 + r.Slot, 0.8f);               // steers while it brakes
                 }
                 if (Humans.Count > 0 ? Humans.All(h => h.Finished) : Racers.All(r => r.Finished)) Over = true;
                 if (!Humans.Any() && Time.time - RaceT0 > 900f) Over = true;
             }
             Running = false;
+            StartCoroutine(CoastOut());                                                // QF46 (12)
             // the AI that has not finished gets an estimated time (its pace so far)
             foreach (var r in Racers.Where(r => !r.Finished)) { float frac = Mathf.Max(0.05f, r.Distance / (Laps * Track.Length)); r.FinishTime = (Time.time - RaceT0) / frac; }
             var standing = Racers.OrderBy(r => r.Finished ? 0 : 1).ThenBy(r => r.FinishTime).ToList();
@@ -252,6 +254,60 @@ namespace Seven
             Results = standing;
         }
         public List<GcRacer> Results; float _lastReal;
+
+        // ---- QF46 (12): everyone stops after the last lap
+        // Before: a finished AI racer kept getting its full race throttle (it went on lapping for as long as a player was still out on
+        // the track), and a finished player's vehicle rolled on at 40 %; the flag only stopped the clock. A finished racer now brakes
+        // over ~2.5 s, pulls over to its own side of the road (in a row, clear of those still racing) and stays there.
+        const float StopBrake = 20f;
+        GcControls Coast(GcRacer r, float dt)
+        {
+            // never stop upside down or in front of a gap: it rolls on slowly until it is over them
+            bool risky = r.Air || r.RespawnT > 0f;
+            if (!risky) for (float a = 0f; a <= 70f && !risky; a += 2f) { var f = r.On.Flags(r.On.Closed ? r.On.Wrap(r.S + a) : Mathf.Min(r.S + a, r.On.Length - 1f)); risky = (f & (GcTrack.F.Gap | GcTrack.F.Loop | GcTrack.F.Cork | GcTrack.F.Assist)) != 0; }
+            float want = risky ? 30f : 0f;
+            var c = new GcControls { Steer = r.V > 1f && r.AI != null ? r.AI.Drive(r, Racers, dt).Steer : 0f };
+            if (risky) { if (r.V < want - 2f) c.Throttle = 0.6f; else if (r.V > want + 2f) c.Brake = StopBrake / 30f; return c; }
+            c.Brake = StopBrake / 30f;
+            if (r.V > 0.5f && !r.Air)
+            {
+                r.On.Frame(r.S, out _, out _, out float hw);
+                float side = (r.Slot % 2 == 0 ? -1f : 1f) * (hw - 2.2f);
+                r.X = Mathf.MoveTowards(r.X, side, Mathf.Min(3f, r.V * 0.2f) * dt); r.Psi = Mathf.MoveTowards(r.Psi, 0f, 40f * dt);
+                c.Steer = 0f; r.Psi += r.On.Curv(r.S) * r.V * Mathf.Cos(r.Psi * Mathf.Deg2Rad) * dt;
+            }
+            if (r.StoppedS < 0f && r.V < 0.05f)
+            {
+                r.StoppedS = r.S;
+                if (r.Lap > Laps) Log($"GC RACER STOPS (QF46 12): {r.Label} stopped {r.Main.Ahead(0f, r.S):0} m past the line, {Time.time - RaceT0 - r.FinishTime:0.0} s after finishing (laps done {r.Lap - 1} of {Laps})");
+            }
+            return c;
+        }
+        /// <summary>The results are up: those still rolling stop too (the racers not home yet included), nobody starts another lap.</summary>
+        public bool AllStopped { get; private set; }
+        IEnumerator CoastOut()
+        {
+            AllStopped = false;
+            var list = new List<GcRacer>(Racers); float t = 0f;
+            while (t < 12f)
+            {
+                if (Running || list.Any(r => r == null)) yield break;
+                bool moving = false;
+                if (!Paused)
+                {
+                    float dt = Time.deltaTime; t += dt;
+                    foreach (var r in list) { if (r.AI == null) r.AI = new GcAI(5 + r.Slot, 0.8f); r.In = Coast(r, dt); }
+                    foreach (var r in list) r.Step(dt, list);
+                    foreach (var r in list) moving |= r.V > 0.05f || r.Air || r.RespawnT > 0f;
+                }
+                else moving = true;
+                if (!moving) break;
+                yield return null;
+            }
+            AllStopped = true;
+            int extra = list.Count(r => r != null && r.Finished && r.Lap > Laps + 1);
+            Log($"GC ALL STOPPED (QF46 12): {list.Count(r => r != null && r.V < 0.05f)} of {list.Count} racers standing {t:0.0} s after the last player finished; racers that began another lap {extra} (must be 0)");
+        }
 
         void Positions()
         {

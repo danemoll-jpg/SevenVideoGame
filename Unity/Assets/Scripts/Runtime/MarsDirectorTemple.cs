@@ -324,9 +324,8 @@ namespace Seven
             }
             if (shimmer != null) StartCoroutine(AudioKit.Fade(shimmer, 0f, 1.0f, true));
             if (wind != null) StartCoroutine(AudioKit.Fade(wind, 0f, 1.2f, true));
-            UI.SetVideo(null, aspect, 0f);
+            yield return VideoHandoff.Cover("vision 4 (Mars)", UI, 1f, 0.35f);      // QF46 (15): the white stays up; VisionTouch.Back places the return shot under it, then lifts it
             if (_vp4 != null) { _vp4.Stop(); Destroy(_vp4.gameObject); }
-            yield return UI.Fade(0f, 1.2f, 1f);
             MusicSystem.Resume(3.5f);
         }
 

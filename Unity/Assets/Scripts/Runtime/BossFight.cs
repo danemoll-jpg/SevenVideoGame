@@ -304,6 +304,7 @@ namespace Seven
             SetState(St.Idle, 0f);
             Seven.BeginFight();
             ArmSeven();
+            KitCarried.Fight(def.id, AsteroidState.BladesOwned || WorldFlags.AsteroidDone, Seven.BladesOwned && Seven.HasState("blade_slash_in"));   // QF46 (21)
             Markers.Init();
             Log($"BOSS {Def.id}: the fight begins - {Def.phases.Length} phases, she can take {Def.sevenHits} hits, table Resources/Bosses/boss_tuning.json");
             // QF24 (18): the boss track starts HERE - the fight's first moment (control back, his bar on screen) - with a short
@@ -1182,21 +1183,123 @@ namespace Seven
         }
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
-        /// <summary>An irregular rock lump (debris for the telekinetic throw) - never a box.</summary>
-        public static Mesh Rock(int seed, Vector3 size)
+        // ---- pieces (QF46 6). The jittered ball that used to be here (every fight's one rock, and Dan's curtain of dark lumps in the
+        // finale's chamber) is gone: debris is a broken piece of something, eyes / droplets / smoke are clean spheres.
+        /// <summary>A broken piece of dressed stone / plate: a cut block with its upper edge and two corners split off. Every face is
+        /// flat, every edge sharp (hard normals). size = its half extents; its underside stays flat, so it lies on the ground.</summary>
+        public static Mesh Slab(int seed, Vector3 size)
         {
-            var rnd = new System.Random(seed);
-            var v = new List<Vector3>(); var t = new List<int>(); int la = 6, lo = 9;
-            for (int i = 0; i <= la; i++)
-                for (int j = 0; j <= lo; j++)
+            var v = new List<Vector3>(); var t = new List<int>(); ChippedBlock(v, t, Vector3.zero, size * 0.95f, Quaternion.identity, seed);
+            var m = new Mesh { name = "Slab" + seed }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+        /// <summary>The block behind <see cref="Slab"/> (the scene builders use it too): centre, half extents, rotation. A box cut by
+        /// planes, so it is always a closed convex solid.</summary>
+        public static void ChippedBlock(List<Vector3> v, List<int> t, Vector3 c, Vector3 half, Quaternion rot, int seed, int cuts = 3)
+        {
+            var r = new System.Random(seed * 7919 + 17); float R() => (float)r.NextDouble();
+            var faces = new List<List<Vector3>>();
+            for (int ax = 0; ax < 3; ax++) foreach (float s in new[] { -1f, 1f })
+            {
+                int axis = ax;
+                Vector3 P(float a, float b) { var p = Vector3.zero; p[axis] = s; p[(axis + 1) % 3] = a; p[(axis + 2) % 3] = b; return p; }
+                faces.Add(new List<Vector3> { P(-1f, -1f), P(1f, -1f), P(1f, 1f), P(-1f, 1f) });
+            }
+            float sx = r.Next(2) * 2 - 1, sz = r.Next(2) * 2 - 1;
+            for (int k = 0; k < cuts; k++)
+            {
+                // the first cut splits off a long upper edge (never quite parallel to it), the others take corners, high and low
+                var n = k == 0 ? new Vector3(sx * (0.7f + R() * 0.4f), 0.75f + R() * 0.4f, (R() - 0.5f) * 0.35f)
+                      : new Vector3((k % 2 == 0 ? sx : -sx) * (0.6f + R() * 0.5f), (k % 3 == 2 ? -1f : 1f) * (0.5f + R() * 0.5f), (k % 2 == 0 ? -sz : sz) * (0.6f + R() * 0.5f));
+                float d = (Mathf.Abs(n.x) + Mathf.Abs(n.y) + Mathf.Abs(n.z)) * (k == 0 ? 0.74f + R() * 0.1f : 0.7f + R() * 0.14f);
+                var cut = new List<Vector3>(); var next = new List<List<Vector3>>();
+                foreach (var f in faces)
                 {
-                    float th = i / (float)la * Mathf.PI, ph = j / (float)lo * Mathf.PI * 2f;
-                    float k = j == lo ? 1f : 0.78f + 0.3f * (float)rnd.NextDouble();
-                    v.Add(new Vector3(Mathf.Sin(th) * Mathf.Cos(ph) * size.x, Mathf.Cos(th) * size.y, Mathf.Sin(th) * Mathf.Sin(ph) * size.z) * k);
+                    var o = new List<Vector3>();
+                    for (int i = 0; i < f.Count; i++)
+                    {
+                        var a = f[i]; var b = f[(i + 1) % f.Count]; float da = Vector3.Dot(n, a) - d, db = Vector3.Dot(n, b) - d;
+                        if (da <= 0f) o.Add(a);
+                        if ((da < 0f && db > 0f) || (da > 0f && db < 0f))
+                        {
+                            // (always worked out from the kept side, so the two faces of an edge get exactly the same point)
+                            var x = da < db ? Vector3.Lerp(a, b, da / (da - db)) : Vector3.Lerp(b, a, db / (db - da)); o.Add(x);
+                            bool had = false; foreach (var q in cut) if ((q - x).sqrMagnitude < 1e-8f) { had = true; break; }
+                            if (!had) cut.Add(x);
+                        }
+                    }
+                    if (o.Count >= 3) next.Add(o);
                 }
-            for (int j = 0; j <= la; j++) v[j * (lo + 1) + lo] = v[j * (lo + 1)];
-            for (int i = 0; i < la; i++) for (int j = 0; j < lo; j++) { int a = i * (lo + 1) + j, b = a + lo + 1; t.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 }); }
-            var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+                if (cut.Count >= 3)
+                {
+                    var m = Vector3.zero; foreach (var q in cut) m += q; m /= cut.Count;
+                    var u = (cut[0] - m).normalized; var w = Vector3.Cross(n.normalized, u);
+                    cut.Sort((p, q) => Mathf.Atan2(Vector3.Dot(p - m, w), Vector3.Dot(p - m, u)).CompareTo(Mathf.Atan2(Vector3.Dot(q - m, w), Vector3.Dot(q - m, u))));
+                    next.Add(cut);
+                }
+                faces = next;
+            }
+            foreach (var f in faces)
+            {
+                int b0 = v.Count; foreach (var p in f) v.Add(c + rot * Vector3.Scale(p, half));
+                var nf = Vector3.zero; for (int i = 1; i + 1 < f.Count; i++) nf += Vector3.Cross(v[b0 + i] - v[b0], v[b0 + i + 1] - v[b0]);
+                bool flip = Vector3.Dot(nf, v[b0] - c) < 0f;
+                for (int i = 1; i + 1 < f.Count; i++) { t.Add(b0); t.Add(b0 + (flip ? i + 1 : i)); t.Add(b0 + (flip ? i : i + 1)); }
+            }
+        }
+        /// <summary>A broken length of root along z: bent, tapering, ridged, with flat snapped ends and the stumps of two side roots.
+        /// length = half its length. arch &gt; 0: it bends up that high over its middle (a root heaving out of the floor, its ends
+        /// under it).</summary>
+        public static Mesh Root(int seed, float length, float radius, float arch = 0f)
+        {
+            var r = new System.Random(seed * 31 + 5); float R() => (float)r.NextDouble();
+            var v = new List<Vector3>(); var t = new List<int>(); const int N = 9, K = 9;
+            float bend = (0.5f + R() * 0.3f) * length * (r.Next(2) == 0 ? -1f : 1f), kink = (R() - 0.5f) * 0.5f;
+            Vector3 At(float u)
+            {
+                float s = Mathf.Sin(u * Mathf.PI), z = (u * 2f - 1f) * length;
+                return arch > 0f ? new Vector3(Mathf.Sin(u * 5f) * radius * 0.5f, (s * 1.6f - 0.6f) * arch, z)
+                                 : new Vector3((s - 0.5f) * bend + Mathf.Sin(u * 7f) * radius * 0.35f, kink * radius * s, z);
+            }
+            void Limb(System.Func<float, Vector3> at, float r0, float r1, int n)
+            {
+                int b = v.Count;
+                for (int i = 0; i <= n; i++)
+                {
+                    float u = i / (float)n; var d = (at(Mathf.Min(1f, u + 0.05f)) - at(Mathf.Max(0f, u - 0.05f))).normalized;
+                    var sd = Vector3.Cross(d, Vector3.up); if (sd.sqrMagnitude < 0.01f) sd = Vector3.right; sd.Normalize(); var up = Vector3.Cross(sd, d);
+                    float rr = Mathf.Lerp(r0, r1, u);
+                    for (int k = 0; k < K; k++) { float a = k / (float)K * Mathf.PI * 2f; v.Add(at(u) + (sd * Mathf.Cos(a) + up * Mathf.Sin(a)) * rr * (1f + 0.16f * Mathf.Sin(a * 3f + seed))); }
+                }
+                for (int i = 0; i < n; i++) for (int k = 0; k < K; k++) { int a = b + i * K + k, e = b + i * K + (k + 1) % K; t.AddRange(new[] { a, a + K, e, e, a + K, e + K }); }
+                foreach (int end in new[] { 0, n })
+                {
+                    int e0 = v.Count; for (int k = 0; k < K; k++) v.Add(v[b + end * K + k]);
+                    for (int k = 1; k + 1 < K; k++) { t.Add(e0); t.Add(e0 + (end == 0 ? k : k + 1)); t.Add(e0 + (end == 0 ? k + 1 : k)); }
+                }
+            }
+            Limb(At, radius, radius * (arch > 0f ? 0.8f : 0.55f), N);
+            for (int q = 0; q < 2; q++)
+            {
+                float u0 = 0.3f + q * 0.35f; var from = At(u0); float yaw = (q == 0 ? 55f : -60f) + R() * 20f;
+                var dir = (Quaternion.Euler(0f, yaw, 0f) * Vector3.forward + Vector3.up * (0.1f + R() * 0.25f)).normalized; float len = radius * (2.4f + R());
+                Limb(u => from + dir * len * u, radius * 0.5f, radius * 0.28f, 2);
+            }
+            var m = new Mesh { name = "Root" + seed }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+        static readonly Dictionary<int, Mesh> _dots = new Dictionary<int, Mesh>();
+        /// <summary>A clean smooth sphere (an eye, a glow dot, a droplet, a smoke puff).</summary>
+        public static Mesh Dot(float r)
+        {
+            int key = Mathf.RoundToInt(r * 10000f); if (_dots.TryGetValue(key, out var old) && old != null) return old;
+            const int la = 10, lo = 16; var v = new Vector3[(la + 1) * (lo + 1)]; var n = new Vector3[v.Length]; var t = new List<int>();
+            for (int i = 0; i <= la; i++) for (int j = 0; j <= lo; j++)
+            {
+                float th = i / (float)la * Mathf.PI, ph = j / (float)lo * Mathf.PI * 2f; int k = i * (lo + 1) + j;
+                n[k] = new Vector3(Mathf.Sin(th) * Mathf.Cos(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Sin(ph)); v[k] = n[k] * r;
+                if (i == la || j == lo) continue;
+                int b = k + lo + 1; if (i > 0) { t.Add(k); t.Add(k + 1); t.Add(b); } if (i < la - 1) { t.Add(k + 1); t.Add(b + 1); t.Add(b); }
+            }
+            var m = new Mesh { name = "Dot" }; m.vertices = v; m.normals = n; m.SetTriangles(t, 0); m.RecalculateBounds(); _dots[key] = m; return m;
         }
     }
 

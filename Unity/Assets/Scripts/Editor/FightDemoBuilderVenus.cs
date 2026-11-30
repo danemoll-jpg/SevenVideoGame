@@ -340,21 +340,7 @@ namespace Seven.EditorTools
             return go;
         }
 
-        static void Shrub(List<Vector3> v, List<int> t, System.Random r, Vector3 at, float size)
-        {
-            Lump(v, t, at + Vector3.up * size * 0.5f, new Vector3(size, size * (0.7f + (float)r.NextDouble() * 0.5f), size), 0.35f, r.Next(1000));
-        }
-
-        static void Tree(List<Vector3> v, List<int> t, System.Random r, Vector3 at, float h)
-        {
-            // a tall slender garden tree: trunk + stacked soft lumps (cypress-like, grown rather than built)
-            AddBox(v, t, at + Vector3.up * h * 0.2f, new Vector3(0.25f, h * 0.4f, 0.25f));
-            for (int i = 0; i < 4; i++)
-            {
-                float y = h * (0.35f + i * 0.17f), s = h * (0.24f - i * 0.04f);
-                Lump(v, t, at + Vector3.up * y, new Vector3(s, s * 1.4f, s), 0.3f, r.Next(1000));
-            }
-        }
+        // (Shrub and Tree: FightDemoBuilderQF46Props.cs, QF46 6)
 
         // ---------------------------------------------------------------------------------------------- the scene
         static void BuildVenusScene(AnimatorController sevenCtl, AnimatorController catCtl, Material catFur, Material catWhisker, Seven.VoiceBank bank,
@@ -382,7 +368,7 @@ namespace Seven.EditorTools
             // the platform: a broad round deck on its natural rise, with a pale rim
             MeshObject("PlatformDisc", SaveMesh(Lathe(new[] { new Vector2(0f, 0.01f), new Vector2(15f, 0.01f), new Vector2(15.4f, -0.2f), new Vector2(14.5f, -2.5f), new Vector2(0f, -2.5f) }, 0f, 360f, 64), "Venus_PlatformDisc"), m.stone, world);
             BuildVenusTerrain(world, m);
-            var gv = new List<Vector3>(); var gt = new List<int>(); var dv = new List<Vector3>(); var dt = new List<int>(); var pv = new List<Vector3>(); var pt = new List<int>(); var trv = new List<Vector3>(); var trt = new List<int>();
+            var msv = new List<Vector3>(); var mst = new List<int>(); var gv = new List<Vector3>(); var gt = new List<int>(); var dv = new List<Vector3>(); var dt = new List<int>(); var pv = new List<Vector3>(); var pt = new List<int>(); var trv = new List<Vector3>(); var trt = new List<int>();
             bool Built(float x, float z) { foreach (var zz2 in V.Zones) if (!V.NaturalZone(zz2.Name) && x > zz2.X0 - 0.5f && x < zz2.X1 + 0.5f && z > zz2.Z0 - 0.5f && z < zz2.Z1 + 0.5f) return true; return x * x + z * z < 15.8f * 15.8f; }
             bool InGully(float z) => z > VenusTerrain.GullyZ0 - 0.8f && z < VenusTerrain.GullyZ1 + 0.8f;
             // trees and shrubs on the hillsides and their shelves (never on the path or the valley floor's middle)
@@ -417,10 +403,10 @@ namespace Seven.EditorTools
                     var c = VenusTerrain.AtS(sP); var dd = VenusTerrain.DirAtS(sP); var rgt = new Vector3(dd.z, 0f, -dd.x);
                     if (InGully(c.z)) continue;
                     var q = c - rgt * (VenusTerrain.PathHalf + 1.1f); q.y = VenusTerrain.Height(q.x, q.z);
-                    Lump(dv, dt, q + Vector3.up * 0.55f, new Vector3(0.35f, 1.2f, 0.35f), 0.25f, rnd.Next(1000));              // a grown post
+                    rnd.Next(1000); CurledPost(dv, dt, q + Vector3.up * 1.45f, q.y, -rgt);              // QF46 (6): a grown root post curled over, the lamp in its curl
                     Lamp($"PathLamp_{li++}", q + Vector3.up * 1.45f, 7f, 0.9f, m.glow, world, new Vector3(0.18f, 0.18f, 0.18f));
                     var st2 = c + rgt * (VenusTerrain.PathHalf + 0.6f) + dd * 6f; st2.y = VenusTerrain.Height(st2.x, st2.z);
-                    Lump(gv, gt, st2 + Vector3.up * 0.15f, new Vector3(0.55f, 0.35f, 0.45f), 0.5f, rnd.Next(1000));
+                    Ledge(msv, mst, st2, new Vector3(1.15f, 0.42f, 0.95f), sP * 13f, rnd.Next(1000), 2);      // QF46 (6): a marker of two layered slabs set into the ground
                 }
                 foreach (var sA in new[] { 46f, 98f, 160f })
                 {
@@ -428,11 +414,17 @@ namespace Seven.EditorTools
                     var arc = new List<Vector3>();
                     for (int i = 0; i <= 16; i++) { float an = i / 16f * Mathf.PI; var q = c + rgt * (-Mathf.Cos(an) * 7.4f); q.y = VenusTerrain.Height(q.x, q.z) - 0.3f + Mathf.Sin(an) * 9.3f + (i == 0 || i == 16 ? 0f : 0.3f); arc.Add(q); }
                     Sweep(pv, pt, arc, 0.55f, false, 8);
-                    for (int i = 2; i < 15; i += 2) for (int k = 0; k < 3; k++) Lump(dv, dt, arc[i] + new Vector3(0f, -0.9f - k * 0.9f, 0f) + dd * ((float)rnd.NextDouble() - 0.5f), new Vector3(0.6f, 0.8f, 0.6f), 0.4f, rnd.Next(1000));
+                    // QF46 (6): trailing vines from the beam itself (never lower than 2.6 m over the ground), leaf pairs all the way down
+                    for (int i = 2; i < 15; i += 2) for (int k = 0; k < 3; k++)
+                    {
+                        var vp = arc[i] + (arc[i + 1] - arc[i - 1]).normalized * (k - 1) * 0.55f + dd * ((float)rnd.NextDouble() - 0.5f) * 0.5f + Vector3.down * 0.35f; int vs = rnd.Next(1000);
+                        Vine(dv, dt, vp, Mathf.Clamp(vp.y - VenusTerrain.Height(vp.x, vp.z) - 2.6f, 0.6f, 1.6f + vs % 5 * 0.4f), vs);
+                    }
                 }
             }
             MeshObject("Gardens_Shrubs", SaveMesh(SmoothFinish(gv, gt), "Venus_Shrubs"), m.leaf, world);
             MeshObject("Gardens_Trees", SaveMesh(SmoothFinish(trv, trt), "Venus_Trees"), m.leafDark, world);
+            MeshObject("Gardens_MarkerStones", SaveMesh(Finish(msv, mst), "Venus_MarkerStones"), m.stoneMid, world);
             MeshObject("Gardens_HangingArches", SaveMesh(SmoothFinish(pv, pt), "Venus_Arches"), m.stone, world);
             MeshObject("Gardens_HangingPlants", SaveMesh(SmoothFinish(dv, dt), "Venus_Hanging"), m.leafPale, world);
             // the grass (item 3) on the new ground: dense along the valley floor's verges and the shelves near the path,
@@ -457,8 +449,15 @@ namespace Seven.EditorTools
 
             // ---- the gully (VEN_B03): the stream has undercut the path and the ground has fallen in - rubble at the bottom
             var rv = new List<Vector3>(); var rt = new List<int>();
-            for (int i = 0; i < 40; i++) { float x = 14f + (float)rnd.NextDouble() * 32f, z = V.CollapseZ0 + 1.5f + (float)rnd.NextDouble() * 7f; Lump(rv, rt, new Vector3(x, VenusTerrain.Height(x, z) + 0.2f, z), Vector3.one * (0.5f + (float)rnd.NextDouble() * 1.3f), 0.4f, rnd.Next(1000)); }
-            for (int i = 0; i < 9; i++) Lump(rv, rt, new Vector3(25.5f + i * 1.1f, -0.25f, V.CollapseZ1 + 0.3f), new Vector3(0.6f, 0.35f, 0.45f), 0.5f, rnd.Next(1000));   // the broken far lip
+            // QF46 (6): broken beds of the crust and dressed paving, lying where they slid to (each sunk into the gully's floor)
+            for (int i = 0; i < 40; i++)
+            {
+                float x = 14f + (float)rnd.NextDouble() * 32f, z = V.CollapseZ0 + 1.5f + (float)rnd.NextDouble() * 7f, s = 0.5f + (float)rnd.NextDouble() * 1.3f; int rs = rnd.Next(1000);
+                float gy = Mathf.Min(VenusTerrain.Height(x, z), Mathf.Min(VenusTerrain.Height(x + s * 0.7f, z), VenusTerrain.Height(x - s * 0.7f, z)));
+                if (i % 3 == 0) Ledge(rv, rt, new Vector3(x, gy, z), new Vector3(s * 2.2f, s * 0.9f, s * 1.7f), rs * 0.36f, rs, 3);
+                else LyingStone(rv, rt, new Vector3(x, gy + 0.05f, z), new Vector3(s * 1.9f, s * 0.7f, s * 1.4f), rs);
+            }
+            for (int i = 0; i < 9; i++) CutStone(rv, rt, new Vector3(25.5f + i * 1.1f, -0.3f, V.CollapseZ1 + 0.3f), new Vector3(1.16f, 0.5f + (i * 37 % 5) * 0.03f, 0.75f + (i * 23 % 4) * 0.08f), Quaternion.Euler(0f, (i * 29 % 7 - 3) * 3f, 0f), rnd.Next(1000));   // the broken far lip: edge blocks side by side
             MeshObject("Collapse_Rubble", SaveMesh(SmoothFinish(rv, rt), "Venus_CollapseRubble"), m.stoneDark, world);
             // Round 13 (0k): the walkway before the tremor - the path still spans the undercut (paving slabs on the crust over
             // the gully). The tremor breaks it in front of her: the slabs crack and drop into the gully (VenusDirector.Collapse).
@@ -477,7 +476,7 @@ namespace Seven.EditorTools
                     }
                 // the crust under it (falls with it)
                 var wcv = new List<Vector3>(); var wct = new List<int>();
-                for (int i = 0; i < 18; i++) { float x = 26f + (float)wr.NextDouble() * 8f, z = V.CollapseZ0 + (float)wr.NextDouble() * 10f; Lump(wcv, wct, new Vector3(x, -0.9f, z), new Vector3(1.4f, 0.8f, 1.2f), 0.4f, wr.Next(1000)); }
+                for (int i = 0; i < 18; i++) { float x = 26f + (float)wr.NextDouble() * 8f, z = V.CollapseZ0 + (float)wr.NextDouble() * 10f; Plate(wcv, wct, new Vector3(x, -1.25f - i % 3 * 0.12f, z), new Vector3(3.0f, 0.88f + i % 3 * 0.12f, 2.6f), Quaternion.Euler(0f, i * 41f, 0f), wr.Next(1000), 0.95f); }   // QF46 (6): cracked beds, their tops against the paving's undersides
                 MeshObject("Crust", SaveMesh(SmoothFinish(wcv, wct), "Venus_WalkCrust"), m.stoneDark, walkway, false);
             }
             // the garden-wall shelf beside the stopping area: a rock shelf (climbable anywhere along its face, for exploring)
@@ -491,14 +490,14 @@ namespace Seven.EditorTools
                 var sv = new List<Vector3>(); var st = new List<int>();
                 AddBox(sv, st, Vector3.zero, new Vector3(V.SlabSize.z, V.SlabSize.y, V.SlabSize.x));          // local: length along z
                 MeshObject("Body", SaveMesh(Finish(sv, st), "Venus_FallenSlab"), m.stone, slab);
-                // broken ends: a few chipped lumps; a thin pale lip along the top edges (the telekinesis highlight glows here)
+                // broken ends: a few dressed stones still bonded to its edges (QF46 6); a thin pale lip along the top edges (the telekinesis highlight glows here)
                 var ev = new List<Vector3>(); var et = new List<int>();
                 float hx = V.SlabSize.z * 0.5f, hy = V.SlabSize.y * 0.5f, hz = V.SlabSize.x * 0.5f;
                 foreach (var sx in new[] { -hx, hx }) Sweep(ev, et, new[] { new Vector3(sx, hy, -hz), new Vector3(sx, hy, hz) }, 0.03f, false, 6);
                 foreach (var sz in new[] { -hz, hz }) Sweep(ev, et, new[] { new Vector3(-hx, hy, sz), new Vector3(hx, hy, sz) }, 0.03f, false, 6);
                 var edge = MeshObject("Edges", SaveMesh(SmoothFinish(ev, et), "Venus_FallenSlabEdges"), m.stone, slab, false);
                 var rv2 = new List<Vector3>(); var rt2 = new List<int>(); var rr = new System.Random(5);
-                for (int i = 0; i < 6; i++) Lump(rv2, rt2, new Vector3((i % 2 == 0 ? -1 : 1) * hx * 0.6f, -hy * 0.2f, (i < 3 ? -hz : hz) + (i < 3 ? 0.2f : -0.2f)), new Vector3(0.5f, 0.35f, 0.4f), 0.5f, rr.Next(1000));
+                for (int i = 0; i < 6; i++) CutStone(rv2, rt2, new Vector3((i % 2 == 0 ? -1 : 1) * hx * (0.6f - i / 2 * 0.28f), -hy * 0.25f, (i < 3 ? -hz : hz) + (i < 3 ? 0.12f : -0.12f)), new Vector3(0.85f, hy * 1.1f, 0.62f), Quaternion.Euler(0f, (i * 5 % 4 - 1.5f) * 4f, 0f), rr.Next(1000));
                 MeshObject("Chips", SaveMesh(SmoothFinish(rv2, rt2), "Venus_FallenSlabChips"), m.stoneMid, slab);
             }
             slab.gameObject.SetActive(false);
@@ -591,8 +590,13 @@ namespace Seven.EditorTools
             var maintGate = Block("Maint_Gate", new Vector3(44.2f, 0f, 195f), new Vector3(44.8f, 2.4f, 203f), m.stoneDark, world);
             Block("Obs_Rail", new Vector3(87.6f, -6f, 134f), new Vector3(88f, -5f, 152f), m.stone, world);
             var bv = new List<Vector3>(); var bt = new List<int>();
-            for (int i = 0; i < 30; i++) Lump(bv, bt, new Vector3(92f + (float)rnd.NextDouble() * 50f, V.BasinCentre.y, 105f + (float)rnd.NextDouble() * 70f), new Vector3(1.5f, 0.6f, 1.5f) * (0.6f + (float)rnd.NextDouble()), 0.5f, rnd.Next(1000));
-            MeshObject("Basin_Mounds", SaveMesh(SmoothFinish(bv, bt), "Venus_BasinMounds"), m.stoneDark, world);
+            // QF46 (6): low layered outcrops set in the basin's floor
+            for (int i = 0; i < 30; i++)
+            {
+                var mound = new Vector3(92f + (float)rnd.NextDouble() * 50f, V.BasinCentre.y, 105f + (float)rnd.NextDouble() * 70f); float bs = 0.6f + (float)rnd.NextDouble(); int rs = rnd.Next(1000); mound.y = VenusTerrain.Height(mound.x, mound.z);
+                Ledge(bv, bt, mound, new Vector3(3.1f, 0.65f, 2.4f) * bs, rs * 0.36f, rs, 3);
+            }
+            MeshObject("Basin_Ledges", SaveMesh(Finish(bv, bt), "Venus_BasinLedges"), m.stoneDark, world);
             // distant towers (tall, pale, some unfinished) and the cloud ceiling
             var wv = new List<Vector3>(); var wt = new List<int>();
             var towers = new[] { (new Vector3(-80f, -20f, 330f), 140f, false), (new Vector3(120f, -20f, 300f), 110f, true), (new Vector3(-150f, -20f, 120f), 90f, false), (new Vector3(30f, -20f, 420f), 170f, false), (new Vector3(200f, -20f, 200f), 120f, true), (new Vector3(-40f, -20f, -140f), 80f, true) };

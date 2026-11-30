@@ -28,14 +28,22 @@ namespace Seven
         {
             foreach (var z in L.Zones) SetZone(z.Name, z.On);
             SetZone("GateZ", cp > L.CpCity || CattalusState.StepDone("gate"));
-            if (GateLeaf != null) GateLeaf.localRotation = Quaternion.Euler(0f, cp > L.CpCity || CattalusState.StepDone("gate") ? 100f : 0f, 0f);
+            GateTo(cp > L.CpCity || CattalusState.StepDone("gate") ? 1f : 0f);          // QF46 (8)
             bool raced = cp > L.CpRace, won = CattalusState.RaceResult == CattalusState.Result.Won;
             // the prizes: on the display before the race; after it the retreat is Duchess's (she is in it) and the trophy hers
             if (Trophy != null) { Trophy.gameObject.SetActive(cp <= L.CpSphere); if (raced) Trophy.position = L.TrophyLedge; }
             if (Sphere != null) Sphere.gameObject.SetActive(cp <= L.CpSphere);
-            if (Retreat != null) Retreat.position = raced ? L.PodiumAt + new Vector3(3.6f, 0f, 0.6f) : L.RetreatAt;
-            if (Duchess != null) { Duchess.gameObject.SetActive(true); if (raced) { Duchess.Place(Retreat != null ? Retreat.position + Vector3.up * 0.3f : L.PodiumAt, Vector3.back); Duchess.Play("sleep"); } else { Duchess.Place(L.DuchessWait, Vector3.forward); Duchess.Play("sit"); } }
+            if (Duchess != null) { Duchess.gameObject.SetActive(true); Duchess.Gaze = null; if (!raced) { Duchess.Place(L.DuchessWait, Vector3.forward); Duchess.Play("sit"); } }
             if (DuchessRacer != null) { DuchessRacer.gameObject.SetActive(true); DuchessRacer.position = CattalusCourse.StartAt + new Vector3(3.5f, 0.65f, 8f); DuchessRacer.rotation = Quaternion.LookRotation(Vector3.back); }
+            // QF46 (10 / 12): the box on its display's platform (it was sunk 20 cm into it) - or on the podium with Duchess in its nest
+            if (raced) { DuchessInNest(won); if (Race != null) Race.ParkDuchess(L.PodiumAt + new Vector3(6.4f, 0f, -4.6f), new Vector3(-1f, 0f, 0.35f)); }
+            else
+            {
+                PutDown("the Deluxe Retreat on its display", Retreat, L.RetreatAt, 0.6f, 0.2f, PrizeStands);
+                if (Trophy != null && cp <= L.CpRace) SeatContact.Prop("the trophy on its display", Trophy, PrizeStands);
+            }
+            if (SitCrate != null) SeatContact.Prop("CAT_03 the crate", SitCrate, null);
+            if (CatBox != null) SeatContact.Prop("CAT_03 Panther's box", CatBox, null);
             if (Steward != null) { Steward.Place(L.StewardAt, Vector3.back); Steward.Play("sit"); }
             if (Juniper != null) { Juniper.gameObject.SetActive(cp <= L.CpCity); Juniper.Place(L.JuniperMeet + new Vector3(-6f, 0f, 10f), Vector3.back); Juniper.Play("idle"); }
             if (Screen != null) Screen.Show(CatatronScreen.Mode.Ads);          // QF41: the commercials, before and after CAT_04
@@ -87,17 +95,21 @@ namespace Seven
             Objective(null);
             yield return GuideWalk(new[] { L.GateAt + new Vector3(-1.6f, 0f, -6f) }, "to the public gate");
             yield return Cutscene(true);
-            Seven.Place(L.GateAt + new Vector3(-2.2f, 0f, -5.4f), Vector3.forward); Seven.Lock(true);
-            if (Cat != null) { Cat.Place(L.GateAt + new Vector3(-3.0f, 0f, -5.0f), Vector3.forward); Cat.Hold(L.GateCatAt, "sit"); }
-            Shoot(L.GateAt + new Vector3(5.2f, 1.5f, -4.6f), L.GateAt + new Vector3(-0.6f, 0.6f, -2.2f), 44f, 0.01f);
+            // QF46 (8): everyone clear of the panel's track, the camera on all three and the gate
+            Seven.Place(L.GateAt + new Vector3(-2.7f, 0f, -3.3f), new Vector3(0.45f, 0f, 1f)); Seven.Lock(true);
+            if (Cat != null) { Cat.Place(L.GateAt + new Vector3(-1.5f, 0f, -3.1f), Vector3.forward); Cat.Hold(L.GateCatAt, "sit"); }
+            Shoot(L.GateAt + new Vector3(3.1f, 1.45f, -7.4f), L.GateAt + new Vector3(-0.7f, 0.85f, 0f), 46f, 0.01f);
             yield return Wait(0.8f);
+            if (GateCat != null) ImageGate.Expect(GateCat.transform, "the waiting cat at the closed gate", 0f, "c03_");
             yield return Shot("c03_a_cat_waits_at_the_public_gate");
+            if (GateCat != null) ImageGate.Expect(GateCat.transform, "7, Panther and the waiting cat, the gate closed", 0f, "q46_08_1");
+            yield return Shot("q46_08_1_the_gate_closed_everyone_clear_of_its_track");
             if (Attendant != null) { Attendant.Play("stretch"); yield return Wait(0.8f); }
-            AudioKit.Play("cat_gate_open", L.GateAt + Vector3.up, 0.9f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f) { if (GateLeaf != null) GateLeaf.localRotation = Quaternion.Euler(0f, Mathf.SmoothStep(0f, 100f, t), 0f); yield return null; }
+            yield return GateOpens();
+            if (Shots) { if (GateCat != null) ImageGate.Expect(GateCat.transform, "the waiting cat, the gate open", 0f, "q46_08_3"); yield return Shot("q46_08_3_the_gate_open"); }
             // the cat looks through, considers, and sits down
             if (GateCat != null) { GateCat.LookTarget = null; GateCat.Pose.LookAt = L.GateAt + new Vector3(0f, 0.4f, 6f); yield return Wait(1.0f); GateCat.Play("sit"); }
-            Shoot(L.GateAt + new Vector3(2.4f, 0.7f, -3.2f), L.GateCatAt + Vector3.up * 0.3f, 34f, 0.6f);
+            Shoot(L.GateCatAt + new Vector3(2.0f, 0.75f, -2.0f), L.GateCatAt + Vector3.up * 0.3f, 36f, 0.6f);
             yield return Wait(1.2f);
             yield return Shot("c04_the_gate_open_he_sits_down");
             TwoShot((P7 + (Cat != null ? Cat.transform.position : P7)) * 0.5f, Vector3.right, 2.2f, 0.7f, 0.7f, 40f, 0.4f);
@@ -120,8 +132,8 @@ namespace Seven
             yield return GuideWalk(new[] { new Vector3(0f, 0f, 44f), L.JuniperMeet + new Vector3(0f, 0f, -5f) }, "along the avenue", 3.5f);
             // CAT_03: Juniper recognizes Panther (fires at or past the meeting point)
             yield return Cutscene(true);
-            Seven.Place(L.JuniperMeet + new Vector3(0f, 0f, -4.2f), Vector3.forward); Seven.Lock(true);
-            if (Cat != null) { Cat.Place(L.JuniperMeet + new Vector3(0.9f, 0f, -3.8f), Vector3.forward); Cat.Hold(L.JuniperMeet + Vector3.forward * 3f, "sit"); }
+            Seven.Place(L.JuniperMeet + new Vector3(-0.6f, 0f, -3.6f), Vector3.forward); Seven.Lock(true);
+            if (Cat != null) { Cat.Place(L.JuniperMeet + new Vector3(0.5f, 0f, -3.5f), Vector3.forward); Cat.Hold(L.JuniperMeet + Vector3.forward * 3f, "sit"); }
             // a cut (QF23 9): she is already a few steps away, tail raised, walking the last of it on screen
             if (Juniper != null) { Juniper.Place(L.JuniperMeet + new Vector3(1.2f, 0f, 1.4f), Vector3.back); Juniper.WalkTo(L.JuniperMeet + new Vector3(0.9f, 0f, -2.6f), 0.45f, "sit"); }
             Shoot(L.JuniperMeet + new Vector3(3.4f, 0.8f, -5.2f), L.JuniperMeet + new Vector3(0.6f, 0.35f, -2.4f), 40f, 0.01f);
@@ -129,35 +141,7 @@ namespace Seven
             yield return Wait(1.6f);
             yield return Shot("c05_juniper_approaches_tail_raised");
             yield return Say("CAT_03", 1, 3);                     // Panther? Well, look who finally came back. / Hello. / And you found her.
-            Seven.PlayAnim("crouch_idle", 0.4f);                 // she kneels comfortably
-            yield return Wait(0.5f);
-            Shoot(L.JuniperMeet + new Vector3(-2.2f, 0.6f, -1.6f), L.JuniperMeet + new Vector3(0.5f, 0.5f, -3.2f), 40f, 0.4f);
-            yield return Say("CAT_03", 4, 10);                    // You knew about me? / Only that he wouldn't leave the assignment alone... / Ahem. / What? You did. / You volunteered? / There was an opening. / Mm-hmm.
-            yield return Shot("c06_kneeling_with_juniper_and_panther");
-            // the acquaintance welcomes them and moves on (she walks out of frame; the camera holds on the two of them)
-            if (Juniper != null) Juniper.WalkTo(L.JuniperMeet + new Vector3(18f, 0f, 6f), 0.7f);
-            // the low, quiet two-shot: street activity recedes (the ambience drops, a shallow focus)
-            if (_amb != null) StartCoroutine(AudioKit.Fade(_amb, 0.12f, 1.5f));
-            Seven.Place(L.QuietStep, Vector3.right); SevenRestPose.On(Seven.gameObject, SevenRestPose.Kind.SitFloor); Seven.Lock(true);
-            if (Cat != null) { Cat.Place(L.QuietStep + new Vector3(0.7f, 0f, 0.25f), Vector3.left); Cat.Hold(L.QuietStep + Vector3.up * 0.8f, "sit"); }
-            var mid = L.QuietStep + new Vector3(0.35f, 0f, 0.1f);
-            Shoot(mid + new Vector3(0.6f, 0.55f, -2.1f), mid + Vector3.up * 0.45f, 36f, 0.01f);
-            if (Focus != null) Focus.Set(true, 2.1f);
-            yield return Wait(0.9f);
-            yield return Shot("c07_low_quiet_two_shot");
-            yield return Say("CAT_03", 11, 18);                   // You told me you were sent. ... / No.
-            var pose = Cat != null ? Cat.GetComponent<CatPoseOverlay>() : null;
-            yield return Say("CAT_03", 19, 19);                   // I'm glad you did.
-            if (pose != null) { pose.Lean = 0.6f; pose.LookAt = HerHead(); }   // he leans against her hand
-            yield return Say("CAT_03", 20, 20);                   // So am I.
-            yield return Wait(2.4f);                             // hold the moment
-            yield return Shot("c08_he_leans_against_her_hand_hold_the_moment");
-            if (pose != null) { pose.Lean = 0f; pose.LookAt = null; }
-            if (Focus != null) Focus.Set(false);
-            SevenRestPose.On(Seven.gameObject, SevenRestPose.Kind.None);
-            if (_amb != null) StartCoroutine(AudioKit.Fade(_amb, 0.35f, 2f));
-            if (Juniper != null) Juniper.gameObject.SetActive(false);
-            if (Cat != null) Cat.Follow();
+            yield return CrateTalk();                             // QF46 (9): lines 04-20 on the crate
             Complete("CAT_03");
             yield return Cutscene(false);
             Objective("Walk on to the square with the big screen");
@@ -336,18 +320,26 @@ namespace Seven
             TwoShot((P7 + Cat.transform.position) * 0.5f, Vector3.right, 2.2f, 0.8f, 0.7f, 40f, 0.4f);
             yield return Say("CAT_05", 8, 10);                    // Try to keep all of it. / You make one dramatic exit... / I remember it very clearly.
             // the champion inspects the trophy, then the cardboard prize
-            if (Duchess != null) { Duchess.Place(L.TrophyAt + new Vector3(-1.4f, 0f, -1.6f), Vector3.right); Duchess.Play("idle"); Duchess.Pose.LookAt = L.TrophyAt + Vector3.up * 1.2f; }
+            if (Duchess != null) { Duchess.Place(L.TrophyAt + new Vector3(-1.4f, 0f, -1.6f), Vector3.right); Duchess.Play("idle"); Duchess.LookTarget = null; Duchess.Gaze = Trophy; Duchess.GazeOffset = Vector3.up * 0.5f; }
             Shoot(L.TrophyAt + new Vector3(-4.2f, 1.4f, -4.4f), L.TrophyAt + new Vector3(1.6f, 0.8f, 0f), 42f, 0.4f);
             yield return Wait(1.0f);
             yield return Shot("c17_duchess_inspects_the_trophy");
-            if (Duchess != null) { Duchess.WalkTo(L.RetreatAt + new Vector3(-0.6f, 0f, -1.6f), 0.45f, "idle"); }
-            yield return Wait(1.4f);
-            if (Duchess != null) { Duchess.Pose.LookAt = L.RetreatAt + Vector3.up * 0.4f; Duchess.Pose.Lean = 0.7f; }
-            Shoot(L.RetreatAt + new Vector3(1.8f, 0.9f, -3.2f), L.RetreatAt + new Vector3(-0.3f, 0.5f, -0.6f), 40f, 0.4f);
-            if (Steward != null) Steward.Place(L.RetreatAt + new Vector3(1.6f, 0f, -1.4f), Vector3.left);   // a cut: the steward beside the prizes
+            if (Duchess != null) { Duchess.Gaze = BoxPoint("BoxPoint"); Duchess.GazeOffset = Vector3.zero; Duchess.WalkTo(L.TrophyAt + new Vector3(0.4f, 0f, -1.9f), 0.6f, "idle"); }
+            yield return Wait(1.0f);
+            // QF46 (10): a cut - she is up on the box's platform, her face at its entry (the entry faces the square now)
+            if (Duchess != null)
+            {
+                float pt = TopAt(L.RetreatAt + new Vector3(0f, 0f, -1.1f), 0.6f, 0.2f); var peek = new Vector3(L.RetreatAt.x, pt, L.RetreatAt.z - L.RetreatHalf - 0.18f);
+                Duchess.Place(peek + Vector3.back * 0.4f, Vector3.forward); Duchess.WalkTo(peek, 0.45f);
+                Shoot(L.RetreatAt + new Vector3(1.7f, 0.85f, -2.5f), L.RetreatAt + new Vector3(0f, 0.5f, -0.75f), 40f, 0.01f);
+                for (float t = 0f; t < 1.4f && Duchess.Busy; t += Time.deltaTime) yield return null;
+                Duchess.Gaze = BoxPoint("ShelfPoint"); Duchess.Pose.Lean = 0.55f;
+            }
+            if (Steward != null) Steward.Place(L.RetreatAt + new Vector3(2.0f, 0f, -1.7f), new Vector3(-1f, 0f, 0.4f));   // a cut: the steward beside the prizes
+            yield return Wait(0.4f);
             yield return Say("CAT_05", 11, 13);                   // Is the little shelf removable? / Adjustable. / Oh.
             yield return Shot("c18_duchess_peers_into_the_retreat");
-            if (Duchess != null) Duchess.Pose.Lean = 0f;
+            if (Duchess != null) { Duchess.Pose.Lean = 0f; Duchess.Gaze = null; Duchess.LookTarget = null; Duchess.Place(L.DuchessWait, Vector3.forward); }
             if (Steward != null) Steward.Place(L.StewardAt, Vector3.back);
             Seven.transform.rotation = Quaternion.LookRotation(Flat(L.StewardAt - P7));
             TwoShot((P7 + L.StewardAt) * 0.5f, Vector3.right, 2.8f, 1.1f, 1.0f, 42f, 0.4f);
@@ -363,33 +355,47 @@ namespace Seven
             if (Duchess != null) { Duchess.gameObject.SetActive(true); Duchess.Place(L.DuchessWait, Vector3.forward); Duchess.Play("sit"); }
             Bike.gameObject.SetActive(true); if (!Riding) Bike.Place(L.BikeCheck, 180f);
             Objective("Race the Grand Circuit - your bike waits at the start, beside the square");
-            yield return GuideWalk(new[] { L.BikeCheck + new Vector3(-1.6f, 0f, 0.4f) }, "to the bike at the start", 2.2f);
+            yield return GuideWalk(new[] { new Vector3(39.4f, 0f, 150.6f), L.BikeCheck + new Vector3(-1.3f, 0f, -1.4f) }, "to the bike at the start", 2.2f);
             if (!CattalusState.SceneDone("CAT_06"))
             {
                 yield return Cutscene(true);
-                if (Riding) { if (!Bike.Dismount()) Bike.Dismount(true); }
-                Seven.Place(L.BikeCheck + new Vector3(-1.3f, 0f, 0.2f), Vector3.right); Seven.Lock(true);
+                // QF46 (11): a cut - the bike is on its marked spot whatever she was doing with it. Why it clipped: its spot itself stood in
+                // the rail (it was never her last position); BIKE vs GEOMETRY only measures the bike while it is ridden.
+                ParkForCat06();
+                var wallSpot = L.LowWall + new Vector3(0.12f, L.LowWallH, -0.1f);
+                Seven.Place(L.BikeCheck + new Vector3(-1.25f, 0f, -0.1f), Vector3.right); Seven.Lock(true);
                 // Panther on the low wall beside her
-                if (Cat != null) { Cat.Place(L.LowWall + new Vector3(-0.8f, 0f, 0f), Vector3.right); yield return null; Cat.Hop(L.LowWall + Vector3.up * L.LowWallH, 0.6f, 0.5f); yield return Wait(0.7f); }
-                Seven.PlayAnim("crouch_idle", 0.4f);                 // she checks the bike
+                if (Cat != null) { Cat.Place(L.LowWall + new Vector3(0.75f, 0f, -0.9f), Vector3.left); yield return null; Cat.Hop(wallSpot, 0.6f, 0.5f); }
+                // she checks the bike: her eyes go along it
+                Look7(Bike.Fairing != null ? Bike.Fairing : Bike.transform);
                 {
                     // QF45 (8): the fixed spot stands inside a scratching post of the city set - the first one round her that is in the open
-                    var look = L.BikeCheck + new Vector3(-0.8f, 0.6f, 0.4f); var spot = L.BikeCheck + new Vector3(-0.5f, 1.2f, -3.6f);
-                    foreach (var o in new[] { new Vector3(-0.5f, 1.2f, -3.6f), new Vector3(-0.5f, 1.2f, -3.0f), new Vector3(-1.4f, 1.2f, -3.4f), new Vector3(0.4f, 1.3f, -3.2f), new Vector3(-2.2f, 1.2f, -3.0f), new Vector3(-1.0f, 1.3f, 4.2f), new Vector3(-3.6f, 1.3f, -1.6f) })
+                    var look = L.BikeCheck + new Vector3(-1.3f, 0.75f, 0f); var spot = L.BikeCheck + new Vector3(-1.2f, 1.35f, -4.6f);
+                    foreach (var o in new[] { new Vector3(-1.2f, 1.35f, -4.6f), new Vector3(-1.6f, 1.35f, -4.2f), new Vector3(-0.7f, 1.4f, -4.4f), new Vector3(-1.3f, 1.35f, 4.8f), new Vector3(-0.8f, 1.4f, 4.4f), new Vector3(-2.0f, 1.5f, 5.0f) })
                     { var c = L.BikeCheck + o; if (!RideProbe.Overlap(c, 0.22f, null, null, true) && ChapterCamera.ClearLine(c, look + Vector3.up * 0.4f)) { spot = c; break; } }
                     Shoot(spot, look, 42f, 0.01f);
                 }
                 yield return Wait(0.8f);
                 yield return Shot("c19_she_checks_the_bike_panther_on_the_low_wall");
+                if (Shots)
+                {
+                    ImageGate.Expect(Bike.transform, "the parked bike, clear of the rail and the wall", 0f, "q46_11_1");
+                    yield return Cap.ShotFrom("q46_11_1_the_bike_clear_on_every_side_7_and_panther", L.BikeCheck + new Vector3(-0.9f, 2.6f, -6.2f), L.BikeCheck + new Vector3(-0.9f, 0.5f, 0f), 48f);
+                    ImageGate.Expect(Bike.transform, "the parked bike from the course side", 0f, "q46_11_2");
+                    yield return Cap.ShotFrom("q46_11_2_from_the_course_side", L.BikeCheck + new Vector3(5.2f, 1.7f, -2.6f), L.BikeCheck + new Vector3(0f, 0.6f, 0f), 46f);
+                }
                 yield return Say("CAT_06", 1, 4);                     // The high turn after the market... / You know the course? / I know the streets. / Going to talk me around it?
-                Seven.PlayAnim("idle", 0.4f);
-                TwoShot((P7 + L.LowWall) * 0.5f, Vector3.back, 2.4f, 0.9f, 0.8f, 40f, 0.4f);
+                // a cut: she has stepped over to him (within reach of his nose; she used to stand 10 m from his wall)
+                Seven.Place(new Vector3(L.LowWall.x + 0.86f, 0f, wallSpot.z), Vector3.left); Seven.Lock(true); Look7(_catHead);
+                if (Cat != null) { Cat.Place(wallSpot, Vector3.right); Cat.Hop(wallSpot, 0.02f, 0f); }
+                TwoShot((P7 + L.LowWall) * 0.5f, Vector3.back, 2.4f, 0.9f, 0.9f, 40f, 0.01f);
                 yield return Say("CAT_06", 5, 8);                     // If you'll listen. / Mm. No promises. / Comforting. / I'll listen.
                 // he touches his nose to her fingers
                 var tik = Seven.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
                 var nose = Cat != null ? Cat.GetComponent<CatPoseOverlay>()?.Muzzle ?? (L.LowWall + Vector3.up * 0.9f) : L.LowWall + Vector3.up * 0.9f;
+                Look7(null);
                 tik.enabled = true; tik.Ease = 3f; tik.RightPos = nose + Vector3.down * 0.02f + Flat(P7 - nose).normalized * 0.05f; tik.RightW = 1f; tik.LookPos = nose; tik.LookW = 0.7f;
-                Shoot(nose + new Vector3(0.5f, 0.15f, -0.7f), nose, 30f, 0.01f);
+                Shoot(nose + new Vector3(0.35f, 0.2f, -0.95f), nose + Vector3.right * 0.08f, 34f, 0.01f);
                 yield return Wait(1.6f);
                 yield return Shot("c20_he_touches_his_nose_to_her_fingers");
                 tik.ReleaseAll("CAT_06 nose to fingers");
@@ -402,7 +408,7 @@ namespace Seven
             {
                 // mount before the ride: X at the bike (free mounting is off in the city - Panther walks with her)
                 Objective("Get on your bike at the start");
-                yield return Interact(Bike.transform.position - Bike.transform.right * 1.2f, "Ride", "on the bike at the start", "Your bike waits beside the square, at the start", null, null, 2.6f);
+                yield return Interact(Bike.transform.position + Bike.transform.right * 1.25f, "Ride", "on the bike at the start", "Your bike waits beside the square, at the start", null, null, 2.6f);
                 if (!Riding) Bike.Mount(); FollowCamera(); Cam.SnapBehind();
             }
         }

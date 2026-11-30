@@ -85,12 +85,15 @@ namespace Seven
             if (Cat != null) ex.Add(Cat.transform);
             foreach (var w in new[] { Worker, Elder }) if (w != null) ex.Add(w.transform);
             if (Workers != null) foreach (var w in Workers) if (w != null) ex.Add(w.transform);
-            foreach (var t in new[] { GuideLight, Tunneler, TunnelerCraft, Dodecahedron, PowerLever, GateLockT, GateLeaf, DoorLeafL, DoorLeafR, BarrierField, Lock }) if (t != null) ex.Add(t);
+            foreach (var t in new[] { GuideLight, Tunneler, TunnelerCraft, Dodecahedron, PowerLever, GateLockT, GateLeaf, DoorLeafL, DoorLeafR, BarrierField, Lock, ShutterFront, ShutterRear, SweepHead, Chimes != null ? Chimes.transform : null }) if (t != null) ex.Add(t);
             if (Sockets != null) foreach (var t in Sockets) if (t != null) ex.Add(t);
             if (ArchivePlatform != null) ex.Add(ArchivePlatform);                                   // QF31 (8): it lowers into the floor
             if (BreachPieces != null) foreach (var t in BreachPieces) if (t != null) ex.Add(t);   // QF31 (8): torn out in FIN_08
             if (WallDrills != null) foreach (var t in WallDrills) if (t != null) ex.Add(t);          // QF30 (6): they spin
             if (Crew != null) foreach (var c in Crew) if (c != null) ex.Add(c.transform);
+            if (SneakFolk != null) foreach (var c in SneakFolk) if (c != null) ex.Add(c.transform);   // QF46 (18)
+            if (Cranes != null) foreach (var c in Cranes) if (c != null) { ex.Add(c.Head); ex.Add(c.Bucket); ex.Add(c.Cable); }   // QF46 (17): they move
+            Seven.SetBladesOwned(AsteroidState.BladesOwned || WorldFlags.AsteroidDone);               // QF46 (21): her kit comes with her (no finale code ever asked for it)
             CameraOccluders.IncludeHuge = true;
             CameraOccluders.Build(ex.ToArray());
             ChapterCamera.RideIgnore = ex.ToArray();
@@ -154,6 +157,9 @@ namespace Seven
             }
             // QF30 (11): the controls are solid too
             foreach (var cp in new[] { L.BarrierControl, L.ConduitAt }) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(cp.x, cp.z), R = 0.62f });
+            // QF46 (18): the covers on the way in (two circles each, along their length) and the workers there
+            foreach (var cv in L.Covers) foreach (var dx in new[] { -0.5f, 0.5f }) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(cv.prop.x + dx, cv.prop.z), R = 0.72f });
+            if (SneakFolk != null) foreach (var w in SneakFolk) if (w != null && w.gameObject.activeInHierarchy) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(w.transform.position.x, w.transform.position.z), R = 0.45f });
         }
         float _drillWant;
         public float DrillSpeed { get => _drillWant; set => _drillWant = value; }

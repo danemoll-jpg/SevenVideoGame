@@ -1216,8 +1216,7 @@ namespace Seven
                     if (!frameShot && Time.time - vt0 > 5.5f) { frameShot = true; yield return Shot("s06_vision_video_frame"); }
                     yield return null;
                 }
-                for (float t = 0f; t < 0.7f; t += Time.deltaTime) { UI.SetVideo(_vpRT, aspect, 1f - t / 0.7f); yield return null; }
-                UI.SetVideo(null, aspect, 0f);
+                yield return VideoHandoff.Cover("vision 1 (the Moon)", UI, 1f, 0.7f);       // QF46 (15): the shared hand-off, over the white
                 _vp.Stop();
             }
             else
@@ -1257,8 +1256,8 @@ namespace Seven
             FrameHer("after the vision, holding it", Shape.position, 1.6f, 50f, 0f);
             if (Auto) Cap.Log($"vision lasted {Time.time - visionStart:0.0}s (white wash in/out included); after it she holds the dodecahedron: {_carry.At}, {Vector3.Distance(Shape.position, _carry.Palm):0.000} m from her palm");
             if (Auto) StartCoroutine(LogGrip("holding it after the vision", 1.2f));
-            StartCoroutine(UI.Fade(0f, 1.2f, 1f));
-            yield return Wait(0.75f);
+            StartCoroutine(VideoHandoff.Reveal("vision 1 (the Moon)", UI, 1.2f, 1f));
+            yield return Wait(0.8f);
             yield return Shot("s06_whitewash_out");
             yield return Wait(0.5f);
             yield return Shot("qf7_02_after_the_vision_holding_it");
@@ -1764,6 +1763,7 @@ namespace Seven
             Burst(MoonLayout.SealedDoor + Vector3.up * 1.6f, 80, 1.3f);
             AudioKit.Play("stone_door", MoonLayout.SealedDoor + Vector3.up, 1f, 0f, AudioKit.Bus.Sfx, 25f);
             bool partShot = false;
+            DoorSweep.Begin("the lunar door, left leaf", SealedDoorSlab, 3f); DoorSweep.Begin("the lunar door, right leaf", DoorRight, 3f);      // QF46 (8)
             for (float t = 0f; t < 1f; t += Time.deltaTime / 3.0f)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t);

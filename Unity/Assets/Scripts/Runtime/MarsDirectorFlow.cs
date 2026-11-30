@@ -530,7 +530,7 @@ namespace Seven
         IEnumerator LowerBridge()
         {
             yield return Cutscene(true);
-            var db = Drawbridge;
+            var db = Drawbridge; if (db != null) DoorSweep.Begin("the drawbridge", db.Span, 8f);      // QF46 (8)
             Shoot(L.CausewayStop + new Vector3(-4f, 2.8f, 10f), L.DrawHinge + new Vector3(4f, 3f, 0f), 54f, 0.6f);
             // the lock breaks: three pieces fly off the drum
             if (db != null && db.Lock != null)
@@ -562,7 +562,7 @@ namespace Seven
             CameraShake.Quake(0.7f, 0.35f);
             for (int k = 0; k < 9; k++)
             {
-                var g = new GameObject("BridgeDust"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(500 + k, Vector3.one * 0.5f);
+                var g = new GameObject("BridgeDust"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.5f);
                 var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Markers.Additive(0.22f); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 g.transform.position = L.CausewayGap + new Vector3(Random.Range(-7f, 7f), 0.3f, Random.Range(-3.5f, 3.5f));
                 g.AddComponent<SmokePuff>().Life = 2.4f + k * 0.15f;
@@ -625,7 +625,7 @@ namespace Seven
             Shoot(L.ServiceGateAt + new Vector3(-3.5f, 2.2f, -10f), L.ServiceGateAt + Vector3.up * 2f, 48f, 0.01f);
             AudioKit.Play("mars_machinery", L.ServiceGateAt, 1f, 0.03f, AudioKit.Bus.Sfx, 60f);
             yield return Wait(0.5f);
-            var p0 = ServiceGate.position;
+            var p0 = ServiceGate.position; DoorSweep.Begin("the service gate", ServiceGate, 2.6f);      // QF46 (8)
             for (float t = 0f; t < 1f; t += Time.deltaTime / 2.6f) { ServiceGate.position = p0 + Vector3.down * 4.8f * Mathf.SmoothStep(0f, 1f, t) + Vector3.right * Mathf.Sin(t * 60f) * 0.01f; yield return null; }
             ServiceGate.gameObject.SetActive(false);
             SetZone("ServiceGateZ", true);

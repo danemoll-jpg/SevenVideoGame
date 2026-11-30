@@ -386,6 +386,10 @@ namespace Seven.EditorTools
                 Wall("W_TransS", -224.6f, 481f, -209.2f, 481.6f); Wall("W_TransN", -224.6f, 495f, -209.2f, 495.6f);
                 Wall("W_MachS", -170.4f, 480f, -148.4f, 480.6f); Wall("W_MachN", -170.4f, 499f, -148.4f, 499.6f); Wall("W_MachE", -149f, 480f, -148.4f, 499.6f);
                 Wall("W_WinW", -183.6f, 493.6f, -183f, 504.5f); Wall("W_WinE", -179f, 493.6f, -178.4f, 504.5f);
+                // QF46 (1): the two walls that carry screens are thick and solid: behind them is not a gap but one block of the hull (the
+                // control room's north wall: 0.6 m + 6 m, up to the machinery room; the holding area's: 0.6 m + 1.6 m)
+                Block("Hull_BehindControlRoomScreens", new Vector3(-178.4f, y, 493.6f), new Vector3(-170.4f, y + 3.6f, 499.6f), m.metalDark, bs);
+                Block("Hull_BehindHoldingSchematic", new Vector3(-209.2f, y, 495.6f), new Vector3(-191.6f, y + 3.6f, 497.2f), m.metalDark, bs);
                 // QF28 pass (the image gate, QF26): the base walls were plain dark slabs - the corridor and room shots had almost nothing
                 // in them (edge density 4.5 %). Industrial detail on both faces of every wall: structural ribs every 1.6 m, a pipe run
                 // at 2.9 m, a skirting strip, and a soft lit strip under the ceiling (white, as every light in the game).
@@ -442,7 +446,7 @@ namespace Seven.EditorTools
                 panels.Add(Con("Console_Transport", ConsoleKind.Wall, new Vector3(-208.6f, y, 484.6f), 90f, 3));
                 panels.Add(Con("Console_Lift", ConsoleKind.Cabinet, new Vector3(-218f, y, 494.62f), 180f, 1));
                 {   // the wall schematic the worker shows her: a big framed board on the holding area's north wall
-                    var sb = ScreenBank("HoldingSchematic", E.SchematicAt + new Vector3(0f, 1.75f, -0.72f), Vector3.back, 2.4f, 1.5f, ScreenMat("Europa_schematic_board", ScreenPicture(0), 0.55f), bs, m.metal, m.metalDark, m.glow, y + 3.6f);
+                    var sb = ScreenBank("HoldingSchematic", E.SchematicAt + new Vector3(0f, 1.75f, -0.72f), Vector3.back, 2.4f, 1.5f, ScreenMat("Europa_schematic_board", ScreenPicture(0), 0.55f), bs, m.metal, m.metalDark, m.glow, y + 3.6f, 0.32f);
                     sb.name = "HoldingSchematic"; sb.enabled = true; panels.Add(sb);
                 }
                 Con("Console_HoldingOverride", ConsoleKind.Wall, new Vector3(-191f, y, 485.1f), 90f, 2);

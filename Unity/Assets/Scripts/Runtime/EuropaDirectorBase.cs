@@ -143,6 +143,7 @@ namespace Seven
             yield return Say("EUR_08", 1, 1);                   // You.
             if (Screen != null) ImageGate.Expect(Screen.transform, "Tunneler on the display", 0f, "e16_");   // QF26 (2)
             yield return Shot("e16_tunneler_on_the_screen_low_angle");
+            if (Shots && Screen != null) { ImageGate.Expect(Screen.transform, "the screen bank set into the control room's wall", 0f, "q46_01_front"); yield return Cap.ShotFrom("q46_01_front_the_screen_bank_in_its_wall", EuropaLayout.ScreenAt + new Vector3(-2.6f, 0.35f, -3.4f), EuropaLayout.ScreenAt, 52f); }
             // medium on 7: she stops, then looks directly at the display
             var hd = Seven.Bone(HumanBodyBones.Head); var hp = hd != null ? hd.position : P7 + Vector3.up * 1.6f;
             Shoot(hp + Flat(EuropaLayout.ScreenAt - P7).normalized * 1.6f + Seven.transform.right * 0.5f, hp - Vector3.up * 0.15f, 40f, 0.01f);
@@ -188,6 +189,8 @@ namespace Seven
 
         IEnumerator Drop(GameObject g, bool open = false)
         {
+            if (!open) g.SetActive(true);
+            DoorSweep.Begin(g.name + (open ? " opens" : " closes"), g.transform, open ? 1.2f : 0.6f);      // QF46 (8)
             if (!open) { g.SetActive(true); var p1 = g.transform.position; var p0 = p1 + Vector3.up * 3f; for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { g.transform.position = Vector3.Lerp(p0, p1, t * t); yield return null; } g.transform.position = p1; }
             else { var p0 = g.transform.position; for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { g.transform.position = p0 + Vector3.up * 3.2f * Mathf.SmoothStep(0f, 1f, t); yield return null; } g.SetActive(false); g.transform.position = p0; }
         }
@@ -362,6 +365,28 @@ namespace Seven
         }
         AudioSource _alarm;
 
+        /// <summary>QF46 (1): the way back past Tunneler's screen: the player's view in the window hall, at the control room's door and in the
+        /// room, and from behind her looking to where the screen is (its wall between).</summary>
+        IEnumerator ReturnPastTheScreen()
+        {
+            var at = new[] { 501.5f, 497.5f, 494.5f, 490.5f }; int n = 0;
+            while (!Bike.Riding && n < at.Length && !EuropaState.SceneDone("EUR_12"))
+            {
+                if (!_cut && P7.z < at[n] && P7.z > 480f)
+                {
+                    n++; Log($"return route (QF46 1) {n}: 7 at {P7:0.0}, the camera at {Cam.transform.position:0.0}, walls cut away now {_cutUntil.Count}");
+                    ImageGate.Expect(Seven.transform, "7 on the way back to the bike", 0f, "q46_01_return"); yield return Shot($"q46_01_return_{n}_the_players_view");
+                    if (n <= 3)
+                    {
+                        var head = P7 + Vector3.up * 1.4f; var from = new Vector3(-182.5f, EuropaLayout.BaseY + 2.2f, P7.z + 2.8f);
+                        ImageGate.Expect(Seven.transform, "7 in the window hall, the screen's wall beyond her", 0f, "q46_01_return");
+                        yield return Cap.ShotFrom($"q46_01_return_{n}_toward_the_screen", from, Vector3.Lerp(head, EuropaLayout.ScreenAt, 0.2f), 60f);
+                    }
+                }
+                yield return null;
+            }
+        }
+
         // ------------------------------------------------------------------------------------------ 11-13: Tunneler escapes, the escape, after the noise
         IEnumerator EscapeAll()
         {
@@ -383,6 +408,7 @@ namespace Seven
                 Objective("Return to the bike");
                 if (!Bike.Riding)
                 {
+                    if (Shots) StartCoroutine(ReturnPastTheScreen());      // QF46 (1)
                     if (Auto) StartCoroutine(WalkRoute(EuropaLayout.DockStep, 60f)); StartCoroutine(GuideTo(EuropaLayout.DockStep, () => Bike.Riding || Flat(EuropaLayout.DockStep - P7).magnitude < 2.2f));
                     bool on = false;
                     IEnumerator Prompt() { while (!on) { bool near = Flat(EuropaLayout.DockStep - P7).magnitude < 2.2f; SetPrompt(near ? "Ride" : null); if (near && (Auto || Input.Interact.WasPressedThisFrame())) on = true; yield return null; } SetPrompt(null); }
@@ -862,9 +888,8 @@ namespace Seven
                 yield return Shot("e31b_vision_still_fallback");
             }
             if (shimmer != null) StartCoroutine(AudioKit.Fade(shimmer, 0f, 1.0f, true));
-            UI.SetVideo(null, aspect, 0f);
+            yield return VideoHandoff.Cover("vision 3 (Europa)", UI, 1f, 0.35f);      // QF46 (15): the white stays up; VisionTouch.Back places the return shot under it, then lifts it
             if (_vp3 != null) { _vp3.Stop(); Destroy(_vp3.gameObject); }
-            yield return UI.Fade(0f, 1.2f, 1f);
             MusicSystem.Resume(3.5f);
         }
 

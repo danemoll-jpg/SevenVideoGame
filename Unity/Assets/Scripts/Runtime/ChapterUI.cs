@@ -272,6 +272,9 @@ namespace Seven
         /// <summary>Round 19: the canvas root (the credits build their layers here, above everything else).</summary>
         public Transform CanvasRoot { get { Build(); return _video.transform.parent; } }
         public float VideoAlpha => _video != null && _video.enabled ? _video.color.a : 0f;
+        /// <summary>QF46 (15): what is on the video layer now (VideoHandoff.Cover dissolves it over the shade under it).</summary>
+        public Texture VideoTexture => _video != null && _video.enabled ? _video.texture : null;
+        public void SetVideoAlpha(float alpha) { if (_video != null) _video.color = new Color(1f, 1f, 1f, alpha); }
         /// <summary>Show a video texture full-screen: fills the height, crops the sides (no stretching).</summary>
         public void SetVideo(Texture tex, float srcAspect, float alpha)
         {

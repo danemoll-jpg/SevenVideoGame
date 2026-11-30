@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-194 sounds.
+211 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -155,6 +155,8 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `bia_bridge` | Long suspended bridge segments swinging into line: smooth metallic sliding, then three soft locking clunks. | 3.5 |  | Round 17: the suspended bridge aligns |
 | `bia_seam` | A hidden wall panel's latch clicking open and the panel sliding back smoothly. | 1.5 |  | Round 17: the seam's release |
 | `bia_airlock` | A sleek airlock door sliding open with a short pressure hiss. | 1.5 |  | Round 17: the quiet passage's airlock doors |
+| `bia_coupling_home` | A heavy metal power coupling pushed by hand into its socket: a short grinding scrape of steel, then one deep solid locking clunk. | 1.8 |  | QF46 (7): the airlock coupling pushed home |
+| `bia_conduit_power` | Electric power returning along a long conduit: a soft rising hum with quick small relay ticks running away into the distance, clean and calm. | 2.5 |  | QF46 (7): the light runs down the airlock conduit |
 | `ratwing_screech` | A sly raspy bat-like creature shriek, short, nasal and sharp, echoing in a large space. | 1.5 |  | Round 17: Ratwing's telegraph |
 | `ratwing_flap` | Heavy leathery wing beats of a large bat-like creature taking off: three strong flaps with air whooshes. | 1.8 |  | Round 17: Ratwing's wings |
 | `ratwing_strike` | Sharp claws striking a glass barrier hard, a cracking thud and a scrape. | 1 |  | Round 17: Ratwing hits a partition / barrier |
@@ -181,8 +183,8 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `ast_coolant` | Coolant rushing through big pipes, a deep liquid flow, valves opening, steam dying down. | 4 |  | Asteroid: the cooling control (AST_05) |
 | `ast_bird_chirp` | A small clockwork toy bird: a tiny wind-up ratchet, one uneven mechanical chirp, and a little tin wing flap. | 2.5 |  | Asteroid: the mechanical bird (AST_03_08; the vision) |
 | `ast_vault_open` | A heavy protected storage vault unlocking: bolts withdrawing one after another, a big door swinging open with a deep groan. | 4 |  | Asteroid: protected storage opens (AST_09) |
-| `cat_crowd_cheer` | A large outdoor crowd of cats cheering at a race: excited chirps, trills and happy meows over a festive crowd roar. | 5 |  | Round 18: CAT_07 finish, CAT_08 |
-| `cat_crowd_ambience` | A busy, relaxed outdoor plaza of cats: soft chirps, distant meows, padding feet, a gentle breeze, far-off chimes. | 10 | yes | Round 18: Cattalus streets (loop) |
+| `cat_crowd_cheer` | A festive outdoor stadium crowd roar swelling and fading with lively applause and drumming on cardboard, heard from a little distance. No individual voices, no animals, no meows, no whistles. | 5 |  | Round 18 / QF46 (13): CAT_07 finish, CAT_08 (the cheer stays, its baked-in meow is gone) |
+| `cat_crowd_ambience` | The even background sound of a busy outdoor town square heard from a distance: a warm low indistinct hubbub, soft shuffling footsteps on stone and a light breeze. Constant and smooth. No animals, no meows, no chirps, no birds, no bells, no single sounds standing out. | 20 | yes | Round 18 / QF46 (13): Cattalus streets (loop) - a murmur only; the cats' own sounds come from CatVocals |
 | `cardboard_rustle` | A cat climbing into a cardboard box: cardboard creaking and flexing, soft thumps, paws shuffling. | 2.5 |  | Round 18: the boxes, the Deluxe Retreat |
 | `paper_crinkle` | Packing paper being pawed and arranged: crisp crinkling and rustling. | 2.5 |  | Round 18: CAT_08 |
 | `race_start_lights` | Race starting lights: three short low beeps and one long high beep. | 4 |  | Round 18: CAT_07_01 |
@@ -204,3 +206,18 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `fin_pedestal_lock_a` | A heavy ancient stone pedestal locking flush into a stone floor: a deep, crisp mechanical clunk-click, metal bolts snapping home inside stone, clean and satisfying, very short tail. No voice. | 0.9 |  | QF34 (7): a rune pedestal locks flush (in sequence) |
 | `fin_pedestal_lock_b` | A stone block mechanism settling and locking into place: a solid low thunk with a sharp metallic click on top, precise and satisfying, short. No voice. | 0.9 |  | QF34 (7): a rune pedestal locks flush (the alternate take) |
 | `fin_table_lock` | A massive stone table sinking the last centimetres into a floor and locking: a heavy, final deep clunk of stone and metal latches, followed by a soft low stone rumble fading out. Satisfying and clean. No voice. | 2.4 |  | QF34 (7): the archive's table locks into its light well |
+| `fin_chime_a` | One soft, pure ring of a long thin crystal rod wind chime, gently struck, delicate long shimmering decay, quiet stone hall | 4.0 |  | Finale: the chime curtain, air moving |
+| `fin_chime_b` | Two thin metal chime rods touching lightly, a soft bright low tone then a higher one, long gentle decay, quiet stone hall | 4.0 |  | Finale: the chime curtain, air moving |
+| `fin_chime_c` | A faint ripple of several thin crystal wind chimes brushing each other softly, airy and delicate, fading to silence | 5.0 |  | Finale: the chime curtain, someone passing / Panther speaking of the bay |
+| `fin_chime_shatter` | Dozens of long metal and crystal chime rods smashed and torn down at once by a heavy machine, a violent bright ringing burst, then rods and chain clattering on a stone floor, ringing out | 5.0 |  | Finale: Tunneler breaks through the chime curtain |
+| `cat_voc_meow_1` | One single very short, high, bright meow of a small young cat, friendly, close and dry. Only one meow, then silence. | 0.8 |  | QF46 (13): city cats (pool) |
+| `cat_voc_meow_2` | One single low, unhurried, slightly grumbly meow of a large old cat, close and dry. Only one meow, then silence. | 1.2 |  | QF46 (13): city cats (pool) |
+| `cat_voc_meow_3` | One single soft, breathy, almost silent meow of a shy cat, close and dry. Only one meow, then silence. | 0.9 |  | QF46 (13): city cats (pool) |
+| `cat_voc_meow_4` | One single long questioning meow of an adult cat that rises at the end, calm, close and dry. Only one meow, then silence. | 1.4 |  | QF46 (13): city cats (pool) |
+| `cat_voc_trill_1` | One short soft rolling cat trill greeting, rising in pitch, close and dry. | 0.8 |  | QF46 (13): city cats (pool) |
+| `cat_voc_trill_2` | One low fluttering cat trill, two gentle rolls, friendly, close and dry. | 1 |  | QF46 (13): city cats (pool) |
+| `cat_voc_chirp_1` | One quick little cat chirp, as a cat watching something interesting, close and dry. | 0.6 |  | QF46 (13): city cats (pool) |
+| `cat_voc_chirp_2` | Two small quick chattering chirps of a cat watching a toy at a window, close and dry. | 0.9 |  | QF46 (13): city cats (pool) |
+| `cat_voc_mrrp_1` | One short contented mrrp sound of a cat jumping onto a cushion, close and dry. | 0.6 |  | QF46 (13): city cats (pool) |
+| `cat_voc_yawn_1` | A sleepy cat yawning widely: a small squeaky breath in and a soft sigh out, close and dry. No meow. | 1.6 |  | QF46 (13): resting city cats (pool) |
+| `cat_voc_purr_1` | A small cat purring softly and contentedly at close range for a moment, then fading. No meow. | 3 |  | QF46 (13): resting city cats close by (pool) |

@@ -30,8 +30,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `FIN_03_01` | Scree worker | You came back. |  |
-| `FIN_03_02` | 7 | Mm-hmm. We’re looking for a chamber beneath this level. |  |
+| `FIN_03_02` | 7 | We’re looking for a chamber beneath this level. |  |
 | `FIN_03_03` | Scree worker | That section is sealed. |  |
 | `FIN_03_04` | 7 | By Tunneler? |  |
 | `FIN_03_05` | Scree worker | He says the foundations are unsafe. We are still sent down to maintain his equipment. | Bitter, tired humour |
@@ -42,18 +41,25 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_03_10` | 7 | Thank you. | Sincere |
 | `FIN_03_11` | Scree worker | If there is something down there about us… |  |
 | `FIN_03_12` | 7 | We’ll bring it back. |  |
+| `FIN_03_C1` | Scree worker | Don’t move. |  |
+| `FIN_03_C2` | Panther | So much for quietly. | Dry, quiet |
+| `FIN_03_C3` | 7 | We’re not here to hurt anyone. | Calm |
+| `FIN_03_C4` | Scree worker | We know you. You freed our people on Europa. They came home and told us. | Recognition, quiet wonder |
+| `FIN_03_C5` | Scree elder | Can you free us too? | Quiet, uncertain |
+| `FIN_03_C6` | 7 | That’s why we came back. | Warm, sincere |
 | `FIN_03_P1` | Scree worker | The power for the old route runs through that panel. Switch it back. | Tired, practical |
 | `FIN_03_P2` | Scree worker | The gate lock rusted shut years ago. We were never strong enough to lift it. | Bitter, tired |
 | `FIN_03_P3` | Panther | Narrow walkway. Watch the edge. | Dry, gentle |
 | `FIN_03_P4` | Scree worker | There. The old route is open. Go carefully. | Quiet, sincere |
+| `FIN_03_S1` | Panther | Quietly. This is still his mine. |  |
 
 ## FIN_04 — The door from the memory
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `FIN_04_01` | 7 | I know this door. | Quiet recognition |
-| `FIN_04_02` | Panther | From the first vision? |  |
-| `FIN_04_03` | 7 | Yes. |  |
+| `FIN_04_01` | 7 | It's just like the door from my first vision. | Quiet recognition |
+| `FIN_04_02` | Panther | The one we escaped through? |  |
+| `FIN_04_03` | 7 | Its twin. The same hands made both. |  |
 | `FIN_04_05` | 7 | They weren’t surprised to see me. |  |
 | `FIN_04_06` | Panther | No. | Patient |
 | `FIN_04_07` | 7 | I think I belonged here. |  |
@@ -72,7 +78,15 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_05_05` | Archive | Records received. | Soft, restrained |
 | `FIN_05_06` | Archive | Witness recognized. |  |
 | `FIN_05_07` | 7 | Witness? | Almost to herself |
-| `FIN_05_P1` | Panther | One for every place we've been. | Soft, warm |
+| `FIN_05_A1` | 7 | Seven of them. | Quiet wonder |
+| `FIN_05_A2` | Panther | Seats? For very small guests? | Dry, amused |
+| `FIN_05_A3` | 7 | Too narrow. Pedestals, maybe. For whatever this place used to show. | Thoughtful, quiet |
+| `FIN_05_A4` | 7 | Wait. I’ve seen this. On Venus. The cube sat in one just like it. | Surprised, realization |
+| `FIN_05_A5` | Panther | And that one’s the Europa setting. And the cradle from the trophy. | Quiet, realization |
+| `FIN_05_A6` | 7 | They’re the same places we found them. Every one. | Quiet wonder |
+| `FIN_05_A7` | Panther | Then they’re meant to come home. | Soft, warm |
+| `FIN_05_A8` | 7 | Not all at once, though. Look: the marks. They go in order. | Thoughtful, quiet |
+| `FIN_05_A9` | Panther | Starting with ours, I’d guess. | Soft, warm |
 
 ## FIN_06 — She was there
 
@@ -117,6 +131,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_08_04` | 7 | They can answer for themselves. | Firm |
 | `FIN_08_05` | Tunneler | You don’t understand what you’re interfering with. |  |
 | `FIN_08_06` | 7 | I’ve seen it. Here. On Europa. |  |
+| `FIN_08_P0` | Panther | The side bay. Of course it’s the side bay. | Dry, urgent |
 | `FIN_08_P1` | Panther | The drill - move! | Urgent |
 | `FIN_08_P2` | Panther | He's going for the platform! | Urgent |
 | `FIN_08_P3` | Panther | Over here, you lump of scrap! | Defiant, dry |

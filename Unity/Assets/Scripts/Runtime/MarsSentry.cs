@@ -71,7 +71,7 @@ namespace Seven
             var puff = Markers.Additive(0.25f);
             for (int k = 0; k < 5; k++)
             {
-                var g = new GameObject("SentrySmoke"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(300 + k, Vector3.one * 0.18f);
+                var g = new GameObject("SentrySmoke"); g.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.18f);
                 var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = puff; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 g.transform.position = land + new Vector3(Random.Range(-0.2f, 0.2f), 0.2f, Random.Range(-0.2f, 0.2f));
                 g.AddComponent<SmokePuff>().Life = 2.2f + k * 0.3f;

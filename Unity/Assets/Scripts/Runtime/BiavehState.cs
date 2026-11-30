@@ -97,7 +97,7 @@ namespace Seven
         };
         static readonly string[][] StepsBy =
         {
-            new string[0], new string[0], new[] { "relay1" }, new[] { "relay2" }, new[] { "relay3" }, new string[0], new string[0],
+            new string[0], new string[0], new[] { "relay1" }, new[] { "relay2" }, new[] { "lockcoupling", "relay3" }, new string[0], new string[0],
         };
         /// <summary>The state a real playthrough has when it reaches checkpoint cp.</summary>
         public static void Fake(int cp, bool onOwnSave)

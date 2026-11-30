@@ -32,7 +32,7 @@ namespace Seven
             if (_eyeL == null)
             {
                 var m = Markers.Additive(2.2f);
-                GameObject Eye(string n) { var g = new GameObject(n); g.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(7, Vector3.one * 0.018f); var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return g; }
+                GameObject Eye(string n) { var g = new GameObject(n); g.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.018f); var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return g; }
                 _eyeL = Eye("ViperEyeL"); _eyeR = Eye("ViperEyeR");
                 _eyeLight = new GameObject("ViperEyeLight").AddComponent<Light>(); _eyeLight.type = LightType.Point; _eyeLight.color = Color.white; _eyeLight.range = 0.9f; _eyeLight.intensity = 1.6f; _eyeLight.shadows = LightShadows.None;
             }

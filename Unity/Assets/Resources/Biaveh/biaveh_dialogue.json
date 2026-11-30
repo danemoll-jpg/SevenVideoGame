@@ -377,9 +377,9 @@
    "scene": "BIA_03",
    "speaker": "seven",
    "label": "7",
-   "text": "Little saucer. Enormous wall. Got it.",
+   "text": "It's the only saucer in the bay. I think I'll manage.",
    "direction": "Quietly amused",
-   "action": "Quietly amused.",
+   "action": "Quietly amused. *(QF46 2: was \"Little saucer. Enormous wall. Got it.\")*",
    "voice": "Seven"
   },
   {
@@ -487,9 +487,9 @@
    "scene": "BIA_04",
    "speaker": "seven",
    "label": "7",
-   "text": "And if we reconnect the districts?",
+   "text": "Why the relays?",
    "direction": "",
-   "action": "Studies the three relays.",
+   "action": "Studies the three relays. *(QF46 4: was \"And if we reconnect the districts?\")*",
    "voice": "Seven"
   },
   {
@@ -497,10 +497,30 @@
    "scene": "BIA_04",
    "speaker": "nela",
    "label": "Nela",
-   "text": "We can coordinate our barriers and keep him from moving freely.",
+   "text": "They carry our thoughts between the districts. He broke them, so each district is alone. We can't warn each other, and we can't close our barriers together.",
    "direction": "",
-   "action": "Three routes illuminate.",
+   "action": "Three routes illuminate. *(QF46 4: was \"We can coordinate our barriers...\")*",
    "voice": "nela"
+  },
+  {
+   "id": "BIA_04_05b",
+   "scene": "BIA_04",
+   "speaker": "nela",
+   "label": "Nela",
+   "text": "And the archive's memories are spilling through the breaks. You saw what that does to us.",
+   "direction": "Quiet",
+   "action": "Quiet. *(QF46 4, new)*",
+   "voice": "nela"
+  },
+  {
+   "id": "BIA_04_05c",
+   "scene": "BIA_04",
+   "speaker": "seven",
+   "label": "7",
+   "text": "So we fix all three, and he has nowhere left to hide.",
+   "direction": "Firm",
+   "action": "Firm. *(QF46 4, new)*",
+   "voice": "Seven"
   },
   {
    "id": "BIA_04_06",
@@ -823,6 +843,16 @@
    "voice": "nela"
   },
   {
+   "id": "BIA_06_N3",
+   "scene": "BIA_06",
+   "speaker": "nela",
+   "label": "Nela",
+   "text": "That district can hear us again.",
+   "direction": "Relief",
+   "action": "Relief. *(QF46 4, new: over the district coming back; the barrier closing, and lit on the sensor map, follows)*",
+   "voice": "nela"
+  },
+  {
    "id": "BIA_06_06",
    "scene": "BIA_06",
    "speaker": "cat",
@@ -1013,6 +1043,16 @@
    "voice": "Cat"
   },
   {
+   "id": "BIA_07_N5",
+   "scene": "BIA_07",
+   "speaker": "nela",
+   "label": "Nela",
+   "text": "Two districts. He's running out of room.",
+   "direction": "Firm",
+   "action": "Firm. *(QF46 4, new: over the garden district coming back and its old memory fading)*",
+   "voice": "nela"
+  },
+  {
    "id": "BIA_08_N1",
    "scene": "BIA_08",
    "speaker": "nela",
@@ -1137,10 +1177,20 @@
    "scene": "BIA_08",
    "speaker": "seven",
    "label": "7",
-   "text": "No power. Its coupling's on the floor.",
+   "text": "No power. The coupling's knocked loose… all the way up there.",
    "direction": "",
-   "action": "To herself; crouches. *(QF23, new - Dan to review)*",
+   "action": "To herself; looks up. *(QF46 7: was \"No power. Its coupling's on the floor.\")*",
    "voice": "Seven"
+  },
+  {
+   "id": "BIA_08_N4",
+   "scene": "BIA_08",
+   "speaker": "nela",
+   "label": "Nela",
+   "text": "All three. Now we can close on him.",
+   "direction": "Firm",
+   "action": "Firm. Out of the restored relay itself (it carries the districts' thoughts); Panther's private link still can't reach her until she is out. *(QF46 4, new)*",
+   "voice": "nela"
   },
   {
    "id": "BIA_08_09",

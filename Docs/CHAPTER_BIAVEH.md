@@ -143,7 +143,7 @@ The guide waits beside an overlook.
 | BIA_03_02 | Guide | Yes. Most of us never visit every district. | Looks upward with her. |
 | BIA_03_03 | 7 | I can believe that. | Breathes out a little laugh. |
 | BIA_03_04 | Panther | Remember where we parked. | Private telepathic channel. |
-| BIA_03_05 | 7 | Little saucer. Enormous wall. Got it. | Quietly amused. |
+| BIA_03_05 | 7 | It's the only saucer in the bay. I think I'll manage. | Quietly amused. *(QF46 2: was "Little saucer. Enormous wall. Got it.")* |
 
 An indistinct memory appears across a nearby passage: seated figures in a room that no longer exists. A resident stops, disoriented.
 
@@ -172,8 +172,10 @@ Three communication relays surround the protected archive. Ratwing has damaged t
 | BIA_04_01 | Guide | He wants the archive. Our histories, discoveries, everything entrusted to it. | Indicates the temple. |
 | BIA_04_02 | 7 | To sell? | Looks up from the display. |
 | BIA_04_03 | Guide | Or to make us pay for access to our own knowledge. | Quiet anger. |
-| BIA_04_04 | 7 | And if we reconnect the districts? | Studies the three relays. |
-| BIA_04_05 | Guide | We can coordinate our barriers and keep him from moving freely. | Three routes illuminate. |
+| BIA_04_04 | 7 | Why the relays? | Studies the three relays. *(QF46 4: was "And if we reconnect the districts?")* |
+| BIA_04_05 | Guide | They carry our thoughts between the districts. He broke them, so each district is alone. We can't warn each other, and we can't close our barriers together. | Three routes illuminate. *(QF46 4: was "We can coordinate our barriers...")* |
+| BIA_04_05b | Guide | And the archive's memories are spilling through the breaks. You saw what that does to us. | Quiet. *(QF46 4, new)* |
+| BIA_04_05c | 7 | So we fix all three, and he has nowhere left to hide. | Firm. *(QF46 4, new)* |
 | BIA_04_06 | Panther | That sounds promising. | Almost too pleased. |
 | BIA_04_07 | 7 | You’re enjoying this already. | Under her breath; amused. |
 | BIA_04_08 | Panther | I appreciate a well-defined problem. | A faint tail-tip twitch aboard the saucer. |
@@ -201,7 +203,7 @@ A brief navigation impression identifies the relay stations. It is visually dist
 
 At a service junction, she finds a damaged control cabinet. Something moves high above.
 
-**Low-angle shot:** Ratwing clings beneath a bridge, partly concealed by its supports. He unfolds his wings and drops onto a distant platform.
+**Low-angle shot:** Ratwing hangs upside down beneath a bridge, his claws hooked round a strut, partly concealed by its supports, wings wrapped round him, his head turned to look down at 7. He speaks BIA_05_03 / 05 / 07 from that hang (a slight sway; a wing flicks open on "They can tidy up…"). *(QF46 5: he used to fly to a distant platform and talk standing up.)*
 
 Use Kyle’s established Ratwing design.
 
@@ -215,7 +217,7 @@ Use Kyle’s established Ratwing design.
 | BIA_05_06 | 7 | For their own archive? | Disbelief. |
 | BIA_05_07 | Ratwing | They seem very attached to it. | Thin amusement. |
 
-Ratwing severs a local control connection and launches into the vertical shaft.
+He unfolds his wings, lets go and drops, swoops past the junction severing a local control connection, and launches into the vertical shaft.
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
@@ -256,6 +258,7 @@ As the bridge settles, waiting residents cross. One struggles with a container o
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
 | BIA_06_05 | Guide | We have the crossing. Everyone is through. | Relief. |
+| BIA_06_N3 | Guide | That district can hear us again. | Relief. *(QF46 4, new: over the district coming back; the barrier closing, and lit on the sensor map, follows)* |
 | BIA_06_06 | Panther | And he’s lost that passage. | Watching Ratwing’s movement marker. |
 | BIA_06_07 | 7 | Still watching him? | Mounts the bike. |
 | BIA_06_08 | Panther | Someone should. | Entirely serious. |
@@ -296,6 +299,7 @@ The player closes the upper service opening. Ratwing finds it blocked and launch
 | BIA_07_10 | Panther | He looked at the gap. Then he gathered his feet under him. | Matter-of-fact. |
 | BIA_07_11 | 7 | You really have been watching. | Impressed. |
 | BIA_07_12 | Panther | Mm-hmm. | Quiet satisfaction. |
+| BIA_07_N5 | Guide | Two districts. He's running out of room. | Firm. *(QF46 4, new: over the garden district coming back and its old memory fading)* |
 
 **Result:** the second district reconnects. The garden echo fades. Ratwing is forced toward the temple’s remaining access shaft.
 
@@ -321,9 +325,10 @@ The third relay lies beyond a shielded passage that blocks external communicatio
 | BIA_08_07 | Panther | Ah. An expressive pause. | Composure returning; sets the paw down very neatly; sits beside the console. |
 | BIA_08_08 | 7 | See you on the other side. | Opens the door. |
 | BIA_08_N2 | 7 | An airlock. One door at a time. | Quietly, to herself. *(QF23, new - Dan to review)* |
-| BIA_08_N3 | 7 | No power. Its coupling's on the floor. | To herself; crouches. *(QF23, new - Dan to review)* |
+| BIA_08_N3 | 7 | No power. The coupling's knocked loose… all the way up there. | To herself; looks up. *(QF46 7: was "No power. Its coupling's on the floor.")* |
+| BIA_08_N4 | Guide | All three. Now we can close on him. | Firm. Out of the restored relay itself (it carries the districts' thoughts); Panther's private link still can't reach her until she is out. *(QF46 4, new)* |
 
-**Gameplay:** a short solo spatial puzzle. The absence of Panther’s voice is noticeable, but this is not a horror sequence.
+**Gameplay:** a quiet, careful climb, alone *(QF46 7)*. The airlock is a tall shielded chamber; the outer door seals behind her. The inner door has no power: its coupling has been knocked loose high up where the conduit runs in. Up the conduit brackets → a shimmy along the narrow ledge → a jump to the hanging service frame → up beside the coupling, which she pushes home by hand: a heavy clunk, the light runs down the conduit and the inner door cycles open below. Down again by a controlled hang and drop. A fall lands her on the chamber floor, unhurt. The absence of Panther’s voice is noticeable, but this is not a horror sequence.
 
 7 restores the third relay and opens the exit.
 

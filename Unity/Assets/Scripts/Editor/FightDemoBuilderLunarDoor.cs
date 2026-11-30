@@ -254,12 +254,15 @@ namespace Seven.EditorTools
                     sl.transform.position = pos; sl.transform.localScale = size; sl.transform.rotation = Quaternion.Euler(rot);
                     sl.GetComponent<MeshRenderer>().sharedMaterial = m.ancient;
                 }
+                // QF46 (6): broken dressed blocks and a column drum, stacked as they fell - each on the floor or on the block under it
+                // (the two small ones higher up are wedged on the leaning slabs' tops)
                 foreach (var (x, y, z, s) in new[] { (13.2f, 0.28f, -37.35f, 0.42f), (14.15f, 0.25f, -37.25f, 0.38f), (13.65f, 0.6f, -37.45f, 0.36f),
-                                                      (12.75f, 0.22f, -37.6f, 0.3f), (14.6f, 0.18f, -37.55f, 0.28f), (13.9f, 1.75f, -37.62f, 0.27f),
-                                                      (13.3f, 1.95f, -37.7f, 0.24f), (13.75f, 0.2f, -36.9f, 0.22f) })
+                                                      (12.75f, 0.2f, -37.6f, 0.3f), (14.6f, 0.18f, -37.55f, 0.28f), (13.9f, 1.75f, -37.62f, 0.27f),
+                                                      (13.3f, 1.95f, -37.7f, 0.24f), (13.75f, 0.145f, -36.9f, 0.22f) })
                 {
                     var v = new List<Vector3>(); var t = new List<int>();
-                    Lump(v, t, Vector3.zero, new Vector3(s * 1.25f, s * 0.8f, s), 0.4f, seed++);
+                    if (seed == 1701) DrumPiece(v, t, Vector3.zero, s * 0.72f, s * 1.9f, Quaternion.Euler(0f, 35f, 0f) * Quaternion.Euler(90f, 0f, 0f), seed++);
+                    else { CutStone(v, t, Vector3.zero, new Vector3(s * 2.2f, s * 1.4f, s * 1.7f), Quaternion.Euler(0f, seed * 47f, 0f), seed); seed++; }
                     var go = MeshObject($"RubbleChunk{seed}", SaveMesh(SmoothFinish(v, t), $"Moon_RubbleChunk{seed}"), seed % 2 == 0 ? m.ancientDark : rib, pile);
                     go.transform.position = new Vector3(x, y0 + y, z);
                 }
@@ -327,7 +330,7 @@ namespace Seven.EditorTools
                 int seed = 900;
                 // QF5: the two lumps by the door moved to the east side (the mechanism is on the west side now)
                 foreach (var (x, z, s) in new[] { (19.5f, -36.9f, 0.5f), (14.1f, -31.0f, 0.38f), (19.4f, -30.7f, 0.45f), (13.1f, -31.6f, 0.5f), (13.2f, -33.9f, 0.3f), (18.8f, -32.3f, 0.32f), (18.6f, -37.5f, 0.25f) })
-                    Lump(v, t, new Vector3(x, y0 + s * 0.35f, z), new Vector3(s * 1.3f, s * 0.7f, s), 0.35f, seed++);
+                    LyingStone(v, t, new Vector3(x, y0, z), new Vector3(s * 2.3f, s * 1.0f, s * 1.7f), seed++);      // QF46 (6): dressed blocks from the vault
                 MeshObject("FallenChunks", SaveMesh(SmoothFinish(v, t), "Moon_FallenChunks"), rib, root);
                 foreach (var (x, z) in new[] { (19.5f, -36.9f), (13.1f, -31.6f), (19.4f, -30.7f) }) props.extraObstacles.Add(new Vector3(x, z, 0.55f));
             }
@@ -383,8 +386,9 @@ namespace Seven.EditorTools
             }
             MeshObject("CurvyApproachRibs", SaveMesh(SmoothFinish(v, t), "Moon_CurvyApproachRibs"), rib, root);
             var cv = new List<Vector3>(); var ct = new List<int>();
-            Lump(cv, ct, new Vector3(23.2f, y0 + 0.2f, -17.9f), new Vector3(0.6f, 0.35f, 0.5f), 0.35f, 951);
-            Lump(cv, ct, new Vector3(22.6f, y0 + 0.15f, -18.9f), new Vector3(0.4f, 0.25f, 0.35f), 0.35f, 952);
+            // QF46 (6): what its name says - a length of the cracked rib lying where it came down, and a block broken off it
+            Tube(cv, ct, new[] { new Vector3(22.7f, y0 + 0.14f, -18.3f), new Vector3(23.1f, y0 + 0.17f, -17.95f), new Vector3(23.7f, y0 + 0.2f, -17.6f) }, 0.2f, 0.24f);
+            LyingStone(cv, ct, new Vector3(22.55f, y0, -18.95f), new Vector3(0.75f, 0.4f, 0.6f), 952);
             MeshObject("HallFallenRib", SaveMesh(SmoothFinish(cv, ct), "Moon_HallFallenRib"), rib, root);
         }
     }

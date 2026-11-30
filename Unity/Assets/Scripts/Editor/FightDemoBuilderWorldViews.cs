@@ -44,6 +44,7 @@ namespace Seven.EditorTools
             if (holoMat.HasProperty("_Intensity")) holoMat.SetFloat("_Intensity", 0.09f);
             if (holoMat.HasProperty("_MainTex")) holoMat.SetTexture("_MainTex", Texture2D.whiteTexture);
             EditorUtility.SetDirty(holoMat);
+            _orbitLeftOut = 0;
             System.IO.Directory.CreateDirectory(System.IO.Path.Combine(ProjectRoot, "Assets/Resources/Outside"));
             System.IO.Directory.CreateDirectory(System.IO.Path.Combine(ProjectRoot, "Assets/Resources/Holo"));
             // (world, scene, window radius, holo region (x0, z0, x1, z1), holo min size)
@@ -64,7 +65,7 @@ namespace Seven.EditorTools
                 var win = new GameObject("Outside_" + w + "_Level"); int nw = 0, tw = 0;
                 foreach (var r in all)
                 {
-                    if (Flat(r.bounds.center).magnitude > radius) continue;
+                    if (Flat(r.bounds.center).magnitude > radius || OrbitMarker(r)) continue;      // QF46 (16): no race ring, guide ring, beacon or beam in a view from above
                     var c = Copy(r, win.transform, r.sharedMaterials); nw++; tw += r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3;
                 }
                 PrefabUtility.SaveAsPrefabAsset(win, $"Assets/Resources/Outside/Outside_{w}.prefab"); Object.DestroyImmediate(win);
@@ -83,6 +84,7 @@ namespace Seven.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(holo, $"Assets/Resources/Holo/Holo_{w}.prefab"); Object.DestroyImmediate(holo);
                 Log($"WORLD VIEWS (QF18 2-3) {w}: window view {nw} renderers ({tw / 1000}k triangles) from the real level; hologram {nh} renderers (region {region})");
             }
+            CheckOrbitClean();                                                                         // QF46 (16)
         }
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         static GameObject Copy(Renderer r, Transform parent, Material[] mats)

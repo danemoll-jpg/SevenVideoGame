@@ -47,7 +47,7 @@ namespace Seven
             var rnd = new System.Random(34);
             for (int i = 0; i < 7; i++)
             {
-                float yaw = (i + 0.5f) * 360f / 7f; if (yaw > 72f && yaw < 122f) continue;                    // not in the alcove's mouth / by Europa's moved screen
+                float yaw = (i + 0.5f) * 360f / 7f; if (Mathf.Abs(yaw - 180f) < 30f) continue;                    // QF46 (20): never across the side bay's mouth (rc9: the ones at 180 deg hung in the air of the open access, in Dan's curtain screenshot)
                 for (int k = 0; k < 2; k++)
                 {
                     var lr = Line("CrystalVein", _veinMat, 0.018f); var pts = new List<Vector3>(); float a0 = yaw + (k == 0 ? -4f : 3f), y = 0.25f + (float)rnd.NextDouble() * 0.5f;
@@ -59,7 +59,7 @@ namespace Seven
             _glyphMat = Markers.Additive(0.08f);
             for (int i = 0; i < 7; i++)
             {
-                float yaw = (i + 0.5f) * 360f / 7f; if (yaw > 72f && yaw < 122f) continue;
+                float yaw = (i + 0.5f) * 360f / 7f; if (Mathf.Abs(yaw - 180f) < 30f) continue;
                 var dir = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(yaw * Mathf.Deg2Rad)); var tan = Vector3.Cross(Vector3.up, dir);
                 var g = L.ChamberC + dir * (L.ChamberR - 0.07f) + Vector3.up * 1.75f;
                 var lr = Line("WakingGlyph", new Material(_glyphMat), 0.018f); int sides = 3 + _glyphs.Count % 4; var pts = new Vector3[sides + 1];

@@ -127,7 +127,7 @@ namespace Seven
         }
         IEnumerator FallingStone(Vector3 from)
         {
-            var go = new GameObject("FallenStoneChip"); go.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(Random.Range(0, 999), new Vector3(0.16f, 0.12f, 0.14f)); go.AddComponent<MeshRenderer>().sharedMaterial = RuneMat();
+            var go = new GameObject("FallenStoneChip"); go.AddComponent<MeshFilter>().sharedMesh = Markers.Slab(Random.Range(0, 999), new Vector3(0.16f, 0.12f, 0.14f)); go.AddComponent<MeshRenderer>().sharedMaterial = RuneMat();
             go.transform.position = from; var v = Random.insideUnitSphere * 1.2f; v.y = 0.5f;
             float floor = Ground.Height(from.x, from.z);
             for (float t = 0f; t < 4f && go.transform.position.y > floor + 0.06f; t += Time.deltaTime) { v.y -= 9.8f * Time.deltaTime; go.transform.position += v * Time.deltaTime; go.transform.Rotate(200f * Time.deltaTime, 90f * Time.deltaTime, 0f); yield return null; }
@@ -177,39 +177,8 @@ namespace Seven
             _dh.Talk = 0f;
         }
 
-        // ------------------------------------------------------------------------------------------ item 6: the entrance - a drill machine breaking through
-        readonly List<Transform> _plug = new List<Transform>();
-        void BuildPlug()
-        {
-            if (_plug.Count > 0) return;
-            for (int i = 0; i < 16; i++)
-            {
-                // QF31 (8): smaller stones (rc2's 0.9 m blocks, flung far in, carpeted the fight's floor)
-                var go = new GameObject("AccessRubble" + i); go.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(300 + i, new Vector3(0.6f, 0.46f, 0.52f) * Random.Range(0.75f, 1.1f)); go.AddComponent<MeshRenderer>().sharedMaterial = RockMat();
-                go.transform.position = L.MiningAccess + new Vector3(-2.4f + (i % 4) * 1.6f, 0.5f + (i / 4) * 1.15f, -0.6f + Random.Range(-0.2f, 0.2f)); go.transform.rotation = Random.rotation;
-                _plug.Add(go.transform);
-            }
-        }
+        // (QF46 20: the 4 x 4 grid of floating rocks that blocked the old access - Dan's "blob curtain" - is gone: ChimeCurtain + the bay's back wall)
         Material _rockMat;
         Material RockMat() { if (_rockMat != null) return _rockMat; _rockMat = new Material(Shader.Find("Seven/DissolveLit") ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Fin_debris" }; if (_rockMat.HasProperty("_BaseColor")) _rockMat.SetColor("_BaseColor", new Color(0.3f, 0.3f, 0.3f)); return _rockMat; }
-        /// <summary>The rubble bursts into the chamber ahead of the rig and comes to rest on the floor (loose: thrown in the fight).</summary>
-        IEnumerator BurstPlug()
-        {
-            var vel = new List<Vector3>();
-            foreach (var p in _plug) vel.Add(new Vector3(Random.Range(-2.5f, 2.5f), Random.Range(1.2f, 3f), Random.Range(1.8f, 4.5f)));   // QF31 (8): they tumble in near the breach, not across the floor
-            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
-            {
-                for (int i = 0; i < _plug.Count; i++)
-                {
-                    var p = _plug[i]; if (p == null) continue;
-                    var v = vel[i]; v.y -= 9.8f * Time.deltaTime; var np = p.position + v * Time.deltaTime;
-                    float fl = L.Y + 0.35f; if (np.y < fl) { np.y = fl; v *= 0.35f; v.y = Mathf.Abs(v.y) * 0.3f; }
-                    if (L.Walkable(np, 0f) == false && Flat(np - L.ChamberC).magnitude > L.ChamberR - 1.5f) { np = p.position; v = Vector3.zero; }
-                    if (Flat(np - L.PlatformAt).magnitude < L.PlatformR + 0.6f) { np = p.position; v = Vector3.zero; }
-                    p.position = np; vel[i] = v; p.Rotate(v.magnitude * 40f * Time.deltaTime, v.magnitude * 25f * Time.deltaTime, 0f);
-                }
-                yield return null;
-            }
-        }
     }
 }

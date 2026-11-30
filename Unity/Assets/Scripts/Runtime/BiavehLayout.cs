@@ -16,7 +16,7 @@ namespace Seven
     ///    with its outer + inner barriers; the damaged archive entrance), then the memory chamber with the octahedron (BIA_11).
     /// Walkable / ridable areas are rectangles (Ground zones, overlapping ≥ 0.6 m); the bridge zone opens when it is aligned.
     /// </summary>
-    public static class BiavehLayout
+    public static partial class BiavehLayout
     {
         public const float SaucerHover = 3.35f;
         public static readonly Vector3 SaucerAt = Vector3.zero;
@@ -36,8 +36,12 @@ namespace Seven
         public static readonly Vector3 CabinetAt = new Vector3(140.5f, 0f, 6.2f);       // relay 1 (damaged)
         public static readonly Vector3 CabinetView = new Vector3(140.5f, 0f, 4.6f);
         public const float HighBridgeY = 15f;
-        public static readonly Vector3 RatwingPerch = new Vector3(141f, 13.35f, -2f);   // hanging beneath the high bridge (upside down, among its supports)
-        public static readonly Vector3 RatwingDrop = new Vector3(160f, 8.6f, -19f);     // the distant platform
+        // QF46 (5): he hangs upside down by his claws from the bar under the service platform slung below the high bridge
+        public static readonly Vector3 RatwingPerch = new Vector3(137f, 8.6f, -1.6f);   // the bar's middle (the bar runs along z)
+        public const float RatBarR = 0.045f, RatBarHalf = 1.5f, RatDeckY = 9.1f;         // the bar; the underside of the platform's deck
+        public static readonly Vector2 RatDeckHalf = new Vector2(3.4f, 2.5f);            // the deck's half size (x, z)
+        public static readonly Vector3 ControlCableA = new Vector3(133.6f, 9.0f, 0.9f), ControlCableB = new Vector3(131.6f, 5.4f, 2.98f);   // the junction's control connection: the platform -> the pillar (he cuts it)
+        public static readonly Vector3 RatwingDrop = new Vector3(160f, 8.6f, -19f);     // the distant platform (scenery)
         public static readonly Vector3 ShaftTop = new Vector3(168f, 60f, -34f);         // he launches up the vertical shaft
         // BIA_06: the chasm, the suspended bridge (three segments), the service controls, the stranded residents
         public const float ChasmX0 = 150f, ChasmX1 = 190f;
@@ -45,6 +49,7 @@ namespace Seven
         public static readonly Vector3 BridgeControlView = new Vector3(146.2f, 0f, -5.2f);
         public static readonly Vector3 FarSide = new Vector3(196f, 0f, 0f);
         public static readonly Vector3 PartitionA = new Vector3(170f, 22f, -46f);       // closes over one of Ratwing's routes (visible)
+        public static readonly Vector3 PartitionC = new Vector3(192f, 22f, -30f);       // QF46 (4): relay 3 closes this one (beside the shaft he uses)
         // BIA_07: the garden
         public static readonly Vector3 GardenGate = new Vector3(260f, 0f, 40f);
         public static readonly Vector3 GardenPark = new Vector3(260f, 0f, 46f);
@@ -64,7 +69,7 @@ namespace Seven
         public static readonly Vector3 LockOuter = new Vector3(196f, 0f, 66f);          // airlock door A
         public static readonly Vector3 LockInner = new Vector3(186f, 0f, 66f);          // airlock door B
         public static readonly Vector3 LockPanelA = new Vector3(199f, 0f, 63.2f);       // opens A (outside the lock)
-        public static readonly Vector3 LockPanelB = new Vector3(191f, 0f, 68.8f);       // inside: closes A, opens B
+        public static readonly Vector3 LockPanelB = new Vector3(187.2f, 0f, 63.95f);    // QF46 (7): inside, beside door B - its status lamp (the door opens by itself once the coupling is home)
         public static readonly Vector3 Relay3At = new Vector3(174.5f, 0f, 66f);
         public static readonly Vector3 Relay3View = new Vector3(176f, 0f, 66f);
         // BIA_09: the transfer chamber (the fight) and the archive entrance

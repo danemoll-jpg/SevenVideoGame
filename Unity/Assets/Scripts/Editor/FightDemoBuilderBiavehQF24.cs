@@ -9,8 +9,7 @@ namespace Seven.EditorTools
     /// QF24 - Dan's 0.17.2 review, the mothership's look:
     ///  (10) the relays redesigned (<see cref="RelayPylon"/>: a slender pearly pylon, a crystal node in a ring of petals, a
     ///       resonance plate for her palm, a floor channel the restored light runs along);
-    ///  (12) the garden with Venus's real vegetation (Tree / Shrub / the swaying Seven/Grass), white-rimmed curving beds,
-    ///       flowering trees, hanging plants, the seedlings' species in a nursery bed (<see cref="BiaGarden"/>);
+    ///  (12) the garden (since QF46 6 built in FightDemoBuilderBiavehQF46: <see cref="BiaGarden"/>) - this file keeps its materials;
     ///  (16) purposeful detail (<see cref="BiaDetail"/>): the transfer chamber (ribs + inset light channels, service platforms
     ///       with railings and floor lights, the partition machinery waiting above, maintenance openings, the grand carved
     ///       archive door with memory light behind it and Ratwing's damage, conduits up the shaft, hanging light globes, the city
@@ -94,54 +93,6 @@ namespace Seven.EditorTools
             foreach (var zz in B.Zones) { if (names.Length > 0 && !names.Contains(zz.Name)) continue; if (x > zz.X0 - pad && x < zz.X1 + pad && z > zz.Z0 - pad && z < zz.Z1 + pad) return true; }
             return false;
         }
-        /// <summary>Plants for one planter spot: a white-rimmed bed with a flowering tree, a shrub cluster, or the nursery of seedlings.</summary>
-        static void BiaBed(AK k, BiMats m, System.Random r, Vector3 p, int kind)
-        {
-            { var (v, t) = k.Of(m.pale); Append(v, t, Lathe(new[] { new Vector2(1.05f, 0f), new Vector2(1.32f, 0.02f), new Vector2(1.34f, 0.32f), new Vector2(1.25f, 0.42f), new Vector2(1.12f, 0.4f), new Vector2(1.08f, 0.3f) }, 0f, 360f, 32, null, p)); }   // the smooth white rim
-            { var (v, t) = k.Of(_soil); Append(v, t, Lathe(new[] { new Vector2(0f, 0.32f), new Vector2(1.1f, 0.32f), new Vector2(1.1f, 0.2f), new Vector2(0f, 0.2f) }, 0f, 360f, 24, null, p)); }
-            var top = p + Vector3.up * 0.3f;
-            if (kind == 0)
-            {
-                // a flowering tree (Venus's garden tree) + pale blossom clusters in its crown
-                var (tv, tt) = k.Of(_leafDark); float h = 3.4f + (float)r.NextDouble() * 1.6f; Tree(tv, tt, r, top, h);
-                var (bv, bt) = k.Of(_blossom);
-                for (int i = 0; i < 9; i++) { var d = Quaternion.Euler(0f, i * 40f + (float)r.NextDouble() * 20f, 0f) * Vector3.forward; Lump(bv, bt, top + Vector3.up * h * (0.5f + (float)r.NextDouble() * 0.35f) + d * h * 0.18f, Vector3.one * (0.14f + (float)r.NextDouble() * 0.1f), 0.3f, r.Next(1000)); }
-                var (sv, st) = k.Of(m.leaf); for (int i = 0; i < 3; i++) Shrub(sv, st, r, top + Quaternion.Euler(0f, i * 120f, 0f) * Vector3.forward * 0.75f, 0.45f + (float)r.NextDouble() * 0.2f);
-            }
-            else if (kind == 1)
-            {
-                var (sv, st) = k.Of(m.leaf); for (int i = 0; i < 4; i++) Shrub(sv, st, r, top + Quaternion.Euler(0f, i * 90f + 20f, 0f) * Vector3.forward * (i == 0 ? 0f : 0.62f), 0.7f + (float)r.NextDouble() * 0.5f);
-                var (bv, bt) = k.Of(_blossom); for (int i = 0; i < 6; i++) Lump(bv, bt, top + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.55f + Vector3.up * (0.6f + (float)r.NextDouble() * 0.3f), Vector3.one * 0.09f, 0.3f, r.Next(1000));
-            }
-            else
-            {
-                // the nursery: rows of the seedlings' species (the same small plants the resident carried)
-                var (sv, st) = k.Of(_leafPale);
-                for (int i = 0; i < 9; i++) { var o = new Vector3((i % 3 - 1) * 0.55f, 0f, (i / 3 - 1) * 0.55f); Shrub(sv, st, r, top + o, 0.22f + (float)r.NextDouble() * 0.12f); }
-            }
-        }
-        static void BiaGarden(Transform gar, BiMats m)
-        {
-            BiaGardenMats();
-            var k = new AK(); var r = new System.Random(2417);
-            int i = 0; foreach (var p in B.GardenPlanters()) BiaBed(k, m, r, p, (i++) % 3);
-            // hanging plants spilling from the terraces along the garden wall (z 92.6) and from bowls overhead
-            { var (lv, lt) = k.Of(_leafPale); for (float x = 238f; x < 283f; x += 1.7f) { if (x > 262f && x < 280f) continue; float len = 1.4f + (float)r.NextDouble() * 2.6f; var a = new Vector3(x, 9.6f, 92.0f); Sweep(lv, lt, new[] { a, a + new Vector3(0.1f, -len * 0.5f, -0.25f), a + new Vector3(-0.05f, -len, -0.1f) }, 0.07f, false, 4); Lump(lv, lt, a + Vector3.down * len, Vector3.one * 0.16f, 0.3f, r.Next(1000)); } }
-            for (int j = 0; j < 5; j++) HangingGarden(k, m, new Vector3(242f + j * 9.5f, 13f + (j % 2) * 3f, 58f + (j % 3) * 10f), 2.2f);
-            foreach (var g in k.Save("Bia_GardenQF24", gar, true)) g.transform.localPosition = Vector3.zero;
-            // the soft grass that moves (Venus's Seven/Grass) on the beds' ground between the paths
-            var patches = new List<GrassPatch> { new GrassPatch { Name = "BiaGarden", Area = new Rect(236.5f, 41.8f, 47f, 49f), Density = 9f, MinH = 0.25f, MaxH = 0.6f,
-                Height = (x, z) => { if (BiaWalk(x, z, 0.4f, "GardenAvenue", "GardenRoad", "GardenGateZ", "RoadNorth")) return float.NaN; foreach (var p in B.GardenPlanters()) if ((new Vector2(x - p.x, z - p.z)).sqrMagnitude < 1.5f * 1.5f) return float.NaN; if (z > 88.5f && x > 262f) return float.NaN; return 0.0f; } } };
-            int blades = BuildGrass(gar, patches, 31);
-            Log($"GARDEN (QF24 12): Venus's vegetation in the mothership's garden - {i} white-rimmed beds (flowering trees, shrub clusters, the seedlings' nursery), hanging plants along the terraces + 5 hanging bowls, {blades} blades of swaying Seven/Grass");
-        }
-        /// <summary>The old garden in the memory echo: translucent versions of the same plants (Venus tree / shrub shapes).</summary>
-        static void BiaEchoPlants(List<Vector3> v, List<int> t)
-        {
-            var r = new System.Random(77);
-            for (int i = 0; i < 8; i++) { var p = new Vector3(242f + i * 5f, 0f, 60f + (i % 3) * 9f); if (i % 2 == 0) Tree(v, t, r, p, 3.6f); else Shrub(v, t, r, p, 1.1f); }
-        }
-
         // ------------------------------------------------------------------------------------------------ (16) the detail
         static void BiaDetail(Transform world, BiMats m)
         {
@@ -262,7 +213,7 @@ namespace Seven.EditorTools
                         if (Mathf.Abs(p.x - 175f) < 40f && Mathf.Abs(p.z - 125f) < 40f) continue;
                         var facing = alongX ? new Vector3(0f, 0f, -side) : new Vector3(-side, 0f, 0f);
                         int kind = (placed++) % 4;
-                        if (kind == 0) { var (v, t) = dk.Of(m.pale); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.75f, 0f), new Vector2(0.85f, 0.55f), new Vector2(0.78f, 0.62f), new Vector2(0f, 0.6f) }, 0f, 360f, 18, null, p)); var (sv, st) = dk.Of(m.leaf); Shrub(sv, st, r, p + Vector3.up * 0.55f, 0.8f + R() * 0.4f); }              // a planter
+                        if (kind == 0) { var (v, t) = dk.Of(m.pale); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.75f, 0f), new Vector2(0.85f, 0.55f), new Vector2(0.78f, 0.62f), new Vector2(0f, 0.6f) }, 0f, 360f, 18, null, p)); var (tv, tt) = dk.Of(_leafDark); var (sv, st) = dk.Of(m.leaf); if (placed % 8 == 1) BiaTopiary(tv, tt, sv, st, p + Vector3.up * 0.58f, 1.3f + R() * 0.3f); else BiaFern(tv, tt, sv, st, r, p + Vector3.up * 0.58f, 0.75f + R() * 0.2f, 11, 7); }              // a planter (QF46 6: a clipped shrub or a fern)
                         else if (kind == 1) { var (v, t) = dk.Of(m.pale); var q = Quaternion.LookRotation(facing); var sideV = q * Vector3.right; Sweep(v, t, new[] { p - sideV * 1.1f + Vector3.up * 0.45f, p + Vector3.up * 0.42f, p + sideV * 1.1f + Vector3.up * 0.45f }, 0.2f, false, 8); foreach (var e in new[] { -0.9f, 0.9f }) Sweep(v, t, new[] { p + sideV * e, p + sideV * e + Vector3.up * 0.42f }, 0.07f, false, 6); }   // a smooth bench
                         else if (kind == 2) { var (v, t) = dk.Of(m.paleSoft); MBox(v, t, p + Vector3.up * 1.4f, new Vector3(0.7f, 2.8f, 0.14f), Quaternion.LookRotation(facing).eulerAngles.y, 0f); var (gv, gt) = dk.Of(m.glowSoft); var q = Quaternion.LookRotation(facing); for (int g = 0; g < 4; g++) { var gp = p + Vector3.up * (0.8f + g * 0.5f) + facing * 0.08f; Sweep(gv, gt, Enumerable.Range(0, 9).Select(u => gp + q * new Vector3(Mathf.Cos(u / 8f * Mathf.PI * 2f) * 0.18f, Mathf.Sin(u / 8f * Mathf.PI * 2f) * 0.12f + (g % 2) * 0.03f, 0f)).ToList(), 0.015f, false, 3); } }   // a glyph sign
                         else { var (v, t) = dk.Of(m.pale); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.4f, 0f), new Vector2(0.2f, 0.7f), new Vector2(0.32f, 0.82f), new Vector2(0f, 0.84f) }, 0f, 360f, 16, null, p)); var (gv, gt) = dk.Of(m.glow); for (int g = 0; g < 3; g++) { var gp = p + Vector3.up * 0.84f + Quaternion.Euler(0f, g * 120f, 0f) * Vector3.forward * 0.12f; Ellipsoid(gv, gt, gp + Vector3.up * 0.14f, new Vector3(0.04f, 0.14f, 0.04f), 3, 6); } }   // a memory-crystal shrine
@@ -272,7 +223,7 @@ namespace Seven.EditorTools
 
             // ---- the quiet passage: the shielding's structure - ribs over the passage (overhead) and on the walls' outer faces
             var pk = new AK(); var pas = new GameObject("PassageShieldingDetail").transform; pas.SetParent(world, false);
-            for (float x = 187f; x < 205f; x += 2.4f)
+            for (float x = 197.6f; x < 205f; x += 2.4f)       // (QF46 7: from the airlock's chamber on - it has its own ribs)
             {
                 var (v, t) = pk.Of(m.mid); Sweep(v, t, Enumerable.Range(0, 9).Select(s => { float u = s / 8f * Mathf.PI; return new Vector3(x, 4.5f + Mathf.Sin(u) * 1.4f, 66f - Mathf.Cos(u) * 3.0f); }).ToList(), 0.14f, false, 6);
                 foreach (var zf in new[] { 62.5f, 69.5f }) Sweep(v, t, new[] { new Vector3(x, 0f, zf), new Vector3(x, 4.5f, zf) }, 0.12f, false, 6);

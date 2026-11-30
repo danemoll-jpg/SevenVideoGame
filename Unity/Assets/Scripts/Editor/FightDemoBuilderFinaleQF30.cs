@@ -115,7 +115,7 @@ namespace Seven.EditorTools
             var pts = new List<Vector3>(); float h = 2.6f * scale;
             for (int n = 0; n <= 9; n++) { float u = n / 9f; pts.Add(new Vector3(((n % 2 == 0) ? -1f : 1f) * (0.12f + 0.22f * Mathf.Sin(u * Mathf.PI)) * scale + ((float)rnd.NextDouble() - 0.5f) * 0.1f, (u - 0.5f) * h, 0f)); }
             { var (v, t) = k.Of(m.rockDark); for (int n = 0; n < pts.Count - 1; n++) { var a = pts[n]; var b = pts[n + 1]; var c = (a + b) * 0.5f; float len = (b - a).magnitude; float w = (0.16f + 0.2f * Mathf.Sin(n / 9f * Mathf.PI)) * scale; Sweep(v, t, new[] { a + Vector3.back * 0.02f, b + Vector3.back * 0.02f }, w * 0.5f, false, 5); }
-              for (int n = 0; n < 10; n++) { float a = (float)rnd.NextDouble() * Mathf.PI * 2f, r = (0.5f + (float)rnd.NextDouble() * 0.7f) * scale; Ellipsoid(v, t, new Vector3(Mathf.Cos(a) * r * 0.6f, Mathf.Sin(a) * r, -0.05f), new Vector3(0.22f, 0.16f, 0.12f) * scale * (0.6f + (float)rnd.NextDouble() * 0.6f), 3, 6); } }
+              for (int n = 0; n < 10; n++) { float a = (float)rnd.NextDouble() * Mathf.PI * 2f, r = (0.5f + (float)rnd.NextDouble() * 0.7f) * scale; { var sz0 = new Vector3(0.42f, 0.3f, 0.2f) * scale * (0.6f + (float)rnd.NextDouble() * 0.6f); MBox(v, t, new Vector3(Mathf.Cos(a) * r * 0.6f, Mathf.Sin(a) * r, -0.05f), sz0, (float)rnd.NextDouble() * 16f - 8f, 0.12f); } } }
             { var (v, t) = k.Of(m.glow); for (int n = 0; n < pts.Count - 1; n++) { var a = pts[n]; var b = pts[n + 1]; Sweep(v, t, new[] { a + Vector3.forward * 0.02f, b + Vector3.forward * 0.02f }, 0.025f * scale, false, 4); } }
             foreach (var g in k.Save(name + "Crack", crack, false)) g.transform.localPosition = Vector3.zero;
             // the stones spilled at the wall's foot below it

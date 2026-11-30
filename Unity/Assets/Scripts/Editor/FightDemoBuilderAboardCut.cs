@@ -13,8 +13,7 @@ namespace Seven.EditorTools
     ///    the console + its screens, the pilot's chair, the furniture, its lights) copied into Assets/Saucer/SaucerInterior.prefab,
     ///    geometry and lights only (no scripts, no colliders).
     ///  - <see cref="PlaceAboardCut"/>: an instance of it far from the level, Panther on the console desk in front of the
-    ///    navigation display (the cat model + controller + CatPoseOverlay), a dangling cable to bat at, and the display wired to
-    ///    an orthographic map camera over the level (her marker, Ratwing's marker) - the runtime AboardCut.
+    ///    navigation display (the cat model + controller + CatPoseOverlay). The display is the runtime's sensor map (QF46 3).
     /// </summary>
     public static partial class FightDemoBuilder
     {
@@ -119,45 +118,31 @@ namespace Seven.EditorTools
                 ac.ChairSpot.position = chairTop; ac.ChairSpot.rotation = Quaternion.LookRotation(fwdD);
                 ac.ChairScale = chairScale; ac.ChairHalf = new Vector2(0.29f, 0.28f);   // the cushion's own half-sizes
                 // the navigation desk in front of the display: its top runs from r 2.01 to 2.34 m (0.77 -> 0.82 m high), the
-                // display stands from r 2.30 - so the spot is 0.15 m in front of the display's foot, on the desk top
-                var best = disp.position - fwdD * 0.15f; best.y = disp.position.y - 0.442f;
+                // display stands from r 2.30. QF46 (3): the spot was 0.15 m from the display - he is 0.12 m long in front of his root
+                // sitting (0.21 m standing), and the display leans back, so at desk height it is 7 cm nearer: his head and paws were
+                // inside it. Now the display's plane at desk height + his sitting length + 2.5 cm, on the desk's own slope
+                // (his tail end over the desk's rounded front edge).
+                const float SitLength = 0.12f, Clear = 0.025f;
+                float lean = Mathf.Tan(Mathf.Asin(Mathf.Clamp(disp.forward.y, -0.9f, 0.9f))) * 0.459f;
+                float back = lean + SitLength + Clear;
+                var best = disp.position - fwdD * back; best.y = disp.position.y - 0.459f;
                 float deskSpread = 0f; bool deskOk = RayDown(best + Vector3.up * 0.5f, out float dkY) && Mathf.Abs(dkY - best.y) < 0.05f;
                 if (deskOk) { deskSpread = Mathf.Abs(dkY - best.y); best.y = dkY; }
+                float slope = 8.3f;
+                if (RayDown(best + fwdD * 0.08f + Vector3.up * 0.5f, out float yF) && RayDown(best - fwdD * 0.05f + Vector3.up * 0.5f, out float yB) && Mathf.Abs(yF - yB) < 0.05f) slope = Mathf.Atan2(yF - yB, 0.13f) * Mathf.Rad2Deg;
                 ac.DeskSpot = new GameObject("CutPantherDeskSpot").transform; ac.DeskSpot.SetParent(root.transform, false);
-                ac.DeskSpot.position = best; ac.DeskSpot.rotation = Quaternion.LookRotation(fwdD); ac.DeskHalf = new Vector2(0.12f, 0.15f);
-                Log($"PANTHER PLACE (QF24 8): the pilot's chair - cushion top {chairTop.y - root.transform.position.y:0.000} m above the deck ({(chairOk ? $"a ray down confirms it within {chairSpread * 100f:0.0} cm" : "from the cushion's built shape")}), his larger form x{chairScale:0.0}; the navigation desk top {best.y - root.transform.position.y:0.000} m ({(deskOk ? $"ray-confirmed within {deskSpread * 100f:0.0} cm" : "from the desk's built shape")}), {Vector3.Distance(best, disp.position):0.00} m from the display (paw reach) - his paws vs these surfaces are measured in every cut (PANTHER PLACE lines in check runs)");
+                ac.DeskSpot.position = best; ac.DeskSpot.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(-slope, rightD) * fwdD); ac.DeskHalf = new Vector2(0.14f, 0.15f);
+                Log($"PANTHER PLACE (QF24 8): the pilot's chair - cushion top {chairTop.y - root.transform.position.y:0.000} m above the deck ({(chairOk ? $"a ray down confirms it within {chairSpread * 100f:0.0} cm" : "from the cushion's built shape")}), his larger form x{chairScale:0.0}; the navigation desk top {best.y - root.transform.position.y:0.000} m ({(deskOk ? $"ray-confirmed within {deskSpread * 100f:0.0} cm" : "from the desk's built shape")}), sloping {slope:0.0} deg, {back:0.000} m in front of the display's plane at its middle (his sitting length {SitLength} + {Clear} clear at its foot) - his paws vs these surfaces are measured in every cut (PANTHER PLACE lines in check runs)");
                 cr.transform.position = ac.ChairSpot.position; cr.transform.rotation = ac.ChairSpot.rotation; cr.transform.localScale = Vector3.one * chairScale;
             }
             else Log("WARNING (QF23 10): no cat model / no console markers for the cutaway set");
-            // the display: what the saucer's instruments see - a live top-down map round her, her marker, his
-            if (disp != null)
-            {
-                var mc = new GameObject("CutMapCam").AddComponent<Camera>(); mc.transform.SetParent(root.transform, false);
-                mc.orthographic = true; mc.orthographicSize = 24f; mc.clearFlags = CameraClearFlags.SolidColor; mc.backgroundColor = new Color(0.04f, 0.04f, 0.04f); mc.nearClipPlane = 1f; mc.farClipPlane = 200f;
-                mc.cullingMask = ~((1 << 5)); mc.enabled = false; ac.MapCam = mc;
-                var scr = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(scr.GetComponent<Collider>()); scr.name = "CutMapScreen"; scr.transform.SetParent(root.transform, false);
-                scr.transform.position = disp.position + disp.forward * 0.012f; scr.transform.rotation = Quaternion.LookRotation(-disp.forward, disp.up); scr.transform.localScale = new Vector3(0.55f, 0.42f, 1f);
-                var sm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "QF23_CutMapScreen" }; if (sm.HasProperty("_Cull")) sm.SetFloat("_Cull", 0f); AssetDatabase.CreateAsset(sm, MatDir + "/QF23_CutMapScreen_" + parent.name + ".mat");
-                var sr = scr.GetComponent<Renderer>(); sr.sharedMaterial = sm; sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ac.Screen = sr;
-                foreach (var (n, k, size) in new[] { ("CutHerMark", 1.8f, 1.6f), ("CutRatMark", 1.2f, 2.4f) })
-                {
-                    var mk = new GameObject(n); mk.layer = Seven.AboardCut.MapLayer; mk.transform.SetParent(root.transform, false);
-                    mk.AddComponent<MeshFilter>().sharedMesh = SaveMesh(Markers_Ring(size), "QF23_" + n + "_" + parent.name);
-                    var mr = mk.AddComponent<MeshRenderer>(); mr.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = n }; mr.sharedMaterial.SetColor("_BaseColor", Color.white); AssetDatabase.CreateAsset(mr.sharedMaterial, MatDir + "/QF23_" + n + "_" + parent.name + ".mat");
-                    if (n == "CutHerMark") ac.HerMark = mk.transform; else ac.RatMark = mk.transform;
-                }
-            }
+            // the display: the sensor map is built on it at runtime (QF46 3), as large as the console's own map aboard
+            float Chord(float a0, float a1, float r) => 2f * r * Mathf.Sin((a1 - a0) * 0.5f * Mathf.Deg2Rad);
+            ac.DisplaySize = new Vector2(Chord(NavA0, NavA1, 2.30f) - 0.03f, Mathf.Sqrt(0.12f * 0.12f + 0.76f * 0.76f) - 0.03f);
             // the ship's own light, so the cut is lit like the ship even far from the level's lights
             PointLight("CutFill", (seat != null ? seat.position : at) + Vector3.up * 2.2f, 7f, 1.6f, root.transform);
-            Log($"QF23 (10) / QF24 (8): Panther's cutaway set in this scene - the real saucer interior at {at}, Panther in the pilot's chair (larger form) / on the console top to bat at the screen, the display = a live map round her");
+            Log($"QF23 (10) / QF24 (8): Panther's cutaway set in this scene - the real saucer interior at {at}, Panther in the pilot's chair (larger form) / on the console top to bat at the screen, the display = the sensor map ({ac.DisplaySize.x:0.00} x {ac.DisplaySize.y:0.00} m)");
             return ac;
-        }
-        static Mesh Markers_Ring(float r)
-        {
-            var v = new List<Vector3>(); var t = new List<int>(); int n = 32; float w = r * 0.22f;
-            for (int i = 0; i <= n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); v.Add(d * (r - w)); v.Add(d * r); }
-            for (int i = 0; i < n; i++) { int a = i * 2; t.AddRange(new[] { a, a + 1, a + 3, a, a + 3, a + 2, a, a + 3, a + 1, a, a + 2, a + 3 }); }
-            var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
         }
     }
 }

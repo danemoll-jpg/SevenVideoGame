@@ -93,7 +93,7 @@ namespace Seven
             if (GuideLight != null) ex.Add(GuideLight);
             foreach (var e in new[] { EchoBerth, EchoBridge, EchoGarden }) if (e != null) ex.Add(e.transform);
             if (BridgeSegments != null) foreach (var b in BridgeSegments) if (b != null) ex.Add(b);
-            foreach (var t in new[] { PassageDoor, LockDoorA, LockDoorB, OuterBarrier, InnerBarrier, ArchiveDoor, SeamPanel, UpperShutter, PartitionA, Seedlings, Octa })
+            foreach (var t in new[] { PassageDoor, LockDoorA, LockDoorB, OuterBarrier, InnerBarrier, ArchiveDoor, SeamPanel, UpperShutter, PartitionA, PartitionC, LockCoupling, CableWhole != null ? CableWhole.transform : null, CableCut != null ? CableCut.transform : null, EchoRelay3 != null ? EchoRelay3.transform : null, Seedlings, Octa })
                 if (t != null) ex.Add(t);
             if (ChamberPartitions != null) foreach (var t in ChamberPartitions) if (t != null) ex.Add(t);
             CameraOccluders.IncludeHuge = true;
@@ -106,6 +106,7 @@ namespace Seven
             if (Nela != null) { Nela.Role = "nela"; Nela.CalmSway = true; }
             Seven.SetBladesOwned(BiavehState.BladesOwned);
             RecordHomes();
+            SetupQF46();
             if (AboardCut.I != null) AboardCut.I.AutoFirstLook = false;   // QF23: the mothership cuts to Panther at its own beats
             StartCoroutine(Flow(startCp));
         }
@@ -116,7 +117,7 @@ namespace Seven
         readonly Dictionary<Transform, Vector3> _home = new Dictionary<Transform, Vector3>();
         void RecordHomes()
         {
-            var all = new List<Transform> { PassageDoor, LockDoorA, LockDoorB, OuterBarrier, InnerBarrier, ArchiveDoor, SeamPanel, UpperShutter, PartitionA };
+            var all = new List<Transform> { PassageDoor, LockDoorA, LockDoorB, OuterBarrier, InnerBarrier, ArchiveDoor, SeamPanel, UpperShutter, PartitionA, PartitionC };
             if (ChamberPartitions != null) all.AddRange(ChamberPartitions);
             foreach (var t in all) if (t != null && !_home.ContainsKey(t)) _home[t] = t.localPosition;
         }
@@ -154,6 +155,7 @@ namespace Seven
             if (Crossers != null) foreach (var c in Crossers) if (c != null) c.Voice = null;
             if (l.Speaker == "nela" && Nela != null && Flat(Nela.transform.position - P7).magnitude < 25f) { var tg = GameObject.Find("Voice_Cat_Telepathy"); Nela.Voice = tg != null ? tg.GetComponent<AudioSource>() : VoiceSource(); }   // her lines play on the telepathy source
             if (l.Speaker == "ratwing" && RRig != null) RRig.Voice = VoiceSource();
+            if (l.Id == "BIA_05_05" && RRig != null && RRig.Now == RatwingRig.Mode.Hang) RRig.FlickWing();      // QF46 (5): "They can tidy up..." - a wing flicks open
             RatwingLineShot(l);
             if (l.Speaker == "resident1" && Crossers != null && Crossers.Length > 0 && Crossers[0] != null) Crossers[0].Voice = VoiceSource();
         }
@@ -180,14 +182,16 @@ namespace Seven
                 {
                     var d = Quaternion.Euler(0f, a, 0f) * toHer;
                     var pos = h + d * (medium ? 3.6f : 2.2f) + Vector3.down * (above ? (medium ? 1.6f : 1.0f) : (medium ? 0.5f : 0.25f));
-                    var look = h + Vector3.down * (medium ? 0.45f : 0.08f);
+                    bool hangs = RRig.Now == RatwingRig.Mode.Hang;                          // QF46 (5): upside down his body is above his face
+                    var look = h + (hangs ? Vector3.up * (medium ? 0.55f : 0.17f) : Vector3.down * (medium ? 0.45f : 0.08f));
                     float fov = medium ? 40f : 30f;
                     if (RideProbe.Overlap(pos, 0.25f, null, null, false)) continue;
                     if (!DialogueFraming.Sees(cam, pos, look, fov, Ratwing, new[] { Seven.transform, Nela != null ? Nela.transform : null })) continue;
                     Cam.Subjects.Clear(); Cam.Shot(pos, look, 0.01f, true, fov); RatCloseUps++;
                     RatKey(true, pos, h);
                     Log($"RATWING CLOSE-UP (QF24 9): {l.Id} - {(medium ? "medium close-up" : "close-up")} of his face{(above ? ", low angle (he is above her)" : "")}, {Vector3.Distance(pos, h):0.0} m, key light on his face");
-                    if (DemoBoot.CaptureDir != null && RatCloseUps <= 6) StartCoroutine(Shot($"qf24_09_ratwing_closeup_{l.Id}"));
+                    if (DemoBoot.CaptureDir != null && hangs) { ImageGate.Expect(Ratwing, "Ratwing talking upside down", 0f, "q46_5"); Log(RRig.HangReport()); StartCoroutine(ShotSoonB($"q46_5_upside_down_{l.Id}", 0.45f)); }
+                    else if (DemoBoot.CaptureDir != null && RatCloseUps <= 6) StartCoroutine(Shot($"qf24_09_ratwing_closeup_{l.Id}"));
                     return;
                 }
                 Log($"RATWING CLOSE-UP (QF24 9): {l.Id} - no clear angle on his face (the shot kept; the speaker check decides)");
@@ -272,7 +276,7 @@ namespace Seven
         static readonly (Vector3 c, float r)[] PropCircles =
         {
             (L.DisplayAt, 0.8f), (L.PillarAt, 1.1f), (L.CabinetAt, 0.3f), (L.BridgeControl, 0.5f), (L.Relay3At, 0.3f), (L.BarrierControl, 0.5f),
-            (L.PartitionStations[0], 0.5f), (L.PartitionStations[1], 0.5f), (L.RoutingControl, 0.6f), (L.OctaAt, 0.45f), (L.BenchAt, 0.7f),
+            (L.PartitionStations[0], 0.5f), (L.PartitionStations[1], 0.5f), (L.RoutingControl, 0.6f), (L.OctaAt, 0.45f), (L.BenchAt, 0.7f), (L.LockPanelB, 0.4f),
         };
 
         // ------------------------------------------------------------------------------------------ helpers (as Mars)
@@ -294,6 +298,15 @@ namespace Seven
             var (p, l) = ac.Frame(frame); Cam.Subjects.Clear(); Cam.Shot(p, l, 0.01f, true, 40f);
             for (float t = 0f; t < 0.35f; t += Time.deltaTime) yield return null;
             yield return Shot(shot);
+            // QF46 (3): the capture waits until his paw is on the glass (check runs only)
+            if (Shots && frame == "screen" && (mood == AboardCut.Mood.Hunt || mood == AboardCut.Mood.Bat))
+            {
+                for (float t = 0f; t < 2.2f && !ac.PawOnGlass; t += Time.deltaTime) yield return null;
+                ImageGate.ExpectPoint(l, "the sensor map", 0f, "q46_3"); Log(ac.PawReport());
+                yield return Shot("q46_3_paw_on_the_glass_" + shot);
+            }
+            else if (Shots && frame == "screen") { ImageGate.ExpectPoint(l, "the sensor map", 0f, "q46_3"); yield return Shot("q46_3_map_" + shot); }
+            if (Shots && frame == "screen" && ac.Map != null) Log($"SENSOR MAP (QF46 3) {shot}: '{ac.Map.Header}', relays lit {(RelayLit(0) ? 1 : 0) + (RelayLit(1) ? 1 : 0) + (RelayLit(2) ? 1 : 0)} / 3, Ratwing's marker {(ac.Map.RatShown ? $"on it with a trail of {ac.Map.TrailPoints} points" : "not on it")}");
             if (lines.Length > 0) yield return SayIds(lines);
             for (float t = 0.35f; t < hold; t += Time.deltaTime) yield return null;
             ac.End();

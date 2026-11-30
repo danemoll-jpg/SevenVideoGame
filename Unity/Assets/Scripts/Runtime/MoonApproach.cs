@@ -4,8 +4,8 @@ namespace Seven
 {
     /// <summary>
     /// QF30 (1): what is outside when the hull vanishes in FIN_01 - the Moon, large ahead of the window (Chapter 1's opening composition
-    /// reversed: they are coming back to it), its lit face and bright limb, the lunar entrance they will fly into (a dark opening ringed
-    /// with light on its near face), Earth beyond it, the stars round them (SaucerOutside's open space). Built at runtime, monochrome:
+    /// reversed: they are coming back to it), its lit face and bright limb, the lunar entrance they will fly into (a small dark opening
+    /// on its near face - QF46 16: no light on it; from space nothing on the Moon glows), Earth beyond it, the stars round them (SaucerOutside's open space). Built at runtime, monochrome:
     /// the shading is baked into the textures (unlit), so it reads the same whatever the cabin's lights do.
     /// </summary>
     public class MoonApproach : MonoBehaviour
@@ -25,21 +25,21 @@ namespace Seven
             var L = new Vector3(-0.55f, 0.42f, 0.72f).normalized;              // the sun: upper left, from behind the viewer - a lit face, the terminator on the right
             Bake(moonT, L, MoonAlbedo, 0.08f);
             m.Moon = Sphere("ApproachMoon", root.transform, centre, r, Quaternion.LookRotation(-dir), moonT);
-            // the lunar entrance: a dark opening ringed with light on the near face, a little left of and below the centre
+            // the lunar entrance: a small dark opening on the near face, a little left of and below the centre. QF46 (16): it had
+            // "EntranceRingGlow" round it - a flat ring 0.085-0.11 of the Moon's radius on an additive material (1.4: it bloomed), with
+            // no fade: Dan's bright ring on the Moon. The landing guide is LandingRing, at the berth, only while landing.
             var nLocal = new Vector3(-0.22f, -0.18f, 0.96f).normalized; var nWorld = m.Moon.rotation * nLocal;
             var at = centre + nWorld * (r + 0.5f);
             var ent = new GameObject("ApproachEntrance").transform; ent.SetParent(root.transform, false); ent.position = at; ent.rotation = Quaternion.LookRotation(nWorld);
             var disc = new GameObject("EntranceDark"); disc.transform.SetParent(ent, false); disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            disc.AddComponent<MeshFilter>().sharedMesh = Markers.DiscMesh(r * 0.085f, 32); var dm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "EntranceDark" }; dm.SetColor("_BaseColor", new Color(0.03f, 0.03f, 0.03f)); if (dm.HasProperty("_Cull")) dm.SetFloat("_Cull", 0f); disc.AddComponent<MeshRenderer>().sharedMaterial = dm;
-            var ring = new GameObject("EntranceRingGlow"); ring.transform.SetParent(ent, false); ring.transform.localPosition = Vector3.forward * 0.4f; ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            ring.AddComponent<MeshFilter>().sharedMesh = Markers.RingMesh(r * 0.085f, r * 0.11f, 0f); ring.AddComponent<MeshRenderer>().sharedMaterial = Markers.Additive(1.4f);
+            disc.AddComponent<MeshFilter>().sharedMesh = Markers.DiscMesh(r * 0.05f, 32); var dm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "EntranceDark" }; dm.SetColor("_BaseColor", new Color(0.03f, 0.03f, 0.03f)); if (dm.HasProperty("_Cull")) dm.SetFloat("_Cull", 0f); disc.AddComponent<MeshRenderer>().sharedMaterial = dm;
             m.Entrance = ent;
             // Earth beyond, smaller, upper right
             var earthT = new Texture2D(256, 128, TextureFormat.RGBA32, true) { name = "EarthFace", wrapMode = TextureWrapMode.Clamp };
             Bake(earthT, L, EarthAlbedo, 0.04f);
             var side = Vector3.Cross(Vector3.up, dir).normalized;
             m.Earth = Sphere("ApproachEarth", root.transform, eye + dir * (dist * 2.4f) + side * dist * 0.95f + Vector3.up * dist * 0.55f, r * 0.42f, Quaternion.LookRotation(-dir), earthT);
-            Debug.Log($"[Seven] FIN_01 (QF30 1): the Moon ahead of the window ({dist:0} m, radius {r:0} m: {Mathf.Atan(r / dist) * Mathf.Rad2Deg * 2f:0} deg across), the lunar entrance ringed with light on its near face, Earth beyond");
+            Debug.Log($"[Seven] FIN_01 (QF30 1): the Moon ahead of the window ({dist:0} m, radius {r:0} m: {Mathf.Atan(r / dist) * Mathf.Rad2Deg * 2f:0} deg across), the lunar entrance a small dark opening on its near face (no light on it, QF46 16), Earth beyond");
             return m;
         }
         static Transform Sphere(string name, Transform parent, Vector3 at, float r, Quaternion rot, Texture2D tex)

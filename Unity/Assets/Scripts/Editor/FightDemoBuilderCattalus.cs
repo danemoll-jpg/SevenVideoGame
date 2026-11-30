@@ -343,14 +343,14 @@ namespace Seven.EditorTools
             ScratchPost(qk, m, C.ScreenAt + new Vector3(-C.ScreenW * 0.5f - 1.8f, -C.ScreenAt.y, 0.6f), 1.1f, C.ScreenAt.y + C.ScreenH * 0.5f + 2f, 12); ScratchPost(qk, m, C.ScreenAt + new Vector3(C.ScreenW * 0.5f + 1.8f, -C.ScreenAt.y, 0.6f), 1.1f, C.ScreenAt.y + C.ScreenH * 0.5f + 2f, 13);
             foreach (var x in new[] { -1f, 1f }) CatTree(qk, m, new Vector3(x * 30f, 0f, 176f), 26f, 40 + (int)x, 1.2f);
             // the prize display: a round plinth (the trophy turns on it), the retreat's low platform
-            { var (v, t) = qk.Of(m.stone); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.9f, 0f), new Vector2(0.8f, 0.6f), new Vector2(0f, 0.6f) }, 0f, 360f, 20, null, C.TrophyAt)); Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(1.3f, 0f), new Vector2(1.25f, 0.2f), new Vector2(0f, 0.2f) }, 0f, 360f, 20, null, C.RetreatAt)); }
+            var prizeStands = BuildPrizeStands(m, sq);                                   // QF46 (12): its own object
             // the steward's desk (cardboard, a registration screen on it), the podium, the low wall, the stands, the planters
             CardboardBox(qk, m, C.DeskAt, new Vector3(2.6f, 0.9f, 1.2f), 180f, 55, false, false);
             { var (v, t) = qk.Of(m.cardDark); MBox(v, t, C.DeskAt + new Vector3(0f, 1.25f, 0.3f), new Vector3(1.2f, 0.7f, 0.06f), 0f, 0.01f); var (gv, gt) = qk.Of(m.glowSoft); MBox(gv, gt, C.DeskAt + new Vector3(0f, 1.25f, 0.26f), new Vector3(1.05f, 0.56f, 0.02f), 0f, 0.001f); }
-            Terrace(qk, m, C.PodiumAt, 180f, 5f, 2.6f, 2);
-            { var (v, t) = qk.Of(m.cardLight); MBox(v, t, C.LowWall + new Vector3(0f, C.LowWallH * 0.5f, 0f), new Vector3(0.7f, C.LowWallH, 7f), 0f, 0.01f); }
+            var podium = BuildPodium(m, sq);                                             // QF46 (12): its own object
+            { var (v, t) = qk.Of(m.cardLight); MBox(v, t, C.LowWall + new Vector3(0f, C.LowWallH * 0.5f, 0f), new Vector3(0.7f, C.LowWallH, C.LowWallLen), 0f, 0.01f); }
             for (int i = 0; i < 3; i++) Terrace(qk, m, new Vector3(37.6f, 0f, 122f + i * 9f), -90f, 8f, 4.4f, 3);
-            { var (v, t) = qk.Of(m.cardLight); foreach (var p in new[] { C.QuietCorner + new Vector3(0.9f, 0f, 1.2f), C.QuietCorner + new Vector3(-2.4f, 0f, 1.6f), C.QuietCorner + new Vector3(2.8f, 0f, -1.4f) }) Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(1.1f, 0f), new Vector2(1.2f, 0.62f), new Vector2(0f, 0.62f) }, 0f, 360f, 18, null, p)); var (lv, lt) = qk.Of(m.leaf); foreach (var p in new[] { C.QuietCorner + new Vector3(-2.4f, 0.6f, 1.6f), C.QuietCorner + new Vector3(2.8f, 0.6f, -1.4f) }) Ellipsoid(lv, lt, p + Vector3.up * 0.6f, new Vector3(1f, 0.8f, 1f), 5, 8); }
+            var planters = BuildQuietCorner(m, sq);                                      // QF46 (12): screened from the crowd
             // the start / finish gantry with its four lights
             { var (v, t) = qk.Of(m.sisal); var s0 = K.StartAt; foreach (var x in new[] { -K.HalfWidth - 1f, K.HalfWidth + 1f }) Append(v, t, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.4f, 0f), new Vector2(0.35f, 7.6f), new Vector2(0f, 7.8f) }, 0f, 360f, 10, null, s0 + new Vector3(x, 0f, 0f))); var (bv, bt) = qk.Of(m.cardDark); MBox(bv, bt, s0 + new Vector3(0f, 7.4f, 0f), new Vector3(K.HalfWidth * 2f + 3f, 0.9f, 0.6f), 0f, 0.01f); }
             qk.Save("SquareSet", sq);
@@ -400,12 +400,8 @@ namespace Seven.EditorTools
             var sl = MeshObject("Lines", SaveMesh(Seven.CattalusSphere.LinesMesh(Seven.RuneSizes.SphereR), "Cat_SphereLines"), new Material(m.glowSoft) { name = "Cat_sphere_lines" }, sphere, false);
             var spin = trophy.gameObject.AddComponent<Seven.CatSpin>(); spin.DegPerSec = 14f; spin.Also = sphere;
             // the Deluxe Retreat: premium corrugation, an entry hole, an inner shelf, crinkled packing paper
-            var retreat = new GameObject("DeluxeRetreat").transform; retreat.SetParent(world, false); retreat.position = C.RetreatAt + Vector3.up * 0.2f; retreat.rotation = Quaternion.LookRotation(Vector3.back);
-            var rk = new AK(); CardboardBox(rk, m, Vector3.zero, new Vector3(1.3f, 0.95f, 1.0f), 0f, 61, true, true);
-            { var (v, t) = rk.Of(m.cardDark); MBox(v, t, new Vector3(0f, 0.55f, 0.1f), new Vector3(1.1f, 0.04f, 0.7f), 0f, 0.002f); }
-            foreach (var go2 in rk.Save("Retreat", retreat, false)) go2.transform.localPosition = Vector3.zero;
-            var paper = new GameObject("Paper").transform; paper.SetParent(retreat, false); paper.localPosition = new Vector3(0f, 0.1f, 0f);
-            { var pv = new List<Vector3>(); var pt = new List<int>(); var prnd = new System.Random(5); for (int i = 0; i < 26; i++) Ellipsoid(pv, pt, new Vector3(((float)prnd.NextDouble() - 0.5f) * 1.0f, (float)prnd.NextDouble() * 0.12f, ((float)prnd.NextDouble() - 0.5f) * 0.7f), new Vector3(0.12f, 0.06f, 0.1f), 3, 6); MeshObject("PaperCrinkle", SaveMesh(Finish(pv, pt), "Cat_PaperCrinkle"), m.paper, paper, false); }
+            // QF46 (10): a real box (cut entry, den, shelf, nest) - its entry faces the square
+            var retreat = BuildDeluxeRetreat(m, world, out var paper); retreat.SetPositionAndRotation(C.RetreatAt + Vector3.up * 0.2f, Quaternion.LookRotation(Vector3.back));
             // the vision insert: an open wooden box with the dodecahedron's mark on its side (shown only for the insert)
             var insert = new GameObject("VisionInsert").transform; insert.SetParent(world, false); insert.position = new Vector3(0f, 320f, 40f);
             { var ik = new AK(); var (v, t) = ik.Of(m.wood); MBox(v, t, Vector3.up * 0.18f, new Vector3(0.5f, 0.36f, 0.4f), 0f, 0.002f); ik.Save("InsertBox", insert, false); var mk = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(mk.GetComponent<Collider>()); mk.name = "Mark"; mk.transform.SetParent(insert, false); mk.transform.localPosition = new Vector3(0f, 0.2f, -0.21f); mk.transform.localRotation = Quaternion.LookRotation(Vector3.forward); mk.transform.localScale = Vector3.one * 0.22f; mk.GetComponent<Renderer>().sharedMaterial = em.mark; PointLight("InsertLight", insert.position + new Vector3(0.3f, 0.8f, -0.9f), 3f, 1.6f, insert); var mg = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(mg.GetComponent<Collider>()); mg.transform.SetParent(insert, false); mg.transform.localPosition = new Vector3(0f, 0.6f, 1.2f); mg.transform.localScale = new Vector3(6f, 4f, 1f); mg.GetComponent<Renderer>().sharedMaterial = m.glowSoft; }
@@ -428,7 +424,7 @@ namespace Seven.EditorTools
                     if (q.x < 46f && q.z > 110f && q.z < 180f) continue;                                  // the square's side
                     if (sec == 0 && i % 18 == 0) CardboardMansion(csk, m, q, Quaternion.LookRotation(-side * sg).eulerAngles.y, 2 + i % 3, 300 + i);
                     else if (sec == 2 && i % 18 == 0) CatTree(csk, m, q, p.y + 8f, 400 + i, 1.4f);
-                    else if (sec == 4 && i % 9 == 0) { var (lv, lt) = csk.Of(m.leaf); Ellipsoid(lv, lt, new Vector3(q.x, C.MeadowHeight(0f, 0f) * 0f + 1.4f, q.z), new Vector3(2.4f, 1.6f, 2.4f), 5, 8); }
+                    else if (sec == 4 && i % 9 == 0) { var (lv, lt) = csk.Of(m.leaf); LeafCrown(lv, lt, new Vector3(q.x, 0.7f, q.z), new Vector3(2.4f, 1.6f, 2.4f), 10, i); }   // QF46 (6): leaves, their base in the ground (was a smooth ball)
                 }
             }
             csk.Save("CourseSets", course);
@@ -493,7 +489,17 @@ namespace Seven.EditorTools
                 foreach (var smr in dm.GetComponentsInChildren<SkinnedMeshRenderer>()) { smr.updateWhenOffscreen = true; smr.sharedMaterials = smr.sharedMaterials.Select(mm => mm != null && mm.name.Contains("whisker") ? catWhisker : dMat).ToArray(); }
                 droot.transform.localScale = Vector3.one * 1.25f;
                 duchess = droot.AddComponent<Seven.CatFolk>(); duchess.Anim = an; duchess.Role = "Duchess"; duchess.StrideSpeed = 0.19f;
-                duchess.ClipMap = "sit=idle,wash=idle,lie_down=idle,sleep=idle,stretch=idle";      // her auto-rig's sit / wash / lie-down distort her face (for Dan): she stands instead
+                duchess.ClipMap = "wash=idle,lie_down=idle,sleep=idle,stretch=idle,sit=idle";      // QF46: the old fit distorted her (it was back to front); sitting works now, but her plume goes through the floor - she stands
+                    // QF46 (10): the rig itself must be the right way round. Every check compared bones with bones (head vs pelvis), so a
+                    // rig fitted back to front (the 'head' bone in her tail plume) passed them all. The ears only exist at the face end.
+                    {
+                        var ears = dm.GetComponentsInChildren<Transform>().Where(x => x.name == "earL" || x.name == "earR").ToList(); var tail6 = dm.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name.StartsWith("tail"));
+                        float headZ = head != null ? droot.transform.InverseTransformPoint(head.position).z : 0f, tailZ = tail6 != null ? droot.transform.InverseTransformPoint(tail6.position).z : 0f;
+                        bool whisk = false; foreach (var w in dm.GetComponentsInChildren<SkinnedMeshRenderer>()) if (w.name.Contains("whisker") && w.sharedMesh != null) { var wc = droot.transform.InverseTransformPoint(w.transform.TransformPoint(w.sharedMesh.bounds.center)); whisk = wc.z > 0f; }
+                        bool okRig = ears.Count == 2 && headZ > 0f && tailZ < headZ;
+                        string rs = $"CAT RIG FRONT (QF46 10) Duchess: {(okRig ? "OK" : "FAIL")} - ear bones {ears.Count} (found only when the head bone is in the head), head bone {headZ:0.00} m ahead of her middle, tail root {tailZ:0.00} m, whiskers ahead {whisk}";
+                        Log(rs); if (!okRig) BuildFailures.Add(rs);
+                    }
                 droot.AddComponent<Seven.CatPoseOverlay>();
             }
             else duchess = SpawnFolk("Duchess", C.DuchessWait, Vector3.forward, 1.35f, catCtl, F("white"), catWhisker, folk, "sit");
@@ -584,8 +590,11 @@ namespace Seven.EditorTools
             dir.Atmo = atmo.GetComponent<Seven.Atmosphere>(); dir.GuideLight = guideLight.transform; dir.Cat = cat; dir.Focus = cuf;
             dir.Juniper = juniper; dir.Steward = steward; dir.Duchess = duchess; dir.Attendant = attendant; dir.GateCat = gateCat; dir.Announcer = announcer;
             dir.Citizens = citizens.ToArray(); dir.Spectators = spectators.ToArray(); dir.VignetteCats = vs.ToArray();
-            var gateLeaf = new GameObject("GateLeaf").transform; gateLeaf.SetParent(world, false); gateLeaf.position = C.GateAt + new Vector3(-3.9f, 0f, 0f);
-            { var lv = new List<Vector3>(); var lt = new List<int>(); for (int i = 0; i < 9; i++) Sweep(lv, lt, new[] { new Vector3(0.4f + i * 0.9f, 0.15f, 0f), new Vector3(0.4f + i * 0.9f, 2.1f, 0f) }, 0.05f, false, 5); Sweep(lv, lt, new[] { new Vector3(0.2f, 2.0f, 0f), new Vector3(7.8f, 2.0f, 0f) }, 0.06f, false, 5); Sweep(lv, lt, new[] { new Vector3(0.2f, 0.4f, 0f), new Vector3(7.8f, 0.4f, 0f) }, 0.06f, false, 5); MeshObject("GateBars", SaveMesh(SmoothFinish(lv, lt), "Cat_GateBars"), m.metal, gateLeaf, true); }
+            var gateLeaf = SlidingGate(m, world);                                        // QF46 (8)
+            // QF46 (9): the crate she sits on (she faces +x), Panther's smaller box beside her right knee
+            dir.SitCrate = TapedCrate(m, "SitCrate", C.CrateAt, C.CrateSize, 0f, world, "FRAGILE", 91);
+            dir.CatBox = TapedCrate(m, "CatBox", C.CatBoxAt, C.CatBoxSize, 0f, world, "PAWS", 92);
+            dir.Podium = podium; dir.PrizeStands = prizeStands; dir.QuietPlanters = planters;
             dir.GateLeaf = gateLeaf; dir.TransitBall = transitBall; dir.Screen = screen; dir.Trophy = trophy; dir.Sphere = sphere; dir.SphereLines = sl.GetComponent<Renderer>();
             dir.Retreat = retreat; dir.RetreatPaper = paper; dir.DuchessRacer = racer; dir.Race = race; dir.VignetteProps = new[] { carton, ornament, cup };
             var smallBox = new GameObject("SmallBox").transform; smallBox.SetParent(world, false); smallBox.position = C.SmallBoxAt; { var k3 = new AK(); CardboardBox(k3, m, Vector3.zero, new Vector3(0.36f, 0.24f, 0.3f), 20f, 93, false, true); foreach (var g in k3.Save("SmallBox", smallBox, false)) g.transform.localPosition = Vector3.zero; }

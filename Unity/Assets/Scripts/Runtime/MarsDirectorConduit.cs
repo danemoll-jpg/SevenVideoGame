@@ -106,6 +106,7 @@ namespace Seven
             if (_pierGrille == null) yield break;
             AudioKit.Play("lever_pull", _pierGrille.position, 0.7f, 0.05f, AudioKit.Bus.Sfx, 30f);
             var q0 = _pierGrille.localRotation; var q1 = Quaternion.Euler(0f, -100f, 0f);
+            DoorSweep.Begin("the pier steps' grille", _pierGrille, 0.9f);      // QF46 (8)
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f) { _pierGrille.localRotation = Quaternion.Slerp(q0, q1, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             AudioKit.Play("stone_door", _pierGrille.position, 0.4f, 0.05f, AudioKit.Bus.Sfx, 30f);
             Log("PIER ROUTE (QF44 4): the old steps' grille swung open from below - the short way back up");

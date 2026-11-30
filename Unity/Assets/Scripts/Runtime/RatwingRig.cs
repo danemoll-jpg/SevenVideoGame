@@ -21,9 +21,9 @@ namespace Seven
     /// is procedural on the existing bones.
     /// </summary>
     [DefaultExecutionOrder(70)]
-    public class RatwingRig : MonoBehaviour
+    public partial class RatwingRig : MonoBehaviour
     {
-        public enum Mode { Perched, Fly, Swoop, Stunned, Cling }
+        public enum Mode { Perched, Fly, Swoop, Stunned, Cling, Hang, Drop }
         public Animator Anim;
         public Transform Body;                          // the model root (child of this transform): lifted by Height
         [System.NonSerialized] public Mode Now = Mode.Perched;
@@ -51,13 +51,14 @@ namespace Seven
             _jaw = F("jaw"); _hips = F("hips"); _chest = F("chest"); _head = F("head"); _neck = F("neck");
             _spL = new[] { F("wing_f1a.L"), F("wing_f2a.L"), F("wing_f3a.L") }; _spR = new[] { F("wing_f1a.R"), F("wing_f2a.R"), F("wing_f3a.R") };
             _lastPos = transform.position; _lastYaw = transform.eulerAngles.y;
+            HangBones(F);
             PlayIdle();
         }
         // QF23 (20): THE UPSIDE-DOWN RATWING - his animator's default state is the Round 4 wake "sequence", which opens with him
         // hanging asleep upside down; nothing on the mothership ever switched him to "idle", so he played those hanging frames
         // (slowed to 0.3x in flight). He stays in his standing "idle" here; the rig does the rest (and the cling's roll).
         void PlayIdle() { if (Anim != null && Anim.runtimeAnimatorController != null && Anim.HasState(0, Animator.StringToHash("idle"))) Anim.Play("idle", 0, Random.value); }
-        void OnEnable() { PlayIdle(); }
+        void OnEnable() { _seqOn = false; PlayIdle(); }
         /// <summary>The wings snap wide open (before a dive).</summary>
         public void SnapOpen() { _snap = 1f; }
         /// <summary>A shock: he seizes for <paramref name="secs"/>.</summary>
@@ -71,13 +72,14 @@ namespace Seven
             // how he is moving (for glides and banking)
             var vel = (transform.position - _lastPos) / dt; vel.y = 0f; _lastPos = transform.position;
             float yaw = transform.eulerAngles.y, turn = Mathf.DeltaAngle(_lastYaw, yaw) / dt; _lastYaw = yaw;
-            bool flying = Now == Mode.Fly || Now == Mode.Swoop;
+            bool flying = Now == Mode.Fly || Now == Mode.Swoop, hanging = Now == Mode.Hang || Now == Mode.Drop;
             if (_lastMode != Now) { if ((_lastMode == Mode.Fly || _lastMode == Mode.Swoop) && (Now == Mode.Perched || Now == Mode.Cling)) _land = 1f; _lastMode = Now; }
             _land = Mathf.MoveTowards(_land, 0f, dt / 0.6f); _snap = Mathf.MoveTowards(_snap, 0f, dt / 0.45f); _seize = Mathf.Max(0f, _seize - dt);
             _glide = Mathf.MoveTowards(_glide, flying && Now == Mode.Fly && vel.magnitude > 5.5f ? 1f : 0f, dt * 1.5f);
             _bank = Mathf.Lerp(_bank, flying ? Mathf.Clamp(-turn * 0.22f, -38f, 38f) : 0f, dt * 4f);
             // the body: lifted, pitched with the climb / dive, rolled into turns; landing = a crouch for a moment
-            if (Body != null)
+            if (Body != null && hanging) { _cling = 0f; _bank = 0f; }           // QF46 (5): the hang places his body itself (HangFrame)
+            else if (Body != null)
             {
                 float crouch = (_land * 0.25f + Gather * 0.22f) * (Now == Mode.Cling ? 0f : 1f);
                 Body.localPosition = Vector3.Lerp(Body.localPosition, new Vector3(0f, Height - crouch, 0f), dt * 8f);
@@ -89,7 +91,9 @@ namespace Seven
                 float roll = 180f * Mathf.SmoothStep(0f, 1f, _cling) + (Now == Mode.Stunned ? Mathf.Sin(t * 3.1f) * 8f : 0f) + _bank * (1f - _cling);
                 Body.localRotation = Quaternion.Euler(_pitchS, 0f, roll);
             }
-            if (Anim != null) Anim.speed = flying ? 0.3f : 1f;
+            HipsSmooth(dt);
+            if (hanging) HangFrame(dt, t);
+            if (Anim != null) Anim.speed = hanging ? 0f : flying ? 0.3f : 1f;
             var fwd = transform.forward; var up = transform.up; var right = transform.right;
             // the flap cycle: power stroke down fast (0..0.4), fold-and-lift up (0.4..1)
             float beat = 0f, foldCycle = 0f;
@@ -116,7 +120,7 @@ namespace Seven
                 Spring(ref _a[o + 2], ref _v[o + 2], _a[o + 1] * 0.6f, 90f, 8f, dt);
             }
             float sj = _seize > 0f ? 1f : 0f;
-            for (int s = 0; s < 2; s++)
+            if (!hanging) for (int s = 0; s < 2; s++)                    // QF46 (5): while he hangs his wings are the clip's (wrapped round him) + the flick
             {
                 var root = s == 0 ? _wrL : _wrR; var upper = s == 0 ? _wuL : _wuR; var sp = s == 0 ? _spL : _spR; float sg = s == 0 ? 1f : -1f; int o = s * 3;
                 float jit = sj * Random.Range(-14f, 14f);
@@ -130,7 +134,8 @@ namespace Seven
             float lvl = 0f;
             if (Voice != null && Voice.isPlaying) { Voice.GetOutputData(_buf, 0); foreach (var x in _buf) lvl = Mathf.Max(lvl, Mathf.Abs(x)); if (lvl <= 0.0001f && DemoBoot.Muted) lvl = 0.3f * Mathf.Abs(Mathf.Sin(t * 9f)); }
             _talk = Mathf.Lerp(_talk, Mathf.Clamp01(lvl * 3f), dt * 18f);
-            if (_head != null)
+            if (hanging) HangHead(t);
+            else if (_head != null)
             {
                 if (Now == Mode.Stunned) _head.rotation = Quaternion.AngleAxis(Mathf.Sin(t * 2.3f) * 12f, fwd) * Quaternion.AngleAxis(18f, right) * _head.rotation;
                 else
@@ -140,13 +145,13 @@ namespace Seven
                 }
                 if (sj > 0f) _head.rotation = Quaternion.Euler(Random.Range(-10f, 10f), Random.Range(-10f, 10f), Random.Range(-10f, 10f)) * _head.rotation;
             }
-            if (_chest != null)
+            if (_chest != null && !hanging)
             {
                 if (Now == Mode.Stunned) _chest.rotation = Quaternion.AngleAxis(10f, right) * _chest.rotation;
                 else _chest.rotation = Quaternion.AngleAxis(_roll * (flying ? 0.3f : 1f) + _talk * 5f * Mathf.Sin(t * 6f), fwd) * Quaternion.AngleAxis(Gather * 14f + _talk * 4f, right) * _chest.rotation;   // shoulder rolls; talking
                 if (sj > 0f) _chest.rotation = Quaternion.Euler(Random.Range(-8f, 8f), 0f, Random.Range(-8f, 8f)) * _chest.rotation;
             }
-            if (_jaw != null && _talk > 0.01f) _jaw.rotation = Quaternion.AngleAxis(_talk * 16f, right) * _jaw.rotation;
+            if (_jaw != null && _talk > 0.01f) _jaw.rotation = Quaternion.AngleAxis(_talk * 16f, hanging ? -right : right) * _jaw.rotation;
         }
     }
 }

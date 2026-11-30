@@ -173,7 +173,13 @@ namespace Seven.EditorTools
             MeshObject("ShaftColumn", SaveMesh(stub, "Moon_ShaftColumn"), m.ancientDark, root);
             var rv = new List<Vector3>(); var rt = new List<int>();
             var rnd = new System.Random(19);
-            for (int i = 0; i < 14; i++) Lump(rv, rt, new Vector3(Mathf.Lerp(6.5f, 20f, (float)rnd.NextDouble()), -10.3f, Mathf.Lerp(-8f, -1.2f, (float)rnd.NextDouble())), Vector3.one * Mathf.Lerp(0.4f, 1.2f, (float)rnd.NextDouble()), 0.35f, 700 + i);
+            // QF46 (6): the stair's and the colonnade's broken blocks and drums on the chasm floor (-10.5)
+            for (int i = 0; i < 14; i++)
+            {
+                var p = new Vector3(Mathf.Lerp(6.5f, 20f, (float)rnd.NextDouble()), -10.5f, Mathf.Lerp(-8f, -1.2f, (float)rnd.NextDouble())); float s = Mathf.Lerp(0.4f, 1.2f, (float)rnd.NextDouble());
+                if (i % 4 == 2) DrumPiece(rv, rt, p + Vector3.up * s * 0.7f, s * 0.75f, s * 1.7f, Quaternion.Euler(0f, i * 61f, 0f) * Quaternion.Euler(90f, 0f, 0f), 700 + i);
+                else LyingStone(rv, rt, p, new Vector3(s * 2.1f, s * 1.1f, s * 1.6f), 700 + i);
+            }
             MeshObject("ChasmRubble", SaveMesh(SmoothFinish(rv, rt), "Moon_ChasmRubble"), m.rockDark, root, false);
             PointLight("RuinsGlowA", new Vector3(9f, 1.4f, -4.4f), 7.5f, 0.75f, root);
             PointLight("RuinsGlowB", new Vector3(12.4f, 2.6f, -6.2f), 7f, 0.65f, root);

@@ -46,7 +46,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_03_02` | Nela | Yes. Most of us never visit every district. |  |
 | `BIA_03_03` | 7 | I can believe that. | Breathes out a little laugh |
 | `BIA_03_04` | Panther | Remember where we parked. |  |
-| `BIA_03_05` | 7 | Little saucer. Enormous wall. Got it. | Quietly amused |
+| `BIA_03_05` | 7 | It's the only saucer in the bay. I think I'll manage. | Quietly amused |
 | `BIA_03_06` | 7 | What was that? |  |
 | `BIA_03_07` | Nela | A memory from the archive. The damaged relays are carrying it into our shared connection. |  |
 | `BIA_03_08` | 7 | The intruder did this? |  |
@@ -62,8 +62,10 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_04_01` | Nela | He wants the archive. Our histories, discoveries, everything entrusted to it. |  |
 | `BIA_04_02` | 7 | To sell? |  |
 | `BIA_04_03` | Nela | Or to make us pay for access to our own knowledge. | Quiet anger |
-| `BIA_04_04` | 7 | And if we reconnect the districts? |  |
-| `BIA_04_05` | Nela | We can coordinate our barriers and keep him from moving freely. |  |
+| `BIA_04_04` | 7 | Why the relays? |  |
+| `BIA_04_05` | Nela | They carry our thoughts between the districts. He broke them, so each district is alone. We can't warn each other, and we can't close our barriers together. |  |
+| `BIA_04_05b` | Nela | And the archive's memories are spilling through the breaks. You saw what that does to us. | Quiet |
+| `BIA_04_05c` | 7 | So we fix all three, and he has nowhere left to hide. | Firm |
 | `BIA_04_06` | Panther | That sounds promising. | Almost too pleased |
 | `BIA_04_07` | 7 | You’re enjoying this already. | Under her breath, amused |
 | `BIA_04_08` | Panther | I appreciate a well-defined problem. |  |
@@ -106,6 +108,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_06_03` | Resident | They were smaller when I left home. | Weary amusement |
 | `BIA_06_04` | 7 | Heh. Good luck. |  |
 | `BIA_06_05` | Nela | We have the crossing. Everyone is through. | Relief |
+| `BIA_06_N3` | Nela | That district can hear us again. | Relief |
 | `BIA_06_06` | Panther | And he’s lost that passage. |  |
 | `BIA_06_07` | 7 | Still watching him? |  |
 | `BIA_06_08` | Panther | Someone should. | Entirely serious |
@@ -130,6 +133,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_07_10` | Panther | He looked at the gap. Then he gathered his feet under him. | Matter-of-fact |
 | `BIA_07_11` | 7 | You really have been watching. | Impressed |
 | `BIA_07_12` | Panther | Mm-hmm. | Quiet satisfaction |
+| `BIA_07_N5` | Nela | Two districts. He's running out of room. | Firm |
 
 ## BIA_08 — The quiet passage
 
@@ -147,7 +151,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_08_07` | Panther | Ah. An expressive pause. | Composure returning, sets the paw down very neatly |
 | `BIA_08_08` | 7 | See you on the other side. |  |
 | `BIA_08_N2` | 7 | An airlock. One door at a time. | Quietly, to herself |
-| `BIA_08_N3` | 7 | No power. Its coupling's on the floor. |  |
+| `BIA_08_N3` | 7 | No power. The coupling's knocked loose… all the way up there. |  |
+| `BIA_08_N4` | Nela | All three. Now we can close on him. | Firm |
 | `BIA_08_09` | 7 | Panther? |  |
 | `BIA_08_10` | Panther | Here. | Immediate |
 | `BIA_08_11` | 7 | Good. | Releases a breath |

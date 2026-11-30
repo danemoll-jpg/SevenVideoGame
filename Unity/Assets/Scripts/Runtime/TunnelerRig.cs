@@ -126,5 +126,51 @@ namespace Seven
             return Mathf.Max(y, transform.position.y + 0.01f);
         }
         void OnDestroy() { if (_deck != null) Ground.Zones.Remove(_deck); }
+
+        // ---------------------------------------------------------------- QF46 (21): the power couplings her arc blades strike
+        public Renderer[] Couplings;
+        Halo[] _halos; Light _litLight; int _lit = -1; float _level, _flare, _pickAt;
+        public Transform LitCoupling => _lit >= 0 && Couplings != null && _lit < Couplings.Length && Couplings[_lit] != null ? Couplings[_lit].transform : null;
+        /// <summary>Every frame of the fight: exposed 1 = stunned (the coupling nearest her burns), 0.4 = open, 0 = guarded.</summary>
+        public void TickCouplings(float exposed, Vector3 striker)
+        {
+            if (Couplings == null || Couplings.Length == 0) return;
+            if (_halos == null) { _halos = new Halo[Couplings.Length]; for (int i = 0; i < _halos.Length; i++) if (Couplings[i] != null) _halos[i] = QF45Fx.HaloOn(Couplings[i].transform, 0.75f); }
+            float dt = Time.deltaTime; _level = Mathf.MoveTowards(_level, exposed, dt * 4f); _flare = Mathf.MoveTowards(_flare, 0f, dt * 2.5f);
+            if (exposed > 0.9f && Time.time > _pickAt)
+            {
+                _pickAt = Time.time + 0.5f; float best = 1e9f; int pick = _lit;
+                for (int i = 0; i < Couplings.Length; i++)
+                {
+                    if (Couplings[i] == null) continue; var t = Couplings[i].transform; var to = striker - t.position;
+                    float s = to.magnitude + (Vector3.Dot(t.forward, to.normalized) < 0.1f ? 2.5f : 0f) + (i == _lit ? -0.3f : 0f);
+                    if (s < best) { best = s; pick = i; }
+                }
+                if (pick != _lit) { _lit = pick; if (DemoBoot.CaptureDir != null && LitCoupling != null) ChapterCapture.I?.Log($"COUPLING LIT (QF46 21): '{Couplings[_lit].name}' - {Vector3.Distance(striker, LitCoupling.position):0.0} m from her"); }
+            }
+            if (exposed < 0.1f && _level < 0.05f) _lit = -1;
+            float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 9f);
+            for (int i = 0; i < Couplings.Length; i++)
+            {
+                if (Couplings[i] == null) continue; bool lit = i == _lit;
+                Glowing.Set(Couplings[i], lit ? 0.6f + _level * 4.2f * pulse + _flare * 4f : Mathf.Lerp(0.3f, 0.08f, _level));
+                if (_halos[i] != null) _halos[i].Strength = lit ? _level * (0.6f + 0.4f * pulse) + _flare : 0f;
+            }
+            var l = LitCoupling;
+            if (_litLight == null) { _litLight = new GameObject("RigCouplingLight").AddComponent<Light>(); _litLight.type = LightType.Point; _litLight.range = 4f; _litLight.shadows = LightShadows.None; _litLight.transform.SetParent(transform, false); }
+            _litLight.enabled = l != null && _level > 0.05f; if (l != null) { _litLight.transform.position = l.position + l.forward * 0.4f; _litLight.intensity = 2.6f * _level * pulse + _flare * 5f; }
+        }
+        /// <summary>A blade's strike: sparks off the burning coupling (or the one nearest her).</summary>
+        public void CouplingStruck(Vector3 from)
+        {
+            var t = LitCoupling; if (t == null && Couplings != null) { float b = 1e9f; foreach (var c in Couplings) if (c != null && (c.transform.position - from).sqrMagnitude < b) { b = (c.transform.position - from).sqrMagnitude; t = c.transform; } }
+            if (t == null) return; _flare = 1f;
+            var go = new GameObject("CouplingSparks"); go.transform.SetPositionAndRotation(t.position, Quaternion.LookRotation(t.forward));
+            var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = ps.main; m.duration = 0.3f; m.loop = false; m.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.6f); m.startSpeed = new ParticleSystem.MinMaxCurve(3f, 7f); m.startSize = 0.045f; m.gravityModifier = 1.2f; m.startColor = Color.white; m.maxParticles = 120;
+            var em = ps.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 70) });
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 38f; sh.radius = 0.05f;
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Markers.Additive(2f); ps.Play(); Destroy(go, 1.5f);
+        }
     }
 }

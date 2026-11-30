@@ -115,6 +115,10 @@ namespace Seven
             }
         }
 
+        /// <summary>QF46 (18): a scripted walk while it stands (call every frame; true = arrived), with the walk clip.</summary>
+        public bool StepTo(Vector3 to, float stopAt = 0.06f) { Current = Mode.Still; return Walk(to, stopAt); }
+        /// <summary>QF46 (18): back to a post (it walks there by itself, then works on).</summary>
+        public void ReturnTo(Vector3 post, Vector3 facing, string state) { Post = post; PostFacing = facing; PostState = state; Current = Mode.Returning; }
         bool Walk(Vector3 to, float stopAt)
         {
             var d = to - transform.position; d.y = 0f;

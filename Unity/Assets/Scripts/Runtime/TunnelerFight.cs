@@ -47,7 +47,7 @@ namespace Seven
             for (int i = 0; i < spots.Length; i++)
             {
                 var g = new GameObject("ChamberDebris" + i);
-                var dm = debris != null && debris.Length > 0 ? debris[i % debris.Length] : Markers.Rock(190 + i, new Vector3(0.42f, 0.28f, 0.4f));
+                var dm = debris != null && debris.Length > 0 ? debris[i % debris.Length] : Markers.Slab(190 + i, new Vector3(0.42f, 0.28f, 0.4f));
                 g.AddComponent<MeshFilter>().sharedMesh = dm; g.AddComponent<MeshRenderer>().sharedMaterial = mat;
                 g.transform.position = new Vector3(spots[i].x, L.Y, spots[i].z) + Vector3.up * (0.01f - dm.bounds.min.y); g.transform.rotation = Quaternion.Euler(0f, i * 67f, 0f);
                 AddDebris(g.transform);
@@ -55,13 +55,12 @@ namespace Seven
         }
         public void PlaceStart() { transform.position = L.TunnelerStart; transform.rotation = Quaternion.LookRotation(Vector3.forward); }
 
-        // ---------------------------------------------------------------- the arena: inside the wall, never onto the platform, never into the alcove
+        // ---------------------------------------------------------------- the arena: inside the wall, never onto the platform, between the side bay's posts only straight through
         protected override Vector3 ClampBoss(Vector3 p)
         {
             // QF31 (8): the chamber's open floor (never onto the archive's well), the breach and the mining cavern beyond
             var q = L.ClampArena(p, 2.2f, 3.8f);                                   // QF31 (10): his rim stays ~1 m clear of the well's ring (a body fits between)
             q = L.NearestWalkable(q, 1.2f); q.y = L.Y;                                           // QF31 (10): only where she can walk up to him
-            if (!L.InCavern(q) && q.x > L.BarrierAt.x - 3.4f) q.x = L.BarrierAt.x - 3.4f;          // the alcove is for later (FIN_09)
             if (!L.InCavern(q) && q.z > -153.5f) q.z = -153.5f;                                  // never in the doorway's mouth
             return q;
         }
@@ -155,6 +154,18 @@ namespace Seven
             bool down = State == St.Staggered || State == St.Dazed;
             if (down && !_stunHit) { _stunHit = true; StunReached++; _firstHit = Time.time - _stunAt; StunFirstHitSum += _firstHit; StunBeat?.Invoke("strike"); }
             if (_onDeck) DeckStrikes++;
+            // QF46 (21): as on the Machinist - the arc blades' strike on the lit coupling (a spark burst, the zap)
+            if (ChapterSeven.IsBlade(blow)) { if (Rig != null) Rig.CouplingStruck(Seven.transform.position + Vector3.up * 1.3f); AudioKit.Play("ast_blade_hit", Centre, 0.9f, 0.06f, AudioKit.Bus.Sfx, 30f); Dir?.BladeLanded(); }
+        }
+        protected override void LateUpdate()
+        {
+            base.LateUpdate();
+            if (Seven == null || Rig == null) return;
+            bool stunned = State == St.Staggered || State == St.Dazed;
+            Rig.TickCouplings(Over || Paused ? 0f : stunned ? 1f : Open ? 0.4f : 0f, Her + Vector3.up * 1.2f);
+            // QF46 (20): he is in the cavern and she is in the chamber (or the other way): he lines up with the bay to come through it
+            if (!Over && !Paused && !_distract.HasValue && State == St.Idle && L.InCavern(transform.position) != L.InCavern(Her) && Mathf.Abs(transform.position.x - L.BayX) > 0.9f)
+                transform.position = ClampBoss(Vector3.MoveTowards(transform.position, new Vector3(L.BayX, transform.position.y, transform.position.z), 3.2f * Time.deltaTime));
         }
         /// <summary>The rig's near edge (toward her) above the floor.</summary>
         public float NearEdge() { if (Rig == null) return 0f; var to = Flat(Her - transform.position); var e = transform.position + (to.sqrMagnitude > 0.01f ? to.normalized : transform.forward) * (Rig.Radius - 0.05f); return Rig.DeckHeight(e) - L.Y; }

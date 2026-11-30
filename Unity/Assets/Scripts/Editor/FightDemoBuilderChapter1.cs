@@ -718,7 +718,7 @@ namespace Seven.EditorTools
             var bpo = MeshObject("StonePillar", SaveMesh(bp, "Moon_StonePillar"), m.ancientDark, root);
             var bc = bpo.AddComponent<CapsuleCollider>(); bc.center = L.StonePillar + Vector3.up * 0.8f; bc.radius = 0.55f; bc.height = 1.6f;
             var sv = new List<Vector3>(); var st = new List<int>();
-            Lump(sv, st, Vector3.zero, Vector3.one * L.StoneRadius, 0.25f, 9);
+            CutStone(sv, st, Vector3.zero, new Vector3(1.9f, 2f, 1.7f) * L.StoneRadius, Quaternion.identity, 9);      // QF46 (6): a block broken off the pillar's capital, lying on the stump (its underside at the stump's top)
             var stone = MeshObject("LooseStone", SaveMesh(SmoothFinish(sv, st), "Moon_LooseStone"), m.ancient, root);
             stone.transform.position = L.StoneRest;
             props.stone = stone.transform;
@@ -730,7 +730,9 @@ namespace Seven.EditorTools
                 float x = Mathf.Lerp(L.HallMin.x + 0.5f, L.HallMax.x - 0.5f, (float)rnd.NextDouble()), z = Mathf.Lerp(L.HallMin.y + 0.5f, L.HallMax.y - 0.5f, (float)rnd.NextDouble());
                 if (Mathf.Abs(x - 16.5f) < 3f || (x < 11.4f)) continue;      // keep the middle and the left (sneak) side clear
                 float s = Mathf.Lerp(0.15f, 0.45f, (float)rnd.NextDouble());
-                Lump(rv, rt, new Vector3(x, L.Lower + s * 0.3f, z), new Vector3(s, s * 0.7f, s), 0.3f, 100 + i);
+                // QF46 (6): broken dressed blocks and, now and then, a drum of a fallen column
+                if (i % 4 == 1) DrumPiece(rv, rt, new Vector3(x, L.Lower + s * 0.9f, z), s * 0.95f, s * 1.5f, Quaternion.Euler(0f, i * 53f, 0f) * Quaternion.Euler(90f, 0f, 0f), 100 + i);
+                else LyingStone(rv, rt, new Vector3(x, L.Lower, z), new Vector3(s * 2f, s * 1.1f, s * 1.5f), 100 + i);
             }
             MeshObject("Rubble", SaveMesh(SmoothFinish(rv, rt), "Moon_Rubble"), m.ancientDark, root);
             Lamp("HallWorkLamp", new Vector3(23.6f, L.Lower + 2.2f, -18f), 8f, 1.4f, m.glow, root, new Vector3(0.15f, 0.25f, 0.15f));
@@ -772,7 +774,7 @@ namespace Seven.EditorTools
                     float hBroken = Mathf.Lerp(0.7f, 2.6f, (float)rnd2.NextDouble());
                     var broken = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.42f, 0.25f), new Vector2(0.42f, hBroken), new Vector2(0.2f, hBroken + 0.12f), new Vector2(0f, hBroken + 0.1f) }, 0f, 360f, 16, null, b);
                     MeshObject("RuinColumn", SaveMesh(broken, $"Moon_RuinCol{cx}_{cz}"), m.ancient, ruins.transform);
-                    Lump(rr, rtri, b + new Vector3(cx < 16f ? 0.9f : -0.9f, 0.15f, 0.3f), new Vector3(0.45f, 0.25f, 0.35f), 0.35f, (int)(cz * 10));
+                    LyingStone(rr, rtri, b + new Vector3(cx < 16f ? 0.9f : -0.9f, 0f, 0.3f), new Vector3(0.82f, 0.42f, 0.62f), (int)(-cz * 10) + (cx < 16f ? 0 : 7));
                     var full = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.55f, 0f), new Vector2(0.45f, 0.3f), new Vector2(0.42f, 5.6f), new Vector2(0.6f, 5.9f), new Vector2(0.6f, 6.2f), new Vector2(0f, 6.2f) }, 0f, 360f, 20, null, b);
                     MeshObject("WholeColumn", SaveMesh(full, $"Moon_WholeCol{cx}_{cz}"), m.ancient, whole.transform);
                     Sweep(wv, wt, Enumerable.Range(0, 13).Select(i => b + new Vector3(0f, 6.2f, 0f) + new Vector3((cx < 16f ? 1 : -1) * (Mathf.Sin(i / 12f * Mathf.PI) * 0f), 0f, 0f) + new Vector3((cx < 16f ? 1f : -1f) * i / 12f * 3.1f, Mathf.Sin(i / 12f * Mathf.PI) * 0.6f, 0f)).ToList(), 0.13f, false, 8);

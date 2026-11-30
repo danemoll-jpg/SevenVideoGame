@@ -47,6 +47,7 @@ namespace Seven
                 yield return Say("BIA_09", 3, 4);                // They leave it sitting here. I could make it worth something. / It already is.
                 // QF23 (19): the partitions explained before the fight
                 Shoot(L.Partitions[0] + new Vector3(-10f, 6f, -10f), L.Partitions[0] + Vector3.up * 6f, 52f, 0.4f);
+                Network(0.9f);                                   // QF46 (4): the links from the three districts run in across the floor, lit
                 yield return SayIds("BIA_09_N1");                // Our partitions can wall off sections of this shaft...
                 yield return Shot("b35a_the_partitions_explained");
                 yield return Cutaway("b35b_aboard_a_smaller_room", AboardCut.Mood.Hunt, "him", 0.3f, "BIA_09_N2");   // A smaller room. My favourite kind of hunt.
@@ -151,11 +152,14 @@ namespace Seven
             _ratPhase = 0; HideGuide(); SetPrompt(null);
             SealedAt = Time.time - t0;
             Log($"STAGE THREE (QF23 19): he fled -> sealed in {SealedAt:0.0} s (target well under 15 s), {cycle} pass(es), mistimed {Mistimed}");
+            // QF46 (4): it closes because the three relays are whole - the light arrives from each district, mark by mark, then it falls.
             // the compartment seals safely; a second barrier behind him; he strikes the barrier, tests the other exit - both hold
             yield return Cutscene(true);
-            Shoot(L.OuterBarrier + new Vector3(6f, 2.4f, -6f), L.CompartmentIn + Vector3.up * 1.5f, 48f, 0.01f);
+            Shoot(L.OuterBarrier + new Vector3(8.5f, 4.2f, -4.5f), L.OuterBarrier + new Vector3(0f, 1.6f, 1.6f), 56f, 0.01f);
+            yield return NetworkCloses();
             AudioKit.Play("bia_barrier", L.OuterBarrier, 1f, 0f, AudioKit.Bus.Sfx, 60f);
             if (OuterBarrier != null) StartCoroutine(Drop(OuterBarrier, 6f, 0f, 0.6f));
+            ImageGate.ExpectPoint(L.OuterBarrier + Vector3.up * 2f, "the barrier closing as the three marks light", 0f, "q46_4"); StartCoroutine(ShotSoonB("q46_4_three_districts_close_the_barrier", 0.35f));
             yield return Wait(0.5f);
             AudioKit.Play("bia_barrier", L.InnerBarrier, 0.8f, 0f, AudioKit.Bus.Sfx, 60f);
             if (InnerBarrier != null) StartCoroutine(Drop(InnerBarrier, 6f, 0f, 0.6f));
@@ -166,6 +170,7 @@ namespace Seven
             if (Ratwing != null) { yield return FlyRat(L.InnerBarrier + new Vector3(1.2f, 0f, 0f), 1.6f, 0.8f, RatwingRig.Mode.Fly); AudioKit.Play("ratwing_strike", L.InnerBarrier + Vector3.up * 1.6f, 0.8f, 0f, AudioKit.Bus.Sfx, 40f); }
             if (Ratwing != null) { yield return FlyRat(L.CompartmentIn, 0f, 0.9f, RatwingRig.Mode.Perched); }
             yield return Shot("b39_he_tests_both_barriers_both_hold");
+            yield return Cutaway("b39b_aboard_every_barrier_closed_round_his_marker", AboardCut.Mood.Watch, "screen", 1.3f);      // QF46 (4): on the map - three relays lit, every barrier closed, his marker inside
             // QF24 (19): through the viewing window - 7 and the pane, then Ratwing close up behind the glass for his line, then
             // back to her. He lands and presses up to the glass.
             {
@@ -230,9 +235,10 @@ namespace Seven
             Mistimed++;
             Log($"stage three: MISTIMED ({Mistimed}x) - {why}; the barrier stops (never on his body or wings) and he slips out - the chance resets");
             AudioKit.Play("bia_barrier", L.OuterBarrier, 0.5f, 0f, AudioKit.Bus.Sfx, 40f);
-            if (OuterBarrier != null) { StartCoroutine(Drop(OuterBarrier, 6f, 3.2f, 0.3f)); }
+            // (QF46: it stops at 5.4 m - it used to come down to 3.2 m, lower than his head as he flew through)
+            if (OuterBarrier != null) { StartCoroutine(Drop(OuterBarrier, 6f, 5.4f, 0.3f)); }
             yield return FlyRat(new Vector3(168f, 0f, 126f), 6f, 0.9f, RatwingRig.Mode.Fly);
-            if (OuterBarrier != null) yield return Drop(OuterBarrier, 3.2f, 6f, 0.5f);
+            if (OuterBarrier != null) yield return Drop(OuterBarrier, 5.4f, 6f, 0.5f);
             UI.Hint("Too soon - wait until he is inside", 3f);
             if (Mistimed == 1) yield return Shot("b37b_mistimed_the_barrier_stops_for_him");
         }
@@ -370,9 +376,8 @@ namespace Seven
             if (_vp6 != null) _vp6.Pause();
             if (shimmer != null) StartCoroutine(AudioKit.Fade(shimmer, 0f, 1.0f, true));
             if (humSrc != null) StartCoroutine(AudioKit.Fade(humSrc, 0f, 1.0f, true));
-            UI.SetVideo(null, aspect, 0f);
+            yield return VideoHandoff.Cover("vision 6 (the mothership)", UI, 1f, 0.35f);      // QF46 (15): the white stays up; VisionTouch.Back places the return shot under it, then lifts it
             if (_vp6 != null) { _vp6.Stop(); Destroy(_vp6.gameObject); }
-            yield return UI.Fade(0f, 1.2f, 1f);
         }
 
         // ------------------------------------------------------------------------------------------ BIA_12: the ride back, the beam

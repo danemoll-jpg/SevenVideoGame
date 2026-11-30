@@ -246,9 +246,9 @@ namespace Seven.EditorTools
             for (int i = 0; i < 46; i++)
             {
                 var c = P(-3f + (float)rnd.NextDouble() * 18f, 9.4f + (float)rnd.NextDouble() * 3.4f, -3.5f + (float)rnd.NextDouble() * 7f);
-                Ellipsoid(lv, lt, c, new Vector3(1.9f, 1.0f, 1.8f) * s * (0.7f + (float)rnd.NextDouble() * 0.6f), 4, 8);
+                LeafCrown(lv, lt, c, new Vector3(1.9f, 1.0f, 1.8f) * s * (0.7f + (float)rnd.NextDouble() * 0.6f), 9, i);
             }
-            for (int i = 0; i < 12; i++) { var c = P(15f + i * 0.75f, 4.8f + (float)rnd.NextDouble() * 0.8f, 0.4f + (float)rnd.NextDouble() * 1.6f); Ellipsoid(lv, lt, c, new Vector3(1.2f, 0.6f, 1.1f) * s, 4, 8); }
+            for (int i = 0; i < 12; i++) { var c = P(15f + i * 0.75f, 4.8f + (float)rnd.NextDouble() * 0.8f, 0.4f + (float)rnd.NextDouble() * 1.6f); LeafCrown(lv, lt, c, new Vector3(1.2f, 0.6f, 1.1f) * s, 9, 100 + i); }
         }
 
         /// <summary>The far hills: soft rounded ridges in layers behind the meadow (west), fading into the haze.</summary>
@@ -309,10 +309,14 @@ namespace Seven.EditorTools
             var (rv, rt) = k.Of(m.rail);
             foreach (var sg in new[] { -1f, 1f })
             {
+                // QF46 (11): the way onto the grid - no rail on the square's side of the start straight (the rail ran right through the
+                // parked bike, and there was no gap to ride through)
+                bool Gap(int i) { var e = K.Edge(i, sg * (hw + 0.25f)); return e.x < K.StartAt.x - 4f && e.x > 40f && e.y < 1f && e.z > C.GridGapZ0 && e.z < C.GridGapZ1 && Mathf.Abs(Vector3.Dot(K.Dir(i), Vector3.back)) > 0.9f; }
                 var rail = new List<Vector3>();
-                for (int i = 0; i <= n; i += 2) rail.Add(K.Edge(i, sg * (hw + 0.25f)) + Vector3.up * 0.75f);
-                Sweep(rv, rt, rail, 0.16f, false, 6);
-                for (int i = 0; i < n; i += 6) { var e = K.Edge(i, sg * (hw + 0.25f)); Sweep(rv, rt, new[] { e, e + Vector3.up * 0.8f }, 0.09f, false, 5); }
+                void Run() { if (rail.Count > 1) Sweep(rv, rt, rail, 0.16f, false, 6); if (rail.Count > 0) foreach (var end in new[] { rail[0], rail[rail.Count - 1] }) { Sweep(rv, rt, new[] { end + Vector3.down * 0.75f, end + Vector3.up * 0.12f }, 0.13f, false, 6); Ellipsoid(rv, rt, end + Vector3.up * 0.14f, Vector3.one * 0.19f, 5, 8); } rail = new List<Vector3>(); }
+                for (int i = 0; i <= n; i += 2) { if (Gap(i)) Run(); else rail.Add(K.Edge(i, sg * (hw + 0.25f)) + Vector3.up * 0.75f); }
+                Run();
+                for (int i = 0; i < n; i += 6) { if (Gap(i)) continue; var e = K.Edge(i, sg * (hw + 0.25f)); Sweep(rv, rt, new[] { e, e + Vector3.up * 0.8f }, 0.09f, false, 5); }
             }
             var (dv, dt) = k.Of(m.paper);
             for (int i = 0; i < n; i += 5) { var p = K.At(i) + Vector3.up * 0.04f; var d = K.Dir(i); var side = Vector3.Cross(Vector3.up, d).normalized; Q(dv, dt, p - side * 0.12f, p + side * 0.12f, p + side * 0.12f + d * 3.2f, p - side * 0.12f + d * 3.2f, false); }

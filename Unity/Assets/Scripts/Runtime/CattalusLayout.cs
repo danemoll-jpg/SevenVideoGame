@@ -25,12 +25,20 @@ namespace Seven
         public static readonly Vector3 BikePad = new Vector3(9f, 0f, 6f);
         // CAT_02: the public gate (a cat waits for the attendant), the box Panther inspects
         public static readonly Vector3 GateAt = new Vector3(0f, 0f, 26f);
-        public static readonly Vector3 GateCatAt = new Vector3(0.6f, 0f, 23.6f);
-        public static readonly Vector3 AttendantAt = new Vector3(-2.4f, 0f, 27.2f);
+        public static readonly Vector3 GateCatAt = new Vector3(0.5f, 0f, 25.0f);
+        public static readonly Vector3 AttendantAt = new Vector3(-2.6f, 0f, 28.7f);
+        /// <summary>QF46 (8): the sliding gate's track runs this far north of the posts (clear of their feet); the panel is closed at
+        /// x 0 and rolls GateSlide m to the east into its sleeve. Nobody stands within a metre of the track.</summary>
+        public const float GateTrack = 0.95f, GateSlide = 9.2f, GateW = 8.6f, GateH = 1.9f;
         public static readonly Vector3 SmallBoxAt = new Vector3(-9.5f, 0f, 46f);
         // CAT_03: Juniper meets them on the avenue
-        public static readonly Vector3 JuniperMeet = new Vector3(3f, 0f, 74f);
-        public static readonly Vector3 QuietStep = new Vector3(-7.4f, 0f, 84f);       // the low step where they talk after
+        public static readonly Vector3 JuniperMeet = new Vector3(-1.4f, 0f, 74f);
+        /// <summary>QF46 (9): the cardboard crate she sits on (she faces +x, the avenue), and the smaller box beside her right knee where
+        /// Panther sits. Between the citizens' lanes (|x| 5.9 and more). Tops measured at runtime.</summary>
+        public static readonly Vector3 CrateAt = new Vector3(-4.3f, 0f, 71.6f), CrateSize = new Vector3(0.50f, 0.42f, 0.62f);
+        public static readonly Vector3 CatBoxAt = new Vector3(-4.02f, 0f, 70.96f), CatBoxSize = new Vector3(0.42f, 0.36f, 0.36f);
+        /// <summary>Where she stands to sit down (her back to the crate).</summary>
+        public static readonly Vector3 CrateStand = CrateAt + new Vector3(0.45f, 0f, 0f);
         // CAT_04 / 05 / 06: the square
         public static readonly Vector3 SquareC = new Vector3(0f, 0f, 145f);
         public const float SquareHalf = 34f;
@@ -43,13 +51,26 @@ namespace Seven
         public static readonly Vector3 DeskView = new Vector3(-16f, 0f, 156.4f);
         public static readonly Vector3 StewardAt = new Vector3(-16f, 0f, 162.2f);
         public static readonly Vector3 DuchessWait = new Vector3(19f, 0f, 158.4f);   // Duchess at the prize display
-        public static readonly Vector3 BikeCheck = new Vector3(43.4f, 0f, 154f);        // CAT_06: she checks the bike here
-        public static readonly Vector3 LowWall = new Vector3(41.5f, 0f, 164f);        // Panther's low wall beside the start
-        public const float LowWallH = 0.62f;
+        /// <summary>CAT_06: the bike's marked spot (heading -z, forward along the course). QF46 (11): it was (43.4, 154) - the course's
+        /// rail runs at x 43.75, so the bike's middle was 35 cm from it and half the bike stood through it; and the low wall was 10 m
+        /// away. Now 1.0 m clear of the rail's line, 1.7 m of the wall; the rail has a gap here (GridGap) to roll onto the grid.</summary>
+        public static readonly Vector3 BikeCheck = new Vector3(41.9f, 0f, 157.2f);
+        /// <summary>Panther's low wall beside the start (its middle; LowWallLen along z).</summary>
+        public static readonly Vector3 LowWall = new Vector3(39.2f, 0f, 157.4f);
+        public const float LowWallH = 0.62f, LowWallLen = 5f;
+        /// <summary>The way onto the grid: no rail on the square's side of the straight between these z.</summary>
+        public const float GridGapZ0 = 153f, GridGapZ1 = 173f;
         public static readonly Vector3 QuietCorner = new Vector3(-26f, 0f, 128f);     // CAT_09 by the planters
         /// <summary>CAT_09: the trophy stands on the near rim of the first planter (0.95 m in from its edge toward her side).</summary>
         public static readonly Vector3 TrophyLedge = QuietCorner + new Vector3(0.9f, 0.62f, 1.2f - 0.95f);
         public static readonly Vector3 PodiumAt = new Vector3(6f, 0f, 168f);          // CAT_08: the presentation
+        /// <summary>QF46 (12): the podium (two upholstered steps): its size, and the heights of the two steps (the prizes stand on the
+        /// lower one, the steward sits on the upper; the real tops are measured where something is put down).</summary>
+        public const float PodiumW = 6.4f, PodiumD = 5f, PodiumLow = 0.545f, PodiumHigh = 1.095f;
+        /// <summary>The box is this far in front of the podium's middle; its entry faces the square (-z). Half its depth.</summary>
+        public const float PrizeZ = -1.0f, RetreatHalf = 0.5f;
+        /// <summary>Where the way out of the quiet corner runs (west of its hedge).</summary>
+        public static readonly Vector3[] QuietWayOut = { new Vector3(-31.8f, 0f, 127.4f), new Vector3(-31.8f, 0f, 134f) };
         // CAT_10: the meadow (west)
         public static readonly Vector3 MeadowGate = new Vector3(-48f, 0f, 150f);
         public static readonly Vector3 MeadowEdge = new Vector3(-118f, 0f, 150f);     // the city path opens onto the meadow

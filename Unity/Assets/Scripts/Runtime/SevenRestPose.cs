@@ -9,9 +9,10 @@ namespace Seven
     /// back. Relaxed, fully clothed, arms and legs at rest (the non-sexual presentation rule). A slow breath moves the chest.
     /// </summary>
     [DefaultExecutionOrder(300)]
-    public class SevenRestPose : MonoBehaviour
+    public partial class SevenRestPose : MonoBehaviour
     {
-        public enum Kind { None, Lie, SitFloor, Kneel }
+        /// <summary>QF46 (9): SitSeat = on a real seat (SevenRestPoseSeat.cs).</summary>
+        public enum Kind { None, Lie, SitFloor, Kneel, SitSeat }
         public Kind Pose;
         Animator _a;
         // QF30 (14): Dan - "she glides backwards on her knees and stands up facing the wrong way". While a pose holds, nothing may move
@@ -81,7 +82,7 @@ namespace Seven
             if (Pose == Kind.None || _a == null) { Weight = 0f; _pinned = false; _freeFor = 0f; return; }
             // QF38 (1): a pose never survives control coming back (a scene that ended without Rise): she gets up, eased
             { var gik = GetComponent<SevenTableIK>(); if (!_rising && gik != null && gik.PlayerFree()) { _freeFor += Time.deltaTime; if (_freeFor > 1.2f) { SevenTableIK.AutoReleases++; Rise(); if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) ChapterCapture.I.Log($"HAND AUDIT (QF38 1): control-back release - the {Pose} pose was still on; she gets up"); } } else _freeFor = 0f; }
-            Weight = _rising ? Mathf.MoveTowards(Weight, 0f, Time.deltaTime / Mathf.Max(0.1f, RiseTime)) : Mathf.MoveTowards(Weight, 1f, Time.deltaTime / 0.8f);
+            Weight = _rising ? Mathf.MoveTowards(Weight, 0f, Time.deltaTime / Mathf.Max(0.1f, RiseTime)) : Mathf.MoveTowards(Weight, 1f, Time.deltaTime / (Pose == Kind.SitSeat ? SitTime : 0.8f));
             if (_pinned)
             {
                 float drift = Vector3.Distance(Flat(transform.position), Flat(_pin)); float turn = Quaternion.Angle(transform.rotation, _pinR);
@@ -92,13 +93,15 @@ namespace Seven
                 }
             }
             if (_rising && Weight <= 0f) { Pose = Kind.None; _last = Kind.None; _rising = false; _pinned = false; return; }
-            var p = Pose == Kind.Lie ? Lie : Pose == Kind.Kneel ? KneelP : Sit;
+            var p = Pose == Kind.Lie ? Lie : Pose == Kind.Kneel ? KneelP : Pose == Kind.SitSeat ? SeatP : Sit;
             float w = Mathf.SmoothStep(0f, 1f, Weight); _w = w;
             var F = transform.forward; var U = transform.up; var L = -transform.right;
             Vector3 Dir(Vector3 v, float side) => (F * v.x + U * v.y + L * (v.z * side)).normalized;
             Vector3 Lean(float deg) { float r = deg * Mathf.Deg2Rad; return (U * Mathf.Cos(r) + F * Mathf.Sin(r)).normalized; }
             var hips = B(HumanBodyBones.Hips);
             if (hips == null) return;
+            if (Pose == Kind.SitSeat) p.spine += Vector3.one * SeatBegin(hips, w);
+            if (Pose == Kind.SitFloor) FloorBegin(hips, w);                  // QF46 (9): SevenRestPoseFloor.cs
             if (p.hipDrop > 0f)
             {
                 var head0 = B(HumanBodyBones.Head);
@@ -123,7 +126,9 @@ namespace Seven
                 var ll = B(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
                 var ft = B(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
                 var toe = B(l ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
-                Aim(ul, ll, Dir(p.thigh, s)); Aim(ll, ft, Dir(p.shin, s)); Aim(ft, toe, Dir(p.foot, s));
+                if (Pose == Kind.SitSeat) SeatLeg(l, ul, ll, ft, w);
+                else if (Pose == Kind.SitFloor) FloorLeg(l, ul, ll, ft, toe, w);
+                else { Aim(ul, ll, Dir(p.thigh, s)); Aim(ll, ft, Dir(p.shin, s)); Aim(ft, toe, Dir(p.foot, s)); }
                 var ua = B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
                 var la = B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
                 var hd = B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
@@ -131,6 +136,8 @@ namespace Seven
                 float own = ik != null ? ik.ArmOwn(!l) : 0f; if (own > 0.001f) held = true;
                 if (own < 0.999f) { float w0 = _w; _w = w0 * (1f - own); Aim(ua, la, Dir(l ? p.upL : p.upR, s)); Aim(la, hd, Dir(l ? p.foreL : p.foreR, s)); _w = w0; }
             }
+            if (Pose == Kind.SitSeat) SeatEnd(w);
+            if (Pose == Kind.SitFloor) FloorEnd(w);
             if (held) ik.SolveHeldArms();                                   // after the spine / bow moved her shoulders
         }
     }

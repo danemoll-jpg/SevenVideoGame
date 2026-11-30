@@ -8,7 +8,7 @@ namespace Seven.EditorTools
 {
     /// <summary>
     /// QF18 (21) - "make Mars look like Mars": round the play area, in Kyle's misty monochrome, a real Martian landscape -
-    /// a sea of rippled, wind-shaped sand dunes rolling away into the haze, rocky mesas and buttes, scattered boulders, a
+    /// a sea of rippled, wind-shaped sand dunes rolling away into the haze, rocky mesas and buttes, wind-cut strata ledges, a
     /// pale small sun through the haze, wind-blown dust (MarsDust, at runtime) - and the "Face on Mars" as an easter egg: a
     /// natural, eroded mesa (Kyle's style, never a sculpted head) that reads as a face only from above (the arrival's extreme
     /// wide, the saucer's window at Mars); from the ground it is a far-off mesa.
@@ -86,7 +86,8 @@ namespace Seven.EditorTools
                 }
                 MeshObject("Mesas", SaveMesh(Finish(v, t), "Mars_Mesas"), rockDark, land, false);
             }
-            // ---- scattered boulders on the plain (outside the play zones and roads)
+            // ---- wind-cut ledges and strata outcrops standing in the sand (outside the play zones and roads; QF46 6: these were lumps).
+            // The wind has one direction here: they all point the same way, undercut at the foot
             {
                 var v = new List<Vector3>(); var t = new List<int>();
                 int placed = 0;
@@ -96,10 +97,10 @@ namespace Seven.EditorTools
                     bool inZone = false; foreach (var z in M.Zones) if (p.x > z.X0 - 6f && p.x < z.X1 + 6f && p.z > z.Z0 - 6f && p.z < z.Z1 + 6f) { inZone = true; break; }
                     if (inZone || Mathf.Abs(p.x) < 62f) continue;
                     float s = 0.6f + (float)rnd.NextDouble() * (rnd.NextDouble() < 0.15 ? 4.5f : 1.6f);
-                    Lump(v, t, p + Vector3.up * s * 0.45f, new Vector3(s, s * 0.7f, s * 0.9f), 0.45f, rnd.Next(1000), 0f);
+                    int rs = rnd.Next(1000); Ledge(v, t, p, new Vector3(s * 2.5f, s * 1.15f, s * 1.5f), 24f + rs % 17, rs, s > 2f ? 4 : 3, placed % 3 != 0);
                     placed++;
                 }
-                MeshObject("Boulders", SaveMesh(SmoothFinish(v, t), "Mars_Boulders"), rock, land, false);
+                MeshObject("RockLedges", SaveMesh(Finish(v, t), "Mars_RockLedges"), rock, land, false);
             }
             // ---- the Face on Mars: a natural eroded mesa - an oval plateau with a brow ridge, two eye hollows, a nose ridge and
             // a mouth groove, softened by erosion noise; it only reads as a face from above
@@ -133,7 +134,7 @@ namespace Seven.EditorTools
             // ---- wind-blown dust (drifting across the ground and in the air round her, at runtime)
             var dust = new GameObject("MarsDust"); dust.transform.SetParent(world, false);
             var md = dust.AddComponent<Seven.MarsDust>(); md.Mat = AdditiveMatTex("Mars_dust", 0.22f);
-            Log("Mars landscape (QF18 21): dune sea, plain dunes, 16 mesas / buttes, boulders, the Cydonia mesa at " + M.FaceAt + ", a pale sun, drifting dust");
+            Log("Mars landscape (QF18 21): dune sea, plain dunes, 16 mesas / buttes, wind-cut ledges, the Cydonia mesa at " + M.FaceAt + ", a pale sun, drifting dust");
         }
     }
 }

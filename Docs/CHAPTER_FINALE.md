@@ -96,14 +96,38 @@ No ominous farewell to the saucer.
 
 Reuse a Scree worker model. If a named worker already exists in the opening, use that character here.
 
-A worker is repairing a damaged service junction. A nearby terminal carries Tunnler’s restricted-access markings.
+### Sneaking in (QF46 18, proposed, Dan to confirm)
 
-The worker recognizes 7 or her escape notice.
+The way into the work level is watched. 7 goes down the walkway and into the junction from cover to cover in a crouch, past a
+sweeping surveillance light and a few Scree who work with their backs turned. Panther keeps low beside her. If the light catches
+her: a short alarm tone, then back to the last cover (no fail screen; after three catches the light rests longer at its ends).
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| FIN_03_01 | Scree Worker | You came back. | Stops working. |
-| FIN_03_02 | 7 | Mm-hmm. We’re looking for a chamber beneath this level. | Shows the map. |
+| FIN_03_S1 | Panther | Quietly. This is still his mine. | Telepathic, low. |
+
+### Caught, and recognised (QF46 18, proposed, Dan to confirm)
+
+As she slips past the damaged service junction, Scree workers step out of the shadows round her, tools raised. One has a hand on an
+alarm lever. The speaker is the junction's worker, who leads the rest of FIN_03. After C6 the others go back to their stations, and
+one keeps watch on the surveillance fixture.
+
+| ID | Speaker | Dialogue | Performance / camera |
+|---|---|---|---|
+| FIN_03_C1 | Scree Worker | Don’t move. | Tense, low. |
+| FIN_03_C2 | Panther | So much for quietly. | Dry, quiet. |
+| FIN_03_C3 | 7 | We’re not here to hurt anyone. | Calm; open hands. |
+| FIN_03_C4 | Scree Worker | We know you. You freed our people on Europa. They came home and told us. | Recognition, quiet wonder. Steps closer, lowers the tool. |
+| FIN_03_C5 | Second Scree Voice | Can you free us too? | Quiet, uncertain. |
+| FIN_03_C6 | 7 | That’s why we came back. | Warm, sincere. |
+
+### The junction
+
+A nearby terminal carries Tunnler’s restricted-access markings. (QF46 18: FIN_03_01 "You came back." is cut. C4–C6 replace it.)
+
+| ID | Speaker | Dialogue | Performance / camera |
+|---|---|---|---|
+| FIN_03_02 | 7 | We’re looking for a chamber beneath this level. | Shows the map. |
 | FIN_03_03 | Scree Worker | That section is sealed. | Looks toward a surveillance fixture. |
 | FIN_03_04 | 7 | By Tunnler? | Lowers her voice. |
 | FIN_03_05 | Scree Worker | He says the foundations are unsafe. We are still sent down to maintain his equipment. | Bitter, tired humour. |
@@ -173,6 +197,30 @@ A circular chamber with:
 - An old maintenance barrier that can later contain Tunnler.
 
 Build these from basic geometry and existing materials. The chamber’s impact comes from scale, lighting and sound.
+
+### The seven pedestals (QF46 19, proposed, Dan to confirm)
+
+Each pedestal is a small, dust-covered twin of the holder its rune was found in (the Moon's socket, the Venus cage, the Europa
+setting, the Mars mount, the asteroid's archive mechanism, the Biavian cradle, the Cattalus trophy's open cradle). Each has a faint
+engraving of its world's mark and, round its base, one to seven small marks. All are dull, except the Moon's single mark by the
+entrance, which is already lit. The camera moves slowly round the ring, then onto each pedestal as it is named. 7 brushes the dust
+off the Venus one, and the cage shows.
+
+**There is no puzzle (Dan).** The placement plays as before: the Moon's first, then round the ring. Each pedestal's marks light as
+its rune goes in, 1 → 7. Because the player picks the order of the worlds, this isn't always the order she found them in, so A9 says
+what really plays. FIN_05_P1 ("One for every place we've been.") is cut, because A6 says it.
+
+| ID | Speaker | Dialogue | Performance / camera |
+|---|---|---|---|
+| FIN_05_A1 | 7 | Seven of them. | Quiet wonder; slowly turning. |
+| FIN_05_A2 | Panther | Seats? For very small guests? | Dry, amused. |
+| FIN_05_A3 | 7 | Too narrow. Pedestals, maybe. For whatever this place used to show. | Thoughtful, quiet. |
+| FIN_05_A4 | 7 | Wait. I’ve seen this. On Venus. The cube sat in one just like it. | Surprised, realization; brushes the dust off, the cage shows. |
+| FIN_05_A5 | Panther | And that one’s the Europa setting. And the cradle from the trophy. | Quiet, realization. |
+| FIN_05_A6 | 7 | They’re the same places we found them. Every one. | Quiet wonder; takes out the runes. |
+| FIN_05_A7 | Panther | Then they’re meant to come home. | Soft, warm. |
+| FIN_05_A8 | 7 | Not all at once, though. Look: the marks. They go in order. | Thoughtful, quiet; the marks round the bases. |
+| FIN_05_A9 | Panther | Starting with ours, I’d guess. | Soft, warm; looks at the Moon's, already lit. |
 
 ### Rune placement
 
@@ -290,7 +338,28 @@ A heavy impact sounds beyond the chamber.
 
 ## FIN_08 — Tunnler arrives
 
-Tunnler forces his way through the mining access passage.
+### One bay: the chimes, the frame, the breach (QF46 20, proposed, Dan to confirm)
+
+The bay with the old maintenance barrier's frame, the bay behind the hanging curtain and the place Tunnler breaks in are now **the
+same place**: the side bay across the chamber from the door.
+
+- **The frame:** two heavy old portals, at the mouth and at the back, with worn rails along the floor and the ceiling and a shutter
+  drawn up into each. The bay's back is an old masonry wall.
+- **The curtain:** long, thin rune-etched rods hang on fine chains from the mouth. They sway and chime when air moves: when the door
+  opens, when she passes near, and when Panther speaks about the bay.
+- **Tunnler breaks in through it** (his drill comes through the back wall, then the curtain). Rods and chain scatter. A few are left
+  swinging and chiming through the fight.
+- **At the end** 7 drives him back into that bay, and the shutters slam down in front of him and behind him. The last rods settle
+  and go quiet.
+
+| ID | Speaker | Dialogue | Performance |
+|---|---|---|---|
+| FIN_08_P0 | Panther | The side bay. Of course it’s the side bay. | Dry, urgent. |
+
+The arc blades (QF46 21) work in this fight exactly as they do against the Machinist. Once telekinesis has stunned him, the power
+couplings at his drill arms light up, and blades, punches and kicks all count. Everything stays nonlethal.
+
+Tunnler forces his way in through that bay.
 
 Use his established model and movement capabilities. Debris and camera shake can sell the entrance without a complex destruction simulation.
 

@@ -57,12 +57,12 @@ namespace Seven
             if (TunnelerCraft != null)
             {
                 TunnelerCraft.gameObject.SetActive(cp > L.CpChamber && cp <= L.CpAfter);
-                if (cp > L.CpConfront) { TunnelerCraft.position = L.BarrierAt + new Vector3(0.6f, 0f, 0f); TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.left); }
+                if (cp > L.CpConfront) { TunnelerCraft.position = L.BayCentre; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward); }
             }
             DrillSpeed = cp > L.CpConfront ? 0f : 160f;
             if (MiningDrills != null) _drillsOn = cp <= L.CpChamber;
             _drillsOn = cp <= L.CpChamber; if (!_drillsOn) StopWorldDrillsNow();                                  // QF30 (6): stopped in FIN_07, stay stopped
-            if (cp <= L.CpConfront && !FinaleState.SceneDone("FIN_08_entrance")) BuildPlug();                    // QF30 (6): the mining access is blocked until he breaks through
+            QF46Restore(cp);                                                                                     // QF46: the marks, the chimes, the shutters
             Glow(PowerCable, cp > L.CpJunction || FinaleState.StepDone("power") ? 1.0f : 0f);
             Glow(BarrierCable, cp > L.CpConfront || FinaleState.StepDone("barrier") ? 1.0f : 0f);
             Glow(BarrierFrameLines, cp > L.CpConfront ? 1.4f : 0.08f); Glow(BarrierLines, cp > L.CpConfront ? 1.0f : 0.12f); Glow(BarrierLight, cp > L.CpConfront ? 1.6f : 0.15f);
@@ -140,10 +140,9 @@ namespace Seven
         void Update()
         {
             // the mining machinery outside the chamber: drilling until the Scree stop it (FIN_07)
-            if (MiningDrills != null) foreach (var d in MiningDrills) if (d != null) { _drillRate = Mathf.MoveTowards(_drillRate, _drillsOn ? 7f : 0f, 2f * Time.deltaTime);   /* QF34 (5): cranes slewing slowly */ d.Rotate(Vector3.up, _drillRate * Time.deltaTime, Space.Self); }
+            TickCranes(); TickSweep();                                                                          // QF46 (17 / 18)
             TickWallDrills(); TickBeacons(); TickWalls();                                                        // QF31 (9): the screens' loops                                                                       // QF30 (6 / 9)
         }
-        float _drillRate = 180f;
 
         // ------------------------------------------------------------------------------------------ the city look (as Chapter 1's 6b)
         /// <summary>Inside the archive chamber: the city's ground fog thinned (it flattened every chamber shot to one grey), the far haze kept.</summary>
@@ -189,7 +188,7 @@ namespace Seven
             var drill = MiningDrills != null && MiningDrills.Length > 0 ? MiningDrills[0] : null;
             if (drill != null)
             {
-                Shoot(drill.position + new Vector3(26f, 2f, 30f), drill.position + new Vector3(0f, -5f, 8f), 50f, 0.01f);   // QF34 (5): the crane's head, its bucket on the cable
+                if (Cranes != null && Cranes.Length > 0) { CraneShotAt(Cranes[0], out var cc0, out var cl0); Shoot(cc0, cl0, 52f, 0.01f); }   // QF46 (17): the jib, the rock it digs, the hopper
                 ImageGate.Expect(drill, "a mining crane working over the city");
                 yield return Wait(0.6f);
                 yield return Shot("f02_the_mining_cutting_into_the_city");
@@ -215,23 +214,22 @@ namespace Seven
             if (Cat != null) Cat.Follow();
             Complete("FIN_02");
             yield return Cutscene(false);
+            StartCoroutine(CraneCycleCaptures());                   // QF46 (17): -q46cranes
         }
 
         // ------------------------------------------------------------------------------------------ FIN_03: the people keeping it running
         IEnumerator Junction()
         {
-            // she can see the worker at the damaged junction from the walkway
-            Objective("Go down the service walkway");
-            yield return GuideWalk(new[] { new Vector3(11.5f, L.Y, -99f), new Vector3(12.6f, L.Y, -106.5f) }, "down the service walkway");
+            // QF46 (18): in unseen, from cover to cover - caught by the workers, who know her from Europa
+            yield return SneakIn();
             yield return Cutscene(true);
-            if (Worker != null) { Worker.transform.position = L.WorkerAt; Worker.transform.rotation = Quaternion.LookRotation(Vector3.right); }
+            if (Worker != null) { Worker.Stand(); Worker.transform.position = L.WorkerAt; Worker.transform.rotation = Quaternion.LookRotation(Flat(new Vector3(-2.2f, 0f, 1.4f))); }
             Seven.Place(L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f), Flat(L.WorkerAt - (L.WorkerAt + new Vector3(-2.2f, 0f, 1.4f))));
             if (Cat != null) Cat.Place(L.WorkerAt + new Vector3(-2.6f, 0f, 2.6f), Vector3.back);
             Shoot(L.WorkerAt + new Vector3(2.8f, 1.6f, 3.2f), L.WorkerAt + new Vector3(0.6f, 1.2f, -0.4f), 46f, 0.01f);
             yield return Wait(0.6f);
-            yield return Shot("f05_a_scree_worker_repairing_the_junction");
-            if (Worker != null) Worker.transform.rotation = Quaternion.LookRotation(Flat(P7 - Worker.transform.position));
-            yield return Say("FIN_03", 1, 2);                       // You came back. / We're looking for a chamber beneath this level.
+            yield return Shot("f05_the_scree_worker_at_the_damaged_junction");
+            yield return Say("FIN_03", 2, 2);                       // We're looking for a chamber beneath this level. (QF46 18: FIN_03_01 cut)
             // the worker looks toward the terminal with Tunneler's restricted markings
             Shoot(L.TerminalAt + new Vector3(-1.1f, 1.6f, 1.5f), L.TerminalAt + Vector3.up * 1.4f, 44f, 0.01f);
             if (TerminalScreen != null) ImageGate.Expect(TerminalScreen.transform, "the terminal with Tunneler's restricted markings");
@@ -280,7 +278,7 @@ namespace Seven
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { GateLockT.position = Vector3.Lerp(b, land, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.6f; yield return null; }
                 AudioKit.Play("land_hard", land, 0.7f);
                 Seven.SetEnergyPoint(0.6f, 0.6f);
-                AudioKit.Play("ast_door_manual", L.GateAt + Vector3.up * 2f, 1f);
+                AudioKit.Play("ast_door_manual", L.GateAt + Vector3.up * 2f, 1f); DoorSweep.Begin("the service gate", GateLeaf, 1.6f);
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.4f) { if (GateLeaf != null) GateLeaf.position = L.GateAt + Vector3.up * Mathf.SmoothStep(0f, 3.6f, t); yield return null; }
                 SetZone("GateZ", true); FinaleState.DoStep("gate"); BeaconDone(lockBeacon, 0f);
                 ImageGate.ExpectPoint(L.GateAt + Vector3.up * 1.6f, "the open gate");
@@ -346,7 +344,7 @@ namespace Seven
             }
             ImageGate.Expect(DoorLeafL, "the door's seam and engravings lit");
             yield return Shot("f12b_the_engravings_light");
-            AudioKit.Play("stone_door", L.DoorAt + Vector3.up * 2f, 1f, 0f, AudioKit.Bus.Sfx, 30f);
+            AudioKit.Play("stone_door", L.DoorAt + Vector3.up * 2f, 1f, 0f, AudioKit.Bus.Sfx, 30f); DoorSweep.Begin("the ancient door (left leaf)", DoorLeafL, 3.2f); DoorSweep.Begin("the ancient door (right leaf)", DoorLeafR, 3.2f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 3f)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t);
@@ -359,7 +357,7 @@ namespace Seven
             Glow(DoorSymbol, 0.7f);
             ImageGate.ExpectPoint(L.DoorAt + Vector3.up * 2.4f, "the open doorway");
             yield return Shot("f13_the_door_opens");
-            SetZone("DoorZ", true);
+            SetZone("DoorZ", true); if (Chimes != null) Chimes.Gust(L.DoorAt, 0.5f);   // QF46 (20): the air moves as the door opens
             Log("FIN_04: she touched the door; the dodecahedron answered, the leaves parted (the door was closed until she touched it)");
             Complete("FIN_04");
             yield return Cutscene(false);
@@ -377,7 +375,7 @@ namespace Seven
             ImageGate.ExpectPoint(L.ChamberC + Vector3.up * 1f, "the archive chamber: the platform and the seven sockets");
             yield return Wait(1.2f);
             yield return Shot("f14_the_archive_chamber_seven_sockets");
-            yield return DialogueFraming.Over("the sockets round the chamber (QF24 7)", SayIds("FIN_05_P1"));   // One for every place we've been.
+            yield return WonderAtPedestals();                       // QF46 (19): FIN_05_A1-A9
             yield return Cutscene(false);
             // one quick placement each: the Moon's at the entrance first, then round the circle
             var t0 = Time.time;
@@ -440,7 +438,7 @@ namespace Seven
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f) { rune.position = Vector3.Lerp(a, b, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             hold.Release("placed in its socket");
             AudioKit.Play("europa_device_place", b, 0.8f);
-            Glow(i < SocketLights.Length ? SocketLights[i] : null, 1.6f);
+            Glow(i < SocketLights.Length ? SocketLights[i] : null, 1.6f); MarkLit(i, true); StartCoroutine(DustOff(i, false));   // QF46 (19): its marks light, 1 to 7 in turn
             PlayWall(i);                                                             // QF31 (9): its vision plays on its own screen and keeps looping there
             var wall = ProjectionWalls != null && i < ProjectionWalls.Length ? ProjectionWalls[i] : null;
             yield return Wait(0.35f);
@@ -478,10 +476,11 @@ namespace Seven
             // the revelation montage: short fragments of the seven visions, back to her hand and breathing between them
             for (int i = 0; i < 7; i++)
             {
-                yield return Fragment(i, 2.1f, $"f25_witness_video_frame_{i + 1}");
+                int hand = i + 1;
+                yield return Fragment(i, 2.1f, $"f25_witness_video_frame_{i + 1}", 3f, () => HandShot(hand));      // QF46 (15): the next hand shot is placed under the clip
                 if (i == 1) yield return Say("FIN_06", 1, 3);       // They weren't showing me someone else's life. / Seven? / I was there.
                 else if (i == 4) yield return Say("FIN_06", 4, 5);  // The gardens. The bridge. That little bird... / I knew them.
-                else { HandShot(i); yield return Wait(0.9f); }
+                else yield return Wait(0.9f);
             }
             // Panther moves close enough to touch her leg (the hold)
             if (Cat != null) { Cat.GoTo(P7 + new Vector3(0.35f, 0f, 0.3f), 0.6f, P7 + Vector3.up); }
@@ -530,13 +529,14 @@ namespace Seven
             Shoot(P7 + new Vector3(1.2f * side, 1.0f, 0.8f), P7 + new Vector3(0.1f, 0.95f, -0.5f), 36f, 0.01f);
         }
         /// <summary>A few seconds of one vision, full screen, then back.</summary>
-        IEnumerator Fragment(int i, float secs, string shot, float from = 3f)
+        IEnumerator Fragment(int i, float secs, string shot, float from = 3f, System.Action placeNext = null)
         {
             var clip = Visions != null && i < Visions.Length ? Visions[i] : null;
             if (clip == null || DemoBoot.NoVideo)
             {
                 var still = Resources.Load<Texture2D>($"Finale/VisionStills/vis_0{i + 1}");
-                if (still != null) { UI.SetVideo(still, still.width / (float)still.height, 1f); yield return Wait(0.3f); yield return Shot(shot); yield return Wait(secs - 0.3f); UI.SetVideo(null, 1f, 0f); }
+                if (still != null) { UI.SetVideo(still, still.width / (float)still.height, 1f); yield return Wait(0.3f); yield return Shot(shot); yield return Wait(secs - 0.3f); yield return VideoHandoff.DissolveTo("FIN_06 vision still " + (i + 1), UI, 0.35f, placeNext); }
+                else placeNext?.Invoke();
                 yield break;
             }
             var go = new GameObject("Fragment" + i); var vp = go.AddComponent<UnityEngine.Video.VideoPlayer>();
@@ -550,8 +550,8 @@ namespace Seven
             yield return Wait(0.5f);
             yield return Shot(shot);
             yield return Wait(Mathf.Max(0f, secs - 1.2f));
-            for (float t = 0f; t < 0.35f; t += Time.deltaTime) { UI.SetVideo(rt, asp, 1f - t / 0.35f); yield return null; }
-            UI.SetVideo(null, 1f, 0f); vp.Stop(); Destroy(go); rt.Release();
+            yield return VideoHandoff.DissolveTo("FIN_06 vision " + (i + 1), UI, 0.35f, placeNext);
+            vp.Stop(); Destroy(go); rt.Release();
         }
 
         // ------------------------------------------------------------------------------------------ FIN_07: the network opens
@@ -600,8 +600,8 @@ namespace Seven
             yield return Wait(Auto ? 3.5f : 5f);
             yield return Shot("f30_the_drilling_slows_and_stops");
             var dr = MiningDrills != null && MiningDrills.Length > 0 ? MiningDrills[0] : null;
-            if (dr != null) { Shoot(dr.position + new Vector3(24f, 3f, 28f), dr.position + new Vector3(0f, -5f, 8f), 50f, 0.01f); ImageGate.Expect(dr, "the mining cranes stopped"); yield return Wait(0.6f); yield return Shot("f30b_the_drill_towers_stopped"); }
-            Log($"QF30 (6): the drilling stopped - the wall drills spin {_wallRate:0} deg/s, the towers {_drillRate:0} deg/s (both spinning down to 0)");
+            if (dr != null && Cranes != null && Cranes.Length > 0) { CraneShotAt(Cranes[0], out var cc1, out var cl1); Shoot(cc1, cl1, 52f, 0.01f); ImageGate.Expect(dr, "the mining cranes stopped"); yield return Wait(0.6f); yield return Shot("f30b_the_drill_towers_stopped"); }
+            Log($"QF30 (6): the drilling stopped - the wall drills spin {_wallRate:0} deg/s, the cranes: {(Cranes != null ? string.Join(", ", System.Array.ConvertAll(Cranes, c => c == null ? "-" : c.Still ? "still" : "finishing step " + c.Step)) : "none")} (QF46 17: each finishes the motion it is in, then stands still)");
             // Tunneler over the industrial speakers (his voice heard over the chamber; no worker answers)
             Shoot(L.ChamberC + new Vector3(0f, 3.4f, 9.6f), L.MiningAccess + Vector3.up * 3f, 52f, 0.01f);
             ImageGate.ExpectPoint(L.MiningAccess + Vector3.up * 2f, "the mining access passage his voice comes from");
@@ -611,7 +611,7 @@ namespace Seven
             if (term != null) Shoot(term.transform.position + new Vector3(2.2f, 1.2f, 2.4f), term.transform.position, 46f, 0.01f);
             yield return Say("FIN_07", 10, 10);                     // We are at our stations.
             // a heavy impact beyond the chamber
-            AudioKit.Play("europa_rupture", L.MiningAccess, 1f); CameraShake.Quake(0.5f, 0.6f);
+            AudioKit.Play("europa_rupture", L.MiningAccess, 1f); CameraShake.Quake(0.5f, 0.6f); if (Chimes != null) Chimes.Gust(L.BayCentre, 0.9f);   // QF46 (20): the curtain jumps with it
             Shoot(L.PlatformAt + new Vector3(-3f, 1.7f, 4.2f), L.MiningAccess + Vector3.up * 2f, 50f, 0.01f);
             yield return Wait(1.2f);
             yield return Shot("f31_a_heavy_impact_beyond_the_chamber");

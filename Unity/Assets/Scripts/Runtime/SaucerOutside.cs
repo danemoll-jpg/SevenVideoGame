@@ -185,6 +185,7 @@ namespace Seven
         public static void AuditShot(string shot)
         {
             if (DemoBoot.CaptureDir == null || I == null) return;
+            OrbitClean.Shot(shot, Camera.main);                     // QF46 (16): nothing of the gameplay glows out there
             string at = SaucerLocation.Current, seen = I.InView();
             bool veyraAny = false; foreach (var v in VeyraScene.All) if (v != null && v.Root != null && v.Root.gameObject.activeInHierarchy) veyraAny = true;
             // an arrival's own exterior set (the mothership's VeyraScene + its interior after the iris; FIN_01's Moon exterior / its

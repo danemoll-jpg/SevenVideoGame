@@ -83,6 +83,7 @@ namespace Seven
         class Seen { public Transform T, Body; public Vector3 P; public bool InView; }
         readonly List<Seen> _people = new List<Seen>(); float _peopleAt;
 
+        void Awake() { if (GetComponent<QF46Probe>() == null) gameObject.AddComponent<QF46Probe>(); }      // QF46: the newer checks run beside this one
         void LateUpdate()
         {
             BossEndMove.Tick();
@@ -162,8 +163,10 @@ namespace Seven
                 foreach (var z in Ground.Zones) if (z.Contains(ahead.x, ahead.z) && z.Contains(c.x, c.z)) { float h = z.HeightAt(c.x, c.z); if (bottom - h < 2.1f && c.y > h) behindWalk = true; }
                 // on its own post in the open: fine only if the floor under its whole width is blocked (nobody can walk through it)
                 if (behindWalk && m.Standing) { bool all = true; foreach (float x in new[] { -0.9f, -0.45f, 0f, 0.45f, 0.9f }) { var q = c + Vector3.Cross(Vector3.up, fr) * (size.x * 0.5f * x); bool hit = false; foreach (var o in Ground.Obstacles) if ((new Vector2(q.x, q.z) - o.C).magnitude < o.R) { hit = true; break; } all &= hit; } if (all) behindWalk = false; }
-                bool ok = backed >= 4 && !behindWalk; _screens++; if (!ok) _screensBad++;
+                bool routes = ScreenMountCheck.Routes(m, out var seen);        // QF46 (1): from behind and the sides, along every route past it
+                bool ok = backed >= 4 && !behindWalk; _screens++; if (!ok || !routes) _screensBad++;
                 Log($"SCREEN MOUNT (QF45 5) {_scene.name}: {m.What} at {c} - backed at {backed} of {n} points{(behindWalk ? ", people walk BEHIND it" : "")}, bottom edge {bottom:0.0} m - {(ok ? "PASS" : "FAIL")}");
+                Log($"SCREEN MOUNT (QF46 1) {_scene.name}: {m.What} from behind - {seen} - {(routes ? "PASS" : "FAIL")}");
             }
         }
 
@@ -174,12 +177,14 @@ namespace Seven
             if (EuropaDirector.KeeperLines > 0) Log($"KEEPER FACING (QF45 2) SUMMARY: {EuropaDirector.KeeperLines} keeper lines, its face turned away in {EuropaDirector.KeeperAway} (must be 0)");
             Log($"VANISH (QF45 7) SUMMARY: characters that disappeared or jumped in a held shot {_vanish} (must be 0){(_vanished.Count > 0 ? ": " + string.Join(", ", _vanished) : "")}");
             if (StrokeLog.Any) Log(StrokeLog.Summary());
-            if (_screens > 0) Log($"SCREEN MOUNT (QF45 5) SUMMARY: {_screens} screens, not mounted / in the way {_screensBad} (must be 0)");
+            if (_screens > 0) Log($"SCREEN MOUNT (QF45 5) SUMMARY: {_screens} screens, not mounted / in the way / seen from behind {_screensBad} (must be 0); {ScreenMountCheck.Summary()}");
             if (BossEndMove.Checked > 0) Log(BossEndMove.Summary());
             if (LineTarget.Checked > 0) Log(LineTarget.Summary());
             if (MachinistRig.LitStuns > 0) Log($"COUPLINGS (QF45 16): a coupling burned in {MachinistRig.LitStuns} stuns, struck {MachinistRig.Struck}x");
             if (ClimbClearance.Frames > 0) Log(ClimbClearance.Summary());
             if (DodgeStats.Count > 0) Log(DodgeStats.Summary());
+            BiavehDirector.ReportQF46();
+            QF46Probe.Report();
         }
     }
 }

@@ -57,6 +57,7 @@ namespace Seven
         public IEnumerator Open(Action onSeam = null, Action<float> onSlide = null)
         {
             if (Seam != null) Seam.enabled = true;
+            DoorSweep.Begin("the bike hold's panel", Panel, 2.4f);      // QF46 (8)
             AudioKit.Play("hatch_iris", Mouth, 0.7f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { SeamGlow(Mathf.SmoothStep(0f, 3.2f, t)); yield return null; }
             onSeam?.Invoke();

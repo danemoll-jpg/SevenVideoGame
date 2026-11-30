@@ -9,10 +9,9 @@ namespace Seven.EditorTools
 {
     /// <summary>
     /// QF45 - Europa and the things it shares with the other chapters:
-    ///  (3) <see cref="Shard"/>: faceted, frosty ice-and-rock pieces (flat faces, sharp edges) - they replace Lump(), the noisy
-    ///      ellipsoid that made the black "potatoes" hanging in Europa's water (generator: Lump() in FightDemoBuilderEuropa,
-    ///      mesh "ShatteredSupportsDebris", 26 of them at random heights); the debris now lies on a rock shelf, with mineral
-    ///      growths and glow-kelp; <see cref="EuropaNoBlobs"/> fails the build if Lump() comes back there;
+    ///  (3) <see cref="Shard"/>: faceted, frosty ice-and-rock pieces (flat faces, sharp edges) instead of the noisy ellipsoids that
+    ///      hung in Europa's water; the debris now lies on a rock shelf, with mineral growths and glow-kelp (QF46 6: the generator is
+    ///      deleted, BLOB PROPS checks every scene by shape);
     ///  (5) the wall-mounted screen bank and <see cref="TunnelerCommandCentre"/> - the room behind Tunneler on both his screens;
     ///  (6) <see cref="BaseConsole"/>: Tunneler's terminals (desk / wall / cabinet);
     ///  (7) <see cref="EuropaDockBulkhead"/>: his dock is a closed chamber;
@@ -374,27 +373,29 @@ namespace Seven.EditorTools
 
         // ------------------------------------------------------------------------------------ (5) the screen bank and the room behind him
         /// <summary>The wall-mounted bank round a picture w x h centred at c on a wall; front = the way it faces (the wall is behind it).
-        /// Returns the picture's renderer (off until he appears).</summary>
-        static Renderer ScreenBank(string name, Vector3 c, Vector3 front, float w, float h, Material picture, Transform parent, Material frame, Material dark, Material glow, float ceilingY)
+        /// Returns the picture's renderer (off until he appears).
+        /// QF46 (1): wall = from c back to the wall's face: the housing, the side monitors, the conduits and the cables go INTO the wall
+        /// (10 cm for the housings) - QF45 stopped 4-6 cm short of it, a slit with the housing's back in it from the side.</summary>
+        static Renderer ScreenBank(string name, Vector3 c, Vector3 front, float w, float h, Material picture, Transform parent, Material frame, Material dark, Material glow, float ceilingY, float wall = 0.3f)
         {
             var root = new GameObject(name).transform; root.SetParent(parent, false); root.SetPositionAndRotation(c, Quaternion.LookRotation(front));
             var v = new List<Vector3>(); var t = new List<int>(); var dv = new List<Vector3>(); var dt = new List<int>();
             void B(List<Vector3> bv, List<int> bt, float x0, float y0, float z0, float x1, float y1, float z1) => AddBox(bv, bt, new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f), new Vector3(x1 - x0, y1 - y0, z1 - z0));
-            float hw = w * 0.5f, hh = h * 0.5f, d = 0.26f;
-            B(dv, dt, -hw - 0.1f, -hh - 0.1f, -d, hw + 0.1f, hh + 0.1f, -0.03f);                                                // the housing, back against the wall
+            float hw = w * 0.5f, hh = h * 0.5f, d = wall + 0.1f, zw = -(wall - 0.02f);
+            B(dv, dt, -hw - 0.1f, -hh - 0.1f, -d, hw + 0.1f, hh + 0.1f, -0.03f);                                                // the housing, set into the wall
             foreach (var s in new[] { -1f, 1f }) { B(v, t, s > 0 ? hw : -hw - 0.14f, -hh - 0.14f, -0.1f, s > 0 ? hw + 0.14f : -hw, hh + 0.14f, 0.05f); B(v, t, -hw - 0.14f, s > 0 ? hh : -hh - 0.14f, -0.1f, hw + 0.14f, s > 0 ? hh + 0.14f : -hh, 0.05f); }
             for (float x = -hw; x <= hw + 0.01f; x += 0.3f) foreach (var y in new[] { -hh - 0.07f, hh + 0.07f }) Ellipsoid(v, t, new Vector3(x, y, 0.052f), Vector3.one * 0.014f, 3, 6);
             foreach (var s in new[] { -1f, 1f })                                                                                // brackets, conduits up the wall, the side monitors
             {
-                float x = s * (hw + 0.1f); Sweep(v, t, new[] { new Vector3(x, hh + 0.1f, -0.12f), new Vector3(x, ceilingY - c.y, -0.12f) }, 0.035f, false, 8);
+                float x = s * (hw + 0.1f); Sweep(v, t, new[] { new Vector3(x, hh + 0.1f, zw), new Vector3(x, ceilingY - c.y, zw) }, 0.035f, false, 8);
                 float mx = s * (hw + 0.5f); B(dv, dt, mx - 0.28f, -0.28f, -d, mx + 0.28f, 0.28f, 0f); B(v, t, mx - 0.31f, 0.2f, -0.05f, mx + 0.31f, 0.28f, 0.04f);
                 var sm = MeshObject($"{name}_Side{(s > 0 ? "R" : "L")}", CrtMesh(0.46f, 0.38f, 0.015f, $"{name}_Side{(s > 0 ? "R" : "L")}"), ScreenMat($"Console_screen_{(s > 0 ? 1 : 2)}", ScreenPicture(s > 0 ? 1 : 2), 0.5f), root, false).transform;
                 sm.localPosition = new Vector3(mx, -0.03f, 0.005f); sm.localRotation = Quaternion.identity;
-                for (int i = 0; i < 3; i++) Sweep(dv, dt, new[] { new Vector3(mx - 0.1f + i * 0.1f, -0.28f, -0.15f), new Vector3(s * (hw - 0.1f) - 0.1f + i * 0.05f, -hh - 0.16f, -0.15f) }, 0.012f, false, 5);
+                for (int i = 0; i < 3; i++) Sweep(dv, dt, new[] { new Vector3(mx - 0.1f + i * 0.1f, -0.26f, zw), new Vector3(s * (hw - 0.1f) - 0.1f + i * 0.05f, -hh - 0.08f, zw) }, 0.012f, false, 5);
             }
             foreach (var (bv, bt, mat, n) in new[] { (v, t, frame, "Frame"), (dv, dt, dark, "Housing") }) { var g = MeshObject($"{name}_{n}", SaveMesh(Finish(bv, bt), $"{name}_{n}"), mat, root, false); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; }
             var pic = MeshObject("TunnelerScreen", CrtMesh(w, h, 0.03f, name + "_Picture"), picture, root, false); pic.transform.localPosition = new Vector3(0f, 0f, -0.01f); pic.transform.localRotation = Quaternion.identity;
-            var ms = pic.AddComponent<Seven.MountedScreen>(); ms.What = name;
+            var ms = pic.AddComponent<Seven.MountedScreen>(); ms.What = name; ms.Assembly = root; ms.WallDepth = wall; ms.HideFromBehind = true;      // QF46 (1): never drawn from behind its wall (the base camera cuts walls away)
             var rd = pic.GetComponent<Renderer>(); rd.enabled = false;
             return rd;
         }
@@ -520,24 +521,18 @@ namespace Seven.EditorTools
         }
 
         // ------------------------------------------------------------------------------------ the build checks
-        /// <summary>QF45 (3): Europa is built without Lump() (the blob generator), and every other builder that still calls it is listed by
-        /// name with how often - rocks lying on the ground, blossoms, the Grand Circuit's boulders (the prop kinds QF40 8 approved).</summary>
+        /// <summary>QF46 (6): the source half of BLOB PROPS, every chapter, Editor and Runtime scripts alike, any hit fails the build (QF45
+        /// only failed on Europa and never looked at the Runtime scripts). The geometry half: FightDemoBuilderQF46Blobs.cs.</summary>
         static void BlobCheck()
         {
-            var dir = Path.Combine(Application.dataPath, "Scripts", "Editor"); var l = new List<string>(); bool bad = false;
-            foreach (var f in Directory.GetFiles(dir, "FightDemoBuilder*.cs"))
-            {
-                int n = File.ReadAllLines(f).Count(x => x.Contains("Lump(") && !x.Contains("static void Lump") && !x.TrimStart().StartsWith("//") && !x.Contains("Lump()"));
-                if (n == 0) continue;
-                l.Add($"{Path.GetFileNameWithoutExtension(f).Replace("FightDemoBuilder", "")} {n}"); if (f.Contains("Europa")) bad = true;
-            }
-            var line = $"BLOB PROPS (QF45 3): Lump() callers: {string.Join(", ", l)}; Europa {(bad ? "STILL USES IT - FAIL" : "0 - OK")}";
-            Log(line); if (bad) BuildFailures.Add(line);
+            var bad = BlobSources(out int files);
+            var line = $"BLOB PROPS (QF46 6) source: {files} Editor and Runtime scripts, callers or copies of the lump generators {bad.Count} (must be 0) - {(bad.Count == 0 ? "PASS" : "FAIL: " + string.Join(", ", bad))}";
+            Log(line); if (bad.Count > 0) BuildFailures.Add(line);
         }
         /// <summary>QF45 (9 / 11 / 15): every chapter with a rune checks it at its exit; no interaction requires the bike for telekinesis.</summary>
         static void QF45SourceChecks()
         {
-            BlobCheck();
+            BlobSourceOnce();
             var rt = Path.Combine(Application.dataPath, "Scripts", "Runtime"); var miss = new List<string>();
             string All(string prefix) => string.Join("\n", Directory.GetFiles(rt, prefix + "*.cs").Select(File.ReadAllText));
             foreach (var (files, name) in new[] { ("VenusDirector", "Venus"), ("EuropaDirector", "Europa"), ("MarsDirector", "Mars"), ("AsteroidDirector", "the asteroid"), ("BiavehDirector", "the mothership"), ("CattalusDirector", "Cattalus") })

@@ -94,7 +94,8 @@ namespace Seven
             Dlg.LineStarted += OnLine;
             DialogueFraming.Speaker = id => id == "seven" ? Seven.transform : id == "cat" ? (Cat != null ? Cat.transform : null) : id == "juniper" ? Juniper?.transform
                 : id == "steward" ? Steward?.transform : id == "duchess" ? Duchess?.transform : id == "announcer" ? (Screen != null ? Screen.transform : null) : null;
-            _amb = AudioKit.Loop("cat_crowd_ambience", null, null, 0.35f, AudioKit.Bus.Ambience);
+            _amb = AudioKit.Loop("cat_crowd_ambience", null, null, 0.35f, AudioKit.Bus.Ambience);   // QF46 (13): a murmur only, no meows in it
+            StartQF46();
             if (Cat != null) { Cat.Seven = Seven.transform; Cat.transform.localScale = Vector3.one; }
             if (AboardCut.I != null) AboardCut.I.AutoFirstLook = false;   // Panther is here with her (no cuts aboard)
             StartCoroutine(Flow(startCp));
@@ -114,6 +115,8 @@ namespace Seven
             var who = l.Speaker == "juniper" ? Juniper : l.Speaker == "steward" ? Steward : l.Speaker == "duchess" ? Duchess : l.Speaker == "announcer" ? Announcer : null;
             if (who != null) { who.Voice = TelepathySource(); who.LookTarget = Seven.transform; }
             if (Screen != null) Screen.Talking(l.Speaker == "announcer");
+            LookOnLine(l.Id);                                                  // QF46 (10): who looks at the thing a line names
+            if (_meadowT >= 0f) Log($"meadow line {l.Id} starts at {_meadowT:0.00} s of the clip ({(l.Clip != null ? l.Clip.length : 0f):0.00} s long: to {_meadowT + (l.Clip != null ? l.Clip.length : 0f):0.00} s)");   // QF46 (14)
         }
 
         void LateUpdate()
@@ -124,10 +127,16 @@ namespace Seven
             Ground.Obstacles.Clear();
             foreach (var f in new[] { Juniper, Steward, Duchess, Attendant, GateCat }) if (f != null && f.gameObject.activeInHierarchy) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(f.transform.position.x, f.transform.position.z), R = 0.35f * f.transform.localScale.x });
             foreach (var (c, r) in PropCircles) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(c.x, c.z), R = r });
+            if (!_atCrate) { Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.CrateAt.x, L.CrateAt.z), R = 0.38f }); Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.CatBoxAt.x, L.CatBoxAt.z), R = 0.28f }); }
+            TickLook7();
         }
         static readonly (Vector3 c, float r)[] PropCircles =
         {
-            (L.FountainAt, 4.0f), (L.TrophyAt, 1.2f), (L.RetreatAt, 1.3f), (L.DeskAt, 1.4f), (L.PodiumAt, 1.6f), (L.SmallBoxAt, 0.5f),
+            (L.FountainAt, 4.0f), (L.TrophyAt, 1.2f), (L.RetreatAt, 1.7f), (L.DeskAt, 1.4f), (L.SmallBoxAt, 0.5f),
+            (L.PodiumAt + new Vector3(-1.6f, 0f, 0f), 2.55f), (L.PodiumAt + new Vector3(1.6f, 0f, 0f), 2.55f),
+            // QF46 (12): the quiet corner's screen (the cat walks by the ground, not by the meshes)
+            (L.QuietCorner + new Vector3(-3.4f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(-2.2f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(-1.0f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(0.2f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(1.4f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(2.6f, 0f, 3.5f), 0.6f), (L.QuietCorner + new Vector3(3.8f, 0f, 3.5f), 0.6f),
+            (L.QuietCorner + new Vector3(4.9f, 0f, 2.7f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, 1.5f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, 0.3f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, -0.9f), 0.6f), (L.QuietCorner + new Vector3(4.9f, 0f, -1.9f), 0.6f),
             (L.QuietCorner + new Vector3(0.9f, 0f, 1.2f), 1.35f), (L.QuietCorner + new Vector3(-2.4f, 0f, 1.6f), 1.35f), (L.QuietCorner + new Vector3(2.8f, 0f, -1.4f), 1.35f),   // the planters
         };
 
@@ -143,6 +152,7 @@ namespace Seven
             _cut = on;
             if (!Riding) Seven.Lock(on);
             if (on) { SetPrompt(null); }
+            if (!on && _look7 != null) Look7(null);
             if (!on) FollowCamera();
             yield return null;
         }

@@ -56,16 +56,14 @@ namespace Seven
         IEnumerator FirstFrameC() { Cap.Log($"first frame aboard (Cattalus): fade {UI.FadeAlpha:0.00} (1 = black)"); yield return Cap.Shot("ca00_first_frame_aboard"); }
 
         // ------------------------------------------------------------------------------------------ the exterior (the baked level)
-        GameObject _catWorld; Transform _berthRing; float _farC = -1f;
+        GameObject _catWorld; LandingRing _berthRing; float _farC = -1f;
         /// <summary>The real Cattalus level (Resources/Outside/Outside_cattalus) placed under the passage stage's saucer: its berth
         /// at <paramref name="berth"/>. The same copy the window shows - the exterior always matches the level.</summary>
         void BuildCattalusExterior(Vector3 berth)
         {
             var pf = Resources.Load<GameObject>("Outside/Outside_cattalus");
             if (pf != null) { _catWorld = Instantiate(pf); _catWorld.name = "CattalusExterior"; _catWorld.transform.position = berth; }
-            var rg = new GameObject("BerthGuideRing"); _berthRing = rg.transform; _berthRing.position = berth + Vector3.up * 0.6f;
-            rg.AddComponent<MeshFilter>().sharedMesh = Markers.RingMesh(9f, 10.5f, 0f); var mr = rg.AddComponent<MeshRenderer>(); mr.sharedMaterial = Markers.Additive(1.4f); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(beam.GetComponent<Collider>()); beam.transform.SetParent(_berthRing, false); beam.transform.localPosition = Vector3.up * 40f; beam.transform.localScale = new Vector3(1.2f, 40f, 1.2f); beam.GetComponent<Renderer>().sharedMaterial = Markers.Additive(0.35f);
+            _berthRing = LandingRing.Build("BerthGuideRing", berth + Vector3.up * 0.6f);      // QF46 (16): on only while landing, fading with the distance
             if (DemoBoot.CaptureDir != null) Cap?.Log($"CAT_01 exterior: the real Cattalus level {(pf != null ? $"({_catWorld.transform.childCount} pieces)" : "MISSING Resources/Outside/Outside_cattalus")} under the saucer; the public berth's guide ring");
         }
         void CatWin(bool on)
@@ -165,7 +163,7 @@ namespace Seven
             UI.Hint("Left stick: steer", 4f);
             var pos = p0; float yaw = 0f, speed = 16f; float t0 = Time.time; var pad = Gamepad.current; var kb = Keyboard.current;
             var target = berth + Vector3.up * CattalusLayout.SaucerHover;
-            GuidingTo = target; GuidingSaucer = saucer;
+            GuidingTo = target; GuidingSaucer = saucer; if (_berthRing != null) _berthRing.Craft = saucer; bool ringShot = false;
             while (true)
             {
                 pad = Gamepad.current; kb = Keyboard.current;
@@ -182,10 +180,10 @@ namespace Seven
                 float wantY = Mathf.Lerp(target.y, p0.y, Mathf.Clamp01((d - 20f) / 240f));
                 pos.y = Mathf.MoveTowards(pos.y, wantY + st.y * 6f, 9f * Time.deltaTime);
                 saucer.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, -st.x * 8f));
-                if (_berthRing != null) foreach (var r in _berthRing.GetComponentsInChildren<Renderer>()) Glowing.Set(r, 1f + 0.5f * Mathf.Sin(Time.time * 4f));
                 var cam = pos - fw * 26f + Vector3.up * 10f;   // QF26 (3): closer - the saucer over the city, less haze between
                 Cut(cam, pos + fw * 20f - Vector3.up * 6f, 52f);
                 if (Time.time - t0 > 2.0f && Time.time - t0 < 2.05f) { ImageGate.Expect(saucer, "the saucer"); yield return ShotV("ca05_guiding_the_saucer_down_to_the_berth"); }
+                if (Shots16(ref ringShot, d < 45f)) { ImageGate.Expect(saucer, "the saucer over the berth's landing ring", 0f, "q46_16_landing"); yield return ShotV("q46_16_landing_ring_up_close_cattalus"); }
                 if (d < 10f) break;
                 if (d > 900f || Time.time - t0 > (Auto ? 90f : 240f)) { if (Auto && Cap != null) { Cap.Soft++; Cap.Log("SOFT-LOCK? guiding the saucer to the berth"); } pos = target + Vector3.back * 9f + Vector3.up * 8f; }
                 yield return null;
@@ -202,6 +200,7 @@ namespace Seven
             }
             ImageGate.Expect(saucer, "the saucer at the berth");
             yield return ShotV("ca06_docked_at_the_public_berth");
+            if (_berthRing != null) _berthRing.Craft = null;
             UI.SetObjective(null);
             if (DemoBoot.CaptureDir != null) Cap?.Log($"CAT_01 gameplay: the saucer guided down to the public berth in {Time.time - t0:0.0} s ({(Auto ? "check-run steering" : "the player's stick")})");
         }

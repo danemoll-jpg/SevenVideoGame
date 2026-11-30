@@ -632,6 +632,7 @@ namespace Seven
             var d0 = FridgeDoor.localRotation;
             if (FridgeLight != null) FridgeLight.enabled = true;
             AudioKit.Play("fridge_open", FridgeDoor.position, 0.9f, 0f, AudioKit.Bus.Sfx, 12f);
+            DoorSweep.Begin("the galley fridge", FridgeDoor, 0.9f);      // QF46 (8)
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f) { FridgeDoor.localRotation = d0 * Quaternion.Euler(0f, -105f * Mathf.SmoothStep(0f, 1f, t), 0f); yield return null; }
             if (clip) { yield return Wait(Mathf.Max(0f, Seven.Length("open_fridge") * 0.6f - 1.45f)); Seven.PlayClip("idle", 0.6f); }
             if (Auto) Cap.Log($"fridge: 7 plays {(clip ? "open_fridge (Mixamo 'Opening')" : "idle (no open_fridge clip)")}; the cat sits on the table at {Cat.transform.position} (y {Cat.transform.position.y:0.00} = table top {TableTopY:0.00})");

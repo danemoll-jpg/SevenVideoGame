@@ -32,6 +32,9 @@ SHOULDER_HEIGHT = float(os.environ.get("CAT_SHOULDER", "0.25"))   # real house c
 # Round 18: another cat on the same rig + clips (Duchess): CAT_NAME (file prefix, default cat_v1), CAT_SRC (the source GLB),
 # CAT_OUT (the export folder), CAT_PRE_ROTZ (degrees about Z so the cat faces -Y like cat_v1), CAT_PRE_HEIGHT (scale the source
 # to this height first, cat_v1 = 0.98 units, so the slab / head / neck thresholds below fit), CAT_NO_LAP=1 (skip the lap mesh).
+# QF46 (10): Duchess needs CAT_PRE_ROTZ=90. Until QF46 it was -90: she came in facing +Y, so the whole rig was fitted back to
+# front (the 'head' bone in her tail plume, the pelvis in her neck) - she walked backwards and her head could never look at anything.
+# Her full set: CAT_PRE_ROTZ=90 CAT_PRE_HEIGHT=0.98 CAT_SHOULDER=0.30 CAT_FLUFF=1 CAT_HEAD_YAW=58 CAT_ATLAS=-0.085,0.318 CAT_NO_LAP=1.
 NAME = os.environ.get("CAT_NAME", "cat_v1")
 # Round 18: CAT_FLUFF=1 - a long-haired cat (Duchess): the ruff, the high fluffy rump and the raised plumed tail sit higher
 # relative to the shoulder, so the torso / tail / head searches look higher (factors on H below).
@@ -158,7 +161,22 @@ nc = sum(neck_pts, Vector()) / len(neck_pts)
 yaw = math.atan2(hc.x - nc.x, -(hc.y - nc.y))     # + = head turned toward +x
 log(f"head centroid {tuple(round(x, 3) for x in hc)} neck {tuple(round(x, 3) for x in nc)} yaw {math.degrees(yaw):.1f} deg")
 pivot = Vector((nc.x, nc.y, nc.z))
-if abs(math.degrees(yaw)) > 4:
+# QF46 (10): CAT_HEAD_YAW=<deg> - a source whose face is turned much further than the head's centroid shows (Duchess's looks 60 deg
+# off her body at the viewer): the head is turned back by exactly this much about the neck's own vertical axis, the twist
+# spread over the neck (by height) and fading out behind it. Unset = the measured straightening below (cat_v1).
+_hy = os.environ.get("CAT_HEAD_YAW")
+if _hy is not None:
+    _hp = [c for c in co if c.y < -0.16 and c.z > 0.64]
+    _px, _py = sum(c.x for c in _hp) / len(_hp), sum(c.y for c in _hp) / len(_hp)
+    for v in me.vertices:
+        c = v.co
+        w = smooth(0.44, 0.64, c.z) * smooth(-0.04, -0.16, c.y)
+        if w <= 0:
+            continue
+        v.co = Vector((_px, _py, 0)) + Matrix.Rotation(-math.radians(float(_hy)) * w, 3, "Z") @ (c - Vector((_px, _py, 0)))
+    co = [v.co.copy() for v in me.vertices]
+    log(f"head turned by {_hy} deg about the neck axis ({_px:.3f}, {_py:.3f})")
+elif abs(math.degrees(yaw)) > 4:
     for v in me.vertices:
         c = v.co
         w = smooth(-0.24, -0.36, c.y) * smooth(0.44, 0.54, c.z)
@@ -467,6 +485,9 @@ def yz_centre(y0, zmin, half=0.006):
 head_c = shift(Vector((0, skull.y + 0.01, skull.z)), 0.032 * (1.4 if FLUFF else 1.0), pred=lambda c: c.z > (1.0 if FLUFF else 0.8) * H)
 head_c.x = 0.0
 head_base = Vector((0, head_c.y + 0.022 * H / 0.25, head_c.z - 0.016 * H / 0.25))   # atlas: behind/below the skull centre
+if os.environ.get("CAT_ATLAS"):                                                           # QF46 (10): "y,z" in output metres (a fit checked by eye)
+    _ay, _az = (float(x) for x in os.environ["CAT_ATLAS"].split(","))
+    head_base = Vector((0, _ay, _az))
 neck_base = Vector((0, yF - 0.035 * H / 0.25, sp_f.z + 0.015 * H / 0.25))           # front of the chest, base of the neck
 log("head centre", tuple(round(x, 3) for x in head_c), "atlas", tuple(round(x, 3) for x in head_base),
     "neck base", tuple(round(x, 3) for x in neck_base))

@@ -360,7 +360,7 @@
    "label": "7",
    "text": "You knew about me?",
    "direction": "",
-   "action": "Kneels comfortably.",
+   "action": "Sits down on a cardboard crate beside the walkway (QF46 9: was \"kneels comfortably\").",
    "voice": "Seven",
    "repeat": false
   },
@@ -382,7 +382,7 @@
    "label": "Panther",
    "text": "Ahem.",
    "direction": "",
-   "action": "Looks toward the street.",
+   "action": "Looks toward the street. (QF46 9: from here on he sits on a second, smaller box beside her knee, nearer her eye level.)",
    "voice": "Cat",
    "repeat": false
   },
@@ -1575,11 +1575,22 @@
    "repeat": false
   },
   {
+   "id": "CAT_10_12b",
+   "scene": "CAT_10",
+   "speaker": "cat",
+   "label": "Panther",
+   "text": "Race you to the tree.",
+   "direction": "Playful",
+   "action": "Playful; as he drops into the crouch (QF46 14).",
+   "voice": "Cat",
+   "repeat": false
+  },
+  {
    "id": "CAT_10_13",
    "scene": "CAT_10",
    "speaker": "seven",
    "label": "7",
-   "text": "Oh, really?",
+   "text": "Oh, really? You're on!",
    "direction": "Laughing challenge",
    "action": "Laughing challenge.",
    "voice": "Seven",
@@ -2008,10 +2019,21 @@
    "scene": "CAT_09",
    "speaker": "cat",
    "label": "Panther",
-   "text": "Somewhere quieter. Over there, by the planters.",
-   "direction": "",
-   "action": "After the trophy: why she goes to the quiet corner.",
+   "text": "Not out here, with everyone watching. Over there, behind the planters. We can look at it properly.",
+   "direction": "Low, quiet",
+   "action": "Low, quiet. After the trophy: why she goes to the quiet corner (QF46 12).",
    "voice": "Cat",
+   "repeat": false
+  },
+  {
+   "id": "CAT_09_P2",
+   "scene": "CAT_09",
+   "speaker": "seven",
+   "label": "7",
+   "text": "Away from prying eyes. Got it.",
+   "direction": "Playful",
+   "action": "Playful (QF46 12).",
+   "voice": "Seven",
    "repeat": false
   }
  ]

@@ -47,6 +47,8 @@ namespace Seven
         public GcControls In;
         public Transform Visual;                              // the vehicle + rider (its local up = the track's up)
         public int Lap, NextGate = 1, Gates; public float Progress; public bool Finished; public float FinishTime; public int Place;
+        /// <summary>QF46 (12): where it came to rest after its last lap (-1 = not yet).</summary>
+        public float StoppedS = -1f;
         public bool Started; public float LapStart, BestLap = -1f, LastLap = -1f; public List<float> LapTimes = new List<float>();
         public float LastGateS; public int Falls, WallHits, Bumps, PushesHit, Shielded, Boosts, PadsTaken, Landings, FallThroughs, Respawns, PressHits;
         public GcPickup Item = GcPickup.None; public float ShieldT, SlowT, BoostT, StunLat, RespawnT;

@@ -207,8 +207,8 @@ namespace Seven.EditorTools
             {
                 var p = V.DeviceAt[i]; var go = new GameObject("Device_" + V.DeviceIds[i]); go.transform.SetParent(root, false); go.transform.position = p;
                 MeshObject("Pylon", SaveMesh(Lathe(new[] { new Vector2(0f, 2.7f), new Vector2(0.3f, 2.7f), new Vector2(0.45f, 1.2f), new Vector2(0.7f, 0f), new Vector2(0f, 0f) }, 0f, 360f, 16, null, Vector3.zero), "Venus_DevicePylon"), machine, go.transform).transform.localPosition = Vector3.zero;
-                var cv = new List<Vector3>(); var ct = new List<int>(); Lump(cv, ct, new Vector3(0f, 3.0f, 0f), new Vector3(0.2f, 0.26f, 0.2f), 0.25f, 30 + i);
-                var core = MeshObject("Core", SaveMesh(SmoothFinish(cv, ct), $"Venus_DeviceCore{i}"), Dissolve($"Venus_device_core{i}", Gray(0.95f), 0.6f, false), go.transform, false);
+                var cv = new List<Vector3>(); var ct = new List<int>(); DeviceCrystal(cv, ct, new Vector3(0f, 3.0f, 0f), 0.19f, 0.3f, 30 + i);      // QF46 (6): a cut crystal, its point in the pylon's top
+                var core = MeshObject("Core", SaveMesh(Finish(cv, ct), $"Venus_DeviceCore{i}"), Dissolve($"Venus_device_core{i}", Gray(0.95f), 0.6f, false), go.transform, false);
                 var ring = MeshObject("Ring", SaveMesh(Lathe(new[] { new Vector2(0.92f, 0f), new Vector2(1f, 0.04f), new Vector2(1.08f, 0f), new Vector2(1f, -0.04f) }, 0f, 360f, 32), $"Venus_DeviceRing{i}"), Dissolve($"Venus_device_ring{i}", Gray(0.95f), 0.5f, false), go.transform, false);
                 ring.transform.localPosition = new Vector3(0f, 3.05f, 0f);
                 var lt = new GameObject("Lamp").AddComponent<Light>(); lt.transform.SetParent(go.transform, false); lt.transform.localPosition = new Vector3(0f, 3.2f, 0f); lt.type = LightType.Point; lt.range = 7f; lt.color = Color.white; lt.shadows = LightShadows.None;
@@ -299,7 +299,7 @@ namespace Seven.EditorTools
                     var v = new List<Vector3>(); var t = new List<int>();
                     AddBox(v, t, mid + Vector3.up * -0.05f, new Vector3(0.9f, 0.1f, len), yaw); AddBox(v, t, mid + Quaternion.Euler(0, yaw, 0) * new Vector3(-0.42f, 0.15f, 0f), new Vector3(0.12f, 0.35f, len), yaw); AddBox(v, t, mid + Quaternion.Euler(0, yaw, 0) * new Vector3(0.42f, 0.15f, 0f), new Vector3(0.12f, 0.35f, len), yaw);
                     var seg = MeshObject($"Channel_{i}", SaveMesh(Finish(v, t), $"Venus_Channel{i}"), m.stoneMid, gap ? wet.transform : world, true);
-                    if (gap) { var rv = new List<Vector3>(); var rt = new List<int>(); for (int k = 0; k < 4; k++) Lump(rv, rt, mid + new Vector3((float)rnd.NextDouble() - 0.5f, 0.05f, (float)rnd.NextDouble() - 0.5f), new Vector3(0.45f, 0.25f, 0.4f), 0.5f, rnd.Next(1000)); MeshObject($"Channel_Broken_{i}", SaveMesh(SmoothFinish(rv, rt), $"Venus_ChannelBroken{i}"), m.stoneDark, dry.transform); }
+                    if (gap) { var rv = new List<Vector3>(); var rt = new List<int>(); for (int k = 0; k < 4; k++) { var cp = mid + new Vector3((float)rnd.NextDouble() - 0.5f, 0f, (float)rnd.NextDouble() - 0.5f); cp.y = VenusTerrain.Height(cp.x, cp.z); LyingStone(rv, rt, cp, new Vector3(0.85f, 0.36f, 0.6f), rnd.Next(1000)); }   /* QF46 (6): broken pieces of the channel's own stone */ MeshObject($"Channel_Broken_{i}", SaveMesh(SmoothFinish(rv, rt), $"Venus_ChannelBroken{i}"), m.stoneDark, dry.transform); }
                     var wv = new List<Vector3>(); var wt = new List<int>(); AddBox(wv, wt, mid + Vector3.up * 0.12f, new Vector3(0.7f, 0.02f, len), yaw);
                     MeshObject($"Water_{i}", SaveMesh(Finish(wv, wt), $"Venus_ChannelWater{i}"), m.water, wet.transform, false);
                 }

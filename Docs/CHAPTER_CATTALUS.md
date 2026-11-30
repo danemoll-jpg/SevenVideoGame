@@ -79,6 +79,9 @@ At a public gate, a cat waits for an attendant to open it.
 
 The gate opens. The cat looks through, considers, then sits down.
 
+*(QF46 8)* It is a **sliding gate**: a corrugated panel on little wheels, taped, with a hand-lettered sign (PLEASE WAIT), that rolls
+sideways along its track into a sleeve beside the opening. Nothing swings; everyone stands clear of its path.
+
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
 | CAT_02_01 | 7 | Is he going in? | Quietly to Panther. |
@@ -125,9 +128,9 @@ A local acquaintance recognizes Panther.
 | CAT_03_01 | Acquaintance | Panther? Well, look who finally came back. | Approaches with tail raised. |
 | CAT_03_02 | Panther | Hello. | Warm, slightly guarded. |
 | CAT_03_03 | Acquaintance | And you found her. | Looks up at 7. |
-| CAT_03_04 | 7 | You knew about me? | Kneels comfortably. |
+| CAT_03_04 | 7 | You knew about me? | Sits down on a cardboard crate beside the walkway (QF46 9: was "kneels comfortably"). |
 | CAT_03_05 | Acquaintance | Only that he wouldn’t leave the assignment alone until they gave it to him. | Affectionate teasing. |
-| CAT_03_06 | Panther | Ahem. | Looks toward the street. |
+| CAT_03_06 | Panther | Ahem. | Looks toward the street. (QF46 9: from here on he sits on a second, smaller box beside her knee, nearer her eye level.) |
 | CAT_03_07 | Acquaintance | What? You did. | Innocent amusement. |
 | CAT_03_08 | 7 | You volunteered? | Turns to Panther. |
 | CAT_03_09 | Panther | There was an opening. | Carefully casual. |
@@ -355,6 +358,13 @@ During the presentation, the champion barely looks at the trophy. Their attentio
 
 The champion climbs into the box.
 
+*(QF46 10 / 12)* She walks in forwards, hops onto the podium beside the box and looks at it whenever she talks about it: she peers
+through its entry at the little shelf (CAT_08L_07), sniffs the packing paper (_09), looks at 7 only for the exchange (_11) and
+pushes the trophy toward her with a paw, looks at the box again (_13). Then she jumps in over the top and settles in the paper nest,
+only her head showing. In the win branch she gazes at the box while the prizes are given, then does the same. The trophy and the
+box stand **on** the podium's lower step, side by side, the steward on its upper step. After the line her racer coasts to a stop
+and stays there; the presentation finds it parked beside the podium.
+
 **Award:** runner-up result remains recorded. Through a voluntary trade, 7 obtains the trophy and sphere rune.
 
 ---
@@ -489,9 +499,13 @@ He steps back and drops into a playful crouch.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| CAT_10_13 | 7 | Oh, really? | Laughing challenge. |
+| CAT_10_12b | Panther | Race you to the tree. | Playful; as he drops into the crouch (QF46 14). |
+| CAT_10_13 | 7 | Oh, really? You're on! | Laughing challenge. |
 
 She turns and runs. He starts after her.
+
+*(QF46 14)* In Dan's clip he steps back from her hand at 33.0–34.0 s, lowers into the crouch at 34.5–35.5 s; she turns away at
+36.0–36.5 s and runs from 39.5 s. CAT_10_12b starts on the crouch, CAT_10_13 right after it, before she runs.
 
 #### Segment 4 — Running together
 
@@ -783,4 +797,5 @@ noted). Race call-outs (`_CALL`) may repeat (a restart, a second crash).
 | CAT_08W_P1 | Steward | The Grand Circuit trophy. Congratulations, champion. | Presents the trophy with its sphere. |
 | CAT_08W_P2 | Steward | And for our runner-up, the Deluxe Retreat. | Slides the box toward Duchess. |
 | CAT_08L_P1 | Steward | Our champion, Duchess! And our runner-up takes home the Deluxe Retreat. | Presents both prizes. |
-| CAT_09_P1 | Panther | Somewhere quieter. Over there, by the planters. | After the trophy: why she goes to the quiet corner. |
+| CAT_09_P1 | Panther | Not out here, with everyone watching. Over there, behind the planters. We can look at it properly. | Low, quiet. After the trophy: why she goes to the quiet corner (QF46 12). |
+| CAT_09_P2 | 7 | Away from prying eyes. Got it. | Playful (QF46 12). |

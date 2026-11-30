@@ -43,18 +43,19 @@ namespace Seven
             {
                 // he forces his way through the mining access passage: debris, the shake, the craft lit from beneath
                 TunnelerCraft.gameObject.SetActive(true);
-                var a = L.MiningAccess + new Vector3(0f, 0f, -6f); TunnelerCraft.position = a; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward);
+                var a = L.BayCentre + new Vector3(0f, 0f, -7.2f); TunnelerCraft.position = a; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward);
                 Seven.Place(L.HerFightStart, Vector3.back); if (Cat != null) Cat.Place(L.HerFightStart + new Vector3(1.0f, 0f, 0.6f), Vector3.back);
                 Shoot(L.ChamberC + new Vector3(3.6f, 0.5f, -3.0f), L.MiningAccess + Vector3.up * 2.4f, 52f, 0.01f);
                 DrillSpeed = 1100f; if (Rig != null) Rig.ArmDrillWant = 1800f;
-                // QF30 (6): the drilling grinds closer behind the rubble that blocks the mining access, then his rig bursts through it
+                // QF46 (20): the drilling grinds closer behind the side bay's back wall; he breaks it in, then shatters the curtain of chimes
                 var grind = AudioKit.Play("drill_grind_rock", L.MiningAccess, 1f, 0f, AudioKit.Bus.Sfx, 40f);
-                for (float t = 0f; t < 0.9f; t += Time.deltaTime) { if (Random.value < 0.25f) Sparks(L.MiningAccess + new Vector3(Random.Range(-2f, 2f), Random.Range(0.5f, 4f), -0.2f), 20); yield return null; }
+                for (float t = 0f; t < 0.9f; t += Time.deltaTime) { if (Random.value < 0.25f) { Sparks(new Vector3(L.BayX + Random.Range(-2f, 2f), L.Y + Random.Range(0.5f, 4f), L.BayRearZ - 0.6f), 20); if (Chimes != null) Chimes.Gust(L.BayCentre, 0.3f, false); } yield return null; }
                 yield return TearOpen();                                                   // QF31 (8): the wall round the access torn open onto the cavern
-                StartCoroutine(BurstPlug());
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { TunnelerCraft.position = Vector3.Lerp(a, L.TunnelerStart, Mathf.SmoothStep(0f, 1f, t)); if (t > 0.1f && Random.value < 0.2f) Sparks(L.MiningAccess + new Vector3(Random.Range(-3f, 3f), Random.Range(1f, 5f), 0f), 30); yield return null; }
+                if (Chimes != null) Chimes.Gust(L.BayCentre, 1f); bool torn = false;
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { TunnelerCraft.position = Vector3.Lerp(a, L.TunnelerStart, Mathf.SmoothStep(0f, 1f, t)); if (!torn && TunnelerCraft.position.z > L.BayFrontZ - 3.6f) { torn = true; if (Chimes != null) Chimes.Shatter(Vector3.forward); StartCoroutine(BurstShot()); } if (t > 0.1f && Random.value < 0.2f) Sparks(L.MiningAccess + new Vector3(Random.Range(-3f, 3f), Random.Range(1f, 5f), 0f), 30); yield return null; }
                 if (grind != null) grind.Stop();
                 DrillSpeed = 220f; if (Rig != null) Rig.ArmDrillWant = 300f;
+                if (!torn && Chimes != null) Chimes.Shatter(Vector3.forward);
                 ImageGate.Expect(TunnelerCraft, "Tunneler forcing his way in");
                 yield return Shot("f32_tunneler_forces_his_way_in");
                 if (Shots) { ImageGate.ExpectPoint(L.CavernC + Vector3.up * 2f, "the torn wall and the mining cavern beyond"); yield return Cap.ShotFrom("f32b_the_wall_torn_open_the_cavern_beyond", L.ChamberC + new Vector3(-3.5f, 3.4f, 6.5f), L.CavernC + Vector3.up * 1.5f, 62f); }
@@ -68,6 +69,7 @@ namespace Seven
                 Shoot(L.ChamberC + new Vector3(-9.6f, 4.4f, 2.4f), L.ChamberC + new Vector3(0f, 1.2f, -4f), 56f, 0.01f);
                 yield return Wait(0.4f);
                 yield return Shot("f34_wide_her_panther_the_platform_and_him");
+                yield return OfCourseTheSideBay();                                   // QF46 (20): FIN_08_P0
                 TunnelerCloseUp(); yield return Say("FIN_08", 1, 1);                 // Shut it down.
                 HerFaceCloseUp(); yield return Say("FIN_08", 2, 2);                  // No.
                 TunnelerCloseUp(); yield return Say("FIN_08", 3, 3);                 // Those workers answer to me.
@@ -88,7 +90,6 @@ namespace Seven
             var rockMat = new Material(Shader.Find("Seven/DissolveLit") ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Fin_debris" };
             if (rockMat.HasProperty("_BaseColor")) rockMat.SetColor("_BaseColor", new Color(0.3f, 0.3f, 0.3f));
             _fight.Setup(null, rockMat);
-            foreach (var p in _plug) if (p != null) _fight.AddThrowable(p);                  // QF30 (6): the rubble he broke through lies where it fell - loose
             foreach (var p in _breachRubble) if (p != null) _fight.AddThrowable(p);           // QF31 (8): the torn wall's stone, along the breach
             _fight.PlaceStart();
             if (FinaleState.StepDone("barrier")) _fight.ForceBarrierOpen();
@@ -109,6 +110,7 @@ namespace Seven
             ThemeNow = "moon_tunneler";
             if (Shots) StartCoroutine(ArenaShots());
             StartCoroutine(FightPrompts(_fight));
+            if (Auto && Seven.BladesOwned) Seven.DrawBlades(true);                           // QF46 (21)
             _fight.Moment += FightMoment;
             StartCoroutine(FightCalls());
             int downs = 0;
@@ -171,13 +173,13 @@ namespace Seven
             if (ended == 0)
             {
                 // QF30 (9/10): the worker over the network - the old barrier; its control and its frame lit, the place clearly marked
-                Shoot(L.ChamberC + new Vector3(1.5f, 3.2f, 5.0f), L.BarrierAt + Vector3.up * 1.8f, 58f, 0.01f);
+                Shoot(L.ChamberC + new Vector3(1.5f, 3.4f, 1.0f), L.BarrierAt + new Vector3(2.0f, 2.2f, 0f), 58f, 0.01f);
                 _barrierBeacon = Highlight("the barrier control", L.BarrierControl, BarrierCable, BarrierLines, BarrierLight, BarrierFrameLines);
                 yield return Wait(0.4f);
-                ImageGate.ExpectPoint(L.BarrierAt + Vector3.up * 2.2f, "the old barrier's alcove");
+                ImageGate.ExpectPoint(L.BarrierAt + Vector3.up * 2.2f, "the old barrier's frame across the side bay");
                 yield return Shot("f36_the_old_barrier_its_control_lit");     // (before the line: the framing may change for it)
                 LineTarget.Check("FIN_08_P7", "the old maintenance barrier", L.BarrierAt + Vector3.up * 2.2f, _barrierBeacon != null);
-                yield return DialogueFraming.Over("the old maintenance barrier's alcove (the worker over the network)", SayIds("FIN_08_P7"));   // The old maintenance barrier! Open it and get him inside. We can lock it from here.
+                yield return DialogueFraming.Over("the old maintenance barrier across the side bay (the worker over the network)", SayIds("FIN_08_P7"));   // The old maintenance barrier! Open it and get him inside. We can lock it from here.
                 FollowCamera();
                 // QF31 (9): with the barrier's control lit (its light column on), every screen stays clear - from the fight's whole floor
                 foreach (var (w, at) in new[] { ("the breach mouth", L.TunnelerStart), ("the cavern", L.CavernC), ("the chamber's south", L.ChamberC + new Vector3(0f, 0f, -9f)), ("the chamber's west", L.ChamberC + new Vector3(-9f, 0f, 0f)), ("the entrance", L.ChamberC + new Vector3(0f, 0f, 9.5f)) })
@@ -204,12 +206,13 @@ namespace Seven
                 FollowCamera();
             }
         }
+        IEnumerator BurstShot() { yield return Wait(0.12f); ImageGate.Expect(TunnelerCraft, "Tunneler bursting through the curtain of chimes"); yield return Shot("q46_20_b_tunneler_shatters_the_curtain"); }
         IEnumerator BarrierOpens()
         {
             BeaconDone(_barrierBeacon, 1.4f); Glow(BarrierLight, 2.2f); Glow(BarrierFrameLines, 1.4f); Glow(BarrierLines, 1.1f);   // QF30 (9/10): the done state - the frame lit, the lines steady
             AudioKit.Play("bia_barrier", L.BarrierAt + Vector3.up * 2f, 0.9f);
-            if (Shots) { ImageGate.ExpectPoint(L.BarrierControl + Vector3.up * 1.0f, "the barrier control, opened"); yield return Cap.ShotFrom("f36b_the_barrier_control_opened", L.BarrierControl + new Vector3(-6.0f, 2.6f, 4.6f), Vector3.Lerp(L.BarrierControl, L.BarrierAt, 0.5f) + Vector3.up * 1.6f, 54f); }
-            Log("FIN_08: the old maintenance barrier opened - the alcove is ready (its field will close behind him)");
+            if (Shots) { ImageGate.ExpectPoint(L.BarrierControl + Vector3.up * 1.0f, "the barrier control, opened"); yield return Cap.ShotFrom("f36b_the_barrier_control_opened", L.BarrierControl + new Vector3(-3.5f, 2.6f, 6.6f), Vector3.Lerp(L.BarrierControl, L.BarrierAt, 0.45f) + Vector3.up * 1.7f, 56f); }
+            Log("FIN_08: the old maintenance barrier opened - the side bay's shutters are free (they will close in front of him and behind him)");
         }
 
         // QF30: FIN_10 in FinaleDirectorQF30Scenes.cs; QF31: FIN_09, the grief + memories, FIN_12 and the rise in FinaleDirectorQF31.cs
@@ -220,7 +223,7 @@ namespace Seven
             ImageGate.ExpectPoint(L.ChamberC + new Vector3(0f, 1f, -8f), "the arena: the chamber's open floor, the breach, the cavern");
             yield return Shot("f36c_the_arena_from_the_fight_camera");
             ImageGate.ExpectPoint(L.CavernC + Vector3.up * 1f, "the mining cavern (the arena's far side)");
-            yield return Cap.ShotFrom("f36d_the_arena_wide_chamber_and_cavern", L.TunnelerStart + new Vector3(2.5f, 6.5f, 6.5f), L.CavernC + new Vector3(0f, 0.5f, 2f), 66f);   // from above the breach, down into the cavern
+            yield return Cap.ShotFrom("f36d_the_arena_wide_chamber_and_cavern", L.TunnelerStart + new Vector3(1.6f, 3.6f, 1.2f), L.CavernC + new Vector3(0f, 0.5f, 2f), 70f);   // from above the breach, down into the cavern
         }
         IEnumerator Received(string still, string what, System.Func<IEnumerator> lines, string sfx, float hold = 2.4f)
         {
@@ -235,7 +238,7 @@ namespace Seven
             DialogueFraming.VoiceOver = "FIN_12's montage (the received record, " + what + ")";
             if (lines != null) yield return lines(); else yield return Wait(Auto ? 1.0f : hold);
             DialogueFraming.VoiceOver = null;
-            for (float t = 0f; t < 0.4f; t += Time.deltaTime) { UI.SetVideo(tex, asp, 1f - t / 0.4f); yield return null; }
+            yield return VideoHandoff.Cover("FIN_12 " + still, UI, 0f, 0.4f);      // QF46 (15): to black between the records (the Scree's shot showed through between them)
         }
 
         bool _softShot;
@@ -297,8 +300,8 @@ namespace Seven
             yield return Shot("f66_colour_video_frame_the_final_image_held");
             yield return Wait(Auto ? 3f : 6f);
             // fade to credits; the quiet purr and the meadow continue briefly
-            yield return UI.Fade(1f, 3f, 0f);
-            UI.SetVideo(null, 1f, 0f); vp.Stop(); Destroy(go); rt.Release();
+            yield return VideoHandoff.Cover("the colour meadow (FIN_14)", UI, 0f, 3f);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
+            vp.Stop(); Destroy(go); rt.Release();
             yield return Wait(2f);
             if (purr != null) StartCoroutine(AudioKit.Fade(purr, 0f, 2.5f, true));
             if (breeze != null) StartCoroutine(AudioKit.Fade(breeze, 0f, 2.5f, true));

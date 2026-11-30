@@ -40,24 +40,6 @@ namespace Seven.EditorTools
             return root;
         }
 
-        /// <summary>The panels his rig tears out (either side of the old access + its lintel): one object each, dark rock-faced stone.</summary>
-        static Transform[] BuildBreach(List<(Vector3 p, float a)> at, Material stone, Transform parent)
-        {
-            var list = new List<Transform>();
-            int n = 0;
-            foreach (var (p, a) in at)
-            {
-                var go = new GameObject("BreachPanel" + n++).transform; go.SetParent(parent, false); go.position = p;
-                var k = new AK(); var (v, t) = k.Of(stone);
-                if (a > 999f) MBox(v, t, Vector3.zero, new Vector3(8.6f, 3.2f, 0.9f), 180f, 0.03f);   // the lintel (wider: it spans the torn opening)
-                else MBox(v, t, Vector3.zero, new Vector3(2.9f, F.ChamberH, 0.8f), a, 0.03f);
-                foreach (var g in k.Save("BreachPanel" + (n - 1), go, false)) g.transform.localPosition = Vector3.zero;
-                list.Add(go);
-            }
-            Log($"QF31 (8): {list.Count} breach pieces (the wall panels either side of the mining access + its lintel) - his rig tears them out in FIN_08");
-            return list.ToArray();
-        }
-
         /// <summary>The mining cavern beyond the chamber's south wall: his worked-out excavation. A wide flat floor (the "Cavern" ground
         /// zone), rough rock walls and roof, spoil heaps along the walls, parked drill carts, light masts with work lamps.</summary>
         static void BuildMiningCavern(MoonMats m, Material dust, Transform world)
@@ -71,9 +53,9 @@ namespace Seven.EditorTools
               for (float x = x0 - 1f; x < x1 + 1f; x += 3.4f) { MBox(v, t, new Vector3(x, y + h * 0.5f, z0 - 1.2f - (float)rnd.NextDouble() * 0.8f), new Vector3(3.8f, h + 1f, 2.4f), (float)rnd.NextDouble() * 6f - 3f, 0.12f); }
               for (float z = z0; z < z1 + 3f; z += 3.4f) foreach (var sx in new[] { x0 - 1.2f, x1 + 1.2f }) MBox(v, t, new Vector3(sx + ((float)rnd.NextDouble() - 0.5f) * 0.8f, y + h * 0.5f, z), new Vector3(2.4f, h + 1f, 3.8f), (float)rnd.NextDouble() * 6f - 3f, 0.12f);
               // the north face either side of the chamber (it meets the chamber's outer wall)
-              MBox(v, t, new Vector3((x0 + 1.4f) * 0.5f - 0.6f, y + h * 0.5f, z1 + 0.6f), new Vector3(1.4f - x0 + 1f, h + 1f, 2.0f), 0f, 0.1f);
-              MBox(v, t, new Vector3((21.6f + x1) * 0.5f + 0.6f, y + h * 0.5f, z1 + 0.6f), new Vector3(x1 - 21.6f + 1f, h + 1f, 2.0f), 0f, 0.1f);
-              MBox(v, t, new Vector3(11.5f, y + 13.6f + (h - 13.6f) * 0.5f, z1 + 0.6f), new Vector3(24f, h - 13.6f + 0.6f, 2.0f), 0f, 0.1f);   // above the chamber's ceiling ring
+              // (QF46 20: rock-cut either side of the bay's masonry and over it)
+              foreach (var sg in new[] { -1f, 1f }) { float xa = F.BayX + sg * (F.BayHalf + 1.5f), xb = sg < 0f ? x0 - 1.2f : x1 + 1.2f; int cut = 5; for (int i = 0; i < cut; i++) { float c0x = Mathf.Lerp(xa, xb, (i + 0.5f) / cut); MBox(v, t, new Vector3(c0x, y + h * 0.5f, z1 + 0.5f + (float)rnd.NextDouble() * 0.3f), new Vector3(Mathf.Abs(xb - xa) / cut + 0.25f, h + 1f, 2.0f), 0f, 0.02f); } }
+              MBox(v, t, new Vector3(F.BayX, y + (10.0f + h + 0.5f) * 0.5f, z1 + 0.55f), new Vector3(F.BayHalf * 2f + 3.6f, h + 0.5f - 10.0f, 2.1f), 0f, 0.0f);
               // the roof: slabs with a ragged underside
               for (float x = x0; x < x1; x += 6f) for (float z = z0; z < z1 + 4f; z += 6f) MBox(v, t, new Vector3(x + 3f, y + h + 0.6f + (float)rnd.NextDouble() * 0.9f, z + 3f), new Vector3(6.6f, 1.6f, 6.6f), (float)rnd.NextDouble() * 20f, 0.2f);
               // QF40 (8): the spoil is in ORE BINS (riveted steel, rock heaped inside), never loose dark blobs: broken angular chunks

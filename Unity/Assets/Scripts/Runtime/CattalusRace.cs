@@ -76,7 +76,7 @@ namespace Seven
         {
             QF30Watch.Free(practice ? "practice laps on the Grand Circuit" : "the Grand Circuit race (the race HUD is the objective)");   // P3 (3)
             if (Duchess != null) NpcGlideProbe.Riding.Add(Duchess.transform);   // P3 (3): seated in her racer - carried, not walking
-            Practice = practice; Finished = false; HerTime = 0f; DuchessTime = -1f; Penalty = 0f; Crashes = 0; GatesPassed = 0; _lastGate = -1; _nextGate = 1; _dFin = false;
+            Practice = practice; Finished = false; HerTime = 0f; DuchessTime = -1f; Penalty = 0f; Crashes = 0; GatesPassed = 0; _lastGate = -1; _nextGate = 1; _dFin = false; DuchessStoppedAt = -1f; _dStopFor = -1f;
             _max0 = Bike.MaxSpeed; _acc0 = Bike.Accel; Bike.MaxSpeed = RaceTop; Bike.Accel = RaceAccel; Bike.PitchBoost = 0.35f;   // QF28 (1)
             TopSpeedSeen = 0f; Boosts = 0; _boostUntil = 0f; _cleanSince = true; SpeedCues(true);
             HerDist = _startD; DuchessDist = practice ? -9999f : _startD;
@@ -122,10 +122,10 @@ namespace Seven
             }
             Running = false;
             Bike.ScriptDriven = true; Bike.ScriptThrottle = -1f; Bike.ScriptSteer = 0f;
-            for (float t = 0f; t < 3f && Bike.Speed > 0.5f; t += Time.deltaTime) { Track(); if (!practice && !_dFin) DriveDuchess(); yield return null; }
+            for (float t = 0f; t < 3f && Bike.Speed > 0.5f; t += Time.deltaTime) { Track(); if (!practice) DriveDuchess(); yield return null; }
             Bike.ScriptThrottle = 0f; Bike.ScriptDriven = DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim;
-            // Duchess finishes her lap (she is never frozen on the course)
-            for (float t = 0f; !practice && !_dFin && t < 40f; t += Time.deltaTime) { DriveDuchess(); yield return null; }
+            // Duchess finishes her lap and coasts to her stop (never frozen on the course, never off again: QF46 12)
+            for (float t = 0f; !practice && !DuchessStopped && t < 45f; t += Time.deltaTime) { DriveDuchess(); yield return null; }
             if (!practice && DuchessTime < 0f) DuchessTime = HerTime + 8f;
             Glow(-2);
             HoverBike.ZoneTest = _zoneWas ?? CattalusLayout.BikeZone; K.Around(-1); Bike.MaxSpeed = _max0; Bike.Accel = _acc0; Bike.PitchBoost = 0f; SpeedCues(false);
@@ -139,7 +139,7 @@ namespace Seven
         {
             if (Finished) return;
             Finished = true; HerTime = Time.time - _t0 + Penalty; Moment?.Invoke("finished");
-            AudioKit.Play("cat_crowd_cheer", Bike.transform.position, 1f);
+            CatVocals.Cheer(Bike.transform.position, 1f);
         }
         bool OnCourse(Vector3 p, float pad) { foreach (var z in K.Pieces) if (z.Enabled && z.Contains(p.x, p.z, pad)) return true; return false; }
         void Track()
@@ -175,7 +175,8 @@ namespace Seven
         }
         void DriveDuchess()
         {
-            if (DuchessRacer == null || _dFin) return;
+            if (DuchessRacer == null) return;
+            if (_dFin) { CoastDuchess(); return; }
             int i = K.IndexAtDist(DuchessDist);
             float want = K.CornerSpeed(i, RaceTop * 0.95f) * _dPace;
             float gap = DuchessDist - HerDist;                                       // mild, invisible catch-up (±3 %)
@@ -193,6 +194,31 @@ namespace Seven
             if (DuchessDist >= K.Length && DuchessTime < 0f) { DuchessTime = Time.time - _t0; _dFin = true; Moment?.Invoke("duchess_finished"); }
             if (Running && Bike != null) TopSpeedSeen = Mathf.Max(TopSpeedSeen, Bike.Speed);
         }
+        // ---- QF46 (12): over the line
+        // Why she "went round for another lap": crossing the line only set _dFin, and DriveDuchess returned at once - when she won, her
+        // racer froze on the line at ~34 m/s until 7 had finished and stopped, then the end of the race took that old speed and ran
+        // her on for another 62 m: from where 7 stood, she set off again. Now she brakes from the line herself (whoever wins), pulls
+        // over to the square's side and stops for good; nothing moves her racer after that.
+        float _dStopFor = -1f;
+        /// <summary>Metres past the line where her racer stopped (-1 = not yet).</summary>
+        public float DuchessStoppedAt { get; private set; } = -1f;
+        public bool DuchessStopped => DuchessStoppedAt >= 0f;
+        const float CoastBrake = 15f, PullOver = 5.4f;
+        void CoastDuchess()
+        {
+            if (DuchessStopped) return;
+            _dSpeed = Mathf.MoveTowards(_dSpeed, 0f, CoastBrake * Time.deltaTime);
+            DuchessDist += _dSpeed * Time.deltaTime;
+            _dLane = Mathf.MoveTowards(_dLane, PullOver, Mathf.Min(4f, _dSpeed * 0.25f) * Time.deltaTime);
+            PlaceDuchess(DuchessDist, _dLane);
+            if (_dSpeed > 0.05f) return;
+            _dSpeed = 0f; DuchessStoppedAt = DuchessDist - K.Length;
+            string s = $"DUCHESS STOPS (QF46 12): her racer stopped {DuchessStoppedAt:0} m past the line, pulled over {_dLane:0.0} m to the side, {Time.time - _t0 - DuchessTime:0.0} s after she crossed it (no other lap)";
+            Debug.Log("[Seven] " + s); ChapterCapture.I?.Log(s);
+            if (_dStopFor < 0f) _dStopFor = DuchessDist;
+        }
+        /// <summary>Called at the presentation: how far her racer moved along the course since it stopped (must be 0).</summary>
+        public float DuchessMovedSinceStop => _dStopFor < 0f ? 0f : Mathf.Abs(DuchessDist - _dStopFor);
         void PlaceDuchess(float dist, float lane)
         {
             var p = K.AtDist(dist); var q = K.AtDist(dist + 3f); var f = q - p; f.y = 0f; if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
@@ -256,13 +282,20 @@ namespace Seven
             ChapterCapture.I?.Log($"DUCHESS RIDES (QF28 4): seated in her racer's padded bed (crouched {(pose != null ? pose.RideDrop : 0f):0.00} m down, head up behind the windscreen, ears back, tail tucked), parented to the racer");
             Moment?.Invoke("duchess_grid");
         }
+        /// <summary>QF46 (12): her racer parked beside the podium for the presentation (a cut).</summary>
+        public void ParkDuchess(Vector3 at, Vector3 face)
+        {
+            if (DuchessRacer == null) return;
+            if (DuchessSeated) { Duchess.transform.SetParent(_dHome, true); var po = Duchess.Pose; if (po != null) po.Ride = 0f; }
+            DuchessRacer.gameObject.SetActive(true); DuchessRacer.SetPositionAndRotation(at + Vector3.up * 0.65f, Quaternion.LookRotation(face));
+        }
         public bool DuchessSeated => Duchess != null && _seat != null && Duchess.transform.parent == _seat;
         IEnumerator DuchessClimbsOut()
         {
             if (!DuchessSeated) yield break;
-            // the racer coasts to a stop beyond the line, then she climbs out over the side
-            float v = Mathf.Max(_dSpeed, 6f), d = DuchessDist;
-            while (v > 0.2f) { v = Mathf.MoveTowards(v, 0f, 9f * Time.deltaTime); d += v * Time.deltaTime; PlaceDuchess(d, _dLane); yield return null; }
+            // the racer has stopped beyond the line (CoastDuchess); she climbs out over the side
+            float d = DuchessDist;
+            for (float t = 0f; !DuchessStopped && t < 6f; t += Time.deltaTime) { CoastDuchess(); d = DuchessDist; yield return null; }
             Moment?.Invoke("duchess_finish");
             yield return Wait(0.6f);
             var pose = Duchess.Pose != null ? Duchess.Pose : Duchess.GetComponent<CatPoseOverlay>();

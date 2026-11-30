@@ -48,18 +48,18 @@ namespace Seven
             var spots = new[] { new Vector3(109.5f, 0f, 91.5f), new Vector3(118f, 0f, 91f), new Vector3(122f, 0f, 85f), new Vector3(114f, 0f, 103f), new Vector3(124f, 0f, 104f), new Vector3(119f, 0f, 73.5f), new Vector3(133.5f, 0f, 72f), new Vector3(108f, 0f, 74f) };
             for (int i = 0; i < spots.Length; i++)
             {
-                // root debris: long gnarled pieces (and a broken device casing or two) - never a box
+                // root debris: snapped lengths of root, and a broken slab of the floor or two
                 var g = new GameObject("RootDebris" + i);
-                g.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(120 + i, i % 3 == 0 ? new Vector3(0.4f, 0.35f, 0.4f) : new Vector3(0.75f, 0.22f, 0.25f));
+                g.AddComponent<MeshFilter>().sharedMesh = i % 3 == 0 ? Markers.Slab(120 + i, new Vector3(0.4f, 0.28f, 0.4f)) : Markers.Root(120 + i, 0.75f, 0.2f);   // QF46 (6)
                 g.AddComponent<MeshRenderer>().sharedMaterial = rootMat;
-                var p = spots[i]; p.y = V.ControlY + 0.25f;
-                g.transform.position = p; g.transform.rotation = Quaternion.Euler(0f, i * 53f, i * 9f);
+                var p = spots[i]; p.y = V.ControlY + (i % 3 == 0 ? 0.26f : 0.2f);
+                g.transform.position = p; g.transform.rotation = Quaternion.Euler(0f, i * 53f, 0f);
                 AddDebris(g.transform);
             }
             for (int i = 0; i < 7; i++)
             {
                 var h = new GameObject("WaveHump" + i);
-                h.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(200 + i, new Vector3(0.55f, 0.45f, 0.8f));
+                h.AddComponent<MeshFilter>().sharedMesh = Markers.Root(200 + i, 0.95f, 0.2f, 0.5f);
                 h.AddComponent<MeshRenderer>().sharedMaterial = rootMat;
                 h.SetActive(false); _humps.Add(h.transform);
             }

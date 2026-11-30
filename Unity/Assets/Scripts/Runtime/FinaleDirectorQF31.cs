@@ -33,12 +33,6 @@ namespace Seven
 
         bool _sunk, _breached;
         readonly List<Transform> _breachRubble = new List<Transform>();
-        IEnumerator FallStraight(Transform t)
-        {
-            var v = Vector3.zero; float floor = L.Y + 0.25f;
-            for (float u = 0f; u < 3f && t.position.y > floor; u += Time.deltaTime) { v.y -= 9.8f * Time.deltaTime; t.position += v * Time.deltaTime; t.Rotate(120f * Time.deltaTime, 60f * Time.deltaTime, 0f); yield return null; }
-            t.position = new Vector3(t.position.x, floor, t.position.z); AudioKit.Play("stone_fall", t.position, 0.4f);
-        }
         Vector3 _platHome; Vector3[] _sockHome;
 
         // ------------------------------------------------------------------------------------------ (9) the seven screens
@@ -189,6 +183,7 @@ namespace Seven
         {
             if (Sockets != null) for (int i = 0; i < Sockets.Length && i < _sockHome.Length; i++) if (Sockets[i] != null) { float k = Mathf.Clamp01(u * 1.25f - i * 0.035f); Sockets[i].position = _sockHome[i] + Vector3.down * L.SocketSink * Mathf.SmoothStep(0f, 1f, k); if (i < _runes.Count && _runes[i] != null && i < rune0.Length) _runes[i].position = rune0[i] + (Sockets[i].position - _sockHome[i]); }
             if (ArchivePlatform != null) ArchivePlatform.position = _platHome + Vector3.down * (L.PlatformH + L.WellDepth) * u;
+            if (TwinHolders != null) foreach (var h in TwinHolders) if (h != null) h.localPosition = Vector3.down * 1.0f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 1.25f));   // QF46 (19): the twins slide down round the runes
             Glow(WellRim, u * 0.7f);
         }
         void SinkNow() { var r0 = _runes.Select(r => r != null ? r.position : Vector3.zero).ToArray(); CaptureHomes(); if (_sunk) return; _sunk = true; Sink(1f, r0); }
@@ -198,38 +193,44 @@ namespace Seven
         IEnumerator TearOpen()
         {
             _breached = true;
-            AudioKit.Play("europa_demolition", L.MiningAccess + Vector3.up * 3f, 1f); AudioKit.Play("path_collapse", L.MiningAccess, 0.9f); CameraShake.Quake(0.9f, 1.3f);
-            DustBurst(L.MiningAccess + new Vector3(0f, 3f, 1.5f), 9f, 160);
+            var at = new Vector3(L.BayX, L.Y, L.BayRearZ - 1.1f);
+            AudioKit.Play("europa_demolition", at + Vector3.up * 3f, 1f); AudioKit.Play("path_collapse", at, 0.9f); CameraShake.Quake(0.9f, 1.3f);
+            DustBurst(at + new Vector3(0f, 2.4f, 1.5f), 6f, 120);
             if (BreachPieces != null)
-                foreach (var b in BreachPieces)
+                for (int k = 0; k < BreachPieces.Length; k++)
                 {
-                    if (b == null) continue;
-                    var c = b.position; bool lintel = c.y > L.Y + 8f;
-                    // the torn stone falls where the wall stood (along the breach's line, a little either side) - never flung across the open floor
-                    for (int k = 0; k < (lintel ? 2 : 3); k++)
-                    {
-                        var go = new GameObject("BreachRubble"); go.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(500 + _breachRubble.Count, new Vector3(0.5f, 0.38f, 0.45f) * Random.Range(0.8f, 1.15f)); go.AddComponent<MeshRenderer>().sharedMaterial = RockMat();
-                        go.transform.position = new Vector3(Mathf.Clamp(c.x + Random.Range(-1.2f, 1.2f), 7.0f, 16.0f), L.Y + (lintel ? 7.5f : Random.Range(2f, 8f)), Mathf.Clamp(c.z + Random.Range(-1.6f, 1.2f), -178.6f, -172.6f)); go.transform.rotation = Random.rotation;
-                        _breachRubble.Add(go.transform); StartCoroutine(FallStraight(go.transform));
-                    }
+                    var b = BreachPieces[k]; if (b == null) continue;
+                    // QF46 (20): each stone of the bay's back wall breaks and falls along the bay's sides (the way through stays clear)
+                    Rubble(k, b.position.y);
                     foreach (var r in b.GetComponentsInChildren<Renderer>()) r.enabled = false;
                     b.gameObject.SetActive(false);
                 }
             SetZone("Breach", true); SetZone("Cavern", true);
-            Log("QF31 (8): his rig tore the far wall open - the panels round the old access burst in as rubble, the mining cavern beyond is open floor (the fight spills out into it)");
+            Log("QF46 (20): his rig broke in the side bay's back wall - its stones fell along the bay's sides, the mining cavern beyond is open floor (the fight spills out into it)");
             yield return null;
+        }
+        /// <summary>One broken stone of the back wall; from = its height in the wall (NaN: lying where it fell).</summary>
+        void Rubble(int k, float from)
+        {
+            var go = new GameObject("BreachRubble"); var m = Markers.Slab(500 + k, new Vector3(0.5f, 0.36f, 0.42f) * (0.85f + (k % 3) * 0.14f)); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = RockMat();
+            float side = k % 2 == 0 ? -1f : 1f; var p = new Vector3(L.BayX + side * (3.25f + (k % 3) * 0.14f), L.Y, Mathf.Lerp(L.BayRearZ - 0.5f, L.BayFrontZ - 1.4f, ((k * 7) % 11) / 10f));
+            go.transform.rotation = Quaternion.Euler(0f, k * 57f, 0f); float rest = L.Y + 0.01f - m.bounds.min.y;
+            _breachRubble.Add(go.transform);
+            if (float.IsNaN(from)) { go.transform.position = new Vector3(p.x, rest, p.z); return; }
+            go.transform.position = new Vector3(p.x, from, p.z); StartCoroutine(FallTo(go.transform, rest));
+        }
+        IEnumerator FallTo(Transform t, float rest)
+        {
+            float v = 0f; while (t != null && t.position.y > rest) { v += 9.8f * Time.deltaTime; t.position = new Vector3(t.position.x, Mathf.Max(rest, t.position.y - v * Time.deltaTime), t.position.z); yield return null; }
+            if (t != null) AudioKit.Play("stone_fall", t.position, 0.4f);
         }
         void BreachNow()
         {
             _breached = true;
             if (BreachPieces != null) foreach (var b in BreachPieces) if (b != null) b.gameObject.SetActive(false);
+            if (Chimes != null) Chimes.ShatterNow();
             SetZone("Breach", true); SetZone("Cavern", true);
-            if (_breachRubble.Count == 0)
-                for (int k = 0; k < 8; k++)
-                {
-                    var go = new GameObject("BreachRubble"); var m = Markers.Rock(600 + k, new Vector3(0.5f, 0.38f, 0.45f) * (0.85f + (k % 3) * 0.12f)); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = RockMat();
-                    go.transform.position = new Vector3(7.4f + k * 1.15f, L.Y + 0.01f - m.bounds.min.y, -175.4f - ((k * 37) % 5) * 0.55f); go.transform.rotation = Quaternion.Euler(0f, k * 57f, 0f); _breachRubble.Add(go.transform);
-                }
+            if (_breachRubble.Count == 0) for (int k = 0; k < 10; k++) Rubble(k, float.NaN);
         }
         void DustBurst(Vector3 at, float radius, int n)
         {
@@ -400,40 +401,39 @@ namespace Seven
                 MusicSystem.Silence("FIN_09 - the barrier (retry from the save)", 300f);
             }
             // the trap: she drives him into the prepared barrier (telekinesis), the worker locks it
-            Objective("Drive him into the barrier");
-            var bb = Highlight("the barrier", L.BarrierAt + new Vector3(-0.6f, 0f, 0f), null, BarrierFrameLines);
+            Objective("Drive him back into the side bay");
+            var bb = Highlight("the barrier", L.BarrierAt + new Vector3(0f, 0f, 1.2f), null, BarrierFrameLines);
             if (Seven.InFight) Seven.EndFight(); if (Seven.Current != ChapterSeven.Mode.Free && Seven.Current != ChapterSeven.Mode.Locked) Seven.Release();
             yield return TurnTo(TunnelerCraft.position - P7, 0.5f);
             yield return Cutscene(false);
             Cam.SnapBehind();
             Log($"FIN_09: control back for the trap - 7 {Seven.Current}, {Flat(TunnelerCraft.position - P7).magnitude:0.0} m from him, facing him");
-            yield return Telekinesis(TunnelerCraft.position + Vector3.up * 1.2f, 18f, "Tunneler into the barrier", "Drive him into the barrier's alcove (telekinesis)", null, null, TunnelerCraft);
+            yield return Telekinesis(TunnelerCraft.position + Vector3.up * 1.2f, 18f, "Tunneler into the barrier", "Drive him back into the side bay (telekinesis)", null, null, TunnelerCraft);
             Objective(null); BeaconDone(bb, 1.4f);
             yield return Cutscene(true);
-            var a2 = TunnelerCraft.position; var into = L.BarrierAt + new Vector3(0.6f, 0f, 0f);
-            var mid = L.ChamberC + new Vector3(2f, 0f, 5.6f);
-            Shoot(L.ChamberC + new Vector3(2f, 3.2f, 9.6f), L.BarrierAt + Vector3.up * 2f, 56f, 0.01f);
+            // QF46 (20): back into the bay he broke in through - round the light well, straight in between the posts, and the shutters fall
+            var a2 = TunnelerCraft.position; var route = BayRoute(a2); bool closer = false;
+            Shoot(L.ChamberC + new Vector3(-1.2f, 4.4f, 11.6f), new Vector3(L.BayX + 0.8f, L.Y + 1.6f, -171f), 52f, 0.01f);
             AudioKit.Play("tk_push", a2, 1f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 2.1f)
             {
-                float u = Mathf.SmoothStep(0f, 1f, t);
-                var p = (1f - u) * (1f - u) * a2 + 2f * (1f - u) * u * mid + u * u * into;
-                TunnelerCraft.position = p + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.6f;
-                var d = Flat(into - p); if (d.sqrMagnitude > 0.01f) TunnelerCraft.rotation = Quaternion.Slerp(TunnelerCraft.rotation, Quaternion.LookRotation(-d), Time.deltaTime * 4f);
+                float u = Mathf.SmoothStep(0f, 1f, t); var p = Along(route, u);
+                TunnelerCraft.position = p + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.35f;
+                if (!closer && p.z < -169.5f) { closer = true; Shoot(new Vector3(17.6f, L.Y + 2.3f, -168.2f), L.BarrierAt + new Vector3(0f, 2.2f, -1.2f), 56f, 0.01f); }
+                TunnelerCraft.rotation = Quaternion.Slerp(TunnelerCraft.rotation, Quaternion.LookRotation(Vector3.forward), Time.deltaTime * 4f);
                 yield return null;
             }
-            TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.left);
-            if (BarrierField != null) BarrierField.gameObject.SetActive(true);
-            AudioKit.Play("barrier_close", L.BarrierAt + Vector3.up * 2f, 1f);
+            TunnelerCraft.SetPositionAndRotation(L.BayCentre, Quaternion.LookRotation(Vector3.forward));
+            yield return ShuttersFall();
             _barrierHum = AudioKit.Loop("bia_barrier", null, L.BarrierAt + Vector3.up * 2f, 0.22f, AudioKit.Bus.Sfx, 2f, 20f);
             ImageGate.Expect(TunnelerCraft, "Tunneler inside the barrier");
             yield return Shot("f42_the_barrier_closes_on_him");
-            Shoot(Lock.position + new Vector3(-3f, -0.6f, -2.4f), Lock.position, 40f, 0.01f);
+            Shoot(Lock.position + new Vector3(-1.9f, -0.5f, 3.0f), Lock.position, 40f, 0.01f);
             Glow(BarrierLight, 2.0f); if (Lock != null) foreach (var r in Lock.GetComponentsInChildren<Renderer>()) Glow(r, 1.6f);
             yield return DialogueFraming.Over("the external lock (the worker over the network)", Say("FIN_09", 3, 3));   // We have the lock.
-            Shoot(L.BarrierAt + new Vector3(-6.5f, 2.2f, 3.4f), TunnelerCraft.position + Vector3.up * 1.6f, 50f, 0.01f);
+            Shoot(L.BarrierAt + new Vector3(3.2f, 2.2f, 6.4f), TunnelerCraft.position + Vector3.up * 1.9f, 50f, 0.01f);
             var c00 = TunnelerCraft.position;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f) { TunnelerCraft.position = c00 + Vector3.left * Mathf.Sin(t * Mathf.PI) * 0.45f; yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f) { TunnelerCraft.position = c00 + Vector3.forward * Mathf.Sin(t * Mathf.PI) * 0.4f; yield return null; }
             AudioKit.Play("bia_barrier", L.BarrierAt + Vector3.up * 2f, 0.9f); if (BarrierField != null) foreach (var r in BarrierField.GetComponentsInChildren<Renderer>()) StartCoroutine(FieldFlash(r));
             DrillSpeed = 0f; _rigUp = false; _sag = 7f;
             if (Rig != null) Rig.PowerDown();
@@ -446,11 +446,11 @@ namespace Seven
             // so nothing interrupts what follows (Panther's last moments)
             if (Crew != null) for (int i = 0; i < Crew.Length; i++) if (Crew[i] != null) { Crew[i].gameObject.SetActive(true); Crew[i].transform.position = L.CrewAt(i); Crew[i].transform.rotation = Quaternion.LookRotation(Flat(L.BarrierAt - L.CrewAt(i))); }
             Restrained(true);
-            if (Elder != null) { Elder.gameObject.SetActive(true); Elder.transform.position = L.CrewAt(1) + new Vector3(0.4f, 0f, 1.2f); Elder.transform.rotation = Quaternion.LookRotation(Flat(L.BarrierAt - Elder.transform.position)); }
+            if (Elder != null) { Elder.gameObject.SetActive(true); Elder.transform.position = L.CrewAt(2) + new Vector3(1.3f, 0f, 0.5f); Elder.transform.rotation = Quaternion.LookRotation(Flat(L.BarrierAt - Elder.transform.position)); }
             var tb = Tunneler != null ? Tunneler.position : TunnelerCraft.position;
-            Shoot(L.BarrierAt + new Vector3(-6.4f, 1.0f, 2.6f), tb + Vector3.up * 1.4f, 44f, 0.01f);
+            Shoot(L.BarrierAt + new Vector3(1.0f, 1.5f, 6.0f), tb + Vector3.up * 1.5f, 46f, 0.01f);
             if (_faceKey == null) { _faceKey = new GameObject("TunnelerFaceKey").AddComponent<Light>(); _faceKey.type = LightType.Point; _faceKey.range = 6f; _faceKey.intensity = 3.5f; _faceKey.shadows = LightShadows.None; }
-            _faceKey.enabled = true; _faceKey.transform.position = tb + Vector3.up * 1.8f + Vector3.left * 1.6f;
+            _faceKey.enabled = true; _faceKey.transform.position = tb + Vector3.up * 1.8f + Vector3.forward * 1.6f;
             ImageGate.Expect(Tunneler != null ? Tunneler : TunnelerCraft, "Tunneler chained, the Scree round him");
             yield return Shot("f43b_tunneler_chained_the_scree_round_him");
             yield return SayIds("FIN_11_05b");                          // Fine. Keep your history. You'll still need someone to run the drills.
@@ -560,7 +560,7 @@ namespace Seven
                         UI.SetVideo(m, m.width / (float)m.height, 1f);
                         yield return Shot($"f51_memory_still_{i + 1}_{m.name}");
                         yield return Wait(Auto ? 1.2f : 2.8f);
-                        for (float t = 0f; t < 0.5f; t += Time.deltaTime) { UI.SetVideo(m, m.width / (float)m.height, 1f - t / 0.5f); yield return null; }
+                        yield return VideoHandoff.Cover("memory still " + m.name, UI, 0f, 0.5f);
                         shown++;
                     }
             }
@@ -593,6 +593,7 @@ namespace Seven
                 case 2: Shoot(P7 + fwd * 1.5f - side * 1.1f + Vector3.up * 1.05f, HerHead + Vector3.down * 0.45f + fwd * 0.3f, 40f, 0.01f); break;   // in front of her, her face and his head (never from behind)
                 default: Shoot(P7 + fwd * 1.6f + side * 3.4f + Vector3.up * 2.0f, P7 + fwd * 0.3f + Vector3.up * 0.4f, 44f, 0.01f); break;
             }
+            if (UI.FadeAlpha > 0.5f) yield return VideoHandoff.Reveal("FIN_10 her over him", UI, 0.35f, 0f);      // QF46 (15): after a memory clip
             ImageGate.Expect(Seven.transform, "7 bowed over him, grieving");
             yield return Wait(Mathf.Min(0.5f, secs));
             yield return Shot($"f50_she_grieves_over_him_{k + 1}");
@@ -618,8 +619,8 @@ namespace Seven
             yield return Wait(Mathf.Min(0.6f, secs * 0.4f));
             yield return Shot(shot);
             yield return Wait(Mathf.Max(0f, secs - 1.5f));
-            for (float t = 0f; t < 0.45f; t += Time.deltaTime) { UI.SetVideo(rt, asp, 1f - t / 0.45f); yield return null; }
-            UI.SetVideo(null, 1f, 0f); vp.Stop(); Destroy(go); rt.Release();
+            yield return VideoHandoff.Cover("memory " + clip.name, UI, 0f, 0.45f);      // QF46 (15): to black; her next shot comes up out of it (HerOverHim), never the one from before the clip
+            vp.Stop(); Destroy(go); rt.Release();
         }
         bool _sobbing;
         IEnumerator Sobs()
@@ -681,6 +682,7 @@ namespace Seven
             // back to her, still kneeling over him; the chamber's screens and sockets full
             for (int i = 0; i < 7; i++) Glow(i < SocketLights.Length ? SocketLights[i] : null, 2.0f);
             Shoot(P7 + fwd * 1.5f - side * 1.1f + Vector3.up * 1.05f, HerHead + Vector3.down * 0.45f + fwd * 0.3f, 40f, 0.01f);
+            if (UI.FadeAlpha > 0.5f) yield return VideoHandoff.Reveal("FIN_12 back to her", UI, 0.5f, 0f);      // QF46 (15)
             ImageGate.Expect(Seven.transform, "back to her, still kneeling over him");
             yield return Wait(0.5f);
             yield return Shot("f53_back_to_her_still_kneeling_over_him");
@@ -863,7 +865,7 @@ namespace Seven
             yield return Shot("f66_heaven_the_final_image_held");
             yield return Wait(Auto ? 3f : 6f);
             MusicSystem.Stop(6f);
-            yield return UI.Fade(1f, 3f, 0f);
+            yield return VideoHandoff.Cover("heaven (FIN_14, six clips)", UI, 0f, 3f, null, layers[1]);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
             foreach (var l in layers) Destroy(l.gameObject); for (int i = 0; i < 6; i++) { vps[i].Stop(); Destroy(vps[i].gameObject); rts[i].Release(); }
             yield return Wait(2f);
             if (purr != null) StartCoroutine(AudioKit.Fade(purr, 0f, 2.5f, true));
@@ -888,7 +890,7 @@ namespace Seven
             UI.SetFade(1f, 1f);
             var root = UI.CanvasRoot;
             var g = new GameObject("HeavenLayer", typeof(RectTransform)); g.transform.SetParent(root, false); var rt0 = (RectTransform)g.transform; rt0.anchorMin = Vector2.zero; rt0.anchorMax = Vector2.one; rt0.offsetMin = rt0.offsetMax = Vector2.zero;
-            var img = g.AddComponent<RawImage>(); img.raycastTarget = false; img.color = Color.white;
+            var img = g.AddComponent<RawImage>(); img.raycastTarget = false; img.color = Color.white; VideoHandoff.Layer(img);
             UI.SetVideo(null, 1f, 0f);   // (keeps the subtitles above the layer)
             var go = new GameObject("Heaven"); go.transform.SetParent(transform, false); var vp = go.AddComponent<VideoPlayer>(); vp.playOnAwake = false; vp.clip = clip; vp.renderMode = VideoRenderMode.RenderTexture; vp.audioOutputMode = VideoAudioOutputMode.None; vp.timeUpdateMode = VideoTimeUpdateMode.GameTime; vp.isLooping = false;
             var rt = new RenderTexture((int)clip.width, (int)clip.height, 0); vp.targetTexture = rt; vp.Prepare();
@@ -925,7 +927,7 @@ namespace Seven
             yield return Shot("f66_heaven_the_final_image_held");
             yield return Wait(Auto ? 3f : 5f);
             MusicSystem.Stop(6f);
-            yield return UI.Fade(1f, 3f, 0f);
+            yield return VideoHandoff.Cover("heaven (FIN_14)", UI, 0f, 3f, null, img);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
             Destroy(g); vp.Stop(); Destroy(go); rt.Release();
             yield return Wait(2f);
             if (purr != null) StartCoroutine(AudioKit.Fade(purr, 0f, 2.5f, true));

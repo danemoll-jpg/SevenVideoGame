@@ -175,7 +175,9 @@ namespace Seven.EditorTools
                     for (int s = 0; s <= 60; s++) { float u = s / 60f; float y = baseY + u * (top - baseY - 6f); float rad = Mathf.Lerp(rr * 1.02f, rr * 0.6f, u) + 1.2f; float a = (a0 + u * 540f) * Mathf.Deg2Rad; path.Add(new Vector3(tc.x + Mathf.Cos(a) * rad, y, tc.z + Mathf.Sin(a) * rad)); }
                     var (v, tr) = k.Of(vi % 2 == 0 ? barkLight : leafDark); Sweep(v, tr, path, 1.6f, false, 8);
                 }
-                { var (v, tr) = k.Of(leaf); for (int q = 0; q < 9; q++) { float a = q / 9f * Mathf.PI * 2f; Ellipsoid(v, tr, new Vector3(tc.x + Mathf.Cos(a) * 40f, top + 6f + R() * 8f, tc.z + Mathf.Sin(a) * 40f), new Vector3(34f, 10f, 34f), 6, 12); } Ellipsoid(v, tr, new Vector3(tc.x, top + 14f, tc.z), new Vector3(48f, 14f, 48f), 7, 14); }
+                { var (v, tr) = k.Of(leaf); for (int q = 0; q < 9; q++) { float a = q / 9f * Mathf.PI * 2f; var cc = new Vector3(tc.x + Mathf.Cos(a) * 40f, top + 6f + R() * 8f, tc.z + Mathf.Sin(a) * 40f); LeafCrown(v, tr, cc, new Vector3(34f, 10f, 34f), 11, 300 + q);
+                    var (lb, lbt) = k.Of(bark); var foot = new Vector3(tc.x, top - 12f, tc.z); Sweep(lb, lbt, new[] { foot, Vector3.Lerp(foot, cc, 0.55f) + Vector3.down * 3f, cc + Vector3.down * 5.5f }, 2.6f, false, 8); }      // QF46 (6): leaf crowns on real limbs (were smooth ellipsoids)
+                  LeafCrown(v, tr, new Vector3(tc.x, top + 9f, tc.z), new Vector3(48f, 14f, 48f), 15, 320); }
                 { var (v, tr) = k.Of(crystal); for (int q = 0; q < 14; q++) { float a = q / 14f * Mathf.PI * 2f, y = baseY + 6f + q * (top - baseY - 10f) / 14f; Ellipsoid(v, tr, new Vector3(tc.x + Mathf.Cos(a) * (rr * 0.9f), y, tc.z + Mathf.Sin(a) * (rr * 0.9f)), new Vector3(1.1f, 1.8f, 1.1f), 4, 6); } }
             }
             // the vine canopies over the S: great arches of vine, leaf clusters along their tops, hanging lantern crystals on the arches
@@ -183,7 +185,7 @@ namespace Seven.EditorTools
             {
                 if ((t.Flag[i] & T.F.Tunnel) == 0) continue;
                 var arch = GcRing(t, i, t.HalfW[i] + 2.5f, 0f, 14, 0f, 180f); var (v, tr) = k.Of(i % 18 == 0 ? bark : barkLight); Sweep(v, tr, arch, 0.7f, false, 6);
-                var top = t.P[i] + t.R[i] * Vector3.up * (t.HalfW[i] + 2.5f); var (lv, lt) = k.Of(i % 27 == 0 ? leafDark : leaf); Ellipsoid(lv, lt, top + Vector3.up * 2f, new Vector3(9f, 3.4f, 7f), 5, 10);
+                var top = t.P[i] + t.R[i] * Vector3.up * (t.HalfW[i] + 2.5f); var (lv, lt) = k.Of(i % 27 == 0 ? leafDark : leaf); LeafCrown(lv, lt, top + Vector3.up * 2.2f, new Vector3(9f, 3.4f, 7f), 9, i);
                 if (i % 18 == 0) { var (cv, ct) = k.Of(crystal); Ellipsoid(cv, ct, top - t.R[i] * Vector3.up * 1.4f, new Vector3(0.6f, 1.1f, 0.6f), 4, 6); }
             }
             // the temple inside the right-hander after the canopies: a stepped stone temple with columns and a glowing doorway
@@ -230,9 +232,9 @@ namespace Seven.EditorTools
                     if (u < 0.55f)
                     {
                         float h = 14f + R() * 16f; var (v, tr) = k.Of(bark); Sweep(v, tr, new[] { at, at + Vector3.up * h * 0.6f + new Vector3(R() - 0.5f, 0f, R() - 0.5f) * 3f, at + Vector3.up * h }, 0.9f + R() * 0.6f, false, 7);
-                        var (lv, lt) = k.Of(R() < 0.5f ? leaf : leafDark); Ellipsoid(lv, lt, at + Vector3.up * (h + 2f), new Vector3(8f + R() * 5f, 4f + R() * 2f, 8f + R() * 5f), 5, 10);
+                        var (lv, lt) = k.Of(R() < 0.5f ? leaf : leafDark); LeafCrown(lv, lt, at + Vector3.up * (h + 2f), new Vector3(8f + R() * 5f, 4f + R() * 2f, 8f + R() * 5f), 10, i);
                     }
-                    else if (u < 0.85f) { var (lv, lt) = k.Of(leafDark); Ellipsoid(lv, lt, at + Vector3.up * 2f, new Vector3(4f + R() * 3f, 2.5f, 4f + R() * 3f), 4, 8); }
+                    else if (u < 0.85f) { var (lv, lt) = k.Of(leafDark); LeafCrown(lv, lt, at + Vector3.up * 1.3f, new Vector3(4f + R() * 3f, 2.5f, 4f + R() * 3f), 10, i); }
                     else { var (v, tr) = k.Of(barkLight); Sweep(v, tr, new[] { at, at + Vector3.up * 6f }, 0.15f, false, 5); var (cv, ct) = k.Of(crystal); Ellipsoid(cv, ct, at + Vector3.up * 6.6f, new Vector3(0.5f, 0.9f, 0.5f), 4, 6); }
                 }
             HillLine(k, new CtMats { hill = leafDark }, c, 1000f, 140f, 2102);
@@ -320,13 +322,13 @@ namespace Seven.EditorTools
                     if (i % 18 == 0) { var (lv, lt) = k.Of(lamp); MBox(lv, lt, b.P[i] + b.R[i] * Vector3.up * (b.HalfW[i] + 0.7f), new Vector3(2.4f, 0.15f, 0.4f), b.R[i].eulerAngles.y, 0f); }
                 }
             }
-            // boulders and rock spires along the canyon floor
+            // strata outcrops (QF46 6) and rock spires along the canyon floor
             foreach (var sg in new[] { -1f, 1f })
                 foreach (var (i, at0, rt) in GcBeside(t, sg, 16f, 26))
                 {
                     var at = at0 + rt * sg * R() * 40f; if (!GcClear(t, at, 8f)) continue; at.y = Gc(at.x, at.z);
                     var (v, tr) = k.Of(R() < 0.5f ? rock : rockDark);
-                    if (R() < 0.6f) Ellipsoid(v, tr, at + Vector3.up * 2f, new Vector3(3f + R() * 5f, 2f + R() * 3f, 3f + R() * 5f), 4, 7);
+                    if (R() < 0.6f) { var e = new Vector3(3f + R() * 5f, 2f + R() * 3f, 3f + R() * 5f); Ledge(v, tr, at, new Vector3(e.x * 1.9f, e.y + 1.8f, e.z * 1.9f), i * 31f, i, 3, i % 2 == 0); }
                     else MBox(v, tr, at + Vector3.up * 9f, new Vector3(5f + R() * 4f, 18f + R() * 16f, 5f + R() * 4f), R() * 90f, 0.12f);
                 }
             // rocks strewn over the canyon floor (a bare sand floor read as one flat tone from the air: the jump captures had 3 % edges)
@@ -336,7 +338,7 @@ namespace Seven.EditorTools
                 {
                     var at = new Vector3(Mathf.Lerp(mn.x, mx.x, R()), 0f, Mathf.Lerp(mn.z, mx.z, R())); if (!GcClear(t, at, 3f)) continue; at.y = Gc(at.x, at.z);
                     float sz = 0.6f + R() * R() * 4f; var (v, tr) = k.Of(R() < 0.55f ? rockDark : rock);
-                    Ellipsoid(v, tr, at + Vector3.up * sz * 0.3f, new Vector3(sz * (0.8f + R() * 0.6f), sz * (0.4f + R() * 0.4f), sz * (0.8f + R() * 0.6f)), 3, 6);
+                    var e = new Vector3(sz * (0.8f + R() * 0.6f), sz * (0.4f + R() * 0.4f), sz * (0.8f + R() * 0.6f)); Plate(v, tr, at + Vector3.down * sz * 0.2f, new Vector3(e.x * 2f, e.y + sz * 0.5f, e.z * 2f), Quaternion.Euler(0f, q * 47f, 0f), q, 0.8f, false);   // QF46 (6): flat-sided rock slabs set in the sand (were smooth ellipsoids)
                 }
                 // and a scree of rocks along the whole course, both sides, out to 70 m (the slopes beside the jumps read flat)
                 for (int i = 0; i < t.Count; i += 3)
@@ -344,7 +346,7 @@ namespace Seven.EditorTools
                     {
                         var rt = GcFlat(t.R[i] * Vector3.right); var at = t.P[i] + rt * sg * (t.HalfW[i] + 5f + R() * 65f); if (!GcClear(t, at, 3f)) continue; at.y = Gc(at.x, at.z);
                         float sz = 0.5f + R() * R() * 3f; var (v, tr) = k.Of(R() < 0.6f ? rockDark : rock);
-                        Ellipsoid(v, tr, at + Vector3.up * sz * 0.3f, new Vector3(sz * (0.8f + R() * 0.6f), sz * (0.4f + R() * 0.4f), sz * (0.8f + R() * 0.6f)), 3, 6);
+                        var e = new Vector3(sz * (0.8f + R() * 0.6f), sz * (0.4f + R() * 0.4f), sz * (0.8f + R() * 0.6f)); Plate(v, tr, at + Vector3.down * sz * 0.2f, new Vector3(e.x * 2f, e.y + sz * 0.5f, e.z * 2f), Quaternion.Euler(0f, (i * 2 + (sg > 0f ? 1 : 0)) * 47f, 0f), (i * 2 + (sg > 0f ? 1 : 0)), 0.8f, false);
                     }
                 foreach (var gi in GcIdx(t, T.F.Gap).Where((x, j) => j % 6 == 0))
                 {
@@ -354,7 +356,7 @@ namespace Seven.EditorTools
                         var at = t.P[gi] + rt * (R() - 0.5f) * 90f + GcFlat(t.R[gi] * Vector3.forward) * (R() - 0.5f) * 20f; at.y = Gc(at.x, at.z); var (v, tr) = k.Of(q % 2 == 0 ? rockDark : stoneDark);
                         float room = t.P[gi].y - 6f - at.y; if (room < 3f) continue;   // only down in the chasm, well under the jump's arc
                         if (q % 3 == 0) { float hh = Mathf.Min(16f + R() * 14f, room); MBox(v, tr, at + Vector3.up * hh * 0.5f, new Vector3(4f + R() * 4f, hh, 4f + R() * 4f), R() * 90f, 0.14f); }
-                        else Ellipsoid(v, tr, at + Vector3.up * 2f, new Vector3(4f + R() * 5f, 2.5f + R() * 3f, 4f + R() * 5f), 4, 7);
+                        else { var e = new Vector3(4f + R() * 5f, 2.5f + R() * 3f, 4f + R() * 5f); Ledge(v, tr, at, new Vector3(e.x * 1.9f, e.y + 1.8f, e.z * 1.9f), gi * 31f + q * 50f, gi * 6 + q, 3); }
                     }
                 }
             }
@@ -449,7 +451,7 @@ namespace Seven.EditorTools
                     foreach (var sg in new[] { -1f, 1f })
                     {
                         if (i % 14 != 1) continue; var at = b.P[i] + b.R[i] * Vector3.right * sg * (b.HalfW[i] + 9f + R() * 8f); at.y = Hc(at.x, at.z); if (!GcClear(t, at, 6f)) continue;
-                        var (dv, dt) = k.Of(iceDark); Ellipsoid(dv, dt, at, new Vector3(5f + R() * 3f, 4f + R() * 2f, 5f + R() * 3f), 5, 10, p => p.y < 0f);
+                        var (dv, dt) = k.Of(iceDark); { float hr = 5f + R() * 3f, hh = 4f + R() * 2f; R(); Append(dv, dt, Lathe(new[] { new Vector2(hr, -0.6f), new Vector2(hr * 0.94f, hh * 0.36f), new Vector2(hr * 0.76f, hh * 0.42f), new Vector2(hr * 0.7f, hh * 0.72f), new Vector2(hr * 0.4f, hh * 0.8f), new Vector2(hr * 0.35f, hh), new Vector2(0f, hh) }, 0f, 360f, 8, null, at)); }      // QF46 (6): stepped eight-sided ice-block huts (were half ellipsoids)
                         var (wv, wt) = k.Of(glowSoft); MBox(wv, wt, at + Vector3.up * 1.6f + (b.P[i] - at).normalized * 5.2f, new Vector3(1.4f, 1.2f, 0.3f), Quaternion.LookRotation(GcFlat(b.P[i] - at)).eulerAngles.y, 0f);
                     }
                 }

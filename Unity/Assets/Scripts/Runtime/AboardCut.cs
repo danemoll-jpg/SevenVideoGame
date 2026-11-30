@@ -7,8 +7,9 @@ namespace Seven
     /// QF23 (10, 15) - Panther's cutaways aboard, in every chapter scene that cuts to him: the REAL saucer interior (the Saucer
     /// scene's ship, saved as Assets/Saucer/SaucerInterior.prefab at build and placed far from the level), lit like the ship,
     /// never an empty white space. He sits on the console desk in front of the navigation display; the display shows what the
-    /// saucer's instruments see (QF23 15): a top-down view of the area round 7 with her marker (and Ratwing's, once Nela has
-    /// linked the ship to the inner sensors) - rendered live by an orthographic camera over the level.
+    /// saucer's instruments see (QF23 15) - since QF46 (3) a drawn sensor map (<see cref="SensorMap"/>: the level's own outline,
+    /// her marker, and Ratwing's once Nela has linked the ship), no longer a camera picture of the level; his paw rests on its glass
+    /// (<see cref="AboardCutPaw"/>).
     /// His cat side (the moods): Watch (glued to the screen: low crouch, ears forward), Hunt (butt wiggle, tail lashing,
     /// chattering, pawing at the moving marker), Bat (batting a dangling cable), Composed (sits up straight, tail curled - when
     /// he speaks), Twitch (the tail tip twitches, then stops), Paws (he looks down at his front paws and lifts one), Purr.
@@ -22,29 +23,29 @@ namespace Seven
         public Transform ChairSpot, DeskSpot; public float ChairScale = 2.1f; public Vector2 ChairHalf, DeskHalf;
         int _placeLogs;
         public Animator CatAnim; public CatPoseOverlay Pose;
-        public Camera MapCam; public Renderer Screen; public Transform HerMark, RatMark;
+        /// <summary>QF46 (3): the display's size (m); the sensor map is built on it. A chapter's own map (none = the ground round 7),
+        /// and where Ratwing is now (also while he is out of sight - the ship's sensors follow him).</summary>
+        public Vector2 DisplaySize = new Vector2(0.93f, 0.74f);
+        [System.NonSerialized] public System.Func<SensorMap.Feed> MapFeed; [System.NonSerialized] public System.Func<Vector3?> RatTrack;
+        SensorMap _map; AboardCutPaw _pawGlass;
+        public SensorMap Map => _map;
+        public bool PawOnGlass => _pawGlass != null && _pawGlass.Touching;
         public enum Mood { Calm, Watch, Hunt, Bat, Composed, Twitch, Paws, Purr }
         [System.NonSerialized] public Mood Now = Mood.Calm;
         [System.NonSerialized] public Transform Follow, Rat;
         public bool Showing { get; private set; }
         public int Cuts { get; private set; }
-        Vector3 _catHome; Quaternion _catRot; RenderTexture _rt; Atmosphere _atmo; float _d, _m, _g; float _moodT; AudioSource _purr;
-        public const int MapLayer = 23;
+        Vector3 _catHome; Quaternion _catRot; Atmosphere _atmo; float _d, _m, _g; float _moodT; AudioSource _purr;
 
         void Awake()
         {
             I = this;
             if (Cat != null) { _catHome = Cat.position; _catRot = Cat.rotation; }
-            if (MapCam != null)
-            {
-                _rt = new RenderTexture(512, 512, 16) { name = "AboardMapRT" };
-                MapCam.targetTexture = _rt; MapCam.enabled = false;
-                if (Screen != null) { var mpb = new MaterialPropertyBlock(); Screen.GetPropertyBlock(mpb); mpb.SetTexture("_BaseMap", _rt); mpb.SetTexture("_MainTex", _rt); Screen.SetPropertyBlock(mpb); }
-            }
-            foreach (var c in Camera.allCameras) if (c != MapCam) c.cullingMask &= ~(1 << MapLayer);
+            if (Display != null) _map = SensorMap.Build(Display, DisplaySize);
+            if (Cat != null && Display != null) { _pawGlass = Cat.gameObject.AddComponent<AboardCutPaw>(); _pawGlass.Cut = this; _pawGlass.Display = Display; _pawGlass.Size = DisplaySize; }
             SetVisible(false);
         }
-        void OnDestroy() { if (I == this) I = null; if (_rt != null) _rt.Release(); }
+        void OnDestroy() { if (I == this) I = null; }
         /// <summary>QF23 (15a): the first time Panther "sees" something in a chapter level (his first line there), a quick cut
         /// to the console display with her marker and the area round her - so the player learns where his eyes are. A director
         /// with its own cutaways (the mothership) turns this off.</summary>
@@ -63,12 +64,18 @@ namespace Seven
             var (p, l) = Frame("screen"); cam.Shot(p, l, 0.01f, true, 40f);
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) yield return null;
             ImageGate.ExpectPoint(l, "the console display (what the saucer's instruments see)", 0f, "first_look");   // QF26 (2): the point the cut frames (the Display transform's bounds include the far map rig)
-            if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) { ChapterCapture.I.Log($"FIRST LOOK (QF23 15a) {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}: on his first line here ({lineId}) a cut to the saucer's console - the display shows her marker and the area round her"); yield return ChapterCapture.I.Shot("qf23_first_look_the_console_display_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); }
+            if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) { ChapterCapture.I.Log($"FIRST LOOK (QF23 15a) {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}: on his first line here ({lineId}) a cut to the saucer's console - the display is the sensor map ('{(_map != null ? _map.Header : "-")}') with her marker"); yield return ChapterCapture.I.Shot("qf23_first_look_the_console_display_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); ImageGate.ExpectPoint(l, "the sensor map", 0f, "q46_3"); yield return ChapterCapture.I.Shot("q46_3_sensor_map_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); }
             for (float t = 0.4f; t < 1.9f; t += Time.deltaTime) yield return null;
             End();
             if (wasShot) cam.Shot(p0, p0 + f0 * 10f, 0.01f, true, fov0); else cam.Follow();
         }
-        void SetVisible(bool on) { if (Interior != null) Interior.gameObject.SetActive(on); if (Cat != null) Cat.gameObject.SetActive(on); }
+        void SetVisible(bool on)
+        {
+            if (Interior != null) Interior.gameObject.SetActive(on); if (Cat != null) Cat.gameObject.SetActive(on);
+            // QF46 (3): switched off and on again, his animator starts over at "idle" (standing, his head through the screen), while
+            // this still said "sit" and never played it again - forget it, so the pose is played every time
+            _clip = null;
+        }
 
         /// <summary>The camera's framing for a cut: "screen" = over his shoulder onto the display (his marker view),
         /// "him" = his face and front paws, past the display edge; "wide" = him at the console, the chair, the window.
@@ -82,7 +89,7 @@ namespace Seven
             switch (kind)
             {
                 case "screen": return k > 1.5f ? (c - toD * 0.12f + side * 0.78f + Vector3.up * 1.0f, d - Vector3.up * 0.05f)   // beside and above the chair (its shell is behind him)
-                                               : (c - toD * 0.55f + side * 0.35f + Vector3.up * 0.42f, d - Vector3.up * 0.05f);
+                                               : (c - toD * 0.74f + side * 0.46f + Vector3.up * 0.56f, d - Vector3.up * 0.03f);   // QF46 (3): the whole map in frame, past his shoulder, his paw on the glass
                 case "him": return k > 1.5f ? (c + side * 1.3f + toD * 0.5f + Vector3.up * 1.0f, c + Vector3.up * 0.32f * k)   // in the pilot's chair: from beside it (the console is in front, the shell behind)
                                             : (c + toD * 0.65f + side * 0.55f + Vector3.up * 0.2f, c + Vector3.up * 0.18f);
                 default: return (c - toD * 2.3f + side * 1.6f + Vector3.up * 0.9f * k, (c + d) * 0.5f);
@@ -109,7 +116,7 @@ namespace Seven
             {
                 var l = spot.InverseTransformPoint(p); l.Scale(spot.lossyScale);
                 bool inside = Mathf.Abs(l.z) <= half.x + 0.02f && Mathf.Abs(l.x) <= half.y + 0.02f;
-                return $"{(p.y - 0.032f * k - spot.position.y) * 100f:+0.0;-0.0} cm{(inside ? "" : " OFF THE EDGE")}";   // the paw bone sits ~3.2 cm (x his size) above the sole
+                return $"{(l.y - 0.032f * k) * 100f:+0.0;-0.0} cm{(inside ? "" : " OFF THE EDGE")}";   // the paw bone sits ~3.2 cm (x his size) above the sole
             }
             var body = Cat.GetComponentInChildren<SkinnedMeshRenderer>(); float under = body != null ? (spot.position.y - body.bounds.min.y) * 100f : 0f;
             ChapterCapture.I?.Log($"PANTHER PLACE (QF24 8): mood {Now} - {(desk ? "on the console top" : $"in the pilot's chair (larger form x{Cat.localScale.x:0.0})")}; front paw soles vs the surface {Paw(Pose.PawL)} / {Paw(Pose.PawR)}; lowest body point {under:0.0} cm below the top ({(desk ? "the desk is hard: must be ~0" : "the cushion is domed and soft: up to ~3 cm at its rim")}); no toy / cable in the set");
@@ -118,12 +125,23 @@ namespace Seven
         /// <summary>Show the interior (the director then frames with <see cref="Frame"/>).</summary>
         public void Begin(Mood m)
         {
-            SetVisible(true); Showing = true; Cuts++; Now = m; _moodT = 0f; PlaceFor(m); _logPending = true;
+            SetVisible(true); Showing = true; Cuts++; Now = m; _moodT = 0f; PlaceFor(m); _logPending = true; AboardCutPaw.NewCut();
+            if (CatAnim != null) { Play(m == Mood.Purr ? "sleep" : "sit", true); CatAnim.Update(0f); }       // QF46 (3): in his pose from the first frame
+            if (Follow == null) { var s7 = FindAnyObjectByType<ChapterSeven>(FindObjectsInactive.Include); if (s7 != null) Follow = s7.transform; }
+            if (_map != null && Follow != null) _map.Refresh(MapFeed?.Invoke(), Follow.position);
             if (Cable != null) Cable.gameObject.SetActive(false);                // QF24 (8a): no toy
             _atmo = FindAnyObjectByType<Atmosphere>();
             if (_atmo != null) { _d = _atmo.DistanceDensity; _m = _atmo.MaxFog; _g = _atmo.GroundDensity; _atmo.DistanceDensity = _d * 0.05f; _atmo.MaxFog = _m * 0.2f; _atmo.GroundDensity = 0f; }
-            if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log($"cut aboard (QF23 10): Panther in the REAL saucer interior ({(Interior != null ? Interior.name : "no interior!")}), mood {m}, the display shows {(Follow != null ? "the area round 7 with her marker" : "the route")}{(Rat != null ? " + Ratwing's marker" : "")}");
+            if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log($"cut aboard (QF23 10): Panther in the REAL saucer interior ({(Interior != null ? Interior.name : "no interior!")}), mood {m}, the display = the sensor map '{(_map != null ? _map.Header : "-")}'{(RatNow().HasValue ? " + Ratwing's marker and trail" : "")}");
         }
+        Vector3? RatNow() { if (RatTrack != null) return RatTrack(); return Rat != null && Rat.gameObject.activeInHierarchy ? Rat.position : (Vector3?)null; }
+        /// <summary>QF46 (3): his paw has just come to rest on the glass.</summary>
+        public void PawTouched(Vector3 onGlass)
+        {
+            if (_map != null) _map.Ripple(onGlass);
+            AudioKit.Play("cat_paw_tap", onGlass, 0.6f, 0.08f, AudioKit.Bus.Sfx, 6f);
+        }
+        public string PawReport() => _pawGlass != null ? _pawGlass.Report() : "PAW ON SCREEN (QF46 3): no paw check in this set";
         public void SetMood(Mood m) { Now = m; _moodT = 0f; PlaceFor(m); _logPending = true; }
         bool _logPending;
         public void End()
@@ -133,25 +151,23 @@ namespace Seven
             if (_purr != null) { StartCoroutine(AudioKit.Fade(_purr, 0f, 0.4f, true)); _purr = null; }
         }
 
-        float _chatterCd, _tapCd;
+        float _chatterCd;
         void LateUpdate()
         {
+            if (_map != null) _map.Track(RatNow());               // his trail is recorded all the time
             if (!Showing) return;
             float dt = Time.deltaTime; _moodT += dt; float t = Time.time;
-            // the map: top-down round her, her marker (and Ratwing's)
-            if (MapCam != null && Follow != null)
-            {
-                MapCam.transform.SetPositionAndRotation(Follow.position + Vector3.up * 80f, Quaternion.Euler(90f, 0f, 0f));
-                if (HerMark != null) { HerMark.position = Follow.position + Vector3.up * 40f; HerMark.localScale = Vector3.one * (1.6f + 0.3f * Mathf.Sin(t * 4f)); }
-                if (RatMark != null) { RatMark.gameObject.SetActive(Rat != null && Rat.gameObject.activeInHierarchy); if (Rat != null) RatMark.position = Rat.position + Vector3.up * 41f; }
-                MapCam.Render();
-            }
+            // the sensor map (QF46 3): her marker, Ratwing's, the chapter's points - drawn now
+            var rat = RatNow();
+            if (_map != null && Follow != null) _map.Show(Follow.position, rat);
             if (Cat == null || Pose == null) return;
             // the moods (procedural, after his idle / sit clip)
             Cat.position = _catHome; Cat.rotation = _catRot;
             Pose.Crouch = 0f; Pose.PawTo = null; Pose.PawW = 0f; Pose.TailFlick = 0f; Pose.TailTwitch = 0f; Pose.TailToward = null; Pose.EarToward = null;
             var scr = Display != null ? Display.position : Cat.position + Cat.forward;
-            var markOnScreen = scr + (Rat != null && RatMark != null && RatMark.gameObject.activeSelf ? Vector3.right * 0.08f * Mathf.Sin(t * 1.7f) : Vector3.zero);
+            // where the marker he watches really is on the glass (Ratwing's once he is on the map, else hers)
+            var markOnScreen = _map != null && Follow != null ? _map.WorldOf(rat ?? Follow.position) : scr;
+            if (_pawGlass != null) { _pawGlass.Aim = markOnScreen; _pawGlass.Reach = 0f; }
             switch (Now)
             {
                 case Mood.Watch:
@@ -163,9 +179,9 @@ namespace Seven
                     float w = Mathf.Sin(t * 15f) * 5f * Mathf.Clamp01(_moodT / 0.4f);
                     var pivot = _catHome + Cat.forward * 0.18f;
                     Cat.RotateAround(pivot, Vector3.up, w);
-                    // and the paw at the moving marker every couple of seconds
-                    float ph = (_moodT % 2.2f) / 2.2f;
-                    if (ph > 0.55f && ph < 0.8f) { Pose.PawTo = markOnScreen; Pose.PawW = Mathf.Sin((ph - 0.55f) / 0.25f * Mathf.PI); if (_tapCd <= 0f) { _tapCd = 1.5f; AudioKit.Play("cat_paw_tap", scr, 0.6f, 0.08f, AudioKit.Bus.Sfx, 6f); } }
+                    // and the paw on the marker, on the glass: up, held there a moment, back (QF46 3: AboardCutPaw rests it on the surface)
+                    float ph = _moodT % 1.9f;
+                    if (_pawGlass != null) _pawGlass.Reach = ph > 0.35f && ph < 1.25f ? 1f : 0f;
                     _chatterCd -= dt; if (_chatterCd <= 0f) { _chatterCd = 2.6f; AudioKit.Play("cat_chatter", Cat.position + Vector3.up * 0.2f, 0.8f, 0.06f, AudioKit.Bus.Voice, 8f); }
                     break;
                 }
@@ -178,9 +194,8 @@ namespace Seven
                     if (ph < 1.3f)
                     {
                         Pose.Crouch = 0.5f; Pose.TailFlick = 0.8f;
-                        float sw = ph < 0.55f ? Mathf.Sin(ph / 0.55f * Mathf.PI) : ph > 0.7f && ph < 1.2f ? Mathf.Sin((ph - 0.7f) / 0.5f * Mathf.PI) : 0f;
-                        Pose.PawTo = markOnScreen + (Display != null ? -Display.forward * 0.01f : Vector3.zero); Pose.PawW = sw;
-                        if (sw > 0.95f && _tapCd <= 0f) { _tapCd = 0.35f; AudioKit.Play("cat_paw_tap", scr, 0.6f, 0.08f, AudioKit.Bus.Sfx, 6f); }
+                        // two quick taps on the marker (QF46 3: on the glass - the old target was 1 cm behind it)
+                        if (_pawGlass != null) _pawGlass.Reach = ph > 0.10f && ph < 0.50f || ph > 0.72f && ph < 1.12f ? 1f : 0f;
                     }
                     else { Pose.Crouch = 0f; Pose.LookAt = scr + Vector3.up * 0.25f; Pose.TailToward = Cat.position + Cat.right * 0.2f; }   // sits up, very proper
                     break;
@@ -201,11 +216,15 @@ namespace Seven
                     break;
                 default: Play("sit"); Pose.LookAt = scr; break;
             }
-            _tapCd -= dt;
             if (_logPending && _moodT > 0.5f) { _logPending = false; LogPlacement(); }
         }
         string _clip;
-        void Play(string s) { if (CatAnim == null || _clip == s) return; if (!CatAnim.HasState(0, Animator.StringToHash(s))) s = "idle"; _clip = s; CatAnim.CrossFadeInFixedTime(s, 0.25f); }
+        void Play(string s, bool now = false)
+        {
+            if (CatAnim == null || !CatAnim.isActiveAndEnabled || _clip == s) return;
+            if (!CatAnim.HasState(0, Animator.StringToHash(s))) s = "idle";
+            _clip = s; if (now) CatAnim.Play(s, 0, 0f); else CatAnim.CrossFadeInFixedTime(s, 0.25f);
+        }
 
         /// <summary>A whole cut: show the interior, frame, hold, capture, end.</summary>
         public IEnumerator Cut(ChapterCamera cam, Mood mood, string frame, float hold, System.Func<IEnumerator> capture = null)

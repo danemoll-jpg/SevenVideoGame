@@ -43,11 +43,13 @@ namespace Seven
         IEnumerator BarrierSetUp()
         {
             if (Cat != null) { Cat.Hold(L.BarrierAt + Vector3.up * 1.5f, "sit"); var ov = Cat.GetComponent<CatPoseOverlay>(); if (ov != null) ov.LookAt = L.BarrierAt + Vector3.up * 2f; }
-            var toB = Flat(L.BarrierAt - P7).normalized; var side = Vector3.Cross(Vector3.up, toB);
-            Shoot(P7 - toB * 1.9f + side * 0.7f + Vector3.up * 1.75f, L.BarrierAt + Vector3.up * 2.0f, 46f, 0.01f);
+            // QF46 (20): the frame close enough to read - its posts, rails and beam, the curtain of chimes hanging in it (it stirs as he speaks)
+            Shoot(L.ChamberC + new Vector3(-2.4f, 1.9f, -3.6f), L.BarrierAt + Vector3.up * 2.9f, 54f, 0.01f);
+            if (Chimes != null) Chimes.Gust(L.ChamberC, 0.35f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { Glow(BarrierFrameLines, Mathf.Lerp(0.08f, 0.55f, t)); yield return null; }
             ImageGate.ExpectPoint(L.BarrierAt + Vector3.up * 2.2f, "the old maintenance barrier's frame across the side bay");
             yield return Shot("f22b_the_barrier_frame_across_the_side_bay");
+            if (Shots) { ImageGate.ExpectPoint(L.BarrierAt + Vector3.up * 2f, "the curtain of chimes"); yield return Cap.ShotFrom("q46_20_a_the_chime_curtain", L.BarrierAt + new Vector3(-1.4f, 1.7f, 4.6f), L.BarrierAt + new Vector3(0.6f, 2.7f, 0f), 54f); }
             yield return DialogueFraming.Over("the barrier's frame across the side bay (QF24 7)", SayIds("FIN_05_04a", "FIN_05_04b", "FIN_05_04c"));
             Glow(BarrierFrameLines, 0.15f);
             if (Cat != null) { var ov = Cat.GetComponent<CatPoseOverlay>(); if (ov != null) ov.LookAt = null; }

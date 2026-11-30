@@ -47,7 +47,7 @@ namespace Seven
         IEnumerator FirstFrameF() { Cap.Log($"first frame aboard (the finale): fade {UI.FadeAlpha:0.00} (1 = black)"); yield return Cap.Shot("fa00_first_frame_aboard"); }
 
         // ------------------------------------------------------------------------------------------ the exterior (the baked Moon level)
-        GameObject _moonWorld; Transform _bayRing; float _farF = -1f;
+        GameObject _moonWorld; LandingRing _bayRing; float _farF = -1f;
         /// <summary>The real Moon level (Resources/Outside/Outside_moon, baked from Chapter 1 - the city, the host, the bay) placed so
         /// the bay (MoonLayout.SaucerCentre) sits at <paramref name="bay"/>; a guide ring + its beam over the berth.</summary>
         void BuildMoonExterior(Vector3 bay)
@@ -55,9 +55,7 @@ namespace Seven
             var pf = Resources.Load<GameObject>("Outside/Outside_moon");
             if (pf != null) { _moonWorld = Instantiate(pf); _moonWorld.name = "MoonExterior"; _moonWorld.transform.position = bay - MoonLayout.SaucerCentre; MoonExteriorDress.Dress(_moonWorld); }
             if (DemoBoot.CaptureDir != null && pf != null) Cap?.Log($"FIN_01 EXTERIOR DRESSING (QF32 4): {MoonExteriorDress.Dressed} plain box pieces of the host dressed as worked stone ({MoonExteriorDress.Parts} parts: plinths, string courses, pilasters, cornices, fallen blocks)");
-            var rg = new GameObject("BayGuideRing"); _bayRing = rg.transform; _bayRing.position = bay + Vector3.up * 0.6f;
-            rg.AddComponent<MeshFilter>().sharedMesh = Markers.RingMesh(9f, 10.5f, 0f); var mr = rg.AddComponent<MeshRenderer>(); mr.sharedMaterial = Markers.Additive(1.4f); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(beam.GetComponent<Collider>()); beam.transform.SetParent(_bayRing, false); beam.transform.localPosition = Vector3.up * 40f; beam.transform.localScale = new Vector3(1.2f, 40f, 1.2f); beam.GetComponent<Renderer>().sharedMaterial = Markers.Additive(0.35f);
+            _bayRing = LandingRing.Build("BayGuideRing", bay + Vector3.up * 0.6f);      // QF46 (16): on only while landing, fading with the distance
             if (DemoBoot.CaptureDir != null) Cap?.Log($"FIN_01 exterior: the real Moon level {(pf != null ? $"({_moonWorld.transform.childCount} pieces)" : "MISSING Resources/Outside/Outside_moon")} under the saucer; the berth's guide ring in the bay");
         }
         void MoonWin(bool on)
@@ -111,6 +109,12 @@ namespace Seven
             ImageGate.Expect(ma.Moon, "the Moon and the lunar entrance", 0f, "fa03b_");
             for (float t = 0f; t < 0.6f; t += Time.deltaTime) yield return null;
             yield return ShotV("fa03b_the_moon_and_the_entrance");
+            if (DemoBoot.CaptureDir != null && Cap != null)
+            {
+                // QF46 (16): the whole Moon from space (before: Docs/Previews, Dan's bright ring) - ahead of the window, and from the side
+                ImageGate.Expect(ma.Moon, "the Moon from space, nothing on it glows", 0f, "q46_16_moon");
+                yield return Cap.ShotFrom("q46_16_moon_from_space_whole", PilotHead + wfw * 0.4f + Up * 0.1f, ma.Moon.position, 46f);
+            }
             CutPilot("lap");
             yield return SayF("FIN_01", 2, 2);                   // You've had a busy few weeks.
             CutPilot("two");
@@ -153,6 +157,9 @@ namespace Seven
 
         // QF34 (6): one steady approach - the Moon (and its entrance) close in along the view at a constant rate through the whole talk;
         // framings per line may change angle, never distance; when the talk ends the rest of the approach completes in a couple of seconds
+        bool _ringShot;
+        /// <summary>QF46: true once, in check runs, when the moment is there.</summary>
+        static bool Shots16(ref bool done, bool now) { if (done || !now || DemoBoot.CaptureDir == null) return false; done = true; return true; }
         const float ApproachFrom = 900f, ApproachTo = 330f, ApproachTalk = 42f;
         bool _approach; Coroutine _approachRun;
         IEnumerator Approach(MoonApproach ma, Vector3 eye)
@@ -181,7 +188,7 @@ namespace Seven
             UI.SetObjective("Guide the saucer in to the service berth below the city");
             var pos = p0; float yaw = 0f, speed = 16f; float t0 = Time.time;
             var target = bay + Vector3.up * FinaleLayout.SaucerHover;
-            GuidingTo = target; GuidingSaucer = saucer;
+            GuidingTo = target; GuidingSaucer = saucer; if (_bayRing != null) _bayRing.Craft = saucer;
             while (true)
             {
                 var pad = Gamepad.current; var kb = Keyboard.current;
@@ -197,10 +204,10 @@ namespace Seven
                 float wantY = Mathf.Lerp(target.y, p0.y, Mathf.Clamp01((d - 20f) / 220f));
                 pos.y = Mathf.MoveTowards(pos.y, wantY + st.y * 6f, 9f * Time.deltaTime);
                 saucer.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, -st.x * 8f));
-                if (_bayRing != null) foreach (var r in _bayRing.GetComponentsInChildren<Renderer>()) Glowing.Set(r, 1f + 0.5f * Mathf.Sin(Time.time * 4f));
                 var cam = pos - fw * 26f + Vector3.up * 10f;
                 Cut(cam, pos + fw * 20f - Vector3.up * 6f, 52f);
                 if (Time.time - t0 > 2.0f && Time.time - t0 < 2.05f) { ImageGate.Expect(saucer, "the saucer"); yield return ShotV("fa05_guiding_the_saucer_in_to_the_berth"); }
+                if (Shots16(ref _ringShot, d < 45f)) { ImageGate.Expect(saucer, "the saucer over the berth's landing ring", 0f, "q46_16_landing"); yield return ShotV("q46_16_landing_ring_up_close_the_moon"); }
                 if (d < 10f) break;
                 if (d > 900f || Time.time - t0 > (Auto ? 90f : 240f)) { if (Auto && Cap != null) { Cap.Soft++; Cap.Log("SOFT-LOCK? guiding the saucer to the berth"); } pos = target + Vector3.back * 9f + Vector3.up * 8f; }
                 yield return null;
@@ -216,6 +223,7 @@ namespace Seven
             }
             ImageGate.Expect(saucer, "the saucer at the service berth");
             yield return ShotV("fa06_berthed_below_the_city");
+            if (_bayRing != null) _bayRing.Craft = null;                                        // landed: it goes out
             UI.SetObjective(null);
             if (DemoBoot.CaptureDir != null) Cap?.Log($"FIN_01 gameplay: the saucer guided in to the service berth in {Time.time - t0:0.0} s ({(Auto ? "check-run steering" : "the player's stick")})");
         }

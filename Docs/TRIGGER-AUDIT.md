@@ -216,3 +216,16 @@ The diverter (control 3 of AST_07) stands on the service terrace. The climb is o
 | D4 | Landing 2 -> the terrace edge (a jump and a grab) -> the terrace | climb down off the terrace's east edge into a hang, let go (the floor below is the area's own) | ok |
 | D5 | The gearbox (telekinesis) on the terrace | stays done (saved with control 3) | ok |
 | E1 | Europa: the rune dais in the temple (she steps off the bike onto it) | the bike waits beside it; the rune is taken there, before the way out | ok |
+
+## QF46 (7): the mothership - the climb in the quiet passage's airlock (BiavehDirectorQF46, BiavehLock)
+The outer door seals behind her; the inner one opens only once the coupling is home (saved: `lockcoupling`). Nothing the story needs is behind her; the outer door opens again with relay 3.
+
+| # | Move | Way back | Verdict |
+| --- | --- | --- | --- |
+| L1 | The floor -> landing 1 (the conduit brackets, a wall climb) | climb down onto the ledge, let go (a 1.7 m drop onto the chamber floor) | ok |
+| L2 | Landing 1 -> the curved ledge -> landing 2 (climb down, shimmy, climb up) | it can be climbed at both ends; let go anywhere = the floor, start again at the brackets | ok |
+| L3 | Landing 2 -> the hanging frame (a jump and a grab) | the way down is off the frame's south edge (L4); let go of its edge = the floor | ok |
+| L4 | The frame -> the step -> the floor (hang, let go, twice) | the floor is the start of the climb; the same way is open before and after the coupling | ok |
+| L5 | A fall that misses the floor | fade, back on the chamber floor | ok |
+| L6 | The coupling (X, only on the frame) | stays home (Continue: the lock cycles by itself) | ok |
+| L7 | Standing up there, she can't step off an edge | the floor below is off while she stands on a raised place (`LockTick`) | ok |

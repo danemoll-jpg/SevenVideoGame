@@ -169,6 +169,7 @@ namespace Seven
                     yield return null;
                 }
                 while (Game.Results == null) yield return null;
+                for (float w = 0f; w < 14f && !Game.AllStopped; w += Time.deltaTime) yield return null;   // QF46 (12): every racer stops after its last lap
                 foreach (var r in Game.Racers)
                 {
                     total++; bool done = r.Finished && r.Lap > Game.Laps; if (done) ok++;

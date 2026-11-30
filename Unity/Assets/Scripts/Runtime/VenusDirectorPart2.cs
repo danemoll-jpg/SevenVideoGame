@@ -158,7 +158,7 @@ namespace Seven
             if (animate)
             {
                 AudioKit.Play("stone_door", VenusLayout.RootGateIn, 0.9f, 0f, AudioKit.Bus.Sfx, 50f);
-                var p0 = RootGate.transform.position;
+                var p0 = RootGate.transform.position; DoorSweep.Begin("the root gate", RootGate.transform, 3f);      // QF46 (8)
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 3f) { RootGate.transform.position = p0 + Vector3.down * 5.2f * Mathf.SmoothStep(0f, 1f, t); yield return null; }
             }
             RootGate.SetActive(false);
@@ -711,6 +711,7 @@ namespace Seven
             yield return Wait(0.5f);
             AudioKit.Play("barrier_close", VenusLayout.DaisAt, 1f, 0f, AudioKit.Bus.Sfx, 80f);
             Shoot(VenusLayout.ConsoleAt + new Vector3(-6f, 3.2f, 7.5f), VenusLayout.DaisAt + Vector3.up * 2.5f, 54f, 0.01f);
+            DoorSweep.Begin("the Wormmaster's barrier", Barrier, 3.6f);      // QF46 (8)
             for (float t = 0f; t < 1f; t += Time.deltaTime / 3.6f)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t);
@@ -903,12 +904,14 @@ namespace Seven
             // palm up in front of her at chest height (ready for the match cut)
             var fw = Flat(Seven.transform.forward).normalized;
             StartCoroutine(PalmUpLater(ik, P7 + Vector3.up * 1.22f + fw * 0.42f + Seven.transform.right * 0.06f, 1.2f));
-            yield return Vision2Play();
-            // match cut: the vision's offered palm -> her empty palm (framed on the hand alone, from above and in front -
-            // the floor beyond it, never her body)
-            var palm = Seven.Bone(HumanBodyBones.RightHand) != null ? Seven.Bone(HumanBodyBones.RightHand).position : ik.RightPos;
-            // from straight above the open hand, tight: only her hand and the floor below it (never her body)
-            Shoot(palm + Vector3.up * 0.62f + fw * 0.12f, palm + fw * 0.02f, 24f, 0.01f);
+            yield return Vision2Play(() =>
+            {
+                // match cut: the vision's offered palm -> her empty palm (framed on the hand alone, from above and in front -
+                // the floor beyond it, never her body). QF46 (15): placed while the clip's last frame still covers the screen
+                var palm = Seven.Bone(HumanBodyBones.RightHand) != null ? Seven.Bone(HumanBodyBones.RightHand).position : ik.RightPos;
+                // from straight above the open hand, tight: only her hand and the floor below it (never her body)
+                Shoot(palm + Vector3.up * 0.62f + fw * 0.12f, palm + fw * 0.02f, 24f, 0.01f);
+            });
             UI.SetFade(0f);
             yield return null;
             yield return Shot("c09_03_match_cut_her_empty_palm");
@@ -984,7 +987,7 @@ namespace Seven
         IEnumerator HoldRecordIn(Func<Vector3> at, float seconds) { for (float t = 0f; t < seconds && RecordCopy != null && RecordCopy.gameObject.activeSelf; t += Time.deltaTime) { RecordCopy.position = at(); yield return null; } }
 
         UnityEngine.Video.VideoPlayer _vp2; RenderTexture _vp2RT;
-        IEnumerator Vision2Play()
+        IEnumerator Vision2Play(Action placeNext)
         {
             MusicSystem.Suspend(1.2f);                       // Round 13 (0g): resumed when the vision ends
             AudioKit.Play("vision_whoosh", null, 0.9f);
@@ -1031,7 +1034,7 @@ namespace Seven
                 yield return Shot("c09_vision_still_fallback");
             }
             if (shimmer != null) StartCoroutine(AudioKit.Fade(shimmer, 0f, 1.0f, true));
-            UI.SetVideo(null, aspect, 0f);
+            yield return VideoHandoff.Cover("vision 2 (Venus)", UI, 1f, 0f, placeNext);      // QF46 (15): straight from its last frame to the palm (no dissolve: the match cut)
             if (_vp2 != null) { _vp2.Stop(); Destroy(_vp2.gameObject); }
             if (skipped) Log("C09 vision skipped (Y) - the scene goes on to the match cut");
             MusicSystem.Resume(3.5f);                                  // Round 13 (0g): the level's track returns

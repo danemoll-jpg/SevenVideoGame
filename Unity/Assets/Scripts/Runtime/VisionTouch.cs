@@ -162,7 +162,7 @@ namespace Seven
             var shimmer = AudioKit.Loop("vision_shimmer", null, null, 0f, AudioKit.Bus.Sfx);
             if (shimmer != null) s.StartCoroutine(AudioKit.Fade(shimmer, 0.7f, 1.6f));
             var runner = new GameObject("VisionArmLight"); var l = runner.AddComponent<Light>(); l.type = LightType.Point; l.color = Color.white; l.range = 0.9f; l.intensity = 0f; l.shadows = LightShadows.None;
-            var dot = new GameObject("VisionArmGlow"); dot.AddComponent<MeshFilter>().sharedMesh = Markers.Rock(11, Vector3.one * 0.035f); var dr = dot.AddComponent<MeshRenderer>(); dr.sharedMaterial = Markers.Additive(2.2f); dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var dot = new GameObject("VisionArmGlow"); dot.AddComponent<MeshFilter>().sharedMesh = Markers.Dot(0.035f); var dr = dot.AddComponent<MeshRenderer>(); dr.sharedMaterial = Markers.Additive(2.2f); dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var path = new[] { HumanBodyBones.RightHand, HumanBodyBones.RightLowerArm, HumanBodyBones.RightUpperArm, HumanBodyBones.RightShoulder, HumanBodyBones.Neck, HumanBodyBones.Head };
             { var look2 = (touch + s.transform.position + Vector3.up * 1.4f) * 0.5f;
               cam.Shot(ClearCam(look2, touch + side * 1.5f - fwd * 0.9f + Vector3.up * 0.35f, touch - side * 1.5f - fwd * 0.9f + Vector3.up * 0.35f, touch + side * 1.1f - fwd * 1.6f + Vector3.up * 0.6f, touch - side * 1.1f - fwd * 1.6f + Vector3.up * 0.6f, touch - fwd * 2.2f + Vector3.up * 0.9f), look2, 0.01f, true, 40f);
@@ -233,6 +233,9 @@ namespace Seven
             // camera 34 cm from her eyes, through the fading white: a flat gray frame)
             { var touch0 = shape - fwd * (radius + 0.07f); var look4 = Vector3.Lerp(touch0, s.transform.position + Vector3.up * 1.3f, 0.45f);
               cam.Shot(ClearCam(look4, touch0 + side * 1.4f - fwd * 0.7f + Vector3.up * 0.3f, touch0 - side * 1.4f - fwd * 0.7f + Vector3.up * 0.3f, touch0 + side * 0.9f - fwd * 1.5f + Vector3.up * 0.5f, touch0 - side * 0.9f - fwd * 1.5f + Vector3.up * 0.5f), look4, 0.01f, true, 40f); }
+            // QF46 (15): only now does the white lift - the return shot is placed under it. Before, every vision lifted it itself (1.2 s)
+            // and Back came after: the push-in from before the clip (Cattalus: the insert of the box) was what came up out of the white
+            { var ui = ChapterUI.Live; if (ui != null && ui.FadeAlpha > 0.5f) s.StartCoroutine(VideoHandoff.Reveal("vision (" + tag + ")", ui, 1.2f, 1f)); }
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { glow?.Invoke(Mathf.Lerp(4.5f, 1f, t)); s.SetEnergyPoint(Mathf.Lerp(2.8f, 1f, t), 0.1f); yield return null; }
             for (float t = 0f; t < 3f && ChapterUI.Live != null && ChapterUI.Live.FadeAlpha > 0.08f; t += Time.deltaTime) yield return null;   // the white has cleared
             ImageGate.Expect(s.transform, "7 - her hand still on the shape");

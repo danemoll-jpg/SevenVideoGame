@@ -34,7 +34,7 @@ namespace Seven
             for (int i = 0; i < spots.Length; i++)
             {
                 var g = new GameObject("ChamberDebris" + i);
-                var dm = debris != null && debris.Length > 0 ? debris[i % debris.Length] : Markers.Rock(80 + i, new Vector3(0.4f, 0.25f, 0.4f));
+                var dm = debris != null && debris.Length > 0 ? debris[i % debris.Length] : Markers.Slab(80 + i, new Vector3(0.4f, 0.25f, 0.4f));
                 g.AddComponent<MeshFilter>().sharedMesh = dm; g.AddComponent<MeshRenderer>().sharedMaterial = mat;
                 g.transform.position = spots[i] + Vector3.up * (0.01f - dm.bounds.min.y); g.transform.rotation = Quaternion.Euler(0f, i * 71f, 0f);
                 AddDebris(g.transform);
@@ -74,6 +74,7 @@ namespace Seven
             NudgeCamera(L.Partitions[i] + Vector3.up * 4f);
             var d = PartitionDoors != null && i < PartitionDoors.Length ? PartitionDoors[i] : null;
             if (d == null) yield break;
+            DoorSweep.Begin($"mothership {d.name} shuts", d, 1.2f);      // QF46 (8)
             var a = d.localPosition; var b = HomeOf != null ? HomeOf(d) : new Vector3(a.x, 0f, a.z);   // QF23 (6): shut = its built home
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { d.localPosition = Vector3.Lerp(a, b, t * t); yield return null; }
             d.localPosition = b; CameraShake.Quake(0.3f, 0.25f);

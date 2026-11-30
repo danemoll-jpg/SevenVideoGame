@@ -79,7 +79,7 @@ namespace Seven
             yield return ControlCooling();
             Objective("Cross the last transport assembly to the archive diverter");
         }
-        IEnumerator SwingDoor(Transform t, float deg, float secs) { var a = t.localRotation; var b = Quaternion.Euler(0f, deg, 0f); for (float k = 0f; k < 1f; k += Time.deltaTime / secs) { t.localRotation = Quaternion.Slerp(a, b, Mathf.SmoothStep(0f, 1f, k)); yield return null; } }
+        IEnumerator SwingDoor(Transform t, float deg, float secs) { DoorSweep.Begin(t.name, t, secs); var a = t.localRotation; var b = Quaternion.Euler(0f, deg, 0f); for (float k = 0f; k < 1f; k += Time.deltaTime / secs) { t.localRotation = Quaternion.Slerp(a, b, Mathf.SmoothStep(0f, 1f, k)); yield return null; } }
         IEnumerator SecurityLines()
         {
             // the first time one comes for her: Panther's warning (spoken while she plays)
@@ -506,9 +506,8 @@ namespace Seven
             if (_vp5 != null) _vp5.Pause();
             if (shimmer != null) StartCoroutine(AudioKit.Fade(shimmer, 0f, 1.0f, true));
             if (hum != null) StartCoroutine(AudioKit.Fade(hum, 0f, 1.0f, true));
-            UI.SetVideo(null, aspect, 0f);
+            yield return VideoHandoff.Cover("vision 5 (the asteroid)", UI, 1f, 0.35f);      // QF46 (15): the white stays up; VisionTouch.Back places the return shot under it, then lifts it
             if (_vp5 != null) { _vp5.Stop(); Destroy(_vp5.gameObject); }
-            yield return UI.Fade(0f, 1.2f, 1f);
         }
 
         // ------------------------------------------------------------------------------------------ AST_09: a different instruction
