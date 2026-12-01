@@ -51,12 +51,13 @@ namespace Seven
         void OnDestroy() { if (I == this) I = null; }
         /// <summary>QF23 (15a): the first time Panther "sees" something in a chapter level (his first line there), a quick cut
         /// to the console display with her marker and the area round her - so the player learns where his eyes are. A director
-        /// with its own cutaways (the mothership) turns this off.</summary>
+        /// with its own cutaways (the mothership) turns this off. QF48 (10): never over a line that shows the thing it talks about (the
+        /// three pylons, the clamps: DialogueFraming.Over) - the cut covered exactly what the line pointed at; it waits for his next line.</summary>
         public bool AutoFirstLook = true;
         bool _firstDone;
         void Start()
         {
-            foreach (var d in FindObjectsByType<DialoguePlayer>(FindObjectsSortMode.None)) d.LineStarted += l => { if (AutoFirstLook && !_firstDone && l != null && l.Speaker == "cat") { _firstDone = true; StartCoroutine(FirstLook(l.Id)); } };
+            foreach (var d in FindObjectsByType<DialoguePlayer>(FindObjectsSortMode.None)) d.LineStarted += l => { if (AutoFirstLook && !_firstDone && l != null && l.Speaker == "cat" && DialogueFraming.VoiceOver == null) { _firstDone = true; StartCoroutine(FirstLook(l.Id)); } };
         }
         IEnumerator FirstLook(string lineId)
         {

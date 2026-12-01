@@ -245,7 +245,7 @@ namespace Seven
                 if (!lit && l.Of >= 0 && !want) { /* a cutscene: it comes back where it was */ }
                 else if (!lit && l.Of >= 0) l.Of = -1;
                 bool show = l.Fade > 0.01f; if (l.T.gameObject.activeSelf != show) l.T.gameObject.SetActive(show);
-                if (!show) continue;
+                if (!show) { l.WasOf = -2; continue; }
                 litNow++;
                 var at = l.Of >= 0 ? _spots[l.Of].P : l.T.position;
                 float bob = l.Of >= 0 ? 0.05f * Mathf.Sin(Time.time * 1.6f + l.Of) : 0f;

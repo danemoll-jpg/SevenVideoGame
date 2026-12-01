@@ -79,6 +79,8 @@ namespace Seven
             }
             if (DemoBoot.CaptureDir != null && Lifted && !SetDownDone) { if (_hasLast) MaxStep = Mathf.Max(MaxStep, (Trophy.position - _lastP).magnitude); _lastP = Trophy.position; _hasLast = true; }
         }
+        /// <summary>The camera cuts now and she is placed with it: not a jump.</summary>
+        public void Cut() => _hasLast = false;
         /// <summary>From where it stands into her arms.</summary>
         public IEnumerator Lift()
         {

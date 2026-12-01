@@ -194,17 +194,17 @@ namespace Seven
             bool inArms = _carry != null && _carry.Carry > 0.99f; var p = Trophy.position; var q = Trophy.rotation;
             if (!Trophy.gameObject.activeInHierarchy) Trophy.gameObject.SetActive(true);
             Seven.Place(new Vector3(ledge.x, 0f, ledge.z - 0.62f), Vector3.forward); Seven.Lock(true);
-            if (inArms) { _carry.Carry = 0f; yield return null; }                       // (measured in place, then back in her arms before it is drawn)
-            Trophy.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_09 the trophy on the planter's rim", Trophy, ledge, 1.1f, 0.62f, QuietPlanters);
+            Trophy.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_09 the trophy on the planter's rim", Trophy, ledge, 1.1f, 0.62f, QuietPlanters, !inArms);     // (measured in place, then back in her arms before anything is drawn)
             var at = Trophy.position; var rot = Trophy.rotation;
             if (!inArms) yield break;
-            Trophy.SetPositionAndRotation(p, q); _carry.Carry = 1f;
+            Trophy.SetPositionAndRotation(p, q); _carry.Cut();              // (she steps up to it on the camera cut below)
             var mid = new Vector3(ledge.x, 1.0f, ledge.z - 0.3f);
             foreach (var c in new[] { new Vector3(-2.1f, 0.3f, -0.5f), new Vector3(2.1f, 0.3f, -0.5f), new Vector3(-1.5f, 0.6f, -1.9f), new Vector3(1.5f, 0.6f, -1.9f) })
                 if (!RideProbe.Overlap(mid + c, 0.25f, HoverBike.IgnoreRoots, null, false) && ChapterCamera.ClearLine(mid + c, mid)) { Shoot(mid + c, mid, 46f, 0.01f); break; }
             yield return Wait(0.4f);
             StartCoroutine(LaterShot("qf48_20d_she_sets_it_down", 1.1f, "7 setting the trophy down"));
             yield return _carry.SetDown(at, rot);
+            SeatContact.Prop("CAT_09 the trophy on the planter's rim", Trophy, QuietPlanters);
         }
         // ------------------------------------------------------------------------------------------ CAT_09: the final memory
         IEnumerator FinalMemory()

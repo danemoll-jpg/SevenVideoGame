@@ -470,7 +470,7 @@ namespace Seven
         {
             var l = new List<string>(); bool all = true;
             for (int i = 0; i < Def.phases.Length; i++) { if (StunsByPhase[i] == 0) all = false; l.Add($"phase {i + 1} {StunsByPhase[i]} in {SecondsByPhase[i]:0} s"); }
-            return $"STUN OK (QF48 16) {Def.id}: stuns {string.Join(", ", l)} - {(all ? "PASS" : "FAIL (a phase without a stun)")}{(AmmoMin < 99 ? $"; throwables within her reach: never fewer than {AmmoMin}, under 3 for {AmmoLow:0.0} s in all, {AmmoDrops} new ones dropped in" : "")}";
+            return $"STUN OK (QF48 16) {Def.id}: stuns {string.Join(", ", l)} - {(all ? "PASS" : MaxClosed < 99 ? "FAIL (a phase without a stun)" : "a phase is his objective's (out of her reach), no stun needed")}{(AmmoMin < 99 ? $"; throwables within her reach: never fewer than {AmmoMin}, under 3 for {AmmoLow:0.0} s in all, {AmmoDrops} new ones dropped in" : "")}";
         }
         AttackDef PickAttack()
         {

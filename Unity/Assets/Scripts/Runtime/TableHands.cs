@@ -62,9 +62,28 @@ namespace Seven
                     HandHold.CupHand(_an, transform, right, _s, r + Vector3.up * 0.85f * up - Vector3.up * 0.12f * (1f - up), f + Vector3.up * (0.2f - 0.5f * up) - r * 0.12f, Mathf.SmoothStep(0f, 1f, _hold) * (1f - busy));
                 }
             }
+            for (int k = 0; k < 2; k++) FingersUp(k == 1);
             if (DemoBoot.CaptureDir != null && _rest > 0.99f && Time.frameCount % 5 == 0) Check();
         }
 
+        /// <summary>Whatever the hand is doing, no finger goes into the tabletop: a finger whose tip is below it is uncurled, joint by joint,
+        /// until the tip lies on it (the clip's relaxed curl would put the tips 2 cm inside when the palm lies flat).</summary>
+        void FingersUp(bool right)
+        {
+            foreach (var fg in HandHold.Fingers(_an, right))
+            {
+                if (fg == null || fg.Length < 2) continue; var tip = fg[fg.Length - 1]; if (tip == null) continue;
+                for (int pass = 0; pass < 3; pass++)
+                    for (int j = fg.Length - 2; j >= 0; j--)
+                    {
+                        if (fg[j] == null) continue; var p = tip.position; var l = p - Centre; l.y = 0f;
+                        float low = TopY + 0.009f - p.y; if (low <= 0.0005f || l.magnitude > TableR || p.y < TopY - 0.06f) continue;
+                        var d = p - fg[j].position; float flat = new Vector2(d.x, d.z).magnitude; if (flat < 0.004f) continue;
+                        float a0 = Mathf.Atan2(d.y, flat), a1 = Mathf.Asin(Mathf.Clamp((d.y + low) / d.magnitude, -0.99f, 0.99f));
+                        fg[j].rotation = Quaternion.AngleAxis(Mathf.Clamp((a1 - a0) * Mathf.Rad2Deg, 0f, 25f), Vector3.Cross(d, Vector3.up).normalized) * fg[j].rotation;
+                    }
+            }
+        }
         void Check()
         {
             Frames++; bool table = false, legs = false;

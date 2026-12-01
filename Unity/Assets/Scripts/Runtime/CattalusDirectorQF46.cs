@@ -69,14 +69,14 @@ namespace Seven
         /// <summary>QF46 (12): put a prop down ON a surface: its drawn underside on the measured top (never a fixed height that lets it
         /// sink). Why they sank: the box went to y 0 at the podium (both steps ran through it) and at its display (a 20 cm platform), the
         /// trophy to 0.9 m over a step whose top is at 1.10 m.</summary>
-        void PutDown(string id, Transform prop, Vector3 at, float from, float known, Transform surface)
+        void PutDown(string id, Transform prop, Vector3 at, float from, float known, Transform surface, bool check = true)
         {
             if (prop == null) return;
             float top = TopAt(at, from, known);
             prop.position = new Vector3(at.x, top, at.z);
             float off = top + 0.002f - BottomOf(prop); prop.position += Vector3.up * off;
             Log($"PUT DOWN (QF46 12) {id}: top {top:0.000} m (known {known:0.000}), its underside now {BottomOf(prop):0.000} m");
-            if (prop.gameObject.activeInHierarchy) SeatContact.Prop(id, prop, surface);
+            if (check && prop.gameObject.activeInHierarchy) SeatContact.Prop(id, prop, surface);
         }
 
         /// <summary>An eased turn on the spot (never a snap).</summary>
