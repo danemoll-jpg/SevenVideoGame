@@ -30,12 +30,24 @@ namespace Seven
         /// <summary>Called by Shot(): a new framing (a cut or a move of more than 2 m) starts a new watch.</summary>
         void ShotBegan(Vector3 pos, bool cut)
         {
-            if (cut || (pos - _shotAnchor).magnitude > 2f)
+            // QF48: a turn to something else is a new shot too. CAT_04's screen shot began within 2 m of Panther's close-up, so he still
+            // counted as "seen in this shot" and the camera went after him, off the trophy's mark
+            bool turned = Vector3.Angle(_shotLook - pos, _shotDir) > 20f; _shotDir = _shotLook - pos;
+            if (cut || turned || (pos - _shotAnchor).magnitude > 2f)
             {
                 _seen.Clear(); _lastSeenAt.Clear(); _emptyFor = 0f; _emptyCounted = false; ShotsWatched++;
                 if (_autoFollow) { ShotFollow = null; _autoFollow = false; }
             }
             _shotAnchor = pos;
+        }
+        Vector3 _shotDir;
+        /// <summary>QF48: the camera has reached the shot it was told to take (while it still eases there, what it passes is not the shot's).</summary>
+        bool ShotSettled() => (transform.position - _shotPos).magnitude < 0.35f && Vector3.Angle(_look - transform.position, _shotLook - _shotPos) < 4f;
+        /// <summary>QF48: big enough in the picture to be what the shot is about (Mars's far passers-by took the camera off Viper's platform).</summary>
+        static bool ReadableIn(Camera cam, Transform t)
+        {
+            var r = t.GetComponentInChildren<SkinnedMeshRenderer>(); float h = r != null ? r.bounds.size.y : 1.7f;
+            float d = Vector3.Distance(cam.transform.position, Center(t)); return h / Mathf.Max(0.1f, 2f * d * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) > 0.06f;
         }
         void ShotEnded() { if (_autoFollow) ShotFollow = null; _autoFollow = false; _seen.Clear(); }
 
@@ -87,13 +99,15 @@ namespace Seven
             else _sfOf = null;
             if (AutoFollowOff || DemoBoot.NoQf21Fix) { WatchEmpty(cam, dt); return; }
             RefreshPeople();
+            if (ShotFollow == null && (!ShotSettled() || DialogueFraming.VoiceOver != null))      // (VoiceOver: the shot is of a thing - it stays on it)
+            { foreach (var p in _people) if (p != null) _last[p] = p.position; return; }
             int inFrame = 0; Transform leaving = null;
             foreach (var p in _people)
             {
                 if (p == null) continue;
                 var pos = p.position; _last.TryGetValue(p, out var lp); _last[p] = pos;
                 bool inF = InFrame(cam, p);
-                if (inF) { _seen.Add(p); inFrame++; _lastSeenAt[p] = pos; }
+                if (inF && ReadableIn(cam, p)) { _seen.Add(p); inFrame++; _lastSeenAt[p] = pos; }
                 float speed = dt > 0f && lp != Vector3.zero ? new Vector2(pos.x - lp.x, pos.z - lp.z).magnitude / dt : 0f;
                 if (!_seen.Contains(p) || speed < 0.35f || speed > 30f) continue;
                 // walking and at / past the edge of the frame

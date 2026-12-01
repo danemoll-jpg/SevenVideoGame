@@ -70,6 +70,9 @@ namespace Seven
         public static void ResetBag() { _bag.Clear(); _last = -1; } float _duck = 1f;
         public string CurrentAd => _adOn && _last >= 0 && AdNames != null && _last < AdNames.Length ? AdNames[_last] : null;
         public static readonly List<string> Played = new List<string>();
+        /// <summary>QF48 (18): only what the shuffled rotation played - not the six ads a check run plays itself for its pictures (counting
+        /// those made AD ORDER fail whenever they did not start on a round of six; the ads themselves never repeated).</summary>
+        static readonly List<string> Rotation = new List<string>();
         bool _stopAfter, _rotating; float _adT, _adLen;
         /// <summary>QF42: seconds left of the ad on now (0 between ads).</summary>
         public float AdLeft => _adOn ? Mathf.Max(0f, _adLen - _adT) : 0f;
@@ -111,7 +114,7 @@ namespace Seven
                 _vp.Play();
                 if (AdAudio != null && i < AdAudio.Length && AdAudio[i] != null) { _src.clip = AdAudio[i]; _src.time = 0f; _src.Play(); }
                 _adOn = true;
-                var n = AdNames != null && i < AdNames.Length ? AdNames[i] : Ads[i].name; Played.Add(n);
+                var n = AdNames != null && i < AdNames.Length ? AdNames[i] : Ads[i].name; Played.Add(n); if (drawn) Rotation.Add(n);
                 Debug.Log($"[Seven] CAT-A-TRON (QF41): ad '{n}' ({Played.Count} played)");
                 _adLen = (float)Ads[i].length;
                 for (_adT = 0f; _adT < _adLen && Now == Mode.Ads;)
@@ -212,13 +215,13 @@ namespace Seven
         /// <summary>QF48 (18): the order the ads really played in, in rounds of all of them: no ad twice in a round, none twice running.</summary>
         static string AdOrder()
         {
-            if (Played.Count == 0) return null; int n = Mathf.Max(1, _count), bad = 0;
-            for (int k = 0; k < Played.Count; k++)
+            if (Rotation.Count == 0) return null; int n = Mathf.Max(1, _count), bad = 0;
+            for (int k = 0; k < Rotation.Count; k++)
             {
-                if (k > 0 && Played[k] == Played[k - 1]) bad++;
-                for (int q = k - k % n; q < k; q++) if (Played[q] == Played[k]) { bad++; break; }
+                if (k > 0 && Rotation[k] == Rotation[k - 1]) bad++;
+                for (int q = k - k % n; q < k; q++) if (Rotation[q] == Rotation[k]) { bad++; break; }
             }
-            return $"AD ORDER (QF48 18): {Played.Count} ads, rounds of {n}: {string.Join(" > ", Played)} - repeats inside a round or back to back: {bad} - {(bad == 0 ? "PASS" : "FAIL")}";
+            return $"AD ORDER (QF48 18): {Rotation.Count} ads, rounds of {n}: {string.Join(" > ", Rotation)} - repeats inside a round or back to back: {bad} - {(bad == 0 ? "PASS" : "FAIL")}";
         }
         static int _count; static bool _report;
         void OnDestroy() { if (_rt != null) _rt.Release(); }
