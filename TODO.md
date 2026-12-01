@@ -65,6 +65,15 @@
      - Objective: **"Shut down the 3 control devices (0/3)"**, counting up as each one goes dark (objective counts match: standing
        rule), and each device marked by the guide light while it's still on. Keep "The holding cell. Get him into it." for after the third.
    - Voice with Panther / 7; update CHAPTER2_VENUS.md and VENUS-LINES.md.
+7. **Europa, while she rides: the cut aboard the saucer is shot from inside the saucer's wall** (Dan, rc10; **new, it was fine before**).
+   This is a regression from QF46. Likely suspects in QF46's work: "saucer camera clear of cabinets", "aboard scenes keep their first
+   shot", the paw-on-screen / sensor-map changes to `AboardCut` (item 3), or the Europa `ChairCatConsole` staging. Find which change
+   moved it and say so.
+   - Every aboard cut (`AboardCut` "screen" / "him" / "wide" framings) in every chapter: the camera is inside the saucer's open interior,
+     never inside or behind a wall, cabinet, the console or the chair shell. Check against the interior's colliders / renderers, not
+     only the cabinets.
+   - Make the aboard-cut camera part of the dialogue-camera bounds check (QF45 8), so a camera inside the saucer's walls fails the build.
+   - Before / after captures of the Europa riding cut and one aboard cut per chapter.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
