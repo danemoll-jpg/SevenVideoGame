@@ -159,6 +159,14 @@
       clank), so she's never left hunting for ammo. The telekinesis prompt picks the nearest one she can actually reach.
     - **Length:** each phase about 30–45 s for a player who knows what to do; whole fight under ~3 minutes. Say the measured times.
     - Check with a real-controller style run (the virtual gamepad), not the autopilot, and report each phase's stun count and time.
+17. **Asteroid: she picks the rune up twice** (Dan: she takes it, talks to the Machinist, then takes it again). QF45 15 added the take
+    (`RuneTake`) after the vision, and the spec's own "7 receives the chapter's rune" after AST_09 also plays, so there are two. Keep
+    **one**:
+    - She **touches** the rune for the vision (it stays in the archive mechanism; her fingers lift from it, the spec's close-up), then the
+      AST_09 conversation with the Machinist, and only **after "Start there."** does she lift it out and it joins the others in the
+      holder (the close-up). Fitting: he's just agreed to keep the rest safe, so it reads as his consent.
+    - Check every chapter's `RuneTake` plays exactly once (log `RUNE TAKES` per chapter = 1), and the rune isn't in her hand and still
+      in its holder at the same time.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
