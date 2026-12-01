@@ -43,6 +43,15 @@
    checks, e.g. `BIKE PARK CLEAR` / the bike-held-in-talks code). If it isn't a deliberate part of the bike's design, remove it. If it's
    the hover glow, it should read as a soft light from the bike's thrusters on the ground below, not a hard circle on the bike. Check it
    in every chapter the bike appears (riding, parked, in the hold). Captures before / after from below and from the gameplay camera.
+5. **Venus: the Elarim capes still hang too low** (Dan, rc10; repeat of QF42 8 / QF43 8). QF43 re-skinned the cape onto its own cloth
+   grid and lifted it "+0.23 m on the workers" so the top edge sits on the shoulder line, but in play it still starts below the shoulders.
+   Say why the lift didn't hold (a fixed offset that doesn't fit every Elarim's size / scale, the guardian and attendant using different
+   rigs, the pin row on the upper spine rather than the shoulders / collar, or the cloth sagging the pinned row down at runtime).
+   - **Pin the top edge to the shoulders and collar bones** of each Elarim (measured per model at load, not a fixed offset), so the
+     cape drapes from the tops of the shoulders like a real cape (fastened at the collar / clasp), with the top row not allowed to drop.
+   - Check from the gameplay camera and the close conversation shots on the guardian, the attendant and a worker (front, side, back),
+     standing, walking and talking. Add `CAPE PIN`: the top row within ~2 cm of the shoulder line on every Elarim at every sample.
+   - Before / after captures of each.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
