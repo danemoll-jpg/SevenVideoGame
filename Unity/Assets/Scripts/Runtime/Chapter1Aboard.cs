@@ -442,14 +442,6 @@ namespace Seven
         {
             LateUpdateStaging(); LateUpdateCatMoments(); LateUpdateBiaveh();
             if (!Active) return;
-            if (_forkInHand && Fork != null)
-            {
-                var p = Palm(true);
-                var toMouth = (Mouth() - p).normalized; var toPlate = (PlateFood - p).normalized;
-                float lift = Mathf.InverseLerp(TableTopY + 0.12f, Mouth().y - 0.05f, p.y);
-                var dir = Vector3.Slerp(toPlate, toMouth, lift);
-                Fork.SetPositionAndRotation(p - dir * 0.03f, Quaternion.LookRotation(dir, Vector3.up));
-            }
             if (_shapeInLeft && Shape != null) Shape.transform.position = Palm(false) + Vector3.up * (MoonLayout.ShapeRadius * 0.6f) + Seven.transform.forward * 0.02f;
         }
 
@@ -457,28 +449,8 @@ namespace Seven
         Coroutine _eatRoutine;
         bool _eating;
         int _bites;
-        void StartEating(int maxBites = 99) { StopEating(); _eating = true; _eatRoutine = StartCoroutine(EatLoop(maxBites)); }
-        void StopEating() { _eating = false; if (_eatRoutine != null) StopCoroutine(_eatRoutine); _eatRoutine = null; }
-        IEnumerator EatLoop(int maxBites)
-        {
-            int n = 0;
-            while (_eating && n < maxBites)
-            {
-                // to the plate, a small bite, up to her mouth, a pause, back down; ~4-6 s apart
-                _ik.LookPos = PlateFood; _ik.LookW = 0.7f;
-                _ik.RightPos = PlateFood + Up * 0.02f; _ik.RightW = 0.85f;
-                yield return Wait(0.9f);
-                AudioKit.Play("fork_clink", PlateFood, 0.35f, 0.08f, AudioKit.Bus.Sfx, 6f);
-                yield return Wait(0.3f);
-                _ik.RightPos = Mouth(); _ik.LookW = 0.35f; _ik.LookPos = Mouth() + Seven.transform.forward * 0.6f;
-                yield return Wait(1.0f);
-                _bites++; n++;
-                yield return Wait(0.5f);
-                _ik.RightPos = PlateFood + Up * 0.07f + Seven.transform.right * 0.06f; _ik.RightW = 0.6f;
-                yield return Wait(1.6f + UnityEngine.Random.Range(0.4f, 1.6f));
-            }
-        }
-
+        void StartEating(int maxBites = 99) { StopEating(); _eating = true; _eatRoutine = StartCoroutine(EatMeal(maxBites)); }
+        void StopEating() { _eating = false; if (_eatRoutine != null) StopCoroutine(_eatRoutine); _eatRoutine = null; _ik.Talk = 0f; SetFoodDown(); }
         // ---- the cat on the table (CatCompanion off; clips + overlay driven here)
         void CatClip(string clip, float fade = 0.3f, float speed = 1f) { Cat.Anim.speed = speed; Cat.Anim.CrossFadeInFixedTime(clip, fade, 0); }
         IEnumerator CatWalkTo(Vector3 to, Vector3 face, float seconds)
@@ -688,6 +660,7 @@ namespace Seven
             yield return TakeFromBelt();                            // QF5: from the pouch at her belt to beside her plate
             StartEating(2);                                         // "7 takes a few bites."
             yield return Wait(1.6f);
+            if (Auto || DemoBoot.PlayerSim && Cap != null) { ImageGate.Expect(Seven.transform, "7 at the table with her sandwich", 0f, "qf48_3a"); yield return Cap.Shot("qf48_3a_the_meal_wide"); }
             yield return Shot("s10_03_eating_two_shot");
             CamTo(CatCloseCam(), Bowl.position + Up * (TableTopY + 0.04f), 1.2f, 40f);
             yield return Wait(1.6f);
@@ -706,13 +679,18 @@ namespace Seven
             var s0 = $"silence after s10_04_7 ('For a while, neither speaks'): {Time.time - silence0:0.00}s (script {silenceLen:0.0}s), incl. the cut to the table";
             _silenceLog.Add(s0); if (Auto) Cap.Log(s0);
             // more bites until she has taken a few, then her eyes wander to the dodecahedron; the fork stops
-            for (float t = 0f; _bites < 2 && t < 12f; t += Time.deltaTime) yield return null;
+            for (float t = 0f; _bites < 2 && t < 16f; t += Time.deltaTime) yield return null;
             StopEating();
-            // QF7: the fork stops - her hand comes to rest on the table at the plate's edge (not hovering in the air)
-            _ik.RightPos = Plate.position + TableAlong * 0.16f + Seven.transform.right * 0.12f + Up * (TableTopY + 0.035f); _ik.RightW = 0.75f;
+            for (float t = 0f; _foodUp && t < 3f; t += Time.deltaTime) yield return null;
+            // QF48 (3): the sandwich goes down and her hands come to rest on the table (TableHands)
             _ik.LookPos = Shape.transform.position; _ik.LookW = 1f;
             yield return Wait(1.4f);
             yield return Shot("s10_05_eyes_on_the_object");
+            if (Auto || DemoBoot.PlayerSim && Cap != null)
+            {
+                ImageGate.ExpectPoint(Plate.position + Up * TableTopY, "her hands on the table", 0f, "qf48_3c");
+                yield return Cap.ShotFrom("qf48_3c_her_hands_on_the_table", TableCentre - TableOut * 0.75f + TableAlong * 0.05f + Up * (TableTopY + 0.45f), Plate.position + TableAlong * 0.08f + Up * (TableTopY + 0.03f), 44f);
+            }
             // "Cat notices her fork has stopped."
             _catPose.Eat = 0.45f; _catPose.Chewing = false;
             yield return Wait(0.5f);
@@ -739,6 +717,7 @@ namespace Seven
             _ik.LookPos = Cat.transform.position + Up * 0.15f;
             yield return Say("s10_12_cat");                       // Useful.
             yield return Say("s10_13_7");                         // Yes.  (A pause.)
+            _eating = true; yield return EatMeal(1); _eating = false;   // QF48 (3): a bite between the lines
             yield return Say("s10_14_7");
             // "Cat lifts his head from the bowl."
             CatEats(false); _catPose.EarToward = null;
@@ -884,7 +863,7 @@ namespace Seven
             _seated = true;
             StartCoroutine(SeatWatch());
             yield return null; yield return null;
-            _forkInHand = _carry == null || Chapter1State.Explore;      // first the dodecahedron from her pocket, then the fork
+            MealSeated(true); _forkInHand = false;      // first the dodecahedron from her pocket, then the fork
             if (Auto) Cap.Log($"seated at the table ({_seatClip}): hips {Seven.Hips.position.y:0.000} m above the floor (cushion top {CushionTop:0.000}), {Flat(Seven.Hips.position - Seat7.position).magnitude:0.000} m from the seat's centre, {Vector3.Distance(Seven.Hips.position, SeatPoint):0.000} m from the seat point, lowest foot {FeetY():0.000} m (floor 0), facing the cat");
         }
         float FeetY()
@@ -910,7 +889,7 @@ namespace Seven
 
         IEnumerator StandFromTable()
         {
-            _seated = false;
+            _seated = false; MealSeated(false);
             Seven.SeatHips = null;
             if (Auto || DemoBoot.PlayerSim) Cap?.Log($"SEAT CHECK (QF7): hips vs the seat point over {_seatFrames} seated frames: worst {_seatWorst * 100f:0.0} cm, mean {(Seven.SeatFrames > 0 ? Seven.SeatErrSum / Seven.SeatFrames * 100f : 0f):0.0} cm; frames off the cushion or > 5 cm: {_seatBad} (must be 0); clips: {_seatClip} + {string.Join(", ", _clipUses.Select(kv => kv.Key + " x" + kv.Value))}");
             Seven.transform.SetPositionAndRotation(Flat(SeatStand), Quaternion.LookRotation(Flat(-TableOut)));
@@ -919,16 +898,7 @@ namespace Seven
             yield return null;
         }
 
-        IEnumerator SetDownFork()
-        {
-            _ik.RightPos = PlateFood + Seven.transform.right * 0.08f; _ik.RightW = 0.9f;
-            yield return Wait(0.8f);
-            _forkInHand = false;
-            Fork.SetPositionAndRotation(Plate.position + Up * (TableTopY + 0.024f) + Seven.transform.right * 0.07f, Quaternion.LookRotation(Flat(-TableAlong + TableOut * 0.3f), Vector3.up));
-            AudioKit.Play("fork_clink", Fork.position, 0.4f, 0.05f, AudioKit.Bus.Sfx, 6f);
-            _ik.RightW = 0f;
-            yield return Wait(0.4f);
-        }
+        IEnumerator SetDownFork() { StopEating(); for (float t = 0f; _foodUp && t < 3f; t += Time.deltaTime) yield return null; }
 
         /// <summary>QF5: seated, her right hand takes the dodecahedron out of the pouch at her belt and lifts it over the
         /// table; her left hand takes it and sets it beside her plate (marking down); then she picks up her fork.</summary>
@@ -962,13 +932,7 @@ namespace Seven
             yield return PickUpFork();
         }
 
-        IEnumerator PickUpFork()
-        {
-            _ik.RightPos = Fork.position + Up * 0.02f; _ik.RightW = 0.9f;
-            yield return Wait(0.8f);
-            _forkInHand = true;
-            AudioKit.Play("fork_clink", Fork.position, 0.3f, 0.05f, AudioKit.Bus.Sfx, 6f);
-        }
+        IEnumerator PickUpFork() { yield break; }      // QF48 (3): StartEating takes the sandwich
 
         /// <summary>Her left hand takes the dodecahedron from where it rests and sets it down at <paramref name="to"/>.</summary>
         IEnumerator MoveShape(Vector3 to, Quaternion endRot, float seconds)

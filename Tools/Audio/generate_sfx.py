@@ -97,6 +97,7 @@ SFX = [
     ("slab_lift", "A heavy stone slab grinding as it lifts off a stone floor, low scrape fading into a soft hum.", 1.2, False, "telekinesis lifts the fallen slab (ruins)"),
     # Round 10: the galley scene (ship's hum + eating sounds only during the silences)
     ("fork_clink", "A fork lightly touching a ceramic dinner plate, one soft clink, quiet table sound.", 0.8, False, "Chapter 1 galley: 7 eats"),
+    ("sandwich_bite", "One soft bite into a fresh soft bread sandwich, close and quiet, then a little gentle chewing with the mouth closed. No voice, no music.", 1.8, False, "Chapter 1 galley: 7 bites her sandwich (QF48 3)"),
     ("cat_eating", "A small cat eating wet food from a ceramic bowl, quiet soft chewing and licking, close.", 6, True, "Chapter 1 galley: the cat eats"),
     ("course_set", "Spaceship engines rising smoothly into a soft deep whoosh as the ship accelerates away, gentle.", 4, False, "saucer: Set course for Venus placeholder"),
     # ---- Round 13

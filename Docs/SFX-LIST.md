@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-211 sounds.
+212 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -73,6 +73,7 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `creatures_withdraw` | Several large burrowing creatures sliding away deep into the earth, rumble receding into the distance, calm. | 4 |  | VEN_05 / C07: the creatures withdraw safely |
 | `slab_lift` | A heavy stone slab grinding as it lifts off a stone floor, low scrape fading into a soft hum. | 1.2 |  | telekinesis lifts the fallen slab (ruins) |
 | `fork_clink` | A fork lightly touching a ceramic dinner plate, one soft clink, quiet table sound. | 0.8 |  | Chapter 1 galley: 7 eats |
+| `sandwich_bite` | One soft bite into a fresh soft bread sandwich, close and quiet, then a little gentle chewing with the mouth closed. No voice, no music. | 1.8 |  | Chapter 1 galley: 7 bites her sandwich (QF48 3) |
 | `cat_eating` | A small cat eating wet food from a ceramic bowl, quiet soft chewing and licking, close. | 6 | yes | Chapter 1 galley: the cat eats |
 | `course_set` | Spaceship engines rising smoothly into a soft deep whoosh as the ship accelerates away, gentle. | 4 |  | saucer: Set course for Venus placeholder |
 | `bike_whoosh` | Soft airy wind rush of a fast hover vehicle passing through open air, smooth continuous whoosh, no engine. | 6 | yes | hover bike: the whoosh that rises with speed (0h) |
