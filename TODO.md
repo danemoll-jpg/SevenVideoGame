@@ -83,6 +83,13 @@
      nearest orb ahead stays lit to bring her back.
    - Riding at speed works the same (the orbs ahead of the bike light in turn even if she cuts a corner past one).
    - Log `GUIDE SKIP` when an orb is retired without being touched; add a test that drives past orbs on purpose. Captures not needed.
+9. **Europa: the whales (the Keeper and the other Cetaceans) speak very quietly** (Dan). Bring their dialogue up to the same loudness as
+   7 and Panther: measure each Keeper / Cetacean line (integrated LUFS) against the game's dialogue target and normalise them to match
+   (or raise their voice group's gain), and check nothing in the mix is ducking them (the underwater filter / low-pass, the ocean
+   ambience, the music, distance attenuation on a 3D voice source when the whale is far from the camera). Dialogue plays at full
+   level whatever the distance (2D or a minimum distance big enough for a whale). Say what made them quiet. Extend the audio carry
+   check: every speaking character's lines land within ±2 LU of the dialogue target in play. Same check for any other big / distant
+   speakers (Tunneler on screens, Viper's loudspeaker, the Archive voice).
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
