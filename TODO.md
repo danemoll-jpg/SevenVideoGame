@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF48: Dan's playthrough list, part 7 (rc10 playthrough) (Dan, 2026-12-01) — Dan is still adding items — wait for the prompt
+## Quick fix QF48: Dan's playthrough list, part 7 (rc10 playthrough) (Dan, 2026-12-01) — to do (items 1–24; 15 first)
 
 1. **The main menu on a first install shows everything unlocked** (screenshot `Docs/Previews/qf48/dan_menu_all_unlocked.jpg`: "Continue —
    Venus: the saucer", Start new game, then every chapter from Chapter 1 to the Biavian Mothership). Dan had just installed the game for
@@ -204,6 +204,17 @@
     tall portrait piece gets the full height, a wide one the full width. If a piece is shown with a slow pan / zoom, the move must never
     take the character's head or face out of frame (start and end framed on the whole figure). Check every piece in the roll (log each
     piece's shown rect vs. its size: 0 % cropped) and capture the Tunneler, Ratwing, Wormmaster and Machinist pieces.
+24. **Record a full playthrough video for Dan to watch** instead of playing it all again (Dan). After rc11 is published, record one complete
+    game from a new save on the **published build**, the way a player plays it:
+    - The player-style run through the virtual gamepad (not the autopilot's shortcuts): **no skips**, real menu presses (the destination
+      choices included, item 15), real fights, climbs and races. Order: Venus → Europa → Mars → the mothership → the asteroid →
+      Cattalus (the race won) → the finale and the full credits.
+    - Real-time game speed, 1920×1080 at 30 fps, game audio and music included, subtitles on, no debug text / check overlays / gizmos.
+      Encode H.264 (CRF ~23, `-preset veryfast`) + AAC.
+    - Save to `Builds/Playthrough/rc11/` as **one file per chapter** (`01_chapter1.mp4` … `08_finale_and_credits.mp4`) plus a
+      `README.txt` with each file's length and a list of timestamps for every QF48 item's moment (e.g. "item 15: 04_mothership.mp4
+      at 41:20"), so Dan can jump straight to each fix. Git-ignored (not committed); it doesn't block the release; if a chapter's
+      recording fails, say which and carry on.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
