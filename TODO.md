@@ -195,6 +195,10 @@
     - Do it with a shared "quiet" state (one switch the visions, the meadow and cutscenes that want silence turn on) that every
       ambient source obeys, not by muting each one by hand.
     - Check: log `QUIET` with any ambient sound that plays while it's on (must be none). Same check for every chapter's vision.
+22. **Credits: mention the Cat-a-tron commercials** (Dan). Done by chat in `Unity/Assets/Resources/Finale/credits.txt`, after "VISIONS AND
+    THE MEADOW": "THE CAT-A-TRON COMMERCIALS / written and produced by Dan Moll / (video with Grok Imagine, voices designed with
+    ElevenLabs)". Check it fits the credits' timing (the roll still ends with the music) and looks right on screen. When
+    `venus_wormmaster.mp3` (item 6) exists, add its title to the music list in order of play (after "Venus Underground"; Dan names it).
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
