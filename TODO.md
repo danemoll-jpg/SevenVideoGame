@@ -83,7 +83,9 @@
      nearest orb ahead stays lit to bring her back.
    - Riding at speed works the same (the orbs ahead of the bike light in turn even if she cuts a corner past one).
    - Log `GUIDE SKIP` when an orb is retired without being touched; add a test that drives past orbs on purpose. Captures not needed.
-   - **The orbs stay put** (Dan: "why do the orbs move now instead of being stationary?"). Since QF40 6, `GuideOrb` is one light that
+   - **The orbs stay put** (Dan: "why do the orbs move now instead of being stationary?"). Dan means **the orbs as they were before, in the earlier
+     levels**: find that original stationary orb (in git history from before QF40 6 replaced it with `GuideOrb`, e.g. the Chapter 1 / Venus
+     waypoint orbs), restore its look and behaviour, and use it in every chapter. Since QF40 6, `GuideOrb` is one light that
      floats 5.5 m+ ahead of her and drifts as she moves. Go back to **stationary orbs placed along the route** (fixed points every
      ~8–12 m on foot, further apart on bike routes, at turns, climbs and the objective), each one hovering in place with only a gentle
      bob / glow pulse; the next one or two ahead are lit, passed ones fade (the rules above). Keep QF40's good parts: from the start
