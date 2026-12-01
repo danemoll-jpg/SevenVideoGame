@@ -132,6 +132,11 @@
     - Also BIA_04_08 ("I appreciate a well-defined problem." with a tail-tip twitch): if his tail isn't in that shot either, make it an
       ear flick there too, so the gag is set up with the same body part.
     - Update CHAPTER_BIAVEH.md / BIAVEH-LINES.md; subtitles match.
+14. **Mothership: after she takes the rune, put her straight back on her bike** (Dan), as Venus does since QF43 ("straight back on her
+    bike"). After the rune is secured and the last line plays, cut (or fade) to her already seated on the bike, facing the way out,
+    control handed back, with the guide orbs (item 8) pointing to the exit / the saucer. No walking back to the bike. Check every
+    chapter's rune moment the same way (Europa, Mars, the asteroid, the mothership, Cattalus): if the next stretch is a ride, she
+    starts it on the bike. Say which chapters changed.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
