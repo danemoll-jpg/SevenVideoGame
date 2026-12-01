@@ -1979,8 +1979,12 @@ namespace Seven
             Cat.GoTo(new Vector3(16.9f, MoonLayout.Lower, -41.6f), Cat.TrotSpeed, Seven.transform.position + Vector3.back * 3f);   // keeps his distance
             // from the open terrace, looking back at her (out of the cut) and the two Scree coming between her and the way out
             Cam.Shot(new Vector3(17.9f, MoonLayout.Lower + 2.0f, -49.6f), new Vector3(15.2f, MoonLayout.Lower + 0.75f, -43.0f), 1.0f, false, 41f);      // QF46: 2 m further back (one of the two was out of frame), and closer in on the two of them and her (so wide it was mostly dark wall)
+            // QF46: a soft light on them for the shot (dark Scree in front of a dark wall: they hardly stood out)
+            var key = new GameObject("ScreeShotLight").AddComponent<Light>(); key.type = LightType.Point; key.color = Color.white; key.range = 11f; key.intensity = 9f; key.shadows = LightShadows.None;
+            key.transform.position = new Vector3(15.2f, MoonLayout.Lower + 3.4f, -47.6f);
             for (float t = 0f; t < 2.6f && (_fighters[0].FightState == ScreeGuard.Fight.Approach || _fighters[1].FightState == ScreeGuard.Fight.Approach); t += Time.deltaTime) yield return null;
             yield return Shot("qf9_scree_block_the_way");
+            Destroy(key.gameObject);
             yield return Cutscene(false);
             // QF46: the fight starts as its restart does - behind her, the two Scree ahead. The gameplay camera took its direction from the
             // shot (looking back at her from behind them), then swung round by the wall: in 2 of 6 runs neither Scree was on screen
