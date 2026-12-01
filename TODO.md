@@ -22,6 +22,10 @@
      Continue and chapter unlocks. The finished-game flag (and Grand Circuit) stays once earned.
    - **Settings → "Erase saved progress"** (with a confirm), so Dan can see the true first-launch menu any time.
    - Captures of the menu: no save, a save mid-Venus, after the credits.
+2. **Chapter 1, the first meal (s10, the free-range joke): Panther's "Having experienced confinement, I feel strongly about it." doesn't fit**
+   (Dan: he wasn't confined, 7 was; he broke her out). Replace `s10_03_cat` (proposed, use unless Dan changes it):
+   **Panther:** "I just got you out of a cell. I'm against cages on principle. Chickens included." (dry, perfectly serious). Keep 7's
+   reaction (the nose laugh / almost-smile). Voice with Panther; update DIALOGUE.md, REACTIONS.md and the lines doc; subtitles match.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
