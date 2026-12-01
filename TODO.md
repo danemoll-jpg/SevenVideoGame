@@ -149,6 +149,16 @@
       order, then Cattalus, then the finale): a check `CHOICE VISIBLE` that the map is in frame and a choice can be made, from a new
       save. The whole-game runs evidently picked the destination without the camera; make them press the real buttons and fail if
       the map isn't visible.
+16. **Asteroid, the Machinist fight has become annoying** (Dan, rc10): at times there's hardly anything to throw at him, and in **phase 3 he
+    can't be stunned at all**. Fix both, then make the fight shorter and fairer:
+    - **Phase 3 stun:** find out why nothing stuns him (a phase flag left on from the clamp change in QF45 13, an immunity window that
+      never ends, the stun needing a throwable class that isn't spawned in phase 3, or the lost tool arms changing his hit box). The stun
+      must work in every phase; log `STUN OK` per phase.
+    - **Always something to throw:** keep at least 3–4 throwables (scrap, crates, cargo canisters) within easy reach of her in every
+      phase, spread round the arena; when one is used, a new one drops in from a conveyor / chute after a few seconds (shown, with a
+      clank), so she's never left hunting for ammo. The telekinesis prompt picks the nearest one she can actually reach.
+    - **Length:** each phase about 30–45 s for a player who knows what to do; whole fight under ~3 minutes. Say the measured times.
+    - Check with a real-controller style run (the virtual gamepad), not the autopilot, and report each phase's stun count and time.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
