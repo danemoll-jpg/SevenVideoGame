@@ -251,7 +251,7 @@ namespace Seven.EditorTools
             Block("CatStub_Mine", new Vector3(16.95f, T.StubMine.y - 0.1f, pitS), new Vector3(x1, T.StubMine.y, pitS + 0.42f), LipMat(), root);
             // old mining marks: a rusted bracket and a dead work lamp in the cut
             Block("Mine_Bracket", new Vector3(15.65f, floor + 0.6f, -40.6f), new Vector3(15.75f, floor + 2.6f, -40.4f), m.metalDark, root);
-            PointLight("PitGlow", new Vector3(16.5f, floor + 1.9f, -40.3f), 5.5f, 0.65f, root);
+            PointLight("PitGlow", new Vector3(16.5f, floor + 1.9f, -40.3f), 7f, 1.4f, root);   // QF46: brighter (from above, the shaft she has to climb out of was one dark tone)
             PointLight("MineTopGlow", new Vector3(16.5f, L.Lower + 1.6f, -41.9f), 4f, 0.5f, root);
             // QF32 (3): the cut's walls were bare slabs (the checkpoint-6 start view - tr13 / t_move - read as a flat dark box). Old
             // mine shoring: steel ribs every ~0.8 m down both walls and two walers across them, 10 cm proud of the rock, no colliders

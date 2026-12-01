@@ -1978,10 +1978,13 @@ namespace Seven
             for (int i = 0; i < 2; i++) { _fighters[i].FightEvent -= OnScreeFight; _fighters[i].FightEvent += OnScreeFight; _fighters[i].BeginFight(Seven, FightSpots[i]); }
             Cat.GoTo(new Vector3(16.9f, MoonLayout.Lower, -41.6f), Cat.TrotSpeed, Seven.transform.position + Vector3.back * 3f);   // keeps his distance
             // from the open terrace, looking back at her (out of the cut) and the two Scree coming between her and the way out
-            Cam.Shot(new Vector3(17.9f, MoonLayout.Lower + 2.0f, -49.6f), new Vector3(16.0f, MoonLayout.Lower + 1.1f, -43.0f), 1.0f, false, 52f);      // QF46: 2 m further back (one of the two was out of frame)
+            Cam.Shot(new Vector3(17.9f, MoonLayout.Lower + 2.0f, -49.6f), new Vector3(15.2f, MoonLayout.Lower + 0.75f, -43.0f), 1.0f, false, 41f);      // QF46: 2 m further back (one of the two was out of frame), and closer in on the two of them and her (so wide it was mostly dark wall)
             for (float t = 0f; t < 2.6f && (_fighters[0].FightState == ScreeGuard.Fight.Approach || _fighters[1].FightState == ScreeGuard.Fight.Approach); t += Time.deltaTime) yield return null;
             yield return Shot("qf9_scree_block_the_way");
             yield return Cutscene(false);
+            // QF46: the fight starts as its restart does - behind her, the two Scree ahead. The gameplay camera took its direction from the
+            // shot (looking back at her from behind them), then swung round by the wall: in 2 of 6 runs neither Scree was on screen
+            Seven.Place(Seven.transform.position, Vector3.back); Cam.SnapBehind();
             Objective("Get past the Scree");
             Seven.FightTarget = EngagedScree;
             Seven.FightTargets = () => _fighters;            // QF10: soft lock on the nearest in front of her
