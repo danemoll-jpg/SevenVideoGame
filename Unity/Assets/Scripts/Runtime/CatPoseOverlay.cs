@@ -156,7 +156,7 @@ namespace Seven
             {
                 var cam = Camera.main; var near = cam == null || (_earL.position - cam.transform.position).sqrMagnitude < (_earR.position - cam.transform.position).sqrMagnitude ? _earL : _earR;
                 float s = Mathf.Sign(Vector3.Dot(near.position - _head.position, right));
-                near.rotation = Quaternion.AngleAxis(-42f * EarTwitch, right) * Quaternion.AngleAxis(-s * 34f * EarTwitch, fwd) * near.rotation;
+                near.rotation = Quaternion.AngleAxis(-18f * EarTwitch, right) * Quaternion.AngleAxis(s * 14f * EarTwitch, Vector3.up) * near.rotation;      // (more than this folds the ear's mesh up: 42 / 34 degrees did)
             }
             // QF16 (4): the paw reaching out (a soft bat: it bobs a little) and the tail
             _paw = Mathf.MoveTowards(_paw, PawTo.HasValue ? PawW : 0f, dt * 3f);
