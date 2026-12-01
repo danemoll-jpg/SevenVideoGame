@@ -74,6 +74,15 @@
      only the cabinets.
    - Make the aboard-cut camera part of the dialogue-camera bounds check (QF45 8), so a camera inside the saucer's walls fails the build.
    - Before / after captures of the Europa riding cut and one aboard cut per chapter.
+8. **Guide orbs: if she passes one without touching it, the trail shouldn't wait for it** (Dan). Today, missing a glowing orb but carrying
+   on along the right path leaves the trail stuck on the missed one. Change the guide light (every chapter):
+   - The guide keeps track of how far along the route she is (the nearest point on the route, not just the next orb). When she is
+     **past** an orb (further along the route than it, or closer to a later orb), that orb **fades out** and the next one ahead lights
+     up. She never has to go back for one.
+   - Going the wrong way doesn't count as passing: only progress along the route moves the trail on, and if she leaves the route the
+     nearest orb ahead stays lit to bring her back.
+   - Riding at speed works the same (the orbs ahead of the bike light in turn even if she cuts a corner past one).
+   - Log `GUIDE SKIP` when an orb is retired without being touched; add a test that drives past orbs on purpose. Captures not needed.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
