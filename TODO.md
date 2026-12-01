@@ -168,6 +168,12 @@
       holder (the close-up). Fitting: he's just agreed to keep the rest safe, so it reads as his consent.
     - Check every chapter's `RuneTake` plays exactly once (log `RUNE TAKES` per chapter = 1), and the rune isn't in her hand and still
       in its holder at the same time.
+18. **Cattalus, the Cat-a-tron ads repeat before they've all played** (Dan). QF41 set a shuffled rotation with no repeats; it isn't holding
+    in play. Make it a proper shuffle-bag: shuffle all six ads, play them in that order, and only reshuffle when all six have played
+    (and never start the new round with the ad that just ended). The race ad plays once (QF42) and isn't part of the bag. The order
+    persists while she's in Cattalus (leaving the square and coming back continues the same bag, not a new one). Say why it repeated
+    (a new random pick per ad, the bag rebuilt on scene / screen enable, or several screens each with their own bag; if there are
+    several screens, they share one bag or are kept out of view of each other). Log `AD ORDER` for a full city walk.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
