@@ -50,7 +50,9 @@ namespace Seven
         /// <summary>Total time the chewing nods ran (checks: mouth movement only while eating).</summary>
         public float ChewSeconds { get; private set; }
 
-        Transform _chest, _neck, _head, _earL, _earR, _spine;
+        Transform _chest, _neck, _head, _earL, _earR, _spine; Quaternion _earL0, _earR0;
+        /// <summary>QF48 (13): how far an ear was from its rest when a frame began (must be ~0: else turns add up frame after frame).</summary>
+        public float EarCarry { get; private set; }
         readonly Transform[] _legU = new Transform[4], _legL = new Transform[4], _legF = new Transform[4];   // FL, FR, HL, HR
         /// <summary>QF28 (4): riding a racer - crouched low in its padded bed (all four legs folded under her), head up, ears laid
         /// back, tail wrapped round her side. 0..1 (eases); <see cref="RideDrop"/> = how far her root sits below the seat point.</summary>
@@ -97,6 +99,7 @@ namespace Seven
                 }
                 if (t.name.StartsWith("tail")) _tail.Add(t);
             }
+            if (_earL != null) _earL0 = _earL.localRotation; if (_earR != null) _earR0 = _earR.localRotation;
             // QF28 (4): the crouch drop - the lower of the shoulder / hip joints above her root, folded to ~40 %
             { float hj = float.MaxValue; for (int i = 0; i < 4; i++) if (_legU[i] != null) hj = Mathf.Min(hj, _legU[i].position.y - transform.position.y); RideDrop = hj < float.MaxValue ? Mathf.Max(0f, hj * 0.8f) : 0f; }
             // rest offsets (rig: muzzle 3.3 cm ahead / 2.7 cm below the head bone at 0.25 m shoulder height)
@@ -111,6 +114,12 @@ namespace Seven
         void LateUpdate()
         {
             float dt = Time.deltaTime; _t += dt;
+            // QF48 (13): no clip moves the ears - every frame starts from their rest, so no turn can add to the last one
+            if (_earL != null && _earR != null)
+            {
+                EarCarry = Mathf.Max(EarCarry, Mathf.Max(Quaternion.Angle(_earL.localRotation, _earL0), Quaternion.Angle(_earR.localRotation, _earR0)));
+                _earL.localRotation = _earL0; _earR.localRotation = _earR0;
+            }
             _eat = Mathf.MoveTowards(_eat, Eat, dt * 1.6f);
             _lean = Mathf.MoveTowards(_lean, Lean, dt * 1.4f);
             _tilt = Mathf.MoveTowards(_tilt, Tilt, dt * 2.2f);
@@ -154,9 +163,9 @@ namespace Seven
             if (Alive && !EarToward.HasValue && !EarsStill && EarTwitch <= 0.01f) FlickEar();
             if (EarTwitch > 0.01f && _earL != null && _earR != null)
             {
-                var cam = Camera.main; var near = cam == null || (_earL.position - cam.transform.position).sqrMagnitude < (_earR.position - cam.transform.position).sqrMagnitude ? _earL : _earR;
-                float s = Mathf.Sign(Vector3.Dot(near.position - _head.position, right));
-                near.rotation = Quaternion.AngleAxis(-18f * EarTwitch, right) * Quaternion.AngleAxis(s * 14f * EarTwitch, Vector3.up) * near.rotation;      // (more than this folds the ear's mesh up: 42 / 34 degrees did)
+                // QF48 (13): always his LEFT ear (both are in the shot). The right ear's bone stands 15 mm off its ear (the left one 2 mm),
+                // so any turn of it folds the ear over like paper, 18 degrees too; the left one stays clean past 40
+                _earL.rotation = Quaternion.AngleAxis(-30f * EarTwitch, right) * Quaternion.AngleAxis(-22f * EarTwitch, Vector3.up) * _earL.rotation;
             }
             // QF16 (4): the paw reaching out (a soft bat: it bobs a little) and the tail
             _paw = Mathf.MoveTowards(_paw, PawTo.HasValue ? PawW : 0f, dt * 3f);
@@ -287,7 +296,7 @@ namespace Seven
             if (!Alive || !HasEars) return;
             if (_t > _nextFlick)
             {
-                _flickEar = Random.value < 0.5f ? _earL : _earR; _flickT = 0f; EarFlicks++;
+                _flickEar = _earL; _flickT = 0f; EarFlicks++;
                 _nextFlick = _t + Random.Range(2.5f, 6.5f);
             }
         }

@@ -92,7 +92,7 @@ namespace Seven
                 for (int i = _bag.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (_bag[i], _bag[j]) = (_bag[j], _bag[i]); }
                 if (_bag.Count > 1 && _bag[0] == _last) (_bag[0], _bag[_bag.Count - 1]) = (_bag[_bag.Count - 1], _bag[0]);
             }
-            int k = _bag[0]; _bag.RemoveAt(0); return k;
+            return _bag[0];          // (it leaves the bag only when it really starts: NextAd)
         }
         IEnumerator NextAd(int force = -1)
         {
@@ -100,11 +100,14 @@ namespace Seven
             _rotating = true;
             while (Now == Mode.Ads && !_stopAfter)
             {
-                int i = force >= 0 ? force : Draw(); force = -1; _last = i;
+                bool drawn = force < 0; int i = drawn ? Draw() : force; force = -1;
                 _vp.clip = Ads[i]; _vp.Prepare();
                 for (float t = 0f; !_vp.isPrepared && t < 3f; t += Time.unscaledDeltaTime) yield return null;
                 while (QuietTime.On) yield return null;
-                if (_stopAfter) { _bag.Insert(0, i); break; }                 // QF42: asked to finish while the next one was loading - it never starts
+                if (_stopAfter) break;                 // QF42: asked to finish while the next one was loading - it never starts
+                // QF48 (18): off the bag only now. It was taken before the clip had loaded, and whenever the screen changed (the race ad, the
+                // live race) in that moment the ad was lost without playing: a round of five, and an ad came round early
+                if (drawn) _bag.Remove(i); _last = i;
                 _vp.Play();
                 if (AdAudio != null && i < AdAudio.Length && AdAudio[i] != null) { _src.clip = AdAudio[i]; _src.time = 0f; _src.Play(); }
                 _adOn = true;

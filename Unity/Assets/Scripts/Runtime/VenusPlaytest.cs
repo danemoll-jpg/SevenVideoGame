@@ -104,7 +104,21 @@ namespace Seven
                         if (D.Legend.ContextText != null && D.Legend.ContextText.Contains("Telekinesis")) { Press(GamepadButton.RightTrigger); yield return WaitR(6f); }
                         break;
                     case true when Obj.StartsWith("Ride to the lower gardens"):
-                        _stick = Vector2.zero;                         // waits (to see the hint, then the skip)
+                        if (!DemoBoot.NoSkips) { _stick = Vector2.zero; break; }                         // waits (to see the hint, then the skip)
+                        // QF48 (24): nothing skipped in the recording - back to the bike, then down the maintenance path like a player
+                        if (!bike.Riding)
+                        {
+                            if (P.z > 245f) yield return WalkTo(new Vector3(30f, 0f, 244f), 1f);
+                            else if (P.z > 217f) yield return WalkTo(new Vector3(30f, 0f, 216f), 1f);
+                            else { yield return WalkTo(bike.transform.position - bike.transform.right * 1.35f, 1.2f); if (D.Legend.ContextText != null && D.Legend.ContextText.Contains("Ride")) { Press(X); yield return WaitR(0.8f); } }
+                        }
+                        else if (P.z < 151f && P.y < -5f) _stick = new Vector2(0f, -1f);
+                        else
+                        {
+                            while (_lower < Lower.Length - 1 && Flat(Lower[_lower] - P).magnitude < 5f) _lower++;
+                            float a = Vector3.SignedAngle(Flat(bike.transform.forward), Flat(Lower[_lower] - P), Vector3.up);
+                            _stick = new Vector2(Mathf.Clamp(a / 35f, -1f, 1f), Mathf.Abs(a) > 50f ? 0.25f : 0.6f);
+                        }
                         break;
                     case true when s7.Current == ChapterSeven.Mode.Free && P.z > 205f && P.z < VenusLayout.CubeRoomZ + 1f:
                         yield return WalkTo(new Vector3(30f, 0f, Mathf.Min(P.z + 12f, VenusLayout.CubeView.z)), 1f);
@@ -135,6 +149,8 @@ namespace Seven
         }
 
         /// <summary>Ride along the worn path: steer toward a point ~9 m ahead on it, ease off in tight turns.</summary>
+        int _lower;
+        static readonly Vector3[] Lower = { new Vector3(46f, 0f, 199f), new Vector3(76f, 0f, 199f), new Vector3(76.5f, -3f, 175f), new Vector3(76.5f, -6f, 152f), VenusLayout.ObsPark };
         void RideToward(float maxZ)
         {
             var b = D.Bike.transform;

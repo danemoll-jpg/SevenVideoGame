@@ -161,7 +161,7 @@ namespace Seven
                 if (!_arch.Contains(name) && Flat(p - at).magnitude < r && Mathf.Abs(p.y - at.y) < 4f) { _arch.Add(name); StartCoroutine(Cap.Shot(name)); }
         }
         // a player gets on the bike when the light is far, and off when the light is close by (an X / RT spot ahead)
-        static bool BikeStep(MarsDirector d) => (d.ObjectiveNow != null && (d.ObjectiveNow.Contains("bike") || d.ObjectiveNow.IndexOf("ride", System.StringComparison.OrdinalIgnoreCase) >= 0 || d.ObjectiveNow.Contains("route"))) || (d.WaitingFor != null && d.WaitingFor.Contains("on the bike"));   // P2: a riding step - never dismount at a passing "Get off" prompt
+        static bool BikeStep(MarsDirector d) => !(d.WaitingFor == "reset the relay crystal") && (d.ObjectiveNow != null && (d.ObjectiveNow.Contains("bike") || d.ObjectiveNow.IndexOf("ride", System.StringComparison.OrdinalIgnoreCase) >= 0 || d.ObjectiveNow.Contains("route"))) || (d.WaitingFor != null && d.WaitingFor.Contains("on the bike"));   // P2: a riding step - never dismount at a passing "Get off" prompt
         static bool WantsBike(MarsDirector d) => d.NextMarker.HasValue && (BikeStep(d) || Flat(d.NextMarker.Value - d.Seven.transform.position).magnitude > 14f);
         static bool WantsOff(MarsDirector d) => d.NextMarker.HasValue && Flat(d.NextMarker.Value - d.Bike.transform.position).magnitude < (BikeStep(d) ? 4f : 12f);   // P2: on a riding step only once arrived
         IEnumerator WaitR(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }

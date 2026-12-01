@@ -152,6 +152,7 @@ namespace Seven
                 return $"{(l.y - 0.032f * k) * 100f:+0.0;-0.0} cm{(inside ? "" : " OFF THE EDGE")}";   // the paw bone sits ~3.2 cm (x his size) above the sole
             }
             var body = Cat.GetComponentInChildren<SkinnedMeshRenderer>(); float under = body != null ? (spot.position.y - body.bounds.min.y) * 100f : 0f;
+            if (Now == Mood.Twitch) ChapterCapture.I?.Log($"EAR TWITCH (QF48 13): his left ear; most an ear was off its rest as a frame began {Pose.EarCarry:0} deg (it starts from rest every frame)");
             ChapterCapture.I?.Log($"PANTHER PLACE (QF24 8): mood {Now} - {(desk ? "on the console top" : $"in the pilot's chair (larger form x{Cat.localScale.x:0.0})")}; front paw soles vs the surface {Paw(Pose.PawL)} / {Paw(Pose.PawR)}; lowest body point {under:0.0} cm below the top ({(desk ? "the desk is hard: must be ~0" : "the cushion is domed and soft: up to ~3 cm at its rim")}); no toy / cable in the set");
         }
 

@@ -152,6 +152,16 @@ namespace Seven.EditorTools
             { var (v, t) = k.Of(m.plate); Append(v, t, Lathe(new[] { new Vector2(0f, 26f), new Vector2(10f, 25f), new Vector2(19f, 22f), new Vector2(26f, 21.8f) }, 0f, 360f, 24)); }
             k.Save("Receiving_Ceiling", rc);
             foreach (var a in new[] { 45f, 135f, 225f, 315f }) AstLamp("RcLamp" + a, Polar(11f, a, 19f), 30f, 2.2f, m.glow, m.metalDark, rc, 0.4f);
+            // QF48: wall lamps on brackets either side of the service entrance and in the corner by its control. The walk up to the
+            // control was one flat dark tone (tonal range 0.23 - 0.31, in rc10 too: the gate only saw it when its frame fell there)
+            foreach (var (nm, at, wall) in new[] {
+                ("SW", new Vector3(-17.2f, 4.0f, -13.4f), new Vector3(-18.1f, 4.0f, -13.4f)), ("Control", new Vector3(-17.2f, 4.0f, -8.6f), new Vector3(-18.1f, 4.0f, -8.6f)),
+                ("Entrance", new Vector3(-17.2f, 4.0f, 1.2f), new Vector3(-18.1f, 4.0f, 1.2f)) })
+            {
+                Pipe(k, m.metalDark, new[] { wall, wall + new Vector3(0.45f, 0.45f, 0f), at + Vector3.up * 0.28f }, 0.05f);
+                AstLamp("RcWallLamp" + nm, at, 15f, 7f, m.glow, m.metalDark, rc, 0.26f);
+            }
+            k.Save("Receiving_LampBrackets", rc, false, false);
             // the outer gate (a riveted shutter across the south opening, open at first - it closes behind the saucer)
             {
                 var gp = new GameObject("OuterGate").transform; gp.SetParent(rc, false); gp.localPosition = Vector3.zero;
