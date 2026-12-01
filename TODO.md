@@ -83,6 +83,11 @@
      nearest orb ahead stays lit to bring her back.
    - Riding at speed works the same (the orbs ahead of the bike light in turn even if she cuts a corner past one).
    - Log `GUIDE SKIP` when an orb is retired without being touched; add a test that drives past orbs on purpose. Captures not needed.
+   - **The orbs stay put** (Dan: "why do the orbs move now instead of being stationary?"). Since QF40 6, `GuideOrb` is one light that
+     floats 5.5 m+ ahead of her and drifts as she moves. Go back to **stationary orbs placed along the route** (fixed points every
+     ~8–12 m on foot, further apart on bike routes, at turns, climbs and the objective), each one hovering in place with only a gentle
+     bob / glow pulse; the next one or two ahead are lit, passed ones fade (the rules above). Keep QF40's good parts: from the start
+     of every chapter, never inside or through a wall, and settling over the objective at the end.
 9. **Europa: the whales (the Keeper and the other Cetaceans) speak very quietly** (Dan). Bring their dialogue up to the same loudness as
    7 and Panther: measure each Keeper / Cetacean line (integrated LUFS) against the game's dialogue target and normalise them to match
    (or raise their voice group's gain), and check nothing in the mix is ducking them (the underwater filter / low-pass, the ocean
