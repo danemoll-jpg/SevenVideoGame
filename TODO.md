@@ -137,6 +137,18 @@
     control handed back, with the guide orbs (item 8) pointing to the exit / the saucer. No walking back to the bike. Check every
     chapter's rune moment the same way (Europa, Mars, the asteroid, the mothership, Cattalus): if the next stretch is a ride, she
     starts it on the bike. Say which chapters changed.
+15. **BLOCKER: after the mothership, choosing the next destination (the asteroid) is impossible: the camera is stuck on Panther in 7's
+    lap and the console's star map / monitor can't be seen** (Dan, rc10, mothership done first, asteroid still to do). Fix first.
+    - Say why: likely QF46's lap / petting changes (the FIN_10 / mothership reunion lap pose, "aboard scenes keep their first shot", the
+      saucer camera kept clear of cabinets) leaving the debrief's close lap shot as the camera for the destination choice, or the
+      choice opening while a cutscene camera is still active.
+    - The destination choice always uses its own shot: over her shoulder onto the console's star map with the choices readable, the
+      highlighted destination clear, and control of the selection working (stick / d-pad + A). Panther can stay in her lap in the
+      corner of that shot.
+    - **Test the choice after every chapter in every order** (Venus first, Europa / Mars either order, mothership / asteroid either
+      order, then Cattalus, then the finale): a check `CHOICE VISIBLE` that the map is in frame and a choice can be made, from a new
+      save. The whole-game runs evidently picked the destination without the camera; make them press the real buttons and fail if
+      the map isn't visible.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
