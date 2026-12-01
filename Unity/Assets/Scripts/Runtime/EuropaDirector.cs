@@ -133,7 +133,7 @@ namespace Seven
         {
             if (l.Speaker == "keeper")
             {
-                AudioKit.Play(UnityEngine.Random.value < 0.5f ? "europa_call_deep" : "europa_call_answer", Keeper != null ? Keeper.transform.position : (Vector3?)null, 0.32f, 0.08f, AudioKit.Bus.Sfx, 300f);
+                AudioKit.Play(UnityEngine.Random.value < 0.5f ? "europa_call_deep" : "europa_call_answer", Keeper != null ? Keeper.transform.position : (Vector3?)null, 0.07f, 0.08f, AudioKit.Bus.Sfx, 300f);      // QF48 (9): it lay over the Keeper's own voice, in the same low range
                 if (Keeper != null) Keeper.Voice = FindVoiceSource();
                 if (DemoBoot.CaptureDir != null) StartCoroutine(KeeperFacing(l));       // QF45 (2)
             }

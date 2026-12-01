@@ -104,6 +104,7 @@ namespace Seven
             var clip = Clip(name);
             if (clip == null) return null;
             var s = Make(name, at, parent, true, minDist, maxDist);
+            if (bus == Bus.Ambience) s.gameObject.AddComponent<AmbienceDuck>();      // QF48 (9)
             s.clip = clip;
             Track(s, bus, vol);
             s.time = Random.Range(0f, clip.length * 0.9f);

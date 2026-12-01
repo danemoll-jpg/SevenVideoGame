@@ -473,6 +473,7 @@ namespace Seven
             // QF38 (6): the finale's save too - a finale finished in an earlier playthrough stayed "complete", so on the next new game
             // the Moon after CAT_12 went to the "visited (its record is aboard)" revisit instead of the finale. And the saucer's place
             // / star system (a new game starts at the Moon, in our solar system - never the last game's Veyra)
+            CatatronScreen.ResetBag();
             if (WorldFlags.GameFinished) MarkFinished();           // QF48 (1): earned once, kept
             FinaleState.ClearOwnSave(); WorldFlags.Clear(); ClearDone();
             SaucerLocation.System = "sol"; SaucerLocation.Set("moon");

@@ -43,6 +43,7 @@ namespace Seven
             // QF24 (20): the music belongs to this shared sequence - it fades DOWN for the vision (suspended, its place kept)
             // and Back brings it back. Before, BIA_11 / AST_08 stopped it outright before the touch: the suspend then had no
             // track to keep, nothing resumed, and the chapter stayed silent to its end.
+            QuietTime.Vision(true);                                  // QF48 (21): the world goes quiet with the touch
             if (!MusicSystem.IsSuspended) MusicSystem.Suspend(1.2f);
             _musicTag = tag;
             Open = tag; Opened++;                                                       // QF38 (2): closed by Finish (Back calls it)
@@ -220,6 +221,7 @@ namespace Seven
         /// playing, the area's theme) - never silent for the rest of the chapter.</summary>
         public static void MusicBack(string tag)
         {
+            QuietTime.Vision(false);
             if (MusicSystem.IsSuspended) MusicSystem.Resume(3.5f);
             else if (MusicSystem.Current == null) { var th = MusicSystem.Theme(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); if (th != null) MusicSystem.Play(th, 3.5f); }
             Log($"MUSIC AFTER VISION (QF24 20) {tag}: '{MusicSystem.Current ?? "(none)"}' playing again");
@@ -257,7 +259,7 @@ namespace Seven
         /// match cut - calls it when its return is over): every hand / gaze / lean the touch set is released (eased), her head life
         /// is back on, the touch's pose state (touch_wall / gesture) goes back to idle. Logs what was still on.</summary>
         public static void Finish(string tag, ChapterSeven s)
-        {
+        { QuietTime.Vision(false);
             if (s == null) { Open = null; return; }
             var tik = s.GetComponent<SevenTableIK>();
             string left = tik != null ? $"right {tik.RightW:0.00} / left {tik.LeftW:0.00} / look {tik.LookW:0.00}, lean {Mathf.Max(tik.Lean, tik.LeanNow):0} deg, head life {(tik.Alive ? "on" : "OFF")}" : "no hand IK";

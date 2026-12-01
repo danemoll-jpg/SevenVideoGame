@@ -26,7 +26,6 @@ namespace Seven
         /// instead of its riding hover (NaN = normal).</summary>
         [System.NonSerialized] public float GlideBottom = float.NaN;
         public Light VentLight;
-        public Renderer VentGlow;
         // QF13 (13): Dan - "way too slow, make it fast everywhere": on land about twice the top speed and acceleration (the
         // paths, the bridge and the turns were checked at speed; it still slows to walking pace near people)
         public float MaxSpeed = 24f, Accel = 13f, Brake = 20f, Drag = 3f, TurnRate = 115f, HoverHeight = 0.5f;
@@ -66,7 +65,7 @@ namespace Seven
             var cols = new System.Collections.Generic.List<MeshCollider>();
             foreach (var mf in Visual.GetComponentsInChildren<MeshFilter>())
             {
-                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || mf.name == "VentGlow") continue;
+                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
                 var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; cols.Add(mc);
             }
             if (cols.Count == 0) return;
@@ -458,7 +457,6 @@ namespace Seven
             }
             float glow = Riding ? 0.7f + 0.3f * Mathf.Clamp01(Speed / MaxSpeed) : 0.45f;
             if (VentLight != null) VentLight.intensity = 0.6f * glow;
-            if (VentGlow != null) VentGlow.material.SetColor("_EmissionColor", Color.white * (0.8f + 1.2f * glow));
             EnsureAudio();
             // Round 13 (0h): idle hum, rising in pitch and level with speed, plus a soft whoosh that comes in with speed
             float sp = Mathf.Clamp01(Mathf.Abs(Speed) / MaxSpeed);

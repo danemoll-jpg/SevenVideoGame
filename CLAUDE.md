@@ -151,7 +151,8 @@ apply to every asset and scene:
 - **A rune is really taken:** `RuneTake.Take` (both hands on it, lifted clear of its holder, into the rune case beside the others; the
   holder stays empty) and `RuneTake.Exit` before every chapter's way home (`RUNE COLLECTED (QF45 9/15)`, build check). A saved flag
   or a small copy near her hand is not "collected".
-- **The bike goes home one way:** `BikeExit.IntoHold` (the hold's beam lifts it, an even turn nose-first, the camera follows).
+- **The bike goes home one way:** `BikeExit.IntoHold` (it flies itself: an even turn nose-first, up into the open hold,
+  the camera follows). No beam, column or glow on the bike anywhere (QF48 11) - the beam is only for 7 and Panther.
 - **Nobody disappears or jumps on camera** (`VANISH (QF45 7)`): an exit is a door, a ramp, a cut, a shutter closed first, or the edge of
   the frame. **A beaten boss is moved only by something on screen** (the restraint, her telekinesis, his own walk / drive):
   `BOSS END MOVE (QF45 15)`, no jump (a step out of nowhere over 0.5 m, or over 30 m/s).

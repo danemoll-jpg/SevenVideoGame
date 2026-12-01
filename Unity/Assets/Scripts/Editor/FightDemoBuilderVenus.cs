@@ -661,11 +661,11 @@ namespace Seven.EditorTools
             var footL = new GameObject("FootL").transform; footL.SetParent(visual, false); footL.localPosition = bp.footL;
             var footR = new GameObject("FootR").transform; footR.SetParent(visual, false); footR.localPosition = bp.footR;
             var fair = new GameObject("FairingL").transform; fair.SetParent(visual, false); fair.localPosition = new Vector3(bp.gripL.x - 0.05f, bp.gripL.y + 0.04f, bp.gripL.z - 0.25f);   // B01: where her hand catches it
-            var vent = MeshObject("VentGlow", SaveMesh(Lathe(new[] { new Vector2(0f, 0.01f), new Vector2(0.36f, 0.01f), new Vector2(0f, 0.012f) }, 0f, 360f, 20), "Venus_BikeVent"), m.bikeVent, visual, false);
+            // QF48 (4): no disc on its underside (a hard-edged white circle, only here, since Round 11) - just the soft light its thrusters throw on the ground
             var vl = new GameObject("VentLight").AddComponent<Light>(); vl.transform.SetParent(visual, false); vl.transform.localPosition = new Vector3(0f, -0.15f, 0f);
-            vl.type = LightType.Point; vl.range = 2.2f; vl.intensity = 0.4f; vl.color = Color.white; vl.shadows = LightShadows.None;
+            vl.type = LightType.Point; vl.range = 3f; vl.intensity = 0.4f; vl.color = Color.white; vl.shadows = LightShadows.None;
             var hb = bikeRoot.gameObject.AddComponent<Seven.HoverBike>();
-            hb.Seat = seat; hb.GripL = gl; hb.GripR = gr; hb.FootL = footL; hb.FootR = footR; hb.Fairing = fair; hb.Visual = visual; hb.VentLight = vl; hb.VentGlow = vent.GetComponent<Renderer>();
+            hb.Seat = seat; hb.GripL = gl; hb.GripR = gr; hb.FootL = footL; hb.FootR = footR; hb.Fairing = fair; hb.Visual = visual; hb.VentLight = vl;
             hb.Length = bp.length;
 
             // ---- the Elarim: the guardian (at the temple entrance garden), the attendant (comes in C04), workers

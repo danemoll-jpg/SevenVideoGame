@@ -330,7 +330,7 @@ namespace Seven
             if (Cat != null) { Cat.gameObject.SetActive(true); Cat.transform.localScale = Vector3.one; Cat.Lead(new List<Vector3>(way), 6f); }
             if (Race != null) CattalusCourse.Around(-1);
             yield return GuideWalk(way.ToArray(), "following Panther to the meadow", 3f);
-            _noVocals = true;                                      // QF46 (13): the meadow
+            _noVocals = true; QuietTime.Begin("the meadow");       // QF46 (13): the meadow; QF48 (21): the whole of it, until the berth
             yield return Cutscene(true);
             Objective(null);                                       // she is there (it was still up in the first shot after the clip)
             bool video = MeadowClips != null && MeadowClips.Length > 0 && MeadowClips[0] != null && !DemoBoot.NoVideo;
@@ -552,6 +552,7 @@ namespace Seven
             if (!_berthStaged) StageBerth();                       // (after the meadow clip it is already there, staged under it)
             MusicSystem.Play("cattalus_city", 2f);
             _noVocals = false;
+            QuietTime.End("the meadow");
             yield return VideoHandoff.Reveal("CAT_11 at the berth", UI, 1.4f, 0f);      // QF46 (15): framed first, then the picture (it faded in on the old camera)
             if (Shots) { ImageGate.Expect(Seven.transform, "7 and Panther at the berth: the first picture after the meadow clip", 0f, "q46_15"); yield return Shot("q46_15_the_first_shot_after_the_meadow_clip"); }
             yield return Wait(0.6f);

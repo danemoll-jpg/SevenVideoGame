@@ -41,6 +41,7 @@ namespace Seven
             _src = gameObject.AddComponent<AudioSource>();
             _src.playOnAwake = false; _src.spatialBlend = 1f; _src.rolloffMode = AudioRolloffMode.Linear; _src.minDistance = 30f; _src.maxDistance = 260f; _src.dopplerLevel = 0f;
             SetFace(Now == Mode.Ads ? (Texture)_vrt : _rt);
+            _count = Ads != null ? Ads.Length : 0; if (DemoBoot.CaptureDir != null && !_report) { _report = true; QF48Watch.Extra.Add(AdOrder); }
             if (Now == Mode.Ads) { _stopAfter = false; StartCoroutine(NextAd()); }
         }
         void SetFace(Texture tex)
@@ -62,7 +63,11 @@ namespace Seven
 
         // ---- QF41: the commercials
         UnityEngine.Video.VideoPlayer _vp; RenderTexture _vrt; AudioSource _src;
-        readonly List<int> _bag = new List<int>(); int _last = -1; bool _adOn; float _duck = 1f;
+        // QF48 (18): ONE bag for the whole visit. It belonged to the screen, and every reload of the scene (Continue, a checkpoint, coming
+        // back from the race or a restart) made a new screen with a new bag, so ads came round again before the rest had played.
+        static readonly List<int> _bag = new List<int>(); static int _last = -1; bool _adOn;
+        /// <summary>A new game starts the ads afresh.</summary>
+        public static void ResetBag() { _bag.Clear(); _last = -1; } float _duck = 1f;
         public string CurrentAd => _adOn && _last >= 0 && AdNames != null && _last < AdNames.Length ? AdNames[_last] : null;
         public static readonly List<string> Played = new List<string>();
         bool _stopAfter, _rotating; float _adT, _adLen;
@@ -98,14 +103,21 @@ namespace Seven
                 int i = force >= 0 ? force : Draw(); force = -1; _last = i;
                 _vp.clip = Ads[i]; _vp.Prepare();
                 for (float t = 0f; !_vp.isPrepared && t < 3f; t += Time.unscaledDeltaTime) yield return null;
-                if (_stopAfter) break;                 // QF42: asked to finish while the next one was loading - it never starts
+                while (QuietTime.On) yield return null;
+                if (_stopAfter) { _bag.Insert(0, i); break; }                 // QF42: asked to finish while the next one was loading - it never starts
                 _vp.Play();
                 if (AdAudio != null && i < AdAudio.Length && AdAudio[i] != null) { _src.clip = AdAudio[i]; _src.time = 0f; _src.Play(); }
                 _adOn = true;
                 var n = AdNames != null && i < AdNames.Length ? AdNames[i] : Ads[i].name; Played.Add(n);
                 Debug.Log($"[Seven] CAT-A-TRON (QF41): ad '{n}' ({Played.Count} played)");
                 _adLen = (float)Ads[i].length;
-                for (_adT = 0f; _adT < _adLen && Now == Mode.Ads; _adT += Time.deltaTime) yield return null;
+                for (_adT = 0f; _adT < _adLen && Now == Mode.Ads;)
+                {
+                    // QF48 (21): paused through a vision / the meadow, then on from the same place
+                    if (QuietTime.On) { if (_vp.isPlaying) { _vp.Pause(); _src.Pause(); } yield return null; continue; }
+                    if (_vp.isPaused) { _vp.Play(); _src.UnPause(); }
+                    _adT += Time.deltaTime; yield return null;
+                }
                 _adOn = false;
                 if (_stopAfter) Debug.Log($"[Seven] CAT-A-TRON (QF42): ad '{n}' played to its end");
             }
@@ -194,6 +206,18 @@ namespace Seven
         /// <summary>QF28 (2): the sphere while it is still in the trophy's cradle (it leaves only at the touch, CAT_09).</summary>
         public Transform TrophySphere() { if (_sph == null && Trophy != null) _sph = Trophy.Find("Sphere"); return _sph != null && _sph.gameObject.activeInHierarchy && _sph.IsChildOf(Trophy) ? _sph : null; }
         void Aim(Vector3 pos, Vector3 look, float fov) { ScreenCam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos)); ScreenCam.fieldOfView = fov; }
+        /// <summary>QF48 (18): the order the ads really played in, in rounds of all of them: no ad twice in a round, none twice running.</summary>
+        static string AdOrder()
+        {
+            if (Played.Count == 0) return null; int n = Mathf.Max(1, _count), bad = 0;
+            for (int k = 0; k < Played.Count; k++)
+            {
+                if (k > 0 && Played[k] == Played[k - 1]) bad++;
+                for (int q = k - k % n; q < k; q++) if (Played[q] == Played[k]) { bad++; break; }
+            }
+            return $"AD ORDER (QF48 18): {Played.Count} ads, rounds of {n}: {string.Join(" > ", Played)} - repeats inside a round or back to back: {bad} - {(bad == 0 ? "PASS" : "FAIL")}";
+        }
+        static int _count; static bool _report;
         void OnDestroy() { if (_rt != null) _rt.Release(); }
     }
 }

@@ -49,7 +49,7 @@ namespace Seven
             Seconds += Time.deltaTime;
             bool quiet = Quiet != null && Quiet();
             if (OldBed == null || OldBed()) OldSeconds += Time.deltaTime;
-            bool talk = Dlg != null && Dlg.Busy;
+            bool talk = Dlg != null && Dlg.Busy || QuietTime.On;      // QF48 (21)
             if (_src != null && _src.isPlaying)
             {
                 _lastEnd = Time.time;

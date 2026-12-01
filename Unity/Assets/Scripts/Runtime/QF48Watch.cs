@@ -12,6 +12,7 @@ namespace Seven
             if (ChoiceView.Choices + ChoiceView.ConsoleSets > 0) Log(ChoiceView.Summary());
             if (AboardCutView.Views > 0) Log(AboardCutView.Summary());
             Log(TestSaveGuard.Summary());
+            if (VoiceLevel.Set > 0) Log(VoiceLevel.Summary());
             foreach (var e in Extra) { var s = e?.Invoke(); if (!string.IsNullOrEmpty(s)) Log(s); }
         }
     }

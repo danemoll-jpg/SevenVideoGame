@@ -188,7 +188,7 @@ namespace Seven
             ClipRecorder.OnLine(line.Id);       // QF34 (2): a memory clip may start on this line
             DialogueFraming.Check(line);          // QF18 (7): the speaker must be visible in a dialogue shot
             float len = line.Clip != null ? line.Clip.length : 1.2f + line.Text.Length * 0.06f;
-            if (line.Clip != null) { src.clip = line.Clip; src.Play(); }
+            if (line.Clip != null) { VoiceLevel.For(src, line); src.clip = line.Clip; src.Play(); }      // QF48 (9): at its measured level
             _skip = false;
             float wait = AutoSkipAfter >= 0f ? Mathf.Min(len, AutoSkipAfter) : len;
             _speakUntil = Time.time + wait + 0.25f;
