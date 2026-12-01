@@ -188,6 +188,13 @@
     two-handed carry pose, held in front of her; Panther beside her), and sets it down on the planter's edge / a ledge in the quiet
     corner before she reaches for the sphere (the vision). It never vanishes from the table and reappears at the planters. Same for
     both race outcomes (win, and the trade after a loss). Captures: lifting it, mid-walk, setting it down.
+21. **Cattalus: the ads and the random cat meows are heard during the vision and the meadow scene** (Dan). Silence them there:
+    - During any vision (Cattalus's and every other chapter's) and the meadow video / field scene, mute or stop the Cat-a-tron ads'
+      audio, the city's cat vocals (QF46 13's pool), crowd beds and any other city ambience. Only the vision's / meadow's own sound
+      and music play. They resume (the ad bag continues, item 18) when she's back in the city.
+    - Do it with a shared "quiet" state (one switch the visions, the meadow and cutscenes that want silence turn on) that every
+      ambient source obeys, not by muting each one by hand.
+    - Check: log `QUIET` with any ambient sound that plays while it's on (must be none). Same check for every chapter's vision.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
