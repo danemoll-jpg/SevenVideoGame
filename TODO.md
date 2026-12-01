@@ -52,6 +52,19 @@
    - Check from the gameplay camera and the close conversation shots on the guardian, the attendant and a worker (front, side, back),
      standing, walking and talking. Add `CAPE PIN`: the top row within ~2 cm of the shoulder line on every Elarim at every sample.
    - Before / after captures of each.
+6. **Venus: the Wormmaster fight has no fight music, and nobody tells her about the three control devices** (Dan).
+   - **Music:** every other boss has its own track (`mars_viper`, `asteroid_machinist`, `biaveh_ratwing`, `moon_tunneler`); Venus has
+     none (it stays on `venus_underground`). Dan will make **`venus_wormmaster.mp3`** in Suno (prompt in chat). When it's in
+     `Unity/Assets/Audio/Music/`: play it from Wormmaster's first attack (after VEN_C06_07 "Come and do it yourself.") to the holding cell
+     closing, crossfading back to `venus_underground` after; add it to MUSIC.md. If it isn't there yet when you get to this, leave a
+     hook for it and say so.
+   - **Tell her the objective** (proposed, use unless Dan changes it), right after "Come and do it yourself.", with the camera showing
+     the three devices (a quick pan across them, each pulsing in time with the call):
+     - **VEN_C06_P0 Panther:** "Those three machines. They're sending the pulse. Shut them down and the creatures stop following him."
+     - **VEN_C06_P0b 7:** "Three. Got it."
+     - Objective: **"Shut down the 3 control devices (0/3)"**, counting up as each one goes dark (objective counts match: standing
+       rule), and each device marked by the guide light while it's still on. Keep "The holding cell. Get him into it." for after the third.
+   - Voice with Panther / 7; update CHAPTER2_VENUS.md and VENUS-LINES.md.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
