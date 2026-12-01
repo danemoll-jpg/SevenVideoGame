@@ -124,6 +124,14 @@
       pressed), then a clear audible exhale on "There. Plenty of room."
     - **BIA_02_12 Panther:** "Then you can start breathing again." (dry) → **BIA_02_13 7:** "Heh. You noticed." (as now).
     - Voice with Panther; re-voice BIA_02_11 if the exhale isn't audible in the take. Update CHAPTER_BIAVEH.md / BIAVEH-LINES.md.
+13. **Mothership, BIA_05_11 "Is your tail doing that little twitch?": his tail isn't in the shot any more, but his ear twitches** (Dan:
+    change the line to the ear). New line (Dan's idea):
+    - **BIA_05_11 7:** "Mm-hmm. Is your ear doing that little twitch?" (suppressed giggle). Voice with 7.
+    - **BIA_05_12:** cut to Panther aboard, close on his head: the ear twitches, twice, then he holds it still (the same "it stops"
+      beat, on the ear). Make the ear twitch clearly visible in that cut.
+    - Also BIA_04_08 ("I appreciate a well-defined problem." with a tail-tip twitch): if his tail isn't in that shot either, make it an
+      ear flick there too, so the gag is set up with the same body part.
+    - Update CHAPTER_BIAVEH.md / BIAVEH-LINES.md; subtitles match.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
