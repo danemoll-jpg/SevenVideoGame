@@ -370,6 +370,8 @@ namespace Seven
         // ------------------------------------------------------------------------------------------ items 10 / 12: the presentation
         float BoxX(bool won) => L.PodiumAt.x + (won ? 1.35f : -1.35f);
         float TrophyX(bool won) => L.PodiumAt.x + (won ? -0.75f : 0.65f);
+        /// <summary>QF48 (20): the trophy stands at the front edge of the podium's low step, where she can reach it and lift it.</summary>
+        float TrophyZ => L.PodiumAt.z - L.PodiumD * 0.5f + 0.36f;
         Vector3 Front(float x, float outBy) => new Vector3(x, _podTop, L.PodiumAt.z + L.PrizeZ - L.RetreatHalf - outBy);
         float _podTop = L.PodiumLow;
         /// <summary>The prizes on the podium's lower step (the box's entry toward the square), the steward on its upper one.</summary>
@@ -377,7 +379,7 @@ namespace Seven
         {
             NestPaper(0f);
             if (Retreat != null) { Retreat.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_08 the Deluxe Retreat on the podium", Retreat, new Vector3(BoxX(won), 0f, L.PodiumAt.z + L.PrizeZ), 0.85f, L.PodiumLow, Podium); }
-            if (Trophy != null) { Trophy.gameObject.SetActive(true); PutDown("CAT_08 the trophy on the podium", Trophy, new Vector3(TrophyX(won), 0f, L.PodiumAt.z + L.PrizeZ - 0.35f), 0.85f, L.PodiumLow, Podium); }
+            if (Trophy != null) { Trophy.gameObject.SetActive(true); PutDown("CAT_08 the trophy on the podium", Trophy, new Vector3(TrophyX(won), 0f, TrophyZ), 0.85f, L.PodiumLow, Podium); }
             _podTop = TopAt(Front(BoxX(won), 0.5f), 0.85f, L.PodiumLow);
         }
         /// <summary>Duchess in the nest, at once (a save loaded after the race).</summary>

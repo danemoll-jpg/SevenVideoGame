@@ -53,8 +53,87 @@ namespace Seven
         }
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
+        // QF48 (19) - why the camera was too high for the cats: everyone who is not a humanoid had their "head" 1.6 m above their feet
+        // (a person's height), so every shot and every reframing of Juniper and Duchess aimed at the air over them. Their real heads:
+        static bool CatHead(Transform t, out Vector3 eye, out Vector3 fwd)
+        {
+            eye = fwd = Vector3.zero; if (t == null) return false;
+            var cf = t.GetComponent<CatFolk>(); var po = cf != null && cf.Pose != null ? cf.Pose : t.GetComponentInChildren<CatPoseOverlay>();
+            if (cf == null && po == null) return false;
+            eye = cf != null && cf.Head != null ? cf.Head.position : po != null ? po.Eyes : t.position + Vector3.up * 0.35f * t.lossyScale.y;
+            fwd = cf != null && cf.HeadForward.sqrMagnitude > 0.1f ? cf.HeadForward : t.forward; fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = t.forward; fwd.Normalize();
+            return eye.y - t.position.y < 1.0f;                    // (Panther in one of his big forms is filmed like anyone else)
+        }
+        static Transform _lastCat; static float _lastCatAt = -99f;
+        public static int CatLines, CatHigh, CatReframed, CatTo7; static readonly List<string> _catBad = new List<string>();
+        /// <summary>A talk with a cat (Juniper, Duchess, the steward, small Panther): their lines from near their eye level, close enough
+        /// for the face to fill a good part of the frame; 7's lines from over the cat's head, looking up at her. True = the shot is set.</summary>
+        static bool CatTalk(VoiceBank.Line line, Camera cam, ChapterCamera cc)
+        {
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Cattalus") return false;
+            bool hers = line.Speaker == "seven"; var cat = hers ? (Time.time - _lastCatAt < 14f ? _lastCat : null) : Find(line.Speaker, line.Label);
+            if (!CatHead(cat, out var eye, out var fwd) || !cat.gameObject.activeInHierarchy) return false;
+            var seven = Find("seven", "7"); if (seven == null) return false; var sh = Head(seven); float apart = Flat(sh - eye).magnitude;
+            if (hers && apart > 4.5f) return false;
+            if (!hers) { _lastCat = cat; _lastCatAt = Time.time; }
+            bool panther = line.IsCat; var pos = cc.ShotPos; var look = cc.ShotLook; float fov = cam.fieldOfView; var people = People();
+            bool CatSeen(Vector3 p, Vector3 l, float f)
+            {
+                var q = Quaternion.Inverse(Quaternion.LookRotation(l - p)) * (eye - p); float tv = Mathf.Tan(f * 0.5f * Mathf.Deg2Rad);
+                return q.z > 0.2f && Mathf.Abs(q.y / q.z) < tv * 0.9f && Mathf.Abs(q.x / q.z) < tv * cam.aspect * 0.9f && ChapterCamera.ClearLine(p, eye + Vector3.up * 0.03f);
+            }
+            bool low = pos.y - eye.y < 0.5f && pos.y - eye.y > -0.5f;
+            if (!hers)
+            {
+                CatLines++; Checked++;
+                bool near = (pos - eye).magnitude < (panther ? 3.4f : 2.3f);
+                if (low && near && CatSeen(pos, look, fov)) { Visible++; return true; }
+                if (panther && CatSeen(pos, look, fov) && pos.y - eye.y < 0.6f) { Visible++; return true; }
+                var to = apart < 5f && apart > 0.3f ? Flat(sh - eye).normalized : fwd;
+                foreach (var dist in new[] { 1.15f, 1.45f, 0.9f, 1.9f })
+                    foreach (var a in new[] { 28f, -28f, 48f, -48f, 14f, -14f, 70f, -70f })
+                        foreach (var up in new[] { 0.16f, 0.3f, 0.42f })
+                        {
+                            var p = eye + Quaternion.Euler(0f, a, 0f) * to * dist + Vector3.up * up; var l = eye + Vector3.up * 0.02f;
+                            if (RideProbe.Overlap(p, 0.18f, null, null, false) || BodyAt(p, 0.15f, out _) || !CatSeen(p, l, 36f)) continue;
+                            if (seven != null && Vector3.Distance(p, sh) < 0.5f) continue;
+                            cc.Shot(p, l, 0.01f, true, 36f); CatReframed++; Reframed++; Changes.Add(line.Id + ": low, at the cat's eye level");
+                            Log($"CAT CAMERA (QF48 19): line {line.Id} ({line.Label}) - the camera was {pos.y - eye.y:+0.00;-0.00} m from their eyes, {(pos - eye).magnitude:0.0} m away; now {up:0.00} m above them, {dist:0.0} m away"); return true;
+                        }
+                CatHigh++; if (_catBad.Count < 10) _catBad.Add($"{line.Id} ({pos.y - eye.y:+0.0;-0.0} m)");
+                return false;
+            }
+            // her reply to the cat: over its head, up at her (a shot that is low and shows them both is kept)
+            if (low && Sees(cam, pos, look, fov, seven, people)) { Checked++; Visible++; return true; }
+            var dir = Flat(sh - eye).normalized; var side = Vector3.Cross(Vector3.up, dir);
+            if (apart > 0.5f)
+                foreach (var back in new[] { 0.6f, 0.8f, 1.1f })
+                    foreach (var s in new[] { 0.24f, -0.24f, 0.4f, -0.4f })
+                        foreach (var up in new[] { 0.16f, 0.28f, 0.4f })
+                        {
+                            var p = eye - dir * back + side * s + Vector3.up * up; var l = Vector3.Lerp(eye, sh, apart < 1.2f ? 0.72f : 0.8f);
+                            foreach (var f in new[] { 46f, 54f })
+                            {
+                                if (RideProbe.Overlap(p, 0.18f, null, null, false) || !Sees(cam, p, l, f, seven, people)) continue;
+                                cc.Shot(p, l, 0.01f, true, f); CatTo7++; Checked++; Reframed++; Changes.Add(line.Id + ": over the cat's head, up at 7");
+                                return true;
+                            }
+                        }
+            return false;
+        }
+        /// <summary>QF48 (19): every line of a cat under a metre tall in a held shot, anywhere: the camera within 0.6 m of their eye level.</summary>
+        static void CatCheck(VoiceBank.Line line, ChapterCamera cc)
+        {
+            if (line.Speaker == "seven" || VoiceOver != null) return; var c = line.IsCat ? (Speaker != null ? Speaker("cat") : null) : Find(line.Speaker, line.Label);
+            if (!CatHead(c, out var eye, out _) || !c.gameObject.activeInHierarchy) return;
+            float dy = cc.ShotPos.y - eye.y; _catAll++; if (Mathf.Abs(dy) > 0.6f) { _catOff++; if (_catOffs.Count < 12) _catOffs.Add($"{line.Id} {dy:+0.0;-0.0} m"); }
+        }
+        static int _catAll, _catOff; static readonly List<string> _catOffs = new List<string>(); static bool _catReport;
+        static string CatSummary() => _catAll == 0 ? null : $"CAT CAMERA (QF48 19): {_catAll} lines of a cat under a metre tall in held shots, the camera over 0.6 m from their eye level in {_catOff}{(_catOffs.Count > 0 ? " (" + string.Join(", ", _catOffs) + ")" : "")}; Cattalus: {CatLines} lines, brought down to them {CatReframed}, no clear low angle {CatHigh}{(_catBad.Count > 0 ? " (" + string.Join(", ", _catBad) + ")" : "")}, 7's replies over the cat's head {CatTo7} - {(_catOff == 0 ? "PASS" : "FAIL")}";
+
         static Vector3 Head(Transform t)
         {
+            if (CatHead(t, out var ceye, out _)) return ceye;
             var ce = t.GetComponent<Cetacean>(); if (ce != null) return ce.HeadPoint;   // QF45 (8): its head, metres ahead of its pivot
             var rr = t.GetComponentInChildren<RatwingRig>(); if (rr != null && rr.HeadBone != null) return rr.HeadBone.position;   // QF24 (9)
             var an = t.GetComponentInChildren<Animator>();
@@ -63,6 +142,7 @@ namespace Seven
         }
         static Vector3 Chest(Transform t)
         {
+            if (CatHead(t, out var ceye, out _)) return Vector3.Lerp(ceye, t.position, 0.35f);
             var ce = t.GetComponent<Cetacean>(); if (ce != null) return Vector3.Lerp(ce.Nose, ce.HeadPoint, 0.5f);
             var rr = t.GetComponentInChildren<RatwingRig>(); if (rr != null && rr.ChestBone != null) return rr.ChestBone.position;   // QF24 (9)
             var an = t.GetComponentInChildren<Animator>();
@@ -167,11 +247,20 @@ namespace Seven
         /// <summary>Called at the start of every line (DialoguePlayer.PlayOne).</summary>
         public static void Check(VoiceBank.Line line)
         {
+            CheckShot(line);
+            if (DemoBoot.CaptureDir == null || line == null) return;
+            var c = Camera.main != null ? Camera.main.GetComponent<ChapterCamera>() : null; if (c == null || !c.InShot) return;
+            if (!_catReport) { _catReport = true; QF48Watch.Extra.Add(CatSummary); }
+            CatCheck(line, c);
+        }
+        static void CheckShot(VoiceBank.Line line)
+        {
             if (line == null) return;
             var cam = Camera.main; if (cam == null) return;
             var cc = cam.GetComponent<ChapterCamera>();
             if (cc == null || !cc.InShot) return;                          // gameplay lines (follow camera) are not shots
             if (VoiceOver != null) { VoiceOvers++; Log($"framing (QF24 7): line {line.Id} ({line.Label}) plays over {VoiceOver}"); return; }
+            if (CatTalk(line, cam, cc)) return;                            // QF48 (19)
             // QF24 (13): a TELEPATHIC line (Panther; Nela when she is not on screen) is exempt from "the speaker in frame", but
             // never from "something in frame": 7 must be in the shot - or the cutaway to Panther aboard is showing
             bool telepathic = line.IsCat || line.Speaker == "nela";

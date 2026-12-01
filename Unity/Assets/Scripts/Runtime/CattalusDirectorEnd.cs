@@ -160,6 +160,52 @@ namespace Seven
         // (the presentation and Duchess at the box: CattalusDirectorQF46)
         IEnumerator Crinkle() { var p0 = RetreatPaper.localPosition; for (float t = 0f; t < 2f; t += Time.deltaTime) { RetreatPaper.localPosition = p0 + new Vector3(Mathf.Sin(t * 13f) * 0.01f, 0f, Mathf.Cos(t * 11f) * 0.01f); yield return null; } RetreatPaper.localPosition = p0; }
 
+        TrophyCarry _carry;
+        IEnumerator LiftTheTrophy()
+        {
+            if (Trophy == null) yield break;
+            bool won = CattalusState.RaceResult == CattalusState.Result.Won;
+            if (!Trophy.gameObject.activeInHierarchy) { Trophy.gameObject.SetActive(true); Trophy.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_09 the trophy on the podium (a save loaded after the race)", Trophy, new Vector3(TrophyX(won), 0f, TrophyZ), 0.85f, L.PodiumLow, Podium); }
+            var t = Trophy.position; Seven.Place(new Vector3(t.x - 0.06f, 0f, L.PodiumAt.z - L.PodiumD * 0.5f - 0.27f), Vector3.forward); Seven.Lock(true);
+            if (Cat != null) { Cat.Place(P7 + new Vector3(-1.0f, 0f, -0.5f), Vector3.forward); Cat.Hold(t + Vector3.up * 0.5f, "sit"); }
+            yield return null;
+            var mid = (P7 + t) * 0.5f + Vector3.up * 0.75f;
+            foreach (var c in new[] { new Vector3(2.3f, 0.35f, -1.0f), new Vector3(-2.3f, 0.35f, -1.0f), new Vector3(1.6f, 0.5f, -2.2f) })
+                if (!RideProbe.Overlap(mid + c, 0.25f, HoverBike.IgnoreRoots, null, false) && ChapterCamera.ClearLine(mid + c, mid)) { Shoot(mid + c, mid, 46f, 0.01f); break; }
+            _carry = TrophyCarry.On(Seven.gameObject, Trophy);
+            yield return Wait(0.3f);
+            StartCoroutine(LaterShot("qf48_20a_she_lifts_the_trophy", 1.5f, "7 lifting the trophy"));
+            yield return _carry.Lift();
+            yield return Wait(0.5f);
+        }
+        IEnumerator LaterShot(string n, float after, string what) { yield return Wait(after); if (Trophy != null) ImageGate.Expect(Trophy, what, 0f, n); yield return Shot(n); }
+        IEnumerator CarryShot()
+        {
+            var a = P7; while (Flat(P7 - a).magnitude < 9f && !_cut) yield return null;
+            if (_cut || Cap == null || Trophy == null) yield break;
+            var f = Seven.transform.forward; var r = Seven.transform.right;
+            ImageGate.ExpectSide("qf48_20b", Trophy, "the trophy in her arms");
+            yield return Cap.ShotFrom("qf48_20b_she_carries_it_front", P7 + f * 2.4f + r * 0.9f + Vector3.up * 1.5f, P7 + Vector3.up * 1.15f, 42f);
+            ImageGate.Expect(Trophy, "the trophy in her arms, the player's view", 0f, "qf48_20c"); yield return Shot("qf48_20c_she_carries_it_player_view");
+        }
+        IEnumerator SetTheTrophyDown(Vector3 ledge)
+        {
+            if (Trophy == null) yield break;
+            bool inArms = _carry != null && _carry.Carry > 0.99f; var p = Trophy.position; var q = Trophy.rotation;
+            if (!Trophy.gameObject.activeInHierarchy) Trophy.gameObject.SetActive(true);
+            Seven.Place(new Vector3(ledge.x, 0f, ledge.z - 0.62f), Vector3.forward); Seven.Lock(true);
+            if (inArms) { _carry.Carry = 0f; yield return null; }                       // (measured in place, then back in her arms before it is drawn)
+            Trophy.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_09 the trophy on the planter's rim", Trophy, ledge, 1.1f, 0.62f, QuietPlanters);
+            var at = Trophy.position; var rot = Trophy.rotation;
+            if (!inArms) yield break;
+            Trophy.SetPositionAndRotation(p, q); _carry.Carry = 1f;
+            var mid = new Vector3(ledge.x, 1.0f, ledge.z - 0.3f);
+            foreach (var c in new[] { new Vector3(-2.1f, 0.3f, -0.5f), new Vector3(2.1f, 0.3f, -0.5f), new Vector3(-1.5f, 0.6f, -1.9f), new Vector3(1.5f, 0.6f, -1.9f) })
+                if (!RideProbe.Overlap(mid + c, 0.25f, HoverBike.IgnoreRoots, null, false) && ChapterCamera.ClearLine(mid + c, mid)) { Shoot(mid + c, mid, 46f, 0.01f); break; }
+            yield return Wait(0.4f);
+            StartCoroutine(LaterShot("qf48_20d_she_sets_it_down", 1.1f, "7 setting the trophy down"));
+            yield return _carry.SetDown(at, rot);
+        }
         // ------------------------------------------------------------------------------------------ CAT_09: the final memory
         IEnumerator FinalMemory()
         {
@@ -172,14 +218,16 @@ namespace Seven
                 ImageGate.ExpectPoint(L.QuietCorner + new Vector3(0f, 1.2f, 3.5f), "the planters' screen from the square", 0f, "q46_12_2");
                 yield return Cap.ShotFrom("q46_12_2_the_quiet_corner_screened_from_the_square", L.QuietCorner + new Vector3(8.5f, 1.8f, 12f), L.QuietCorner + new Vector3(0.5f, 1.0f, 2f), 46f);
             }
+            yield return LiftTheTrophy();
             yield return Cutscene(false);
             Objective("Take the trophy somewhere quiet - behind the planters");
-            if (Trophy != null) Trophy.gameObject.SetActive(false);   // she carries it (a cut at the corner sets it down)
+            // QF48 (20): she really carries it (LiftTheTrophy ran first): off the podium, in both arms all the way, down at the planters
             RouteClear("to the quiet corner", P7, L.WalkToCorner);
+            if (Shots) StartCoroutine(CarryShot());
             yield return GuideWalk(L.WalkToCorner, "to the quiet corner", 2f);
             yield return Cutscene(true);
             var ledge = L.TrophyLedge;
-            if (Trophy != null) { Trophy.gameObject.SetActive(true); Trophy.rotation = Quaternion.LookRotation(Vector3.back); PutDown("CAT_09 the trophy on the planter's rim", Trophy, ledge, 1.1f, 0.62f, QuietPlanters); }
+            yield return SetTheTrophyDown(ledge);
             var sp = Sphere != null ? Sphere.position : ledge + Vector3.up * 1.2f;
             Seven.Place(Flat(sp) + new Vector3(-0.05f, 0f, -0.85f), Vector3.forward); Seven.Lock(true);
             if (Cat != null) { Cat.Place(Flat(sp) + new Vector3(-0.9f, 0f, -0.6f), Vector3.forward); Cat.Hold(sp, "sit"); }
