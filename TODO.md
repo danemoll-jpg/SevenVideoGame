@@ -108,6 +108,15 @@
       couplings, relays, barriers), someone says in one line **what it is and why it matters**, with the thing on screen. Check every
       fight (Wormmaster, Viper, the Machinist, Ratwing, Tunneler) and list each one's explaining line.
     - Voice with Panther / 7; update CHAPTER_MARS.md and MARS-LINES.md.
+11. **The bike's exit: no beam on the bike, put it back the way it was** (Dan: before, the bike just flew aboard and flew out; now there's
+    an odd beam, and he doesn't like it). This came from QF45 9, which (in error) said "the beam lifts the bike up into the hold". That
+    contradicts the saucer rule (the bike always uses the bike hold under its own power; the beam is only for 7 and Panther).
+    - **Every chapter, boarding and leaving:** the bike flies itself up into the open hold (and drops out of it on arrival) as it did
+      before QF45, the hold closing behind it. No beam, glow column or tractor effect on the bike anywhere. 7 and Panther still use
+      the beam for themselves (as now) where she isn't on the bike.
+    - Keep QF45 9's other fixes (facing forward, no popping through the ice / surface, no snapping, the camera never inside the ice or
+      the saucer, the fade into the debrief).
+    - Fix CLAUDE.md / the Europa spec §16 if they now say the beam lifts the bike. Captures: one exit and one arrival.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
