@@ -437,7 +437,7 @@ namespace Seven
             yield return Shot("v02_down_the_ramp");
             yield return Say("VEN_C01", 1, 2);
             // QF46: the hold before her next line is on her and him (it stayed wherever the last line's camera was: empty ground in the runs)
-            { var ch = Cat != null ? Cat.transform.position : P7; var mid = (P7 + ch) * 0.5f; var ax = ch - P7; ax.y = 0f; var sd = Vector3.Cross(Vector3.up, ax.sqrMagnitude > 0.04f ? ax.normalized : Vector3.right); if (sd.z < 0f) sd = -sd;
+            { var ch = Cat != null ? Cat.transform.position : P7; var mid = (P7 + ch) * 0.5f; var ax = ch - P7; ax.y = 0f; var sd = Vector3.Cross(Vector3.up, ax.sqrMagnitude > 0.04f ? ax.normalized : Vector3.right); if (Vector3.Dot(sd, Seven.transform.forward) < 0f) sd = -sd; sd = (sd + Vector3.ProjectOnPlane(Seven.transform.forward, Vector3.up).normalized * 0.8f).normalized;   // from in front of her (she speaks next)
               Shoot(mid + sd * Mathf.Max(3.8f, ax.magnitude * 1.1f) + Vector3.up * 1.5f, mid + Vector3.up * 0.8f, 48f, 0.01f); ImageGate.Expect(Seven.transform, "7 and Panther on the landing ground", 0f, "v03_"); }
             yield return Wait(0.3f);
             yield return Shot("v03_c01_two_shot");
