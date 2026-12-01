@@ -26,6 +26,17 @@
    (Dan: he wasn't confined, 7 was; he broke her out). Replace `s10_03_cat` (proposed, use unless Dan changes it):
    **Panther:** "I just got you out of a cell. I'm against cages on principle. Chickens included." (dry, perfectly serious). Keep 7's
    reaction (the nose laugh / almost-smile). Voice with Panther; update DIALOGUE.md, REACTIONS.md and the lines doc; subtitles match.
+3. **Chapter 1, the first meal (s10): her hands go through the table and her legs, and she isn't actually eating anything** (Dan).
+   - **Seat her properly:** in a real chair at the galley table / counter, her hips on the seat, her feet on the floor, her legs under
+     the table with clearance (`SEAT CONTACT`). Her hands and forearms rest **on** the tabletop or hold the food; nothing passes
+     through the table or her own legs (add a self-intersection check for hands vs. her thighs / knees, and hands vs. the table).
+   - **Give her food and let her eat:** a plate or bowl in front of her (something simple from the saucer's galley: a sandwich, or a
+     bowl and spoon), and Panther's chicken in a dish for him. She picks it up / uses the spoon with her hand on it (the hold solver),
+     takes a bite between lines (a small chewing beat), and sets it down for her lines. Panther actually eats from his dish
+     (`cat_eating` sound) when he's not talking.
+   - Say why the hands went through (an eating / sitting clip played without the table, or IK aimed at a point inside it).
+   - Same check on every other table / counter / console scene where she sits with her hands forward.
+   - Captures: wide, her hands on the table, a bite.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
