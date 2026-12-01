@@ -301,7 +301,8 @@ namespace Seven
             ac.Follow = Seven.transform; ac.Rat = _ratLinked && Ratwing != null ? Ratwing : null;
             ac.Begin(mood);
             ac.View.Show(Cam, frame); var l = ac.Frame(frame).look;      // QF48 (7): held until the cut ends
-            for (float t = 0f; t < 0.35f; t += Time.deltaTime) yield return null;
+            // (QF48 13: the capture catches the twitch itself)
+            for (float t = 0f; t < (Shots && mood == AboardCut.Mood.Twitch ? 0.85f : 0.35f); t += Time.deltaTime) yield return null;
             yield return Shot(shot);
             // QF46 (3): the capture waits until his paw is on the glass (check runs only)
             if (Shots && frame == "screen" && (mood == AboardCut.Mood.Hunt || mood == AboardCut.Mood.Bat))

@@ -250,7 +250,7 @@ namespace Seven
             if (Nela != null) Nela.Face(P7);
             yield return SayIds("BIA_04_05b", "BIA_04_05c");     // And the archive's memories are spilling through the breaks... / So we fix all three, and he has nowhere left to hide.
             yield return Say("BIA_04", 6, 7);                    // That sounds promising. / You're enjoying this already.
-            yield return Cutaway("b09_aboard_a_faint_tail_tip_twitch", AboardCut.Mood.Twitch, "him", 0.8f, "BIA_04_08");   // I appreciate a well-defined problem.
+            yield return Cutaway("b09_aboard_his_ear_flicks", AboardCut.Mood.Twitch, "ears", 1.8f, "BIA_04_08");   // I appreciate a well-defined problem.
             TwoShot((P7 + L.NelaAt) * 0.5f, Vector3.Cross(Vector3.up, Flat(L.NelaAt - P7).normalized), 2.8f, 1.3f, 1.3f, 42f, 0.4f);
             if (Nela != null) { Nela.Face(P7); Nela.Play(Nela.HasState("point") ? "point" : "idle", 0.4f); }      // an open hand; she does not touch her
             yield return Say("BIA_04", 9, 12);                   // May I share the way with you? / Would you see my thoughts? / Only what you choose... / All right. Just the route.
@@ -396,10 +396,10 @@ namespace Seven
                 }
                 StartCoroutine(FogThin(0f, 1.0f));
                 { var d = Flat(new Vector3(150f, 0f, -8f) - P7).normalized; Shoot(P7 - d * 3.6f + Vector3.Cross(Vector3.up, d) * 1.4f + Vector3.up * 1.2f, P7 + d * 8f + Vector3.up * 4.2f, 54f, 0.01f); }
-                yield return Say("BIA_05", 8, 11);               // Follow him. / Panther. / We should establish where he's going. / Is your tail doing that little twitch?
+                yield return Say("BIA_05", 8, 11);               // Follow him. / Panther. / We should establish where he's going. / Is your ear doing that little twitch?
                 for (float t = 0f; t < 4f && RRig != null && RRig.Height < 45f; t += Time.deltaTime) yield return null;      // (never switched off while he is still in view)
                 if (Ratwing != null) Ratwing.gameObject.SetActive(false);
-                yield return Cutaway("b13_aboard_his_twitching_tail_it_stops", AboardCut.Mood.Twitch, "him", 1.4f);
+                yield return Cutaway("b13_aboard_his_ear_twitches_then_still", AboardCut.Mood.Twitch, "ears", 2.6f);
                 yield return Cutaway("b13b_aboard_composed_repair_the_relay", AboardCut.Mood.Composed, "him", 0.4f, "BIA_05_13");   // Repair the relay. (sits up straight)
                 yield return Say("BIA_05", 14, 14);              // Thought so.
                 yield return SayIds("BIA_05_N1");                // QF23 (12): what's wrong + what she'll do - the relay is in the cabinet, he tore its coupling loose

@@ -12,7 +12,7 @@ namespace Seven
     /// (<see cref="AboardCutPaw"/>).
     /// His cat side (the moods): Watch (glued to the screen: low crouch, ears forward), Hunt (butt wiggle, tail lashing,
     /// chattering, pawing at the moving marker), Bat (batting a dangling cable), Composed (sits up straight, tail curled - when
-    /// he speaks), Twitch (the tail tip twitches, then stops), Paws (he looks down at his front paws and lifts one), Purr.
+    /// he speaks), Twitch (an ear twitches twice, then he holds it still: QF48 13 - it was his tail tip, out of the shot), Paws (he looks down at his front paws and lifts one), Purr.
     /// The level's fog is thinned for the cut (the interior is far away inside it) and restored after.
     /// </summary>
     public class AboardCut : MonoBehaviour
@@ -104,6 +104,11 @@ namespace Seven
             }
             switch (kind)
             {
+                case "ears":        // QF48 (13): close on his head, his ears clear against the cabin
+                {
+                    var e = Pose != null ? Pose.Eyes : c + Vector3.up * 0.4f * k;
+                    return (e + side * 0.36f * k + toD * 0.26f * k + Vector3.up * 0.05f * k, e + Vector3.up * 0.035f * k);
+                }
                 case "screen": return k > 1.5f ? (c - toD * 0.55f + side * 0.62f + Vector3.up * 1.12f, d - Vector3.up * 0.10f)   // over the chair's shell, past his head (QF46: from beside the chair he was out of the picture)
                                                : (DeskSpot.position - toD * 0.92f + side * 0.56f + Vector3.up * 0.62f, d);   // QF46 (3): the whole map in frame, past his shoulder, his paw on the glass
                 case "him": return k > 1.5f ? (c + side * 1.3f + toD * 0.5f + Vector3.up * 1.0f, c + Vector3.up * 0.32f * k)   // in the pilot's chair: from beside it (the console is in front, the shell behind)
@@ -191,6 +196,7 @@ namespace Seven
             if (Cat == null || Pose == null) return;
             // the moods (procedural, after his idle / sit clip)
             Cat.position = _catHome; Cat.rotation = _catRot;
+            Pose.EarTwitch = 0f; Pose.EarsStill = false;
             Pose.Crouch = 0f; Pose.PawTo = null; Pose.PawW = 0f; Pose.TailFlick = 0f; Pose.TailTwitch = 0f; Pose.TailToward = null; Pose.EarToward = null;
             var scr = Display != null ? Display.position : Cat.position + Cat.forward;
             // where the marker he watches really is on the glass (Ratwing's once he is on the map, else hers)
@@ -231,7 +237,7 @@ namespace Seven
                 case Mood.Composed:
                     Play("sit"); Pose.LookAt = scr + Vector3.up * 0.2f; Pose.TailToward = Cat.position + Cat.right * 0.2f; break;      // upright, tail curled neatly
                 case Mood.Twitch:
-                    Play("sit"); Pose.LookAt = markOnScreen; Pose.TailTwitch = _moodT < 1.2f ? 1f : 0f; break;                          // the tip twitches... then stops
+                    Play("sit"); Pose.LookAt = markOnScreen; Pose.EarsStill = true; Pose.EarTwitch = Mathf.Max(Pulse(_moodT, 0.75f), Pulse(_moodT, 1.15f)); break;      // QF48 (13): an ear twitches, twice... then he holds it still
                 case Mood.Paws:
                 {
                     Play("sit"); var paw = Pose.PawL; Pose.LookAt = paw;                                                               // he looks down at his paws...
@@ -246,6 +252,8 @@ namespace Seven
             }
             if (_logPending && _moodT > 0.5f) { _logPending = false; LogPlacement(); }
         }
+        /// <summary>0..1..0 in a quarter of a second from t0.</summary>
+        static float Pulse(float t, float t0) => t < t0 || t > t0 + 0.26f ? 0f : Mathf.Sin((t - t0) / 0.26f * Mathf.PI);
         string _clip;
         void Play(string s, bool now = false)
         {

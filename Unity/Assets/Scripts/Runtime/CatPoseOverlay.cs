@@ -33,6 +33,9 @@ namespace Seven
         public Vector3? PawTo; public float PawW;
         /// <summary>QF16 (4): tail flick toward a point (across her face on her shoulder), 0..1; and a twitching tail tip (0..1).</summary>
         public Vector3? TailToward; public float TailFlick, TailTwitch;
+        /// <summary>QF48 (13): a clear, quick twitch of the ear nearer the camera (0..1, a pulse from the caller); EarsStill = held quite still
+        /// (none of his own small flicks).</summary>
+        [System.NonSerialized] public float EarTwitch; [System.NonSerialized] public bool EarsStill;
         readonly System.Collections.Generic.List<Transform> _tail = new System.Collections.Generic.List<Transform>();
         float _paw, _tailF;
         public Vector3 PawL => _legF[0] != null ? _legF[0].position : transform.position;
@@ -148,7 +151,13 @@ namespace Seven
                 Rot(_head, right, -pitch * 0.6f * _look);
             }
             if (_head != null && _tilt > 0.001f) _head.rotation = Quaternion.AngleAxis(TiltDeg * _tilt, fwd) * _head.rotation;
-            if (Alive && !EarToward.HasValue) FlickEar();
+            if (Alive && !EarToward.HasValue && !EarsStill && EarTwitch <= 0.01f) FlickEar();
+            if (EarTwitch > 0.01f && _earL != null && _earR != null)
+            {
+                var cam = Camera.main; var near = cam == null || (_earL.position - cam.transform.position).sqrMagnitude < (_earR.position - cam.transform.position).sqrMagnitude ? _earL : _earR;
+                float s = Mathf.Sign(Vector3.Dot(near.position - _head.position, right));
+                near.rotation = Quaternion.AngleAxis(-42f * EarTwitch, right) * Quaternion.AngleAxis(-s * 34f * EarTwitch, fwd) * near.rotation;
+            }
             // QF16 (4): the paw reaching out (a soft bat: it bobs a little) and the tail
             _paw = Mathf.MoveTowards(_paw, PawTo.HasValue ? PawW : 0f, dt * 3f);
             if (_paw > 0.01f && PawTo.HasValue && _legU[1] != null && _legL[1] != null && _legF[1] != null)

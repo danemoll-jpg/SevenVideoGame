@@ -278,6 +278,11 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) Cap?.Log($"BIA_02 (QF23 4): the iris snaps open - {IrisInfo()}");
             for (float t = 0f; t < 0.45f; t += Time.deltaTime) { ExteriorTick(); _ap.Set(Mathf.SmoothStep(0f, 1f, t / 0.45f)); Cut(front, _irisAt, 40f); if (t > 0.2f && t < 0.24f) yield return ShotV("ba07_front_the_leaves_spiral_open", _iris, "the iris door"); yield return null; }
             _ap.Set(1f);
+            // QF48 (12): as they go for it - close on 7: her shoulders up, her breath held (from the window side: the cabin behind her)
+            var breath = BreathHold.On(Seven.gameObject); breath.Level = 1f;
+            { var hd = SevenHead; Cut(hd + PilotFwd * 0.95f + PilotRight * 0.32f + Up * 0.02f, hd - Up * 0.1f, 36f); }
+            ImageGate.Expect(Seven.transform, "7 holding her breath", 0f, "qf48_12a");
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { ExteriorTick(); if (t > 1.0f && t < 1.04f) yield return ShotV("qf48_12a_she_holds_her_breath"); yield return null; }
             // the saucer slips through in that instant
             for (float t = 0f; t < 0.9f; t += Time.deltaTime)
             {
@@ -296,6 +301,12 @@ namespace Seven
             yield return Wait(0.5f);
             yield return ShotV("ba08b_shut_the_planet_gone", _iris, "the iris door");
             if (_seamR != null) Glowing.Set(_seamR, 0f);
+            // QF48 (12): through - close on her again: her shoulders drop with the long breath out, and "There. Plenty of room."
+            { var hd = SevenHead; Cut(hd + PilotFwd * 0.95f + PilotRight * 0.32f + Up * 0.02f, hd - Up * 0.1f, 36f); }
+            yield return Wait(0.35f);
+            ImageGate.Expect(Seven.transform, "7 letting her breath out", 0f, "qf48_12b");
+            breath.Level = 0f; StartCoroutine(LaterB("qf48_12b_she_lets_it_out", 0.7f));
+            yield return SayB("BIA_02", 11, 11);                 // (a long breath out) There. Plenty of room.
             yield return InsideTheMothership(saucer);
             if (mainCam != null && _far0 > 0f) mainCam.farClipPlane = _far0;
             BiavehState.CompleteScene("BIA_01"); BiavehState.CompleteScene("BIA_02");
@@ -308,13 +319,14 @@ namespace Seven
             UnityEngine.SceneManagement.SceneManager.LoadScene("Biaveh");
         }
 
+        IEnumerator LaterB(string shot, float wait) { yield return Wait(wait); yield return ShotV(shot); }
         /// <summary>QF24 (4) - after the iris: they are INSIDE the mothership, shown from outside the saucer only (no cabin
         /// shots). Veyra, its rings and the orbs are behind the shut iris, so they are gone from every view; the saucer glides
         /// along the interior approach over the rippling guide lights, the vast interior fading into the bright haze, and
-        /// settles into the receiving berth. BIA_02_11-14 play over these shots (declared voice-overs).</summary>
+        /// settles into the receiving berth. BIA_02_12-14 play over these shots (declared voice-overs).</summary>
         IEnumerator InsideTheMothership(Transform saucer)
         {
-            if (_inside == null || saucer == null) { yield return SayB("BIA_02", 11, 14); yield break; }
+            if (_inside == null || saucer == null) { yield return SayB("BIA_02", 12, 14); yield break; }
             _insideShip = true;
             if (_veyra != null && _veyra.Root != null) _veyra.Root.gameObject.SetActive(false);   // the outside matches where they are
             if (_hullSection != null) _hullSection.SetActive(false);
@@ -323,7 +335,7 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) Cap?.Log($"BIA_02 inside (QF24 4): the iris shut behind them - Veyra / rings / orbs hidden {(_veyra != null && _veyra.Root != null && !_veyra.Root.gameObject.activeSelf)}, the interior shown ({_inside.LightCount} guide lights rippling toward the berth), window view off, no cabin shots from here");
             DialogueFraming.VoiceOver = "the saucer flying inside the mothership (QF24 4: exterior only)";
             bool done = false;
-            StartCoroutine(Then(SayB("BIA_02", 11, 14), () => done = true));   // There. Plenty of room. / ... / Follow the lights to the receiving berth...
+            StartCoroutine(Then(SayB("BIA_02", 12, 14), () => done = true));   // Then you can start breathing again. / Heh. You noticed. / Follow the lights to the receiving berth...
             var berth = _inside.Berth.position;
             float z0 = 24f, z1 = MothershipInterior.BerthZ - 30f;
             // 1) tracking beside and below: the saucer glides in, the hall opening up ahead, the lights rippling forward
@@ -359,7 +371,7 @@ namespace Seven
                 yield return null;
             }
             DialogueFraming.VoiceOver = null;
-            if (DemoBoot.CaptureDir != null) Cap?.Log($"BIA_02 inside (QF24 4): the saucer settled in the receiving berth ({Vector3.Distance(saucer.position, berth):0.00} m from the pad); BIA_02_11-14 played over exterior shots; cabin shots in this stretch 0");
+            if (DemoBoot.CaptureDir != null) Cap?.Log($"BIA_02 inside (QF24 4): the saucer settled in the receiving berth ({Vector3.Distance(saucer.position, berth):0.00} m from the pad); BIA_02_12-14 played over exterior shots; cabin shots in this stretch 0");
         }
 
         // ------------------------------------------------------------------------------------------ BIA_12 + BIA_13
