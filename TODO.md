@@ -1,5 +1,28 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF48: Dan's playthrough list, part 7 (rc10 playthrough) (Dan, 2026-12-01) — Dan is still adding items — wait for the prompt
+
+1. **The main menu on a first install shows everything unlocked** (screenshot `Docs/Previews/qf48/dan_menu_all_unlocked.jpg`: "Continue —
+   Venus: the saucer", Start new game, then every chapter from Chapter 1 to the Biavian Mothership). Dan had just installed the game for
+   the first time.
+   - **Find out why** and say so: the save lives in the normal save folder (`Application.persistentDataPath`), which every build shares,
+     so it may be Dan's own earlier progress from playing Code's builds. Or test runs may be leaking into the real save
+     (`ChapterList.UnlockAllForTest()`, `SaveGame.ClearTestUnlocks()`, `MenuPilot`, the whole-game runs, `DemoBoot.CaptureDir`). If any
+     test path can write unlocks, a Continue point or race data (`GcSave`) to the real save, fix it: tests always use their own
+     separate save folder and never touch Dan's (log `TEST SAVE ISOLATED`).
+   - **What a player should see** (Dan):
+     - **No save yet:** only **Start new game** (plus Settings / Quit).
+     - **With a save:** **Continue** (where you left off), **Start new game**, and **Replay chapter**, a single entry that opens a page
+       listing only the chapters **completed** so far, each with its sections as now. No list of chapters on the main menu itself.
+     - **Grand Circuit (the races):** hidden until the game is finished (the credits have rolled), then shown on the main menu.
+   - **Continue looks the same as the others.** Today the Continue row uses a different, thinner font and a white bar. Use the same font,
+     size and bar as every other row; the only difference is the normal selection highlight on whichever row is selected. Keep it short
+     ("Continue — Venus"), shrinking to fit as now if needed.
+   - **Start new game with a save:** asks once ("This replaces your saved progress. Start a new game?") and then resets progress,
+     Continue and chapter unlocks. The finished-game flag (and Grand Circuit) stays once earned.
+   - **Settings → "Erase saved progress"** (with a confirm), so Dan can see the true first-launch menu any time.
+   - Captures of the menu: no save, a save mid-Venus, after the credits.
+
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
 - **The black blobs are gone, in every chapter.** Each one is now a real thing: plants, cut stones, rock ledges, tree ferns, proper toys. The
