@@ -199,6 +199,11 @@
     THE MEADOW": "THE CAT-A-TRON COMMERCIALS / written and produced by Dan Moll / (video with Grok Imagine, voices designed with
     ElevenLabs)". Check it fits the credits' timing (the roll still ends with the music) and looks right on screen. When
     `venus_wormmaster.mp3` (item 6) exists, add its title to the music list in order of play (after "Venus Underground"; Dan names it).
+23. **Credits: some of Kyle's pieces are cropped so the character's head is cut off** (Dan; e.g. Tunneler). Show every piece **whole**:
+    scale each image to fit inside its area (contain, never cover / crop), keeping its aspect ratio, on the black, with even margins; a
+    tall portrait piece gets the full height, a wide one the full width. If a piece is shown with a slow pan / zoom, the move must never
+    take the character's head or face out of frame (start and end framed on the whole figure). Check every piece in the roll (log each
+    piece's shown rect vs. its size: 0 % cropped) and capture the Tunneler, Ratwing, Wormmaster and Machinist pieces.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
