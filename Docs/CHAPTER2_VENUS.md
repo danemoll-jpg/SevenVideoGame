@@ -659,7 +659,16 @@ VEN_C06_06 | 7
 VEN_C06_07 | Wormmaster  
 “Come and do it yourself.”
 
-Return control.
+*(QF48 6: the camera pans across the three devices, each pulsing with the call.)*
+
+VEN_C06_P0 | Cat, telepathic
+“Those three machines. They're sending the pulse. Shut them down and the creatures stop following him.”
+
+VEN_C06_P0b | 7
+“Three. Got it.”
+
+Return control. Objective: "Shut down the 3 control devices (0/3)". His fight music (`venus_wormmaster`) starts with his first attack
+and ends as the holding cell closes.
 
 *(QF43 16/17: he stays up on his perch defending the three devices, any order; only when the third is off does his platform sink and he
 comes down. When he is beaten and stunned:)*

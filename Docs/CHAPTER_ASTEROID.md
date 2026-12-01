@@ -474,7 +474,9 @@ The script's tables plus these, voiced with the existing voices (`Tools/Voice/ma
 | AST_05_P3 | 7 | I'll pass. | Under her breath. |
 | AST_05_P4 | Panther | The coolant valve is held by a powered clamp. Your new tool cuts power lines. | Practical. |
 | AST_05_P5 | Panther | I'll take the stairs. Oh wait. There aren't any. | Dry. |
-| AST_07_P1 | Panther | When he overreaches, he's open. Stun him, then go for the glowing couplings. | Focused; the hint, only if needed. |
+| AST_07_P1 | Panther | When he overreaches, he's open. Stun him, then hit the glowing couplings. They power his arms. | Focused; what the couplings are for (QF48 10). |
+| AST_07_P2 | Panther | Those clamps held his arms for repairs. Get his arms into them, and he can't fight. | As the fight starts: the three clamps on screen (QF48 10). |
+| AST_07_P3 | 7 | So we hold him still. Nobody gets hurt. | Steady. |
 | AST_08_05S | Panther | A bird? | Curious (she skipped the bird). |
 | AST_08_05T | 7 | A toy. Someone loved it. | Soft. |
 | AST_09_P1 | Machinist | Preservation mode. Essential systems only. | Even; the first slow word. |

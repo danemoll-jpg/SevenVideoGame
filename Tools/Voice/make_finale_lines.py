@@ -58,6 +58,7 @@ EXTRA = [
     ("FIN_08_P2", "Panther", "He's going for the platform!", "Urgent"),
     ("FIN_08_P3", "Panther", "Over here, you lump of scrap!", "Defiant, dry"),
     ("FIN_08_P4", "Panther", "He's cut the conduit. The light's gone out on the left.", "Urgent, practical"),
+    ("FIN_08_P8", "Panther", "That's the archive's link to everyone out there. Restore it, or nothing gets through.", "Urgent, practical"),   # QF48 (10): why
     # (QF30 10: FIN_08_P5 "The old maintenance barrier still has power..." replaced by Dan's worker line FIN_08_P7 - the old id would have clashed with FIN_08_P1)
     ("FIN_08_P6", "Archive", "Connection restored.", "Restrained"),
     # QF30 - Dan's review of 1.0.0-rc1 (proposed by Dan; used unless he changes them)

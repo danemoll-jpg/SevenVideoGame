@@ -27,7 +27,7 @@ sec, sub, n = None, None, {}
 # ("direction"); the whole cell is kept as "action" for the animation.
 row_re = re.compile(r"^\|\s*((?:MAR_13[UCB]|TRV_AST)_\d\d)\s*\|\s*(7|Panther)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|$")
 # QF18: named rows in any section - | MAR_03_11 | Worker | line | direction | (the chat's proposed lines, Dan's ids)
-any_row_re = re.compile(r"^\|\s*(MAR_\d\d_[A-Z]?\d+)\s*\|\s*(7|Panther|Viper|Worker|Guard|Caretaker)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|$")
+any_row_re = re.compile(r"^\|\s*(MAR_\d\d_[A-Z]?\d+[a-z]?)\s*\|\s*(7|Panther|Viper|Worker|Guard|Caretaker)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|$")
 WHO = {"7": "7", "Panther": "PANTHER", "Viper": "VIPER", "Worker": "WORKER", "Guard": "GUARD", "Caretaker": "CARETAKER"}
 TONE = ("quiet", "surprised", "warm", "dry", "alarmed", "quick", "stiff", "formal", "calm", "startled", "laugh", "breath", "cold", "amused", "softly", "gently")
 def tone(cell):

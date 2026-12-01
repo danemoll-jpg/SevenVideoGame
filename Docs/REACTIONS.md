@@ -131,7 +131,7 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 | after line id | line (short) | who | reaction | cue | why |
 |---|---|---|---|---|---|
 | `s10_02_cat` | Chicken. But only free-range. | 7 | hm_q | head_tilt | "only free-range": she looks back at him |
-| `s10_03_cat` | Having experienced confinement, I feel strong... | 7 | nose_laugh | look_down | the confinement joke; she almost smiles |
+| `s10_03_cat` | I just got you out of a cell. I'm against cag... | 7 | nose_laugh | look_down | the cages joke; she almost smiles |
 | `s10_05_cat` | You're letting it get cold. | 7 | oh | look_down | she notices her fork has stopped |
 | `s10_30_cat` | Unless this was a farewell dinner. | 7 | laugh_soft | look_down | the farewell-dinner joke, before she answers seriously |
 | `s10_36_7` | Venus, then. | cat | purr | tail | he returns to his food, content |

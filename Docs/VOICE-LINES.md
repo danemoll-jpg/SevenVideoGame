@@ -91,7 +91,7 @@ never shown in subtitles); cat lines have none.
 | `s09_03_cat` | 9 | CAT | I'm reserving judgment until I find the kitchen. |  | 0.45 |
 | `s10_01_7` | 10 | 7 | So what do you eat? Canned food? | playful | 0.45 |
 | `s10_02_cat` | 10 | CAT | Chicken. But only free-range. |  | 0.45 |
-| `s10_03_cat` | 10 | CAT | Having experienced confinement, I feel strongly about it. |  | 1.4 |
+| `s10_03_cat` | 10 | CAT | I just got you out of a cell. I'm against cages on principle. Chickens included. |  | 1.4 |
 | `s10_04_7` | 10 | 7 | I'll see what we have. | warm, amused | 6.0 |
 | `s10_05_cat` | 10 | CAT | You're letting it get cold. |  | 0.45 |
 | `s10_06_7` | 10 | 7 | Those others… | quiet, distant | 0.45 |

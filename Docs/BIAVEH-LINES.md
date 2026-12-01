@@ -33,8 +33,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_02_08` | 7 | All that ship, and they couldn’t spare a bigger entrance. | Nervous little chuckle |
 | `BIA_02_09` | Nela | You have sufficient clearance. Come forward slowly. | Reassuring |
 | `BIA_02_10` | Panther | Slowly sounds excellent. |  |
-| `BIA_02_11` | 7 | There. Plenty of room. | Releases a breath |
-| `BIA_02_12` | Panther | Then you can stop holding yours. | Dry |
+| `BIA_02_11` | 7 | There. Plenty of room. |  |
+| `BIA_02_12` | Panther | Then you can start breathing again. | Dry |
 | `BIA_02_13` | 7 | Heh. You noticed. |  |
 | `BIA_02_14` | Nela | Follow the lights to the receiving berth. Please remain within the marked route. We have an intruder in the inner districts. | Tone becomes serious |
 
@@ -90,7 +90,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_05_08` | Panther | Follow him. |  |
 | `BIA_05_09` | 7 | Panther. |  |
 | `BIA_05_10` | Panther | We should establish where he’s going. |  |
-| `BIA_05_11` | 7 | Mm-hmm. Is your tail doing that little twitch? | Suppressed giggle |
+| `BIA_05_11` | 7 | Mm-hmm. Is your ear doing that little twitch? | Suppressed giggle |
 | `BIA_05_13` | Panther | Repair the relay. | Dignified |
 | `BIA_05_14` | 7 | Thought so. | Quiet laugh |
 | `BIA_05_N1` | Nela | The relay stands at the junction. He jammed its node and cracked it. Lay your hand on its plate and this district will hear us. | Calm, precise |

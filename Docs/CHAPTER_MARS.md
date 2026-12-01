@@ -306,6 +306,17 @@ He activates the crossing’s defensive machinery.
 
 Viper uses barriers and moving sections to divide the arena. The player reconnects routes, disables his control points, and closes the distance.
 
+*(QF48 10: as his machinery arms, a quick pan over the three pylons, each humming, its beam running up to his platform. In the game
+the fight starts after MAR_07_05; MAR_07_06 and 07 are the talk after it, so these two play before it - where she needs them.)*
+
+| ID | Speaker | Dialogue | Direction |
+|---|---|---|---|
+| MAR_07_P0 | Panther | Those three pylons are holding his platform up out of reach. Cut them, and he has to come down to you. | quick, focused |
+| MAR_07_P0b | 7 | Then let's bring him down. | ready |
+
+*(Objective: "Shut down the 3 pylons to bring Viper down (0/3)". The platform drops a step with each pylon; with the third it sinks
+to the ground.)*
+
 Avoid copying Venus’s creature-control fight. This encounter is about positioning, timing, and denying Viper control of the space.
 
 7 subdues and contains him without killing him.

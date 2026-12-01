@@ -136,7 +136,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_07_13` | 7 | A little more specific next time! | Breathless laugh |
 | `AST_07_14` | Machinist | Maintenance interruption. |  |
 | `AST_07_15` | 7 | Yes. You need one. | Catches her breath |
-| `AST_07_P1` | Panther | When he overreaches, he's open. Stun him, then go for the glowing couplings. | Focused |
+| `AST_07_P1` | Panther | When he overreaches, he's open. Stun him, then hit the glowing couplings. They power his arms. | Focused |
+| `AST_07_P2` | Panther | Those clamps held his arms for repairs. Get his arms into them, and he can't fight. |  |
+| `AST_07_P3` | 7 | So we hold him still. Nobody gets hurt. |  |
 
 ## AST_08 — What the machines were for
 

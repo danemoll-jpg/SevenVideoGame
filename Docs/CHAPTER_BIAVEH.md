@@ -101,14 +101,16 @@ Overlapping metal segments rotate and retract, forming a dark opening only sligh
 
 **Front-facing exterior shot:** the saucer slips through the iris. Its edges pass close to the aperture without touching.
 
+**Close on 7 (QF48 12):** she holds her breath - shoulders up, lips pressed - until they are through, then lets it out.
+
 **Reverse shot from inside:** the iris closes behind them, its segments meeting in a precise spiral. The ringed planet disappears.
 
 Interior guide lights illuminate a route toward the receiving berth.
 
 | ID | Speaker | Dialogue | Direction |
 |---|---|---|---|
-| BIA_02_11 | 7 | There. Plenty of room. | Releases a breath. |
-| BIA_02_12 | Panther | Then you can stop holding yours. | Dry. |
+| BIA_02_11 | 7 | There. Plenty of room. | Lets out a long held breath, relieved. |
+| BIA_02_12 | Panther | Then you can start breathing again. | Dry. |
 | BIA_02_13 | 7 | Heh. You noticed. | Shoulders relax. |
 | BIA_02_14 | Guide | Follow the lights to the receiving berth. Please remain within the marked route. We have an intruder in the inner districts. | Tone becomes serious. |
 
@@ -178,7 +180,7 @@ Three communication relays surround the protected archive. Ratwing has damaged t
 | BIA_04_05c | 7 | So we fix all three, and he has nowhere left to hide. | Firm. *(QF46 4, new)* |
 | BIA_04_06 | Panther | That sounds promising. | Almost too pleased. |
 | BIA_04_07 | 7 | You’re enjoying this already. | Under her breath; amused. |
-| BIA_04_08 | Panther | I appreciate a well-defined problem. | A faint tail-tip twitch aboard the saucer. |
+| BIA_04_08 | Panther | I appreciate a well-defined problem. | His ear flicks, aboard the saucer (QF48 13). |
 
 The guide offers to share an impression of the route.
 
@@ -224,8 +226,8 @@ He unfolds his wings, lets go and drops, swoops past the junction severing a loc
 | BIA_05_08 | Panther | Follow him. | Leans toward the saucer display. |
 | BIA_05_09 | 7 | Panther. | Looks at the damaged relay. |
 | BIA_05_10 | Panther | We should establish where he’s going. | Quick correction. |
-| BIA_05_11 | 7 | Mm-hmm. Is your tail doing that little twitch? | Suppressed giggle. |
-| BIA_05_12 | — | — | Cut to his twitching tail. It stops. |
+| BIA_05_11 | 7 | Mm-hmm. Is your ear doing that little twitch? | Suppressed giggle. |
+| BIA_05_12 | — | — | Cut close on his head: his ear twitches, twice. Then he holds it still. |
 | BIA_05_13 | Panther | Repair the relay. | Dignified. |
 | BIA_05_14 | 7 | Thought so. | Quiet laugh; approaches the controls. |
 | BIA_05_N1 | Guide | The relay stands at the junction. He jammed its node and cracked it. Lay your hand on its plate and this district will hear us. | Calm, precise. *(QF23, new - Dan to review)* *(QF24 10: rewritten for the redesigned relay - was "The relay is in that cabinet...")* |

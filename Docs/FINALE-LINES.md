@@ -138,6 +138,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_08_P4` | Panther | He's cut the conduit. The light's gone out on the left. | Urgent, practical |
 | `FIN_08_P6` | Archive | Connection restored. | Restrained |
 | `FIN_08_P7` | Scree worker | The old maintenance barrier! Open it and get him inside. We can lock it from here. | Urgent, over the network |
+| `FIN_08_P8` | Panther | That's the archive's link to everyone out there. Restore it, or nothing gets through. | Urgent, practical |
 
 ## FIN_09 — The leap
 

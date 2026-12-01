@@ -28,7 +28,7 @@ A small, sleek black cat who speaks with a soft, slightly nasal, purring male vo
 ```
 Preview text:
 ```
-That would make rescuing you considerably harder. The cat. Only conversationally... Chicken. But only free-range. Having experienced confinement, I feel strongly about it.
+That would make rescuing you considerably harder. The cat. Only conversationally... Chicken. But only free-range. I just got you out of a cell. I'm against cages on principle. Chickens included.
 ```
 
 ## Tips

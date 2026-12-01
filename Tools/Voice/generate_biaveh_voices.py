@@ -95,6 +95,8 @@ def main():
         if l["direction"] and l["speaker"] in ("seven", "cat"):
             text = f'[{l["direction"]}] ' + text; model, st = "eleven_v3", V3
         elif l["speaker"] == "seven": model = "eleven_v3"
+        spoken = json.load(open(os.path.join("Tools", "Voice", "speak_text.json"), encoding="utf-8")).get(l["id"])      # QF48 (12)
+        if spoken: text = spoken; model, st = "eleven_v3", V3
         try:
             audio = req(f"/text-to-speech/{voices[vname]}?output_format=mp3_44100_128", {"text": text, "model_id": model, "voice_settings": st}, "audio/mpeg")
         except Exception as e:

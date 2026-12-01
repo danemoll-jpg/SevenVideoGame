@@ -101,6 +101,8 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_07_03` | Viper | A way for them to come through. |  |
 | `MAR_07_04` | 7 | It goes both ways. Your people can cross too. |  |
 | `MAR_07_05` | Viper | That is what concerns me. |  |
+| `MAR_07_P0` | Panther | Those three pylons are holding his platform up out of reach. Cut them, and he has to come down to you. | quick |
+| `MAR_07_P0b` | 7 | Then let's bring him down. |  |
 | `MAR_07_06` | Viper | They’ll turn on each other again. |  |
 | `MAR_07_07` | 7 | That’s their choice. You don’t get to make it for them. |  |
 

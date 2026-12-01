@@ -58,7 +58,7 @@ def main():
             # Round 13: VEN_C13 has branch lines (VEN_C13_M1.. / VEN_C13_E1..) after the player's choice
             sid, suf, who = m.group(1), m.group(2), m.group(3)
             # QF43: "00b" = an inserted line (number 0, its id kept); "P1" = 900+
-            n = int(suf) if suf.isdigit() else (int(suf[:-1]) if suf[-1].islower() else 900 + int(suf[1:]))
+            n = int(suf) if suf.isdigit() else (900 + int(suf[1:].rstrip("abc")) if suf[0].isupper() else int(suf[:-1]))   # QF48: "P0b" too
             j = i + 1
             while j < len(lines) and not lines[j].strip(): j += 1
             t = lines[j].strip().strip("“”\"")

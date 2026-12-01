@@ -154,6 +154,8 @@ Camera: Low-angle view of Wormmaster above machinery.; Underlighting in grayscal
 - `VEN_C06_05` **Wormmaster** (spoken): Then they should have been more willing to negotiate.
 - `VEN_C06_06` **7** (spoken): Turn it off.
 - `VEN_C06_07` **Wormmaster** (spoken): Come and do it yourself.
+- `VEN_C06_P0` **Panther** (telepathic): Those three machines. They're sending the pulse. Shut them down and the creatures stop following him.
+- `VEN_C06_P0b` **7** (spoken): Three. Got it.
 - `VEN_C06_P1` **Panther** (telepathic): The holding cell. Get him into it.
 
 ## VEN_C07 — THREAT STOPPED (R12, cutscene)

@@ -320,7 +320,9 @@ Their dialogue is telepathic. Cat’s mouth moves only when he eats.
 
 She looks back at him.
 
-**CAT:** Having experienced confinement, I feel strongly about it.
+**CAT:** I just got you out of a cell. I'm against cages on principle. Chickens included.
+
+(Dry, perfectly serious. QF48 2: he was never confined - she was.)
 
 She almost smiles, then returns to the refrigerator.
 
