@@ -174,6 +174,15 @@
     persists while she's in Cattalus (leaving the square and coming back continues the same bag, not a new one). Say why it repeated
     (a new random pick per ad, the bag rebuilt on scene / screen enable, or several screens each with their own bag; if there are
     several screens, they share one bag or are kept out of view of each other). Log `AD ORDER` for a full city walk.
+19. **Cattalus: the camera is too high when talking to Juniper and to Duchess** (Dan). They're cats, so a camera at 7's head height looks
+    down on the tops of their heads. For every conversation with a cat character (Juniper, Duchess, the Steward / attendants, Panther in
+    his small form):
+    - Their lines: the camera **low, near their eye level** (a little above, at most ~0.3–0.5 m above their eyes), close enough that the
+      face fills a good part of the frame, looking slightly up at 7 behind them when she's in the shot.
+    - 7's lines: over the cat's head / shoulder looking up at her, so the cat is in the foreground (the speaker-visible rule).
+    - Two-shots: low and wide enough to hold both, 7 kneeling or crouching where it helps (a real kneel, `SEAT CONTACT`).
+    - Add a framing check: for a speaking character shorter than ~1 m, the camera's height is within ~0.6 m of their eye line.
+    - Before / after captures of a Juniper line and a Duchess line.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
