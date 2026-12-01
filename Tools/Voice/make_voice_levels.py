@@ -34,6 +34,8 @@ def main():
     for l in (vl["lines"] if isinstance(vl, dict) else vl):
         sp = str(l.get("speaker") or l.get("Speaker") or "").lower(); who[l.get("id") or l.get("Id")] = "seven" if sp in ("7", "seven") else sp
     for n in range(1, 5): who[f"VEN_ENC_T{n}"] = "wormmaster"      # (his barks in the fight are in the code, not in a line list)
+    for w in ("AST", "BIA", "FIN"):
+        for n in "AB": who[f"CLB_{w}_{n}"] = "cat"                         # (the climbs' lines: ClimbSection.cs)
     files = {}
     for p in glob.glob(os.path.join(A, "Resources", "*Voice", "*.mp3")) + glob.glob(os.path.join(A, "Audio", "Voice", "**", "*.mp3"), recursive=True):
         if "_v1" in p or "GcVoice" in p: continue
