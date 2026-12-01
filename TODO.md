@@ -37,6 +37,12 @@
    - Say why the hands went through (an eating / sitting clip played without the table, or IK aimed at a point inside it).
    - Same check on every other table / counter / console scene where she sits with her hands forward.
    - Captures: wide, her hands on the table, a bite.
+4. **A circle has appeared on the underside of her bike** (Dan, rc10, Chapter 1; new since earlier builds). Find what it is and say so:
+   likely candidates are QF46's changes (item 16's landing rings now shown "close up", which may be attaching to / showing under the
+   bike or its pad; the new hover / ground glow; a shadow or contact disc; a `BlobWatch` / prop replacement; a debug gizmo from the new
+   checks, e.g. `BIKE PARK CLEAR` / the bike-held-in-talks code). If it isn't a deliberate part of the bike's design, remove it. If it's
+   the hover glow, it should read as a soft light from the bike's thrusters on the ground below, not a hard circle on the bike. Check it
+   in every chapter the bike appears (riding, parked, in the hold). Captures before / after from below and from the gameplay camera.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
