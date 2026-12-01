@@ -183,6 +183,11 @@
     - Two-shots: low and wide enough to hold both, 7 kneeling or crouching where it helps (a real kneel, `SEAT CONTACT`).
     - Add a framing check: for a speaking character shorter than ~1 m, the camera's height is within ~0.6 m of their eye line.
     - Before / after captures of a Juniper line and a Duchess line.
+20. **Cattalus: 7 should be carrying the trophy as she walks from the presentation table to the planters** (Dan). After the trade / win,
+    she lifts the trophy from the table (the hold solver, both hands on its base and stem, no clipping), carries it while walking (a
+    two-handed carry pose, held in front of her; Panther beside her), and sets it down on the planter's edge / a ledge in the quiet
+    corner before she reaches for the sphere (the vision). It never vanishes from the table and reappears at the planters. Same for
+    both race outcomes (win, and the trade after a loss). Captures: lifting it, mid-walk, setting it down.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
