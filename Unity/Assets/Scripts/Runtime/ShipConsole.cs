@@ -738,7 +738,7 @@ namespace Seven
                 {
                     AudioKit.Play("console_select", null, 0.7f);
                     if (!_map.Confirming) _map.SetConfirm(true);
-                    else StartCoroutine(SetCourseTo(_map.Selected));
+                    else { ChoiceView.Console(this, Cam, _mapGroup, _map.Selected); StartCoroutine(SetCourseTo(_map.Selected)); }
                 }
                 return;
             }
@@ -932,8 +932,16 @@ namespace Seven
             }
             if (_mapGroup != null) _mapGroup.alpha = 1f;
             string choice = null;
+            // QF48 (15): a destination choice always has its own shot, over her shoulder onto the map - never whatever the talk ended on
+            var ab = Chapter1Aboard.I; ab?.ChoiceShot(); ChoiceView.Begin(ids); bool shown = false; float open = Time.time;
             while (choice == null)
             {
+                ChoiceView.Tick(this, Cam, _mapGroup, () => ab?.ChoiceShot());
+                if (!shown && Time.time - open > 0.8f && DemoBoot.CaptureDir != null && ChapterCapture.I != null)
+                {
+                    shown = true; ImageGate.ExpectPoint(Display.position, "the star map with the choice", 0f, "qf48_15");
+                    StartCoroutine(Shot("qf48_15_choice_" + string.Join("_or_", ids)));
+                }
                 if (!string.IsNullOrEmpty(ScriptPick) || (DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim && !Live(Director)))
                 {
                     string want = System.Array.IndexOf(ids, ScriptPick) >= 0 ? ScriptPick : ids[0];
@@ -953,7 +961,7 @@ namespace Seven
             if (_map != null) _map.Heading = null;
             _map?.Select(choice);
             _map?.HidePointer();
-            _choosing = false;
+            _choosing = false; ChoiceView.End(choice);
             CapLog($"choose: picked {choice}");
             picked?.Invoke(choice);
         }

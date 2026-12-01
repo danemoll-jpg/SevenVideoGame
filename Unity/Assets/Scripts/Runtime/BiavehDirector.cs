@@ -300,7 +300,7 @@ namespace Seven
             var back = _lastShot;
             ac.Follow = Seven.transform; ac.Rat = _ratLinked && Ratwing != null ? Ratwing : null;
             ac.Begin(mood);
-            var (p, l) = ac.Frame(frame); Cam.Subjects.Clear(); Cam.Shot(p, l, 0.01f, true, 40f);
+            ac.View.Show(Cam, frame); var l = ac.Frame(frame).look;      // QF48 (7): held until the cut ends
             for (float t = 0f; t < 0.35f; t += Time.deltaTime) yield return null;
             yield return Shot(shot);
             // QF46 (3): the capture waits until his paw is on the glass (check runs only)

@@ -200,7 +200,7 @@ namespace Seven
                 default: return new List<string> { "Resume", "Settings", "Controls", "Scene select", "Main menu", "Quit game" };
             }
         }
-        string Title() => _page == Page.Settings ? "SETTINGS" : _page == Page.Controls ? "CONTROLS" : _page == Page.Select ? "SCENE SELECT"
+        string Title() => _page == Page.Settings ? "SETTINGS" : _page == Page.Controls ? "CONTROLS" : _page == Page.Select ? (_unlocked.Count == 0 ? "SCENE SELECT  -  no finished chapter yet" : "SCENE SELECT")
                        : _page == Page.Chapter ? (Current != null ? Current.Name.ToUpperInvariant() : "SCENE SELECT") : _page == Page.ConfirmStart ? (Current != null ? Current.Confirm : "Start over?") : _page == Page.ConfirmMenu ? "Return to the main menu?" : _page == Page.ConfirmQuit ? "Quit the game?" : "PAUSED";
 
         public void Open()
@@ -377,9 +377,11 @@ namespace Seven
                 rt.sizeDelta = sel ? new Vector2(540, 32) : new Vector2(440, 46);
                 _labels[i].fontSize = sel ? 19 : 26;
                 bool on = i == _sel;
-                _bars[i].color = on ? new Color(0.92f, 0.92f, 0.92f, 1f) : new Color(1f, 1f, 1f, 0.07f);
+                _bars[i].color = on ? new Color(0.36f, 0.36f, 0.36f, 1f) : new Color(1f, 1f, 1f, 0.07f);      // QF48 (1): as the main menu
                 _labels[i].text = items[i];
-                _labels[i].color = on ? new Color(0.05f, 0.05f, 0.05f) : new Color(0.85f, 0.85f, 0.85f);
+                _labels[i].color = Color.white;
+                var fr = _bars[i].GetComponent<Outline>(); if (fr == null) { fr = _bars[i].gameObject.AddComponent<Outline>(); fr.effectDistance = new Vector2(2f, 2f); fr.useGraphicAlpha = false; }
+                fr.effectColor = on ? Color.white : new Color(0f, 0f, 0f, 0f);
             }
             _title.text = Title();
         }
@@ -439,25 +441,40 @@ namespace Seven
         public static int Furthest => Mathf.Max(PlayerPrefs.GetInt(FurthestKey, -1), Progress);
         /// <summary>Round 13 (0c): a new game - Chapter 1 from the main menu - starts every chapter fresh: the Chapter 1
         /// checkpoint, the Venus save and the console's progress are cleared (Continue then resumes the new playthrough).</summary>
-        public static bool AnyProgress => HasChapter1Save || VenusState.OwnHasProgress || EuropaState.OwnHasProgress;     // QF14: read without switching a Scene Select slot; Europa too (NewGame clears it)
-        /// <summary>QF14: chapters unlocked on this PC (ChapterList) - remembered, a new game keeps them.</summary>
-        static string UnlockKey(string id) => (Test ? "seven_test_unlocked_" : "seven_unlocked_") + id;
-        public static bool WasUnlocked(string id) => PlayerPrefs.GetInt(UnlockKey(id), 0) == 1;
-        public static void MarkUnlocked(string id) { PlayerPrefs.SetInt(UnlockKey(id), 1); PlayerPrefs.Save(); Debug.Log($"[Seven] chapter unlocked: {id} ({UnlockKey(id)})"); }
-        public static void ClearTestUnlocks()
+        public static bool AnyProgress => HasChapter1Save || VenusState.OwnHasProgress || VenusState.OwnReached || EuropaState.OwnHasProgress || MarsState.OwnHasProgress
+            || AsteroidState.OwnHasProgress || BiavehState.OwnHasProgress || CattalusState.OwnHasProgress || FinaleState.OwnHasProgress;     // QF14: read without switching a Scene Select slot
+        /// <summary>QF48 (1): the chapters finished in this playthrough (ChapterList) - a new game clears them.</summary>
+        static string DoneKey(string id) => (Test ? "seven_test_done_" : "seven_done_") + id;
+        public static bool WasDone(string id) => PlayerPrefs.GetInt(DoneKey(id), 0) == 1;
+        public static void MarkDone(string id) { PlayerPrefs.SetInt(DoneKey(id), 1); PlayerPrefs.Save(); Debug.Log($"[Seven] chapter finished: {id} ({DoneKey(id)})"); }
+        static void ClearDone()
         {
-            if (!Test) return;
-            foreach (var c in ChapterList.All) PlayerPrefs.DeleteKey("seven_test_unlocked_" + c.Id);
+            foreach (var c in ChapterList.All) { PlayerPrefs.DeleteKey(DoneKey(c.Id)); PlayerPrefs.DeleteKey((Test ? "seven_test_unlocked_" : "seven_unlocked_") + c.Id); }
             PlayerPrefs.Save();
+        }
+        public static void ClearTestUnlocks() { if (Test) ClearDone(); }
+        /// <summary>QF48 (1): the game was finished once (the credits rolled): kept through every new game, with the Grand Circuit.</summary>
+        static string FinishedKey => Test ? "seven_test_game_finished" : "seven_game_finished";
+        public static bool EverFinished => PlayerPrefs.GetInt(FinishedKey, 0) == 1;
+        public static void MarkFinished() { PlayerPrefs.SetInt(FinishedKey, 1); PlayerPrefs.Save(); }
+        /// <summary>Settings -> "Erase saved progress": everything, the Grand Circuit included - the menu of a first launch. The settings
+        /// (volumes, button hints) stay.</summary>
+        public static void EraseAll()
+        {
+            NewGame(); GcSave.EraseAll(); PlayerPrefs.DeleteKey(FinishedKey);
+            foreach (var k in new[] { "venus", "europa", "mars", "asteroid", "biaveh", "cattalus", "finale" }) PlayerPrefs.DeleteKey((Test ? "seven_test_" : "seven_") + k + "_select");
+            PlayerPrefs.Save(); Chapter1State.Reset();
+            Debug.Log("[Seven] all saved progress erased (the menu is a first launch's again)");
         }
         public static void NewGame()
         {
             PlayerPrefs.DeleteKey(Key); PlayerPrefs.DeleteKey(OldKey); PlayerPrefs.DeleteKey(FurthestKey);
-            VenusState.ClearOwnSave(); EuropaState.ClearOwnSave(); MarsState.ClearOwnSave(); AsteroidState.ClearOwnSave(); BiavehState.ClearOwnSave(); CattalusState.ClearOwnSave(); WorldFlags.Clear();   // QF23 (24): the mothership's save too
+            VenusState.ClearOwnSave(); EuropaState.ClearOwnSave(); MarsState.ClearOwnSave(); AsteroidState.ClearOwnSave(); BiavehState.ClearOwnSave(); CattalusState.ClearOwnSave();   // QF23 (24): the mothership's save too
             // QF38 (6): the finale's save too - a finale finished in an earlier playthrough stayed "complete", so on the next new game
             // the Moon after CAT_12 went to the "visited (its record is aboard)" revisit instead of the finale. And the saucer's place
             // / star system (a new game starts at the Moon, in our solar system - never the last game's Veyra)
-            FinaleState.ClearOwnSave();
+            if (WorldFlags.GameFinished) MarkFinished();           // QF48 (1): earned once, kept
+            FinaleState.ClearOwnSave(); WorldFlags.Clear(); ClearDone();
             SaucerLocation.System = "sol"; SaucerLocation.Set("moon");
             PlayerPrefs.Save();
             Debug.Log("[Seven] new game: Chapter 1 checkpoint, Venus save and console progress reset");

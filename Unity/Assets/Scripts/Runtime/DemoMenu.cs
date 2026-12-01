@@ -24,7 +24,7 @@ namespace Seven
         public VoiceBank Bank;          // for the -soundcheck run
 
         public const string NewGameLabel = "Start new game";
-        enum Page { Main, Chapter, Settings, Controls }
+        enum Page { Main, Replay, Chapter, Settings, Controls }
         const string ContinueAst = "@continueasteroid";
         const string ContinueBia = "@continuebiaveh";
         const string ContinueCat = "@continuecattalus";
@@ -32,7 +32,9 @@ namespace Seven
         static bool _finPlayStarted;   // Round 19: the player-style run starts once (the credits come back to this menu)
         const string ContinueCh1 = "@continue", ContinueVenus = "@continuevenus", ContinueEuropa = "@continueeuropa", ContinueMars = "@continuemars", NewKey = "@new",
                      ChapterKey = "@ch:", SettingsKey = "@settings", ControlsKey = "@controls", QuitKey = "@quit", BackKey = "@back",
-                     StartKey = "@start", SectionKey = "@sec:", SettingKey = "@set:", GcKey = "@grandcircuit";
+                     StartKey = "@start", SectionKey = "@sec:", SettingKey = "@set:", GcKey = "@grandcircuit",
+                     ReplayKey = "@replay", EraseKey = "@erase";
+        public const string ReplayLabel = "Replay chapter", EraseLabel = "Erase saved progress";
         (string label, string key)[] Items;
         Page _page;
         int _chapter = -1;              // ChapterList.All index of the open chapter page
@@ -48,7 +50,7 @@ namespace Seven
         public bool ConfirmingNewGame => _confirm == NewKey || (_confirm == StartKey && _chapter == 0);
         /// <summary>A chapter page (its sections = the old Scene Select entries) is showing.</summary>
         public bool OnSelectPage => _page == Page.Chapter;
-        public string PageTitle => _page == Page.Main ? "MAIN MENU" : _page == Page.Settings ? "SETTINGS" : _page == Page.Controls ? "CONTROLS" : Ch != null ? Ch.Name.ToUpperInvariant() : "";
+        public string PageTitle => _page == Page.Main ? "MAIN MENU" : _page == Page.Replay ? "REPLAY CHAPTER" : _page == Page.Settings ? "SETTINGS" : _page == Page.Controls ? "CONTROLS" : Ch != null ? Ch.Name.ToUpperInvariant() : "";
 
         GameObject _canvasGo;
         Text _hint;
@@ -73,35 +75,35 @@ namespace Seven
         {
             var l = new List<(string, string)>();
             VenusState.UseOwnSave(); EuropaState.UseOwnSave(); MarsState.UseOwnSave(); AsteroidState.UseOwnSave(); BiavehState.UseOwnSave(); CattalusState.UseOwnSave(); FinaleState.UseOwnSave();
-            if (FinaleState.Released && FinaleState.Reached && !FinaleState.Complete)               // Round 19: the Moon finale in progress
-                l.Add(("Continue  —  the Moon: " + FinaleLayout.CpNames[FinaleState.Checkpoint], ContinueFin));
-            else if (CattalusState.Reached && !CattalusState.Complete)          // Round 18: a Cattalus game in progress
-                l.Add(("Continue  —  " + CattalusLayout.CpNames[CattalusState.Checkpoint], ContinueCat));
-            else if (BiavehState.Reached && !BiavehState.Complete)            // Round 17: a mothership game in progress
-                l.Add(("Continue  —  " + BiavehLayout.CpNames[BiavehState.Checkpoint], ContinueBia));
-            else if (AsteroidState.Reached && !AsteroidState.Complete)        // Round 16: an asteroid game in progress
-                l.Add(("Continue  —  " + AsteroidLayout.CpNames[AsteroidState.Checkpoint], ContinueAst));
-            else if (MarsState.Reached && !MarsState.Complete)           // Round 15: a Mars game in progress
-                l.Add(("Continue  —  " + MarsLayout.CpNames[MarsState.Checkpoint], ContinueMars));
-            else if (EuropaState.Reached && !EuropaState.Complete)       // Round 14: the furthest chapter first
-                l.Add(("Continue  —  " + EuropaLayout.CpNames[EuropaState.Checkpoint], ContinueEuropa));
-            else if (VenusState.Reached)
-                l.Add(("Continue  —  Venus: " + (VenusState.Objective ?? "the saucer"), ContinueVenus));
-            else if (SaveGame.HasChapter1Save)
-                l.Add((SaveGame.Progress >= Chapter1State.CpExplore ? "Continue  —  explore the saucer" : "Continue  —  " + Chapter1State.CpName(SaveGame.Progress), ContinueCh1));
+            // QF48 (1): one short Continue row - the chapter in progress, or the saucer between chapters
+            string at = null, key = null;
+            if (FinaleState.Released && FinaleState.Reached && !FinaleState.Complete) { at = Short("finale"); key = ContinueFin; }
+            else if (CattalusState.Reached && !CattalusState.Complete) { at = Short("cattalus"); key = ContinueCat; }
+            else if (BiavehState.Reached && !BiavehState.Complete) { at = Short("biaveh"); key = ContinueBia; }
+            else if (AsteroidState.Reached && !AsteroidState.Complete) { at = Short("asteroid"); key = ContinueAst; }
+            else if (MarsState.Reached && !MarsState.Complete) { at = Short("mars"); key = ContinueMars; }
+            else if (EuropaState.Reached && !EuropaState.Complete) { at = Short("europa"); key = ContinueEuropa; }
+            else if (VenusState.Reached) { at = WorldFlags.VenusDone ? "The saucer" : Short("venus"); key = ContinueVenus; }
+            else if (SaveGame.HasChapter1Save) { at = SaveGame.Progress >= Chapter1State.CpExplore ? "The saucer" : Short("moon"); key = ContinueCh1; }
+            if (key != null) l.Add(("Continue — " + at, key));
             l.Add((NewGameLabel, NewKey));
-            for (int i = 0; i < ChapterList.All.Length; i++)                 // QF14: every unlocked chapter, from the one list
-                if (ChapterList.IsUnlocked(ChapterList.All[i])) l.Add((ChapterList.All[i].Name + (ChapterList.All[i].Id == "finale" && FinaleState.GameFinished ? "   -   the journey is complete" : ""), ChapterKey + i));   // Round 19: the finished mark
-            if (GcSave.Unlocked) l.Add(("Grand Circuit", GcKey));          // Round 20: the racing mode, unlocked after the credits
-            l.Add(("Settings", SettingsKey)); l.Add(("Controls", ControlsKey)); l.Add(("Quit", QuitKey));
+            // the chapters FINISHED in this playthrough are on their own page; nothing about chapters still to come on this one
+            if (ChapterList.Unlocked().Count > 0) l.Add((ReplayLabel, ReplayKey));
+            if (GcSave.Unlocked) l.Add(("Grand Circuit", GcKey));          // Round 20: the racing mode, only once the credits have rolled
+            l.Add(("Settings", SettingsKey)); l.Add(("Quit", QuitKey));
             return l.ToArray();
         }
+        static string Short(string id) => ChapterList.ById(id).Short;
 
         (string, string)[] PageItems()
         {
             var l = new List<(string, string)>();
             switch (_page)
             {
+                case Page.Replay:
+                    for (int i = 0; i < ChapterList.All.Length; i++)                 // QF14: from the one list; QF48 (1): finished ones only
+                        if (ChapterList.IsUnlocked(ChapterList.All[i])) l.Add((ChapterList.All[i].Name, ChapterKey + i));
+                    break;
                 case Page.Chapter:
                 {
                     l.Add((ChapterList.PlayFromStartLabel, StartKey));
@@ -111,6 +113,8 @@ namespace Seven
                 }
                 case Page.Settings:
                     for (int i = 0; i < GameSettings.Count; i++) l.Add((GameSettings.Label(i), SettingKey + i));
+                    l.Add(("Controls", ControlsKey));
+                    if (SaveGame.AnyProgress || SaveGame.EverFinished || GcSave.Unlocked) l.Add((EraseLabel, EraseKey));   // QF48 (1)
                     break;
                 case Page.Controls: break;
                 default: return MainItems();
@@ -243,8 +247,8 @@ namespace Seven
             return t;
         }
 
-        static string Question(string confirm) { int q = confirm.IndexOf('?'); return q >= 0 ? confirm.Substring(0, q + 1) : confirm; }
-        string ConfirmText => _confirm == QuitKey ? "Quit the game?" : _confirm == NewKey ? ChapterList.All[0].Confirm : _confirm == StartKey && Ch != null ? Ch.Confirm : null;
+        static string Question(string confirm) { int q = confirm.IndexOf('?'); if (q < 0) return confirm; int from = confirm.LastIndexOf(". ", q); return confirm.Substring(from < 0 ? 0 : from + 2, q + 1 - (from < 0 ? 0 : from + 2)); }
+        string ConfirmText => _confirm == EraseKey ? "All your progress will be gone, the Grand Circuit included. Erase saved progress?" : _confirm == QuitKey ? "Quit the game?" : _confirm == NewKey ? ChapterList.All[0].Confirm : _confirm == StartKey && Ch != null ? Ch.Confirm : null;
 
         void Refresh()
         {
@@ -256,6 +260,7 @@ namespace Seven
                     : _page == Page.Main ? "stick / d-pad + A"
                     : _page == Page.Settings ? "stick / d-pad + A · ← → adjust · B back"
                     : "stick / d-pad + A · B back";
+            if (_hint != null) { _hint.color = ct != null ? new Color(0.95f, 0.95f, 0.95f) : new Color(0.55f, 0.55f, 0.55f); _hint.fontSize = ct != null ? 20 : 16; }   // QF48 (1): a question is easy to read
             bool main = _page == Page.Main;
             float top0 = _page == Page.Controls ? -240f : main ? MainTop : PageTop, pitch = main ? MainPitch : PagePitch;
             int top = _scroll != null ? _scroll.Follow(_sel, Items.Length) : 0;
@@ -269,8 +274,13 @@ namespace Seven
                 bool on = i == _sel;
                 var key = Items[i].key;
                 _labels[i].text = _confirm != null && key == _confirm && ct != null ? Question(ct) + "  Yes (A)" : Items[i].label;
-                _marks[i].color = on ? new Color(0.92f, 0.92f, 0.92f, 1f) : new Color(1f, 1f, 1f, 0.06f);
-                _labels[i].color = on ? new Color(0.05f, 0.05f, 0.05f) : new Color(0.85f, 0.85f, 0.85f);
+                // QF48 (1): every row is white text in the same font, size and bar. The old highlight (black text on a white bar) made
+                // whichever row was selected - Continue, when the menu opens - look like a different, thinner font. The selected row
+                // is now a lighter bar with a bright frame; nothing else changes.
+                _marks[i].color = on ? new Color(0.36f, 0.36f, 0.36f, 1f) : new Color(0.12f, 0.12f, 0.12f, 1f);
+                _labels[i].color = Color.white;
+                var fr = _marks[i].GetComponent<Outline>(); if (fr == null) { fr = _marks[i].gameObject.AddComponent<Outline>(); fr.effectDistance = new Vector2(2f, 2f); fr.useGraphicAlpha = false; }
+                fr.effectColor = on ? Color.white : new Color(0f, 0f, 0f, 0f);
             }
         }
 
@@ -311,7 +321,12 @@ namespace Seven
         }
 
         /// <summary>Back from a page: to the main menu, on the row that opened it.</summary>
-        void Back() => OpenMain(_page == Page.Chapter ? ChapterKey + _chapter : _page == Page.Settings ? SettingsKey : ControlsKey);
+        void Back()
+        {
+            if (_page == Page.Chapter) { string k = ChapterKey + _chapter; OpenPage(Page.Replay); _sel = Mathf.Max(0, System.Array.FindIndex(Items, x => x.key == k)); Refresh(); }
+            else if (_page == Page.Controls) { OpenPage(Page.Settings); _sel = Mathf.Max(0, System.Array.FindIndex(Items, x => x.key == ControlsKey)); Refresh(); }
+            else OpenMain(_page == Page.Replay ? ReplayKey : SettingsKey);
+        }
 
         void Choose()
         {
@@ -319,6 +334,13 @@ namespace Seven
             if (key == BackKey) { Back(); return; }
             if (key.StartsWith(ChapterKey)) { OpenChapter(int.Parse(key.Substring(ChapterKey.Length)), 0); return; }
             if (key == SettingsKey) { OpenPage(Page.Settings); return; }
+            if (key == ReplayKey) { OpenPage(Page.Replay); return; }
+            if (key == EraseKey)
+            {
+                if (_confirm != EraseKey) { _confirm = EraseKey; Refresh(); return; }
+                SaveGame.EraseAll(); OpenMain();                              // QF48 (1): the first-launch menu
+                return;
+            }
             if (key == GcKey) { MusicSystem.Stop(1f); SceneManager.LoadScene(GcGame.SceneName); return; }   // Round 20
             if (key == ControlsKey) { OpenPage(Page.Controls); return; }
             if (key.StartsWith(SettingKey)) { GameSettings.Activate(int.Parse(key.Substring(SettingKey.Length))); Refresh(); return; }
@@ -424,6 +446,24 @@ namespace Seven
                 cap.Log($"menu page '{PageTitle}': {Items.Length} items, visible {Mathf.Min(Items.Length, _scroll.Visible)}, scroll bar shown {_scroll.Shown}, first row shown {_scroll.Top}, selected {_sel} '{Items[_sel].label}'{extra}");
             }
 
+            // QF48 (1): what a player sees - no save, a save mid-Venus, after the credits (the test keys only)
+            SaveGame.EraseAll(); OpenMain();
+            yield return Snap("00_qf48_1_menu_no_save.png", "no save"); LogPage($" - NO SAVE rows: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            OpenPage(Page.Settings); LogPage($" - NO SAVE settings rows: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            SaveGame.SaveProgress(Chapter1State.CpExplore); VenusState.UseOwnSave(); VenusState.Advance(VenusState.Stage.GuardianMet); OpenMain();
+            yield return Snap("00_qf48_1_menu_mid_venus.png", "a save in the middle of Venus"); LogPage($" - MID VENUS rows: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            OpenPage(Page.Replay);
+            yield return Snap("00_qf48_1_replay_mid_venus.png", "Replay chapter mid-Venus"); LogPage($" - MID VENUS finished chapters: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            OpenMain(NewKey); _confirm = NewKey; Refresh();
+            yield return Snap("00_qf48_1_new_game_question.png", "Start new game asks once");
+            WorldFlags.FakeForTest("finale"); FinaleState.UseOwnSave(); FinaleState.Fake(FinaleLayout.CpDone, true); FinaleState.MarkFinished(); GcSave.Unlock(); OpenMain();
+            yield return Snap("00_qf48_1_menu_after_the_credits.png", "after the credits"); LogPage($" - AFTER THE CREDITS rows: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            SaveGame.NewGame(); OpenMain();
+            LogPage($" - A NEW GAME AFTER THE CREDITS (no chapter 1 checkpoint yet) rows: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            SaveGame.EraseAll(); OpenMain(); LogPage($" - ERASED rows: {string.Join(" | ", System.Array.ConvertAll(Items, x => x.label))}");
+            ChapterList.UnlockAllForTest();
+            OpenPage(Page.Replay);
+            yield return Snap("00_menu_replay.png", "Replay chapter, every chapter finished");
             OpenMain();
             yield return Snap("00_menu.png", "the main menu");
             yield return Snap("00_menu_main.png", "the main menu");

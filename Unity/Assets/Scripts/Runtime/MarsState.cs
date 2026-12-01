@@ -283,7 +283,7 @@ namespace Seven
         public static bool FinaleDone => FinaleState.OwnComplete;
         /// <summary>Round 19: the whole game finished (the finale's credits played on the player's own save).</summary>
         public static bool GameFinished => Get().gameFinished || FinaleState.GameFinished;
-        public static void MarkGameFinished() { var r = Get(); r.gameFinished = true; Put(r); }
+        public static void MarkGameFinished() { SaveGame.MarkFinished(); var r = Get(); r.gameFinished = true; Put(r); }
         public static string Summary() => $"world flags: Venus {VenusDone}, Mars {MarsDone}, Europa {EuropaDone}, combined records {(CombinedSeen ? "seen" : CombinedPlayed ? "flag set, never seen to the end" : "not yet")} -> Biaveh {(BiavehUnlocked ? "unlocked" : "locked")}, asteroid {(AsteroidFound ? "found" : "undiscovered")}, Cattalus {(CattalusUnlocked ? "unlocked" : "locked")}, final Moon {(FinalMoonUnlocked ? "unlocked" : "locked")}";
     }
     /// <summary>Round 15: Mars's dialogue (Resources/Mars/mars_dialogue.json, from Tools/Voice/make_mars_lines.py) and its

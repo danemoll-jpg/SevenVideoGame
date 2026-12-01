@@ -298,10 +298,11 @@ namespace Seven
         };
 
         /// <summary>Settings → Button hints: On / Off (teaching + context prompts). Saved on this PC.</summary>
+        static bool? _hintsTest;
         public static bool HintsOn
         {
-            get => PlayerPrefs.GetInt("seven_button_hints", 1) == 1;
-            set { PlayerPrefs.SetInt("seven_button_hints", value ? 1 : 0); PlayerPrefs.Save(); }
+            get => DemoBoot.CaptureDir != null ? _hintsTest ?? true : PlayerPrefs.GetInt("seven_button_hints", 1) == 1;   // QF48 (1): a test run never touches the player's setting
+            set { if (DemoBoot.CaptureDir != null) { _hintsTest = value; return; } PlayerPrefs.SetInt("seven_button_hints", value ? 1 : 0); PlayerPrefs.Save(); }
         }
         /// <summary>Round 9: no permanent legend (Chapter 1, aboard in the chapter).</summary>
         public bool HidePanels { get => _hidePanels; set { if (_hidePanels == value) return; _hidePanels = value; Apply(); } }

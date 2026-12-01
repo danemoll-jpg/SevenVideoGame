@@ -36,6 +36,14 @@ namespace Seven
                 if (menu == null) yield break;                     // the scene is loading
                 var part = raw.Trim();
                 if (part.Length == 0) continue;
+                bool Finds() { if (OnPage(menu, part)) return true; foreach (var (old, now) in Legacy) if (part == old && OnPage(menu, now)) return true; return false; }
+                if (!Finds() && OnPage(menu, DemoMenu.ReplayLabel) && part != "Scene select")
+                {
+                    // QF48 (1): the chapters are behind "Replay chapter"
+                    for (int k = 0; k < 20; k++) { var ls = menu.Labels; int at = menu.Selected; if (at >= 0 && at < ls.Length && ls[at].StartsWith(DemoMenu.ReplayLabel)) break; yield return Tap(GamepadButton.DpadDown); }
+                    yield return Tap(GamepadButton.South); yield return new WaitForSecondsRealtime(0.4f);
+                    cap?.Log("menu pilot: 'Replay chapter' opened (QF48 menu)");
+                }
                 if (!OnPage(menu, part))
                 {
                     string alias = null;

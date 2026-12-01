@@ -142,7 +142,7 @@ namespace Seven
         public float VerticalSpeed => _vy;
         // QF13 (12): flying controls under water - left stick X turns, left stick Y pitches the nose (push forward = dive,
         // pull back = climb; Settings: "Invert up / down"), RT throttle, LT brake. The bike travels along its nose.
-        public static bool InvertPitch { get { try { return PlayerPrefs.GetInt("seven_swim_invert", 0) == 1; } catch { return false; } } set { try { PlayerPrefs.SetInt("seven_swim_invert", value ? 1 : 0); PlayerPrefs.Save(); } catch { } } }
+        public static bool InvertPitch { get { try { return PlayerPrefs.GetInt("seven_swim_invert", 0) == 1; } catch { return false; } } set { if (DemoBoot.CaptureDir != null) return; try { PlayerPrefs.SetInt("seven_swim_invert", value ? 1 : 0); PlayerPrefs.Save(); } catch { } } }
         public const float MaxPitchDeg = 40f;
         float _swimPitch;
         /// <summary>The nose's pitch under water (degrees, + = climbing).</summary>

@@ -160,6 +160,7 @@ namespace Seven
             MusicSystem.Report();                                                  // QF24 (21)
             if (RuneTake.Any) Log(RuneTake.Summary());                             // QF45 (9 / 15)
             QF45Watch.Report();                                                    // QF45
+            QF48Watch.Report();                                                    // QF48
             if (RidePose.Checks > 0) Log(RidePose.Summary());                      // QF24 (15)
             Log($"POST FX (QF24 24): close-up depth of field found still on when control returned {CloseUpFocus.Releases}x - each released within a frame (longest {CloseUpFocus.LongestOnWithControl * 1000f:0} ms)");
             if (MothershipInterior.Shown > 0 || RecordDisplay.Built > 0) Log($"QF24 (2/4): record displays built {RecordDisplay.Built}, the mothership's interior shown {MothershipInterior.Shown}x");

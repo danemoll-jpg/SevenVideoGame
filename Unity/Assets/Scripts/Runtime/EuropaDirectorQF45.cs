@@ -164,7 +164,7 @@ namespace Seven
             if (ac == null) { yield return Say("EUR_03", 9, 9); yield break; }
             ac.AutoFirstLook = false; ac.Follow = Seven.transform;
             ac.Begin(AboardCut.Mood.Purr);
-            var (p, l) = ac.Frame("him"); Cam.Subjects.Clear(); Cam.Shot(p, l, 0.01f, true, 40f);
+            ac.View.Show(Cam, "him");                             // QF48 (7): held until the cut ends
             yield return Wait(0.5f);
             ImageGate.Expect(ac.Cat, "Panther curled up, warm and dry aboard", 0f, "qf45_01a");
             StartCoroutine(ShotLater45("qf45_01a_panther_curled_up_warm_and_dry_aboard", 0.8f));

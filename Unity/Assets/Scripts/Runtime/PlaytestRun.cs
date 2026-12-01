@@ -637,6 +637,7 @@ namespace Seven
                     for (float t0 = Time.realtimeSinceStartup; !(OnMoon && Controlling) && Time.realtimeSinceStartup - t0 < 20f;) yield return null;
                     Press(StartBtn);
                     for (float t0 = Time.realtimeSinceStartup; !PauseMenu.IsOpen && Time.realtimeSinceStartup - t0 < 3f;) yield return null;
+                    ChapterList.UnlockAllForTest();
                     yield return PausePick(l => l == "Scene select");
                     if (cp == Chapter1State.CpCity) yield return ShotNow("ss_pause_menu_scene_select");
                     yield return PausePick(l => l.StartsWith("Chapter 1"));
@@ -646,6 +647,8 @@ namespace Seven
                 else
                 {
                     if (SceneNow != DemoMenu.SceneName) { SceneManager.LoadScene(DemoMenu.SceneName); yield return null; yield return null; }
+                    ChapterList.UnlockAllForTest(); SceneManager.LoadScene(DemoMenu.SceneName); yield return null; yield return null;   // QF48 (1): every chapter counts as finished for this test
+                    yield return MenuPick(l => l == DemoMenu.ReplayLabel, false); yield return Wait(0.5f);
                     yield return MenuPick(l => l.StartsWith("Chapter 1"), false);
                     if (cp == 0) yield return ShotNow("ss_main_menu_scene_select_page");
                     string want = Chapter1State.CpName(cp);

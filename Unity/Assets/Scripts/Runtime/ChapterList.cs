@@ -11,8 +11,11 @@ namespace Seven
         public string Id;
         /// <summary>The menu entry and the title of its page.</summary>
         public string Name;
-        /// <summary>The save says she has got here (null = always open). Once true it is remembered (a new game keeps it).</summary>
-        public System.Func<bool> Reached;
+        /// <summary>QF48 (1): the save says this chapter is FINISHED. Once true it is remembered for this playthrough (so replaying it
+        /// from the start doesn't take it off the list); a new game forgets it.</summary>
+        public System.Func<bool> Done;
+        /// <summary>The short name the Continue row uses.</summary>
+        public string Short;
         /// <summary>"Play from the start" resets saved progress (null = never): the menus ask first with <see cref="Confirm"/>.</summary>
         public System.Func<bool> HasProgress;
         public string Confirm;
@@ -24,9 +27,11 @@ namespace Seven
     /// <summary>
     /// QF14 (Dan): THE chapter list - the main menu (one entry per unlocked chapter → its page: "Play from the start", its
     /// sections, "Back") and the pause menu's Scene select both read this table. A new chapter = one new row here.
-    /// Unlocks come from the existing saves (the player's own slots, read without switching a running Scene Select slot)
-    /// and are remembered in PlayerPrefs "seven_unlocked_&lt;id&gt;" (check runs: "seven_test_unlocked_&lt;id&gt;"), so a
-    /// new game never takes a chapter away again.
+    /// QF48 (1): only chapters FINISHED in this playthrough are listed ("Replay chapter" on the main menu, "Scene select" in the
+    /// pause menu). Read from the player's own saves and remembered in "seven_done_&lt;id&gt;" (check runs: "seven_test_done_&lt;id&gt;");
+    /// a new game clears them. Until rc10 every chapter ever REACHED was remembered for good ("seven_unlocked_&lt;id&gt;"), kept
+    /// through a new game - and through a reinstall, since saves are per Windows user, not per copy of the game. That is why Dan's
+    /// fresh install listed everything up to the mothership. Those old marks are ignored, and removed by a new game.
     /// </summary>
     public static class ChapterList
     {
@@ -36,71 +41,64 @@ namespace Seven
         {
             new ChapterDef
             {
-                Id = "moon", Name = "Chapter 1 — The Moon", Reached = null,
+                Id = "moon", Name = "Chapter 1 — The Moon", Short = "The Moon", Done = () => SaveGame.Furthest >= Chapter1State.CpExplore || VenusState.OwnReached,
                 // the new-game path (Round 13 0c): every chapter's progress is reset, the opening shot plays
-                HasProgress = () => SaveGame.AnyProgress, Confirm = "Start a new game? Your saved progress will be reset.",
+                HasProgress = () => SaveGame.AnyProgress, Confirm = "This replaces your saved progress. Start a new game?",
                 PlayFromStart = () => { SaveGame.NewGame(); Chapter1State.Reset(); Chapter1State.Intro = true; SceneManager.LoadScene("Chapter1"); },
                 Sections = MoonSections,
             },
             new ChapterDef
             {
-                Id = "venus", Name = "Venus",
-                // Chapter 1 has reached the galley (its last scene; Set course flies on to Venus), or Venus was reached
-                Reached = () => SaveGame.Furthest >= Chapter1State.CpGalley || VenusState.OwnReached,
+                Id = "venus", Short = "Venus", Name = "Venus",
+                Done = () => WorldFlags.VenusDone,
                 HasProgress = () => VenusState.OwnHasProgress, Confirm = "Start Venus over? Your Venus progress will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); VenusState.StartFresh(); },
                 Sections = VenusSections,
             },
             new ChapterDef
             {
-                Id = "europa", Name = "Europa",
-                // Europa was reached, or VEN_C12 has sent it to the ship's star map (the same rule as the star map)
-                Reached = () => EuropaState.OwnReached || VenusState.OwnSceneDone("VEN_C12"),
+                Id = "europa", Short = "Europa", Name = "Europa",
+                Done = () => EuropaState.OwnComplete,
                 HasProgress = () => EuropaState.OwnHasProgress, Confirm = "Start Europa over? Your Europa progress will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); EuropaState.StartFresh(); },
                 Sections = EuropaSections,
             },
             new ChapterDef
             {
-                Id = "mars", Name = "Mars",
-                // Mars was reached, or VEN_C12 has sent it to the ship's star map (the same rule as Europa)
-                Reached = () => MarsState.OwnReached || VenusState.OwnSceneDone("VEN_C12"),
+                Id = "mars", Short = "Mars", Name = "Mars",
+                Done = () => MarsState.OwnComplete,
                 HasProgress = () => MarsState.OwnHasProgress, Confirm = "Start Mars over? Your Mars progress will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); MarsState.StartFresh(); },
                 Sections = MarsSections,
             },
             new ChapterDef
             {
-                Id = "asteroid", Name = "The Asteroid",
-                // Round 16: the asteroid was reached, or the travel event (TRV_AST) has found it
-                Reached = () => AsteroidState.OwnReached || WorldFlags.AsteroidFound,
+                Id = "asteroid", Short = "The Asteroid", Name = "The Asteroid",
+                Done = () => AsteroidState.OwnComplete || WorldFlags.AsteroidDone,
                 HasProgress = () => AsteroidState.OwnHasProgress, Confirm = "Start the Asteroid over? Your progress there will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); AsteroidState.StartFresh(); },
                 Sections = AsteroidSections,
             },
             new ChapterDef
             {
-                Id = "biaveh", Name = "The Biavian Mothership",
-                // Round 17: reached, or the combined records found the Biavian contact route (MAR_13C)
-                Reached = () => BiavehState.OwnReached || WorldFlags.BiavehUnlocked,
+                Id = "biaveh", Short = "The Mothership", Name = "The Biavian Mothership",
+                Done = () => BiavehState.OwnComplete || WorldFlags.BiavehDone,
                 HasProgress = () => BiavehState.OwnHasProgress, Confirm = "Start the Biavian Mothership over? Your progress there will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); BiavehState.StartFresh(); },
                 Sections = BiavehSections,
             },
             new ChapterDef
             {
-                Id = "cattalus", Name = "Cattalus",
-                // Round 18: reached, or the asteroid AND the mothership are done (the Cattalus lead)
-                Reached = () => CattalusState.OwnReached || WorldFlags.CattalusUnlocked,
+                Id = "cattalus", Short = "Cattalus", Name = "Cattalus",
+                Done = () => CattalusState.OwnComplete,
                 HasProgress = () => CattalusState.OwnHasProgress, Confirm = "Start Cattalus over? Your progress there will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); CattalusState.StartFresh(); },
                 Sections = CattalusSections,
             },
             new ChapterDef
             {
-                Id = "finale", Name = "The Moon: Somewhere to Come Back To",
-                // Round 19: the last chapter - reached, or Cattalus is done (CAT_12's Moon route)
-                Reached = () => FinaleState.Released && (FinaleState.OwnReached || WorldFlags.FinalMoonUnlocked),
+                Id = "finale", Short = "Back to the Moon", Name = "The Moon: Somewhere to Come Back To",
+                Done = () => FinaleState.OwnComplete || WorldFlags.GameFinished,
                 HasProgress = () => FinaleState.OwnHasProgress, Confirm = "Start the Moon finale over? Your progress there will be reset.",
                 PlayFromStart = () => { Chapter1State.Reset(); FinaleState.StartFresh(); },
                 Sections = FinaleSections,
@@ -167,10 +165,9 @@ namespace Seven
 
         public static bool IsUnlocked(ChapterDef c)
         {
-            if (c.Reached == null) return true;
-            if (SaveGame.WasUnlocked(c.Id)) return true;
-            if (!c.Reached()) return false;
-            SaveGame.MarkUnlocked(c.Id);
+            if (SaveGame.WasDone(c.Id)) return true;
+            if (c.Done == null || !c.Done()) return false;
+            SaveGame.MarkDone(c.Id);
             return true;
         }
         public static List<ChapterDef> Unlocked()
@@ -184,7 +181,7 @@ namespace Seven
         public static void UnlockAllForTest()
         {
             if (DemoBoot.CaptureDir == null) return;
-            foreach (var c in All) SaveGame.MarkUnlocked(c.Id);
+            foreach (var c in All) SaveGame.MarkDone(c.Id);
         }
 
         /// <summary>Start a section, logged the same way from both menus.</summary>

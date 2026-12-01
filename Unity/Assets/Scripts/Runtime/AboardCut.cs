@@ -35,6 +35,9 @@ namespace Seven
         [System.NonSerialized] public Transform Follow, Rat;
         public bool Showing { get; private set; }
         public int Cuts { get; private set; }
+        AboardCutView _view;
+        /// <summary>QF48 (7): the cut's camera - clear of the cabin's walls and fittings, and held until the cut ends.</summary>
+        public AboardCutView View { get { if (_view == null) { _view = gameObject.GetComponent<AboardCutView>() ?? gameObject.AddComponent<AboardCutView>(); _view.Cut = this; } return _view; } }
         Vector3 _catHome; Quaternion _catRot; Atmosphere _atmo; float _d, _m, _g; float _moodT; AudioSource _purr;
 
         void Awake()
@@ -61,13 +64,14 @@ namespace Seven
             var c = cam.GetComponent<Camera>(); bool wasShot = cam.InShot; var p0 = cam.transform.position; var f0 = cam.transform.forward; float fov0 = c != null ? c.fieldOfView : 50f;
             var seven = FindAnyObjectByType<ChapterSeven>(); Follow = seven != null ? seven.transform : null;
             Begin(Mood.Watch);
-            var (p, l) = Frame("screen"); cam.Shot(p, l, 0.01f, true, 40f);
+            View.Show(cam, "screen"); var l = Frame("screen").look;      // QF48 (7): held for the whole cut
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) yield return null;
             ImageGate.ExpectPoint(l, "the console display (what the saucer's instruments see)", 0f, "first_look");   // QF26 (2): the point the cut frames (the Display transform's bounds include the far map rig)
             if (DemoBoot.CaptureDir != null && ChapterCapture.I != null) { ChapterCapture.I.Log($"FIRST LOOK (QF23 15a) {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}: on his first line here ({lineId}) a cut to the saucer's console - the display is the sensor map ('{(_map != null ? _map.Header : "-")}') with her marker"); yield return ChapterCapture.I.Shot("qf23_first_look_the_console_display_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); ImageGate.ExpectPoint(l, "the sensor map", 0f, "q46_3"); yield return ChapterCapture.I.Shot("q46_3_sensor_map_" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name); }
             for (float t = 0.4f; t < 1.9f; t += Time.deltaTime) yield return null;
-            End();
-            if (wasShot) cam.Shot(p0, p0 + f0 * 10f, 0.01f, true, fov0); else cam.Follow();
+            bool movedOn = View.StoryMovedOn; End();
+            if (movedOn) { if (cam.InShot) cam.Shot(cam.ShotPos, cam.ShotLook, 0.01f, true, c != null ? c.fieldOfView : 0f); }   // QF48 (7): the story has its own shot by now - that one, not the old one
+            else if (wasShot) cam.Shot(p0, p0 + f0 * 10f, 0.01f, true, fov0); else cam.Follow();
         }
         void SetVisible(bool on)
         {
@@ -170,7 +174,7 @@ namespace Seven
         bool _logPending;
         public void End()
         {
-            Showing = false; SetVisible(false);
+            Showing = false; View.Release(); SetVisible(false);
             if (_atmo != null) { _atmo.DistanceDensity = _d; _atmo.MaxFog = _m; _atmo.GroundDensity = _g; }
             if (_purr != null) { StartCoroutine(AudioKit.Fade(_purr, 0f, 0.4f, true)); _purr = null; }
         }
@@ -254,8 +258,7 @@ namespace Seven
         public IEnumerator Cut(ChapterCamera cam, Mood mood, string frame, float hold, System.Func<IEnumerator> capture = null)
         {
             Begin(mood);
-            var (p, l) = Frame(frame);
-            cam.Subjects.Clear(); cam.Shot(p, l, 0.01f, true, 40f);
+            View.Show(cam, frame); var l = Frame(frame).look;
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) yield return null;
             if (frame == "screen") ImageGate.ExpectPoint(l, "the console display", 0.5f);   // QF26 (2): the cut is a view of the display
             else if (Cat != null) ImageGate.Expect(Cat, "Panther aboard", 0.5f);

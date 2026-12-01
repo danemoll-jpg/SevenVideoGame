@@ -33,7 +33,7 @@ namespace Seven
         /// decision, then <see cref="Visible"/> for each candidate camera.</summary>
         public static void Prepare(Transform blocker, Transform subject, int samples = 180)
         {
-            EnsureScene();
+            EnsureScene(); foreach (var f in _fixed) if (f != null) f.enabled = false;
             int i = 0;
             if (blocker != null)
                 foreach (var sr in blocker.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -73,6 +73,53 @@ namespace Seven
             int stride = Mathf.Max(1, all.Count / samples);
             for (int k = 0; k < all.Count; k += stride) _pts.Add(all[k]);
         }
+
+        // ---------------------------------------------------------------- QF48 (15): any set of points, past any bodies and fittings
+        static readonly List<MeshCollider> _fixed = new List<MeshCollider>(); static Scene _fixedScene; static string _fixedIn;
+        /// <summary>QF48: the points that must be seen (a display), the bodies that could be in front of them (baked now) and the
+        /// solid things round them (baked once per scene).</summary>
+        public static void PreparePoints(List<Transform> blockers, System.Func<List<MeshFilter>> fittings, List<Vector3> pts)
+        {
+            EnsureScene();
+            string here = SceneManager.GetActiveScene().name + SceneManager.GetActiveScene().handle;
+            if (_fixedScene != _scene || _fixedIn != here)
+            {
+                foreach (var f in _fixed) if (f != null) Object.Destroy(f.gameObject);
+                _fixedScene = _scene; _fixedIn = here; _fixed.Clear();
+                foreach (var mf in fittings != null ? fittings() : new List<MeshFilter>())
+                {
+                    if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                    var g = new GameObject("fitting_" + mf.name) { layer = Layer }; SceneManager.MoveGameObjectToScene(g, _scene);
+                    g.transform.SetPositionAndRotation(mf.transform.position, mf.transform.rotation); g.transform.localScale = mf.transform.lossyScale;
+                    var mc = g.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; _fixed.Add(mc);
+                }
+            }
+            foreach (var f in _fixed) if (f != null) f.enabled = true;
+            int i = 0;
+            foreach (var b in blockers)
+            {
+                if (b == null) continue;
+                foreach (var sr in b.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (!sr.enabled || sr.sharedMesh == null) continue;
+                    if (i >= _cols.Count)
+                    {
+                        var go = new GameObject("shotcheck_blocker") { layer = Layer };
+                        SceneManager.MoveGameObjectToScene(go, _scene);
+                        _cols.Add(go.AddComponent<MeshCollider>()); _meshes.Add(new Mesh { name = "baked" });
+                    }
+                    sr.BakeMesh(_meshes[i], true);
+                    var c = _cols[i]; c.transform.SetPositionAndRotation(sr.transform.position, sr.transform.rotation); c.transform.localScale = Vector3.one;
+                    c.sharedMesh = null; c.sharedMesh = _meshes[i]; c.gameObject.SetActive(true); i++;
+                }
+            }
+            for (; i < _cols.Count; i++) _cols[i].gameObject.SetActive(false);
+            Physics.SyncTransforms(); _ps.Simulate(0.0001f);
+            _pts.Clear(); _pts.AddRange(pts);
+        }
+        /// <summary>QF48: is something solid (the last Prepare's bodies and fittings) within r of this point?</summary>
+        public static bool Touches(Vector3 p, float r) => _ps.OverlapSphere(p, r, _touch, 1 << Layer, QueryTriggerInteraction.Ignore) > 0;
+        static readonly Collider[] _touch = new Collider[4];
 
         /// <summary>Share (0..1) of the subject's sample points inside the frame of a camera at pos/rot/fov and not hidden
         /// by the foreground character or the level.</summary>

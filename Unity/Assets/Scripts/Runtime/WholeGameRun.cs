@@ -255,7 +255,7 @@ namespace Seven
             _finishing = true;
             foreach (var l in _sums) Cap?.Log("WHOLE GAME (QF38) piece " + l);
             bool all = _piece >= Pieces.Length; bool raceOk = CattalusState.RaceResult == (DemoBoot.CatLose ? CattalusState.Result.RunnerUp : CattalusState.Result.Won);   // QF46: rc9's run A lost the race it was meant to win and still said PASS, so the win scenes were never played
-            var line = $"WHOLE GAME (QF38): {(all && _softs == 0 && raceOk ? "PASS" : "FAIL")} - order {First} -> {Second}, {PairFirst} -> {PairSecond}; the race {CattalusState.RaceResult}{(raceOk ? " as wanted" : " - NOT the outcome this run is for")}; pieces {Mathf.Min(_piece, Pieces.Length)} / {Pieces.Length}; soft-locks {_softs}; skips taken {_skips}; {(Time.time - _t0) / 60f:0.0} game-min; {why}; {WorldFlags.Summary()}; finale {(FinaleState.OwnComplete ? "done" : "NOT done")}";
+            var line = $"WHOLE GAME (QF38): {(all && _softs == 0 && raceOk && ChoiceView.AllSeen && ChoiceView.Choices >= 3 ? "PASS" : "FAIL")} - order {First} -> {Second}, {PairFirst} -> {PairSecond}; the race {CattalusState.RaceResult}{(raceOk ? " as wanted" : " - NOT the outcome this run is for")}; pieces {Mathf.Min(_piece, Pieces.Length)} / {Pieces.Length}; soft-locks {_softs}; destination choices with the map visible {ChoiceView.Good} / {ChoiceView.Choices}; skips taken {_skips}; {(Time.time - _t0) / 60f:0.0} game-min; {why}; {WorldFlags.Summary()}; finale {(FinaleState.OwnComplete ? "done" : "NOT done")}";
             Cap?.Finish(line);
         }
     }

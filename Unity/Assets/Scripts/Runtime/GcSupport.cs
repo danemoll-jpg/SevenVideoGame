@@ -58,8 +58,11 @@ namespace Seven
     {
         public const int TrialLaps = 3;
         static string K(string k) => (DemoBoot.CaptureDir != null ? "seven_test_gc_" : "seven_gc_") + k;
-        public static bool Unlocked => PlayerPrefs.GetInt("seven_gc_unlocked", 0) == 1 || GcBoot.Unlocked || (DemoBoot.CaptureDir != null && PlayerPrefs.GetInt(K("unlocked"), 0) == 1);
-        public static void Unlock() { PlayerPrefs.SetInt(DemoBoot.CaptureDir != null ? K("unlocked") : "seven_gc_unlocked", 1); PlayerPrefs.Save(); }
+        // QF48 (1): a test run reads only its own keys (it used to read the player's unlock too)
+        public static bool Unlocked => PlayerPrefs.GetInt(K("unlocked"), 0) == 1 || SaveGame.EverFinished || GcBoot.Unlocked;
+        public static void Unlock() { PlayerPrefs.SetInt(K("unlocked"), 1); PlayerPrefs.Save(); }
+        /// <summary>QF48 (1): "Erase saved progress" - the unlock, the best times, the ghosts, the last choices (this run's own keys).</summary>
+        public static void EraseAll() { Wipe(); PlayerPrefs.DeleteKey(K("unlocked")); PlayerPrefs.Save(); }
         public static int LastRacer, LastTrack, LastMode; public static bool LastSide;
         public static void Load()
         {
@@ -93,6 +96,10 @@ namespace Seven
         public static void ResetTest()
         {
             if (DemoBoot.CaptureDir == null) return;   // (test keys only - never the player's)
+            Wipe();
+        }
+        static void Wipe()
+        {
             foreach (var t in GcTrack.Ids)
             {
                 PlayerPrefs.DeleteKey(K($"best_trial_{t}")); PlayerPrefs.DeleteKey(K($"best_race_{t}")); PlayerPrefs.DeleteKey(K($"lap_{t}")); PlayerPrefs.DeleteKey(K($"best_trial_{t}_ghost"));
