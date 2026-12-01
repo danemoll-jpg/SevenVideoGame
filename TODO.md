@@ -97,6 +97,17 @@
    level whatever the distance (2D or a minimum distance big enough for a whale). Say what made them quiet. Extend the audio carry
    check: every speaking character's lines land within ±2 LU of the dialogue target in play. Same check for any other big / distant
    speakers (Tunneler on screens, Viper's loudspeaker, the Archive voice).
+10. **Mars, the Viper fight: nobody says why she has to shut down the three pylons** (Dan; the same gap as Venus's devices, item 6). When
+    the fight starts (after MAR_07_07 "That's their choice. You don't get to make it for them."), show the three pylons (a quick pan,
+    each humming with power, cables / beams running up to Viper's raised platform) and explain them (proposed, use unless Dan changes it):
+    - **MAR_07_P0 Panther:** "Those three pylons are holding his platform up out of reach. Cut them, and he has to come down to you."
+    - **MAR_07_P0b 7:** "Then let's bring him down."
+    - Objective: **"Shut down the 3 pylons to bring Viper down (0/3)"**; as each goes down the platform visibly drops a step (so the
+      reason shows), and at 3/3 it sinks to the ground for phase 2 (as now).
+    - **A rule for every boss fight (CLAUDE.md):** before the player has to do something to a fight objective (devices, pylons, clamps,
+      couplings, relays, barriers), someone says in one line **what it is and why it matters**, with the thing on screen. Check every
+      fight (Wormmaster, Viper, the Machinist, Ratwing, Tunneler) and list each one's explaining line.
+    - Voice with Panther / 7; update CHAPTER_MARS.md and MARS-LINES.md.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
