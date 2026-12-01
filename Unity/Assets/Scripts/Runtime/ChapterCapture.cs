@@ -31,7 +31,7 @@ namespace Seven
             I._t0 = Time.realtimeSinceStartup;
             go.AddComponent<QF45Watch>();
             Directory.CreateDirectory(DemoBoot.CaptureDir);
-            I._rt = ImageGate.NewRT();   // QF26 (2): HDR like the screen (an ARGB32 target made URP render the whole frame in LDR)
+            I._rt = PlaythroughRecorder.On ? ImageGate.NewRT(PlaythroughRecorder.W, PlaythroughRecorder.H) : ImageGate.NewRT(); PlaythroughRecorder.Source(I._rt);   // QF26 (2): HDR like the screen (an ARGB32 target made URP render the whole frame in LDR)
             I.Log($"chapter 1 capture start, muted={DemoBoot.Muted}, listenerVolume={AudioListener.volume}, paused={AudioListener.pause}");
             return I;
         }
@@ -46,7 +46,7 @@ namespace Seven
         public void Log(string s)
         {
             var line = $"[{Time.realtimeSinceStartup - _t0,7:0.00}s] {s}";
-            _log.AppendLine(line);
+            _log.AppendLine(line); if (PlaythroughRecorder.On) PlaythroughRecorder.Mark(s);
             Debug.Log("[Seven] " + line);
         }
 
@@ -54,7 +54,12 @@ namespace Seven
         void Update()
         {
             if (!_stopped && DemoBoot.StopAfter > 0f && Time.time > DemoBoot.StopAfter && !ClipRecorder.Recording) { _stopped = true; Finish($"stopped after {DemoBoot.StopAfter:0} s of game time (-stopafter)"); }
-            if (_cam != null) WatchControl();
+            if (PlaythroughRecorder.On)
+            {
+                // the recording follows the camera the player looks through, in every scene (the menus too)
+                var m = Camera.main; if (m != null && m.isActiveAndEnabled && m.targetTexture != _rt && (_cam != m || m.targetTexture == null)) Attach(m);
+            }
+            else if (_cam != null) WatchControl();
             ClipRecorder.Tick();                                                   // QF34 (2): memories at a game time
             AudioListener.GetOutputData(_buf, 0);
             foreach (var v in _buf) _peak = Mathf.Max(_peak, Mathf.Abs(v));
@@ -64,6 +69,7 @@ namespace Seven
 
         public IEnumerator Shot(string name)
         {
+            if (PlaythroughRecorder.On) { yield return null; yield break; }          // QF48 (24)
             yield return new WaitForEndOfFrame();
             if (_cam == null) yield break;
             Chapter1State.ShotCount++;
@@ -117,6 +123,7 @@ namespace Seven
         /// temporary copy of the camera rendered into its own texture.</summary>
         public IEnumerator ShotFrom(string name, Vector3 pos, Vector3 look, float fov = 40f)
         {
+            if (PlaythroughRecorder.On) { yield return null; yield break; }          // QF48 (24)
             yield return new WaitForEndOfFrame();
             if (_cam == null) yield break;
             var go = new GameObject("QF13_SideCam"); var c = go.AddComponent<Camera>(); c.CopyFrom(_cam); c.enabled = false;

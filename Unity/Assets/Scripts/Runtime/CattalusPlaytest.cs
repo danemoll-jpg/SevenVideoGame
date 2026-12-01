@@ -84,7 +84,7 @@ namespace Seven
             {
                 yield return null;
                 var ui = FindAnyObjectByType<ChapterUI>();
-                if (ui != null && ui.SubtitleVisible && _phase == 0 && _presses.Count == 0 && Random.value < 0.04f) Press(Y);
+                if (ui != null && ui.SubtitleVisible && _phase == 0 && _presses.Count == 0 && !DemoBoot.NoSkips && Random.value < 0.04f) Press(Y);
                 var con = ShipConsole.I;
                 if (con != null && con.Map != null && (con.Choosing || con.Current == ShipConsole.State.Using && con.CurrentPage == ShipConsole.Page.Map))
                 {

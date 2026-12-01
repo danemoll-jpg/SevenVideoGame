@@ -19,6 +19,9 @@ namespace Seven
     {
         public static bool Muted { get; private set; }
         public static bool GuideSkipTest;
+        /// <summary>QF48 (24): -record &lt;dir&gt; = the whole playthrough as video (PlaythroughRecorder). NoSkips (-noskips, always on while recording) =
+        /// the test player never presses the line-skip button: every line and scene plays in full.</summary>
+        public static string RecordDir; public static bool NoSkips => _noSkips || RecordDir != null; static bool _noSkips;
         public static string CaptureDir { get; private set; }
         public static bool Room { get; private set; }
         public static bool Fight { get; private set; }
@@ -305,6 +308,8 @@ namespace Seven
                 if (args[i] == "-recstills" && i + 1 < args.Length) RecStills = args[i + 1];
                 if (args[i] == "-bosscheck") BossCheck = true;
                 if (args[i] == "-bossnovice") BossNovice = true;
+                if (args[i] == "-record" && i + 1 < args.Length) RecordDir = args[i + 1];
+                if (args[i] == "-noskips") _noSkips = true;
                 if (args[i] == "-guideskiptest") GuideSkipTest = true;      // QF48 (8): Europa's autopilot rides 14 m beside every waypoint
                 if (args[i] == "-usefiretest") BossFight.UseFireTest = true;      // QF39 (1): switch presses during every attack type
                 if (args[i] == "-bossdownonce") BossDownOnce = true;
@@ -356,6 +361,7 @@ namespace Seven
                 UnityEngine.Random.InitState(29);
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => UnityEngine.Random.InitState(29 + s.buildIndex);
             }
+            if (RecordDir != null && CaptureDir != null) { Muted = false; TestSpeed = 1f; Time.timeScale = 1f; PlaythroughRecorder.Begin(); }      // QF48 (24)
             PerfProbe.Install();                                                                   // P2 (5): -perfprobe <s>
             bool forceFullscreen = CaptureDir == null && !WindowFromCommandLine && !Application.isEditor;
             FullscreenToggle.Install(forceFullscreen);

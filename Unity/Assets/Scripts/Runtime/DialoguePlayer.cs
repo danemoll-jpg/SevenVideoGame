@@ -183,7 +183,7 @@ namespace Seven
             NoteRepeat(line);
             var src = line.IsCat ? (far ? _catFar : _cat) : line.Speaker == "nela" || line.Speaker == "juniper" || line.Speaker == "duchess" || line.Speaker == "steward" ? _cat : _seven;   // Round 18: every Cattalus cat speaks telepathically (Panther's treatment); the announcer is the square's PA   // Nela (the mothership) speaks telepathically too: Panther's treatment
             UI?.ShowSubtitle(line.Label ?? (line.IsCat ? "Cat" : line.Speaker == "tunneler" ? "Tunneler" : "7"), line.Text, line.IsCat, far);
-            LinesStarted++;
+            LinesStarted++; if (PlaythroughRecorder.On) PlaythroughRecorder.Mark("LINE " + line.Id);
             LineStarted?.Invoke(line);
             ClipRecorder.OnLine(line.Id);       // QF34 (2): a memory clip may start on this line
             DialogueFraming.Check(line);          // QF18 (7): the speaker must be visible in a dialogue shot

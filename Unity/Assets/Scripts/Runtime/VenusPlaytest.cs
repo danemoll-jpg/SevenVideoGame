@@ -70,7 +70,7 @@ namespace Seven
                 if (Time.time - _objSince > 240f) { _soft++; Log($"SOFT-LOCK: '{Obj}' unchanged for 240 s at {P:0.0}"); break; }
                 // lines: a player who reads fast skips with Y
                 // (in the covered talks - C03 / C04 / C05 - it listens, so every line's framing is captured)
-                if (D.Dlg.Busy) { _stick = Vector2.zero; if (Idle && D.UI.SubtitleVisible && !D.Covering) Press(Y); yield return WaitR(0.35f); continue; }
+                if (D.Dlg.Busy) { _stick = Vector2.zero; if (Idle && !DemoBoot.NoSkips && D.UI.SubtitleVisible && !D.Covering) Press(Y); yield return WaitR(0.35f); continue; }
                 var s7 = D.Seven; var bike = D.Bike;
                 if (D.SkipOffered && Obj.StartsWith("Ride to the lower gardens") && !tookSkip) { tookSkip = true; Log($"the skip is offered for '{D.WaitingFor}' - taking it (Y)"); _stick = Vector2.zero; Press(Y); yield return WaitR(2.5f); continue; }
                 switch (true)

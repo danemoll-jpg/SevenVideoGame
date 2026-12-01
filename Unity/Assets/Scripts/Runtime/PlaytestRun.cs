@@ -147,7 +147,7 @@ namespace Seven
             _rng = new System.Random(9000 + (i + DemoBoot.PlaytestSeed) * 7919);
             int v = i % 5;
             _hurry = v == 0 || _rng.NextDouble() < 0.2; _patient = v == 1; _backtracker = v == 2; _wanderer = v == 3; _skipper = v == 4;
-            _faller = i % 2 == 0; _skipLines = _hurry || _skipper || _rng.NextDouble() < 0.3; _hitches = i % 2 == 1;
+            _faller = i % 2 == 0; _skipLines = !DemoBoot.NoSkips && (_hurry || _skipper || _rng.NextDouble() < 0.3); _hitches = i % 2 == 1;
             _quitAt.Clear(); _quitDone.Clear();
             _quitAt.Add(1 + i % 10); _quitAt.Add(1 + (i + 5) % 10);         // every checkpoint 1-10 is quit at by >= 2 runs (in 10 runs)
             if (_rng.NextDouble() < 0.3) _quitAt.Add(1 + _rng.Next(10));

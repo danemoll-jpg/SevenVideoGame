@@ -223,7 +223,7 @@ namespace Seven
         }
 
         public void SetObjective(string text)
-        {
+        { if (PlaythroughRecorder.On && !string.IsNullOrEmpty(text)) PlaythroughRecorder.Mark("OBJECTIVE " + text);
             Build();
             Objective = text;
             _objective.text = text ?? "";

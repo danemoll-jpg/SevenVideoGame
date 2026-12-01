@@ -55,7 +55,7 @@ namespace Seven
 
         public static VenusDirector I { get; private set; }
         bool Auto => DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim;
-        bool Shots => DemoBoot.CaptureDir != null && Cap != null;
+        bool Shots => DemoBoot.CaptureDir != null && Cap != null && !PlaythroughRecorder.On;
         ChapterCapture Cap => ChapterCapture.I;
         string _objective, _hintLine;
         bool _cut; public bool InCutscene => _cut;

@@ -64,7 +64,7 @@ namespace Seven
                 yield return null;
                 // what a player sees: subtitles -> Y (a fast reader); a skip offer -> Y
                 var ui = FindAnyObjectByType<ChapterUI>();
-                if (ui != null && ui.SubtitleVisible && _phase == 0 && _presses.Count == 0 && Random.value < 0.08f) Press(Y);
+                if (ui != null && ui.SubtitleVisible && _phase == 0 && _presses.Count == 0 && !DemoBoot.NoSkips && Random.value < 0.08f) Press(Y);
                 var con = ShipConsole.I;
                 if (con != null && con.Choosing && con.Map != null)
                 {

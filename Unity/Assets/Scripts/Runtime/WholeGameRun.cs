@@ -67,7 +67,7 @@ namespace Seven
         {
             ChapterCapture.Ensure();
             if (_auditOnly) { yield return null; var r = BranchAudit.Run(); foreach (var l in r.Split('\n')) Cap.Log(l); Cap.Finish(r.Split('\n')[0]); yield break; }
-            _t0 = Time.time;
+            _t0 = Time.time; RecordFile();
             if (DemoBoot.WholeGameFrom > 0)
             {
                 _piece = Mathf.Clamp(DemoBoot.WholeGameFrom, 3, Pieces.Length - 1);
@@ -100,7 +100,7 @@ namespace Seven
             _pad.MakeCurrent();
             var con = ShipConsole.I; var s = S;
             var ui = FindAnyObjectByType<ChapterUI>();
-            if (ui != null && ui.SubtitleVisible && Random.value < 0.04f) { Press(Y); _nextAct = Time.time + 0.4f; return; }
+            if (!DemoBoot.NoSkips && ui != null && ui.SubtitleVisible && Random.value < 0.04f) { Press(Y); _nextAct = Time.time + 0.4f; return; }
             if (con == null || s == null) { _stick = Vector2.zero; return; }
             string want = PieceWorld(_piece);
             if (con.Map != null && (con.Choosing || con.Current == ShipConsole.State.Using && con.CurrentPage == ShipConsole.Page.Map))
@@ -175,6 +175,14 @@ namespace Seven
             return sel.Count > 0 ? sel[0] : want;
         }
 
+        // ---------------------------------------------------------------- QF48 (24): one video file per chapter
+        static void RecordFile()
+        {
+            if (!PlaythroughRecorder.On) return; string p = _piece < Pieces.Length ? PieceWorld(_piece) : null; if (p == null) return;
+            int n = p == "moon" ? 1 : p.StartsWith("venus") ? 2 : p == "cattalus" ? 7 : p == "finale" ? 8 : _piece;      // (pieces 3-6 are the four worlds in this run's order)
+            string name = p == "moon" ? "chapter1" : p.StartsWith("venus") ? "venus" : p == "biaveh" ? "mothership" : p == "finale" ? "finale_and_credits" : p;
+            PlaythroughRecorder.File($"{n:00}_{name}");
+        }
         // ---------------------------------------------------------------- pieces
         string _arrivedEarly;     // the next chapter's arrival loaded while the last piece's bot was still finishing
         static bool Arrival(string w, string scene) =>
@@ -201,7 +209,7 @@ namespace Seven
         }
         void StartDriver(string why)
         {
-            string p = Pieces[_piece], w = PieceWorld(_piece);
+            string p = Pieces[_piece], w = PieceWorld(_piece); RecordFile();
             _stick = Vector2.zero; _presses.Clear(); _phase = 0; _waitingForStart = false;
             if (_pad != null) InputSystem.QueueStateEvent(_pad, new GamepadState());
             DemoBoot.ChainAs(w);
@@ -256,6 +264,7 @@ namespace Seven
             foreach (var l in _sums) Cap?.Log("WHOLE GAME (QF38) piece " + l);
             bool all = _piece >= Pieces.Length; bool raceOk = CattalusState.RaceResult == (DemoBoot.CatLose ? CattalusState.Result.RunnerUp : CattalusState.Result.Won);   // QF46: rc9's run A lost the race it was meant to win and still said PASS, so the win scenes were never played
             var line = $"WHOLE GAME (QF38): {(all && _softs == 0 && raceOk && ChoiceView.AllSeen && ChoiceView.Choices >= 3 ? "PASS" : "FAIL")} - order {First} -> {Second}, {PairFirst} -> {PairSecond}; the race {CattalusState.RaceResult}{(raceOk ? " as wanted" : " - NOT the outcome this run is for")}; pieces {Mathf.Min(_piece, Pieces.Length)} / {Pieces.Length}; soft-locks {_softs}; destination choices with the map visible {ChoiceView.Good} / {ChoiceView.Choices}; skips taken {_skips}; {(Time.time - _t0) / 60f:0.0} game-min; {why}; {WorldFlags.Summary()}; finale {(FinaleState.OwnComplete ? "done" : "NOT done")}";
+            PlaythroughRecorder.End();
             Cap?.Finish(line);
         }
     }

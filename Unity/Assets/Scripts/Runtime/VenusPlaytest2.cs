@@ -90,7 +90,7 @@ namespace Seven
             if (s == null) { Log("no Venus-mode galley found"); Cap.Finish("VENUS PLAYTEST 2: 0/1 (saucer phase did not start)"); yield break; }
             // P2 (1): VEN_C13 now ends on the star map (the next-destination choice) - reaching it is the end of this run
             bool MapUp() => ShipConsole.I != null && (ShipConsole.I.Choosing || ShipConsole.I.Open) && !(s.Dlg != null && s.Dlg.Busy);
-            while (!s.Explored && !MapUp()) { if (s.Dlg != null && s.Dlg.Busy && Idle && s.UI.SubtitleVisible) Press(Y); yield return WaitR(0.3f); }
+            while (!s.Explored && !MapUp()) { if (s.Dlg != null && s.Dlg.Busy && Idle && !DemoBoot.NoSkips && s.UI.SubtitleVisible) Press(Y); yield return WaitR(0.3f); }
             if (MapUp())
             {
                 Log($"aboard: VEN_C13 ended on the star map ({ShipConsole.I.Current}) - the destination choice is up");
@@ -125,10 +125,10 @@ namespace Seven
                 if (D == null || D.Seven == null || D.Dlg == null || D.Bike == null) { _stick = Vector2.zero; yield return null; continue; }
                 if (Obj != _lastObj) { _lastObj = Obj; _objSince = Time.time; Log($"objective: '{Obj}' at {P:0.0}"); }
                 if (Time.time - _objSince > 240f) { _soft++; Log($"SOFT-LOCK: '{Obj}' unchanged for 240 s at {P:0.0}"); break; }
-                if (D.UI.VideoAlpha > 0.5f && !skippedVision) { skippedVision = true; _stick = Vector2.zero; yield return WaitR(7f); Log("the vision plays - skipping it (Y)"); Press(Y); yield return WaitR(1.5f); continue; }
+                if (D.UI.VideoAlpha > 0.5f && !skippedVision && !DemoBoot.NoSkips) { skippedVision = true; _stick = Vector2.zero; yield return WaitR(7f); Log("the vision plays - skipping it (Y)"); Press(Y); yield return WaitR(1.5f); continue; }
                 if (BossFight.Active != null && !BossFight.Active.Over && D.Seven.InFight && !D.InCutscene) { FightPad(BossFight.Active, D.Seven); yield return null; continue; }
                 _held = 0u; _lt = 0f;
-                if (D.Dlg.Busy) { _stick = Vector2.zero; if (Idle && D.UI.SubtitleVisible) Press(Y); yield return WaitR(0.35f); continue; }
+                if (D.Dlg.Busy) { _stick = Vector2.zero; if (Idle && !DemoBoot.NoSkips && D.UI.SubtitleVisible) Press(Y); yield return WaitR(0.35f); continue; }
                 var s7 = D.Seven; var bike = D.Bike;
                 // QF43 (14): the descent round the jammed gate is driven by the director's own human-timed bot (its moves: hang,
                 // shimmy, let go, the jump between pulses, the slab, the release) - the pad stays still meanwhile
@@ -266,7 +266,7 @@ namespace Seven
             int i = 0; string o0 = Obj;
             while (i < pts.Length && D != null && D.Bike.Riding && Obj == o0)
             {
-                if (D.Dlg.Busy && Idle && D.UI.SubtitleVisible) Press(Y);
+                if (D.Dlg.Busy && Idle && !DemoBoot.NoSkips && D.UI.SubtitleVisible) Press(Y);
                 var b = D.Bike.transform; var to = Flat(pts[i] - b.position);
                 if (to.magnitude < 3.5f) { i++; continue; }
                 float ang = Vector3.SignedAngle(Flat(b.forward), to, Vector3.up);
@@ -289,7 +289,7 @@ namespace Seven
         IEnumerator Aboard()
         {
             var s = S; _stick = Vector2.zero;
-            while (s != null && !s.Explored) { if (s.Dlg != null && s.Dlg.Busy && Idle && s.UI.SubtitleVisible) Press(Y); yield return WaitR(0.3f); }
+            while (s != null && !s.Explored) { if (s.Dlg != null && s.Dlg.Busy && Idle && !DemoBoot.NoSkips && s.UI.SubtitleVisible) Press(Y); yield return WaitR(0.3f); }
             if (s == null || s.Director == null || s.Director.Seven == null) yield break;
             Log("aboard: free exploration - walking to her galley seat for Set course");
             var seven = s.Director.Seven.transform;

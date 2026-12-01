@@ -52,7 +52,7 @@ namespace Seven
 
         public static BiavehDirector I { get; private set; }
         bool Auto => DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim;
-        bool Shots => DemoBoot.CaptureDir != null && Cap != null;
+        bool Shots => DemoBoot.CaptureDir != null && Cap != null && !PlaythroughRecorder.On;
         ChapterCapture Cap => ChapterCapture.I;
         Vector3 P7 => Seven.transform.position;
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
