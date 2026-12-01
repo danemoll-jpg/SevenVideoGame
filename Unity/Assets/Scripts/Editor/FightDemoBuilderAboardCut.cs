@@ -112,8 +112,9 @@ namespace Seven.EditorTools
                 // frame; the PilotSeat marker sits at 0.60 m) - a big form sitting on it, facing the display
                 float chairScale = 2.1f;
                 var up2 = seat.up; var chairTop = seat.position - up2 * 0.08f + fwdD * 0.03f;
-                float chairSpread = 0f; bool chairOk = RayDown(chairTop + Vector3.up * 0.5f, out float chY) && Mathf.Abs(chY - chairTop.y) < 0.03f;
+                float chairSpread = 0f; bool chairOk = RayDown(chairTop + Vector3.up * 0.5f, out float chY) && Mathf.Abs(chY - chairTop.y) < 0.12f;   // QF48 (7): 3 cm until now - QF46 (9) lowered the cushion 4.5 cm, the ray was refused, and he floated over it
                 if (chairOk) { chairSpread = Mathf.Abs(chY - chairTop.y); chairTop.y = chY; }
+                if (!chairOk) BuildFailures.Add("PANTHER PLACE (QF48 7): no cushion found under his place in the pilot's chair");
                 ac.ChairSpot = new GameObject("CutPantherChairSpot").transform; ac.ChairSpot.SetParent(root.transform, false);
                 ac.ChairSpot.position = chairTop; ac.ChairSpot.rotation = Quaternion.LookRotation(fwdD);
                 ac.ChairScale = chairScale; ac.ChairHalf = new Vector2(0.29f, 0.28f);   // the cushion's own half-sizes

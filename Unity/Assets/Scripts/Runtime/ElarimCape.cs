@@ -29,7 +29,7 @@ namespace Seven
     [DefaultExecutionOrder(200)]
     public class ElarimCape : MonoBehaviour
     {
-        public const int Rows = 10, Cols = 9, PinRows = 4;
+        public const int Rows = 10, Cols = 13, PinRows = 4;
         public float Margin = 0.03f;
         public float Damping = 0.06f;           // per-frame velocity loss (60 fps reference)
         public float Breeze = 0.35f;            // m/s^2 of slow gusting wind
@@ -129,6 +129,8 @@ namespace Seven
                 if (n > 0 && (a - b) / n > step) { step = (a - b) / n; yokeY = y - 0.05f * sc; }
             }
             yokeY -= 0.05f * sc; float hemY = hem + 0.1f * sc, off = 0.022f * sc;
+            var arm = new HashSet<int>(); foreach (var hb in new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm }) { var t = _anim.GetBoneTransform(hb); if (t != null) for (int i = 0; i < bones.Length; i++) if (bones[i] != null && bones[i].IsChildOf(t)) arm.Add(i); }
+            float ArmOf0(BoneWeight q) => (arm.Contains(q.boneIndex0) ? q.weight0 : 0f) + (arm.Contains(q.boneIndex1) ? q.weight1 : 0f) + (arm.Contains(q.boneIndex2) ? q.weight2 : 0f) + (arm.Contains(q.boneIndex3) ? q.weight3 : 0f);
             // a column of the cape: from the top of the shoulder (behind the collar in the middle) back over it, down outside everything
             // under it, then straight down from where it stands out furthest
             const int Nu = 73, Nv = 64, Nup = 24; var sheet = new Vector3[Nu, Nv]; float wy = 0.36f;
@@ -172,6 +174,41 @@ namespace Seven
                         var d = avg - o[iu, iv]; sheet[iu, iv] = o[iu, iv] + (iv == 0 ? Vector3.up * Mathf.Max(0f, d.y) * 0.5f : Vector3.zero) + backDir * Mathf.Max(0f, Vector3.Dot(d, backDir)) * (iv == 0 ? 0.3f : 1f);
                     }
             }
+            // the top edge lies on the skin itself (1.2 cm off it, its whole length), the rows under it ease into it, outside the body
+            {
+                var norms = src.normals; var upper = new List<int>(); for (int k = 0; k < body.Count; k++) if (body[k].y > yokeY && ArmOf0(w[bodyI[k]]) < 0.6f) upper.Add(k);
+                int Nearest(Vector3 q) { int b = -1; float bd = 1e9f; foreach (var k in upper) { float d = (body[k] - q).sqrMagnitude; if (d < bd) { bd = d; b = k; } } return b; }
+                Vector3 N(int k) => M0.MultiplyVector(norms[bodyI[k]]).normalized;
+                var edge = new Vector3[Nu]; for (int iu = 0; iu < Nu; iu++) edge[iu] = sheet[iu, 0];
+                for (int it = 0; it < 4; it++)
+                {
+                    var o = (Vector3[])edge.Clone(); if (it > 0) for (int iu = 1; iu < Nu - 1; iu++) edge[iu] = o[iu] * 0.5f + (o[iu - 1] + o[iu + 1]) * 0.25f;
+                    for (int iu = 0; iu < Nu; iu++) { int k = Nearest(edge[iu]); if (k < 0) continue; var d = edge[iu] - body[k]; var nk = N(k); var dir = Vector3.Dot(d, nk) > 0f ? (d.normalized + nk).normalized : nk; edge[iu] = body[k] + dir * 0.012f * sc; }
+                }
+                const int Ease = 9;
+                for (int iu = 0; iu < Nu; iu++)
+                {
+                    var delta = edge[iu] - sheet[iu, 0]; sheet[iu, 0] = edge[iu];
+                    for (int iv = 1; iv < Ease; iv++)
+                    {
+                        var q = sheet[iu, iv] + delta * Mathf.SmoothStep(1f, 0f, iv / (float)Ease); int k = Nearest(q);
+                        if (k >= 0) { var nk = N(k); float sd = Vector3.Dot(q - body[k], nk), need = Mathf.Lerp(0.013f, 0.022f, iv / (float)Ease) * sc; if (sd < need && sd > -0.12f * sc) q += nk * (need - sd); }
+                        sheet[iu, iv] = q;
+                    }
+                }
+                // (the armour under it is uneven: the wrinkles that leaves are ironed out, the edge itself stays)
+                for (int pass = 0; pass < 14; pass++)
+                {
+                    var o = (Vector3[,])sheet.Clone();
+                    for (int iu = 0; iu < Nu; iu++) for (int iv = 1; iv < Ease + 4; iv++)
+                        { int l = Mathf.Max(0, iu - 1), r = Mathf.Min(Nu - 1, iu + 1); sheet[iu, iv] = o[iu, iv] * 0.4f + (o[l, iv] + o[r, iv] + o[iu, iv - 1] + o[iu, iv + 1]) * 0.15f; }
+                }
+                for (int iu = 0; iu < Nu; iu++) for (int iv = 1; iv < Ease + 4; iv++)
+                    {
+                        // still outside the back where it is level: never deeper than the body reaches there
+                        float f = Far(Lat(sheet[iu, iv]), sheet[iu, iv].y); if (f > None && iv >= Ease - 2) { float need = f + off * 0.6f - Back(sheet[iu, iv]); if (need > 0f && need < 0.08f * sc) sheet[iu, iv] += backDir * need * Mathf.Clamp01((iv - Ease + 3) / 4f); }
+                    }
+            }
             // the folds: none over the shoulders, deeper toward the hem
             float W01(int iv) => iv < Nup ? wy * iv / (Nup - 1f) : Mathf.Lerp(wy, 1f, (iv - Nup + 1f) / (Nv - Nup));
             var outer = new Vector3[Nu * Nv]; var normal = new Vector3[Nu * Nv];
@@ -208,12 +245,12 @@ namespace Seven
                     newBind.Add(go.worldToLocalMatrix * M0);          // bind: mesh space -> the point's space at rest
                 }
             // the pins: each lies over the nearest point of the body's skin that is not the arm (the arms swing), and moves with it
-            var arm = new HashSet<int>(); foreach (var hb in new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm }) { var t = _anim.GetBoneTransform(hb); if (t != null) for (int i = 0; i < bones.Length; i++) if (bones[i] != null && bones[i].IsChildOf(t)) arm.Add(i); }
-            float ArmOf(BoneWeight q) => (arm.Contains(q.boneIndex0) ? q.weight0 : 0f) + (arm.Contains(q.boneIndex1) ? q.weight1 : 0f) + (arm.Contains(q.boneIndex2) ? q.weight2 : 0f) + (arm.Contains(q.boneIndex3) ? q.weight3 : 0f);
+            float ArmOf(BoneWeight q) => ArmOf0(q);
             var trunk = new List<int>(); for (int k = 0; k < body.Count; k++) if (body[k].y > yokeY - 0.2f * sc && ArmOf(w[bodyI[k]]) < 0.4f) trunk.Add(k);
+            var onEdge = new List<int>(); for (int k = 0; k < body.Count; k++) if (body[k].y > yokeY && ArmOf(w[bodyI[k]]) < 0.6f) onEdge.Add(k);      // the very skin the edge lies on
             for (int n = 0; n < _pin.Length; n++)
             {
-                var rest = _p[n].Rest; int best = -1; float bd = 1e9f; foreach (var k in trunk) { float d = (body[k] - rest).sqrMagnitude; if (d < bd) { bd = d; best = k; } }
+                var rest = _p[n].Rest; int best = -1; float bd = 1e9f; foreach (var k in _p[n].R == 0 ? onEdge : trunk) { float d = (body[k] - rest).sqrMagnitude; if (d < bd) { bd = d; best = k; } }
                 if (best < 0) { Debug.LogWarning($"[Seven] {name} cape (QF48 5): no body under the shoulders"); return; }
                 int vi = bodyI[best]; var q = w[vi]; var pin = new Pin { Vertex = vi }; var vb = verts[vi];
                 int[] bi = { q.boneIndex0, q.boneIndex1, q.boneIndex2, q.boneIndex3 }; float[] wi = { q.weight0, q.weight1, q.weight2, q.weight3 }; float sumW = 0f;
@@ -226,7 +263,8 @@ namespace Seven
             // the shoulders' own thickness (the cloth below the yoke lies outside them)
             { var ds = new List<float>(); foreach (var q in body) { float dl = Vector3.Distance(q, lArm); if (dl < 0.3f * sc && Back(q) > 0f) ds.Add(dl); } ds.Sort(); _shoulderR = ds.Count > 10 ? Mathf.Min(ds[ds.Count / 2], 0.2f * sc) : 0.12f * sc; }
             // ---- the drawn cape: the outer face, the lining 1.2 cm inside it, and the edge between them all round
-            var mesh = Instantiate(src); mesh.name = src.name + "_cloth"; mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            var mesh = Instantiate(src); mesh.name = src.name + "_cloth"; var keep = new int[src.subMeshCount][]; for (int m0 = 0; m0 < keep.Length; m0++) keep[m0] = src.GetTriangles(m0);
+            mesh.Clear(); mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;      // (a new index format drops the triangles: every part is set again below)
             var invM0 = M0.inverse; int baseIdx = bones.Length;
             var nv = new List<Vector3>(verts); var nn2 = new List<Vector3>(src.normals); var nt = new List<Vector4>(src.tangents); var uv = new List<Vector2>(src.uv); var nw = new List<BoneWeight>(w); var tri = new List<int>();
             for (int c = 0; c < Cols; c++) _edge[c] = new List<int>();
@@ -258,7 +296,9 @@ namespace Seven
             Rim(i => (i, 0), Nu, i => (outer[i] - outer[Nu + i]).normalized); Rim(i => (i, Nv - 1), Nu, _ => Vector3.down);
             Rim(i => (0, i), Nv, i => (outer[i * Nu] - outer[i * Nu + 1]).normalized); Rim(i => (Nu - 1, i), Nv, i => (outer[i * Nu + Nu - 1] - outer[i * Nu + Nu - 2]).normalized);
             mesh.vertices = nv.ToArray(); mesh.normals = nn2.ToArray(); if (nt.Count == nv.Count) mesh.tangents = nt.ToArray(); if (uv.Count == nv.Count) mesh.uv = uv.ToArray();
-            mesh.boneWeights = nw.ToArray(); mesh.bindposes = newBind.ToArray(); mesh.SetTriangles(tri, capeSub); mesh.RecalculateBounds();
+            mesh.boneWeights = nw.ToArray(); mesh.bindposes = newBind.ToArray(); mesh.subMeshCount = keep.Length;
+            for (int m0 = 0; m0 < keep.Length; m0++) { if (m0 == capeSub) mesh.SetTriangles(tri, m0); else mesh.SetTriangles(keep[m0], m0); }
+            mesh.RecalculateBounds();
             _smr.sharedMesh = mesh; _smr.bones = newBones.ToArray(); _smr.updateWhenOffscreen = true;
             // plain dark cloth (the old part's texture has the torn piece's own folds baked in)
             var mats = _smr.sharedMaterials;
@@ -266,7 +306,7 @@ namespace Seven
             {
                 var cm = new Material(mats[capeSub] != null ? mats[capeSub] : mats[0]) { name = "ElarimCapeCloth" };
                 foreach (var t in new[] { "_BaseMap", "_MainTex", "_BumpMap", "_MetallicGlossMap", "_EmissionMap" }) if (cm.HasProperty(t)) cm.SetTexture(t, null);
-                if (cm.HasProperty("_BaseColor")) cm.SetColor("_BaseColor", new Color(0.17f, 0.17f, 0.17f)); if (cm.HasProperty("_Smoothness")) cm.SetFloat("_Smoothness", 0.22f); if (cm.HasProperty("_Metallic")) cm.SetFloat("_Metallic", 0f);
+                if (cm.HasProperty("_BaseColor")) cm.SetColor("_BaseColor", new Color(0.29f, 0.29f, 0.29f)); if (cm.HasProperty("_Smoothness")) cm.SetFloat("_Smoothness", 0.22f); if (cm.HasProperty("_Metallic")) cm.SetFloat("_Metallic", 0f);
                 mats[capeSub] = cm; _smr.sharedMaterials = mats;
             }
             Debug.Log($"[Seven] {name} cape (QF48 5): a new cape over {body.Count} body points, the old part (submesh {capeSub}) left out; the old yoke ends at {(yokeY + 0.05f * sc - transform.position.y):0.00} m (a step of {step * 100f:0} cm in), the new cape is fastened to the body down to {(yokeY - transform.position.y):0.00} m");
