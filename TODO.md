@@ -117,6 +117,13 @@
     - Keep QF45 9's other fixes (facing forward, no popping through the ice / surface, no snapping, the camera never inside the ice or
       the saucer, the fade into the debrief).
     - Fix CLAUDE.md / the Europa spec §16 if they now say the beam lifts the bike. Captures: one exit and one arrival.
+12. **Mothership, BIA_02_12 "Then you can stop holding yours." doesn't land** (Dan: "what does this mean?"). It means her breath (she held it
+    squeezing the saucer through the iris), but "yours" points back to nothing that was said, and her held breath / exhale on "There.
+    Plenty of room." isn't clear enough to hear. Fix (proposed, use unless Dan changes it):
+    - Make the held breath visible: as the saucer slips through the iris, a close shot on 7 with her breath held (shoulders up, lips
+      pressed), then a clear audible exhale on "There. Plenty of room."
+    - **BIA_02_12 Panther:** "Then you can start breathing again." (dry) → **BIA_02_13 7:** "Heh. You noticed." (as now).
+    - Voice with Panther; re-voice BIA_02_11 if the exhale isn't audible in the take. Update CHAPTER_BIAVEH.md / BIAVEH-LINES.md.
 
 ## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
 **Everywhere**
