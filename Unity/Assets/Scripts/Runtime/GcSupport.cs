@@ -59,7 +59,7 @@ namespace Seven
         public const int TrialLaps = 3;
         static string K(string k) => (DemoBoot.CaptureDir != null ? "seven_test_gc_" : "seven_gc_") + k;
         // QF48 (1): a test run reads only its own keys (it used to read the player's unlock too)
-        public static bool Unlocked => PlayerPrefs.GetInt(K("unlocked"), 0) == 1 || SaveGame.EverFinished || GcBoot.Unlocked;
+        public static bool Unlocked => PlayerPrefs.GetInt(K("unlocked"), 0) == 1 || GcBoot.Unlocked;      // (set after the credits, with its card; a new game keeps it)
         public static void Unlock() { PlayerPrefs.SetInt(K("unlocked"), 1); PlayerPrefs.Save(); }
         /// <summary>QF48 (1): "Erase saved progress" - the unlock, the best times, the ghosts, the last choices (this run's own keys).</summary>
         public static void EraseAll() { Wipe(); PlayerPrefs.DeleteKey(K("unlocked")); PlayerPrefs.Save(); }

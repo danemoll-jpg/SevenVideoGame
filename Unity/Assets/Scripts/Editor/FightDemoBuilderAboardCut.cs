@@ -142,10 +142,31 @@ namespace Seven.EditorTools
             // the display: the sensor map is built on it at runtime (QF46 3), as large as the console's own map aboard
             float Chord(float a0, float a1, float r) => 2f * r * Mathf.Sin((a1 - a0) * 0.5f * Mathf.Deg2Rad);
             ac.DisplaySize = new Vector2(Chord(NavA0, NavA1, 2.30f) - 0.03f, Mathf.Sqrt(0.12f * 0.12f + 0.76f * 0.76f) - 0.03f);
+            CheckAboardCameras(ac, inst.transform, at);
             // the ship's own light, so the cut is lit like the ship even far from the level's lights
             PointLight("CutFill", (seat != null ? seat.position : at) + Vector3.up * 2.2f, 7f, 1.6f, root.transform);
             Log($"QF23 (10) / QF24 (8): Panther's cutaway set in this scene - the real saucer interior at {at}, Panther in the pilot's chair (larger form) / on the console top to bat at the screen, the display = the sensor map ({ac.DisplaySize.x:0.00} x {ac.DisplaySize.y:0.00} m)");
             return ac;
+        }
+
+        /// <summary>QF48 (7): every framing an aboard cut can ask for (each mood's place, each kind), against the cabin's own drawn triangles:
+        /// inside the open cabin, clear of every surface, a clear line to what it shows - or a clear framing near it. None = the build fails.</summary>
+        static void CheckAboardCameras(Seven.AboardCut ac, Transform interior, Vector3 at)
+        {
+            if (ac == null || ac.Display == null || ac.ChairSpot == null || ac.DeskSpot == null) return;
+            var set = Seven.TriSet.Of(interior, r => r.sharedMaterial == null || r.sharedMaterial.renderQueue <= 2900);
+            int n = 0, asAsked = 0, moved = 0; var bad = new List<string>(); var notes = new List<string>(); var was = ac.Now;
+            foreach (var mood in new[] { Seven.AboardCut.Mood.Watch, Seven.AboardCut.Mood.Composed, Seven.AboardCut.Mood.Purr, Seven.AboardCut.Mood.Hunt, Seven.AboardCut.Mood.Bat })
+                foreach (var kind in new[] { "screen", "him", "wide" })
+                {
+                    ac.SetMood(mood); var (p, l) = ac.Frame(kind); n++; var want = p;
+                    if (!Seven.AboardCutView.Clear(interior, set, ref p, l, out var first)) bad.Add($"{mood} '{kind}': {first}");
+                    else if (first == null) asAsked++;
+                    else { moved++; notes.Add($"{mood} '{kind}' was {first}, {(p - want).magnitude:0.00} m to a clear one"); }
+                }
+            ac.SetMood(was);
+            Log($"ABOARD CAMERA (QF48 7) build, the set at {at}: {n} framings against {set.Triangles} triangles in {set.Parts} parts - clear as asked {asAsked}, moved to a clear one {moved}{(notes.Count > 0 ? " (" + string.Join("; ", notes) + ")" : "")}, none clear {bad.Count}{(bad.Count > 0 ? " (" + string.Join("; ", bad) + ")" : "")}");
+            if (bad.Count > 0) BuildFailures.Add($"ABOARD CAMERA (QF48 7): {string.Join("; ", bad)}");
         }
     }
 }

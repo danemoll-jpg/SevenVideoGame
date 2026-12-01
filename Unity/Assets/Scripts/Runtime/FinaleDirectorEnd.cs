@@ -356,7 +356,7 @@ namespace Seven
             float signAt = Mathf.Max(60f, track - 24f);                 // the sign-off on the final held chord
             float roll = signAt - 6f;
             float per = arts.Length > 0 ? roll / arts.Length : roll;
-            var shots = new HashSet<int>();
+            var shots = new HashSet<int>(); var logged = new HashSet<int>(); _artCropped = 0;
             StartCoroutine(UI.Fade(0f, 2.5f, 0f));
             Log($"CREDITS: credits_theme {track:0.0} s, {arts.Length} of Kyle's pieces at {per:0.0} s each, the text rolls for {roll:0} s, the sign-off at {signAt:0} s on kyle_7_thank_you");
             float skipHold = 0f; int sec = -1; StartCoroutine(CreditsAudit());
@@ -368,10 +368,11 @@ namespace Seven
                 float k = arts.Length > 0 ? (e - i * per) / per : 0f;
                 if (arts.Length > 0)
                 {
-                    var a = arts[i]; art.texture = a; Fit(art, a, 1.04f + 0.05f * k, k);
+                    var a = arts[i]; art.texture = a; Whole(art, a, Mathf.Lerp(0.965f, 1f, k));
+                    if (logged.Add(i)) LogWhole(art, a);
                     float fade = Mathf.Clamp01(k * per / 1.6f) * Mathf.Clamp01((1f - k) * per / 1.6f);
                     art.color = new Color(1f, 1f, 1f, Mathf.Max(0.0f, fade)); art2.color = new Color(1f, 1f, 1f, 0f);
-                    if (!shots.Contains(i) && k > 0.4f) { shots.Add(i); if (i % 3 == 0) StartCoroutine(Shot($"f70_credits_card_{i + 1}_{a.name}")); }
+                    if (!shots.Contains(i) && k > 0.4f) { shots.Add(i); if (i % 3 == 0 || a.name.Contains("tunneler") || a.name.Contains("ratwing") || a.name.Contains("wormmaster") || a.name.Contains("machinist")) StartCoroutine(Shot($"f70_credits_card_{i + 1}_{a.name}")); }
                 }
                 col.anchoredPosition = new Vector2(0f, Mathf.Lerp(-40f, txt.preferredHeight + 760f, e / roll));
                 // hold Start / Esc 2 s: skip to the sign-off (the credits play to the end otherwise)
@@ -381,6 +382,7 @@ namespace Seven
                 if (skipHold > 2f || (Auto && e > 20f)) { Log($"CREDITS: {(Auto ? "the check run moves on" : "skipped by holding Start")} at {e:0} s"); break; }
                 yield return null;
             }
+            Log($"CREDITS ART (QF48 23): {logged.Count} of {arts.Length} pieces shown, each whole in its own area left of the text; cropped or past the area: {_artCropped} - {(_artCropped == 0 ? "PASS" : "FAIL")}");
             // the last image settles on kyle_7_thank_you; 7 speaks six lines (FIN_15), each fading in, a pause between
             art.color = new Color(1f, 1f, 1f, 0f); colGo.SetActive(false); shade.SetActive(false);
             if (KyleThanks != null) { art2.texture = KyleThanks; Contain(art2, KyleThanks); for (float t = 0f; t < 2.5f; t += Time.deltaTime) { art2.color = new Color(1f, 1f, 1f, t / 2.5f); yield return null; } }
@@ -473,12 +475,25 @@ namespace Seven
             rt.sizeDelta = asp > screen ? new Vector2(w, w / asp) : new Vector2(h * asp, h);
             img.uvRect = new Rect(0f, 0f, 1f, 1f);
         }
-        static void Fit(RawImage img, Texture tex, float zoom, float drift)
+        // QF48 (23) - Dan: some pieces had the character's head cut off (Tunneler's). Every piece was zoomed until it COVERED the whole screen
+        // (a tall one lost its top and bottom), zoomed on, and the text ran over its right third. Now each is shown whole, never cropped, in
+        // its own area beside the text with even margins: a tall one takes the full height, a wide one the full width. The slow move is
+        // the piece growing by a few per cent TO that size, so nothing ever leaves the picture.
+        const float ArtRight = 0.62f, ArtMargin = 22f;
+        int _artCropped;
+        static Vector2 ArtArea() { float w = 720f * Screen.width / Mathf.Max(1, Screen.height); return new Vector2(w * ArtRight - ArtMargin * 2f, 720f - ArtMargin * 2f); }
+        static void Whole(RawImage img, Texture tex, float scale)
         {
-            float screen = Screen.width / (float)Mathf.Max(1, Screen.height), asp = tex.width / (float)Mathf.Max(1, tex.height);
-            float w = Mathf.Min(1f, screen / asp) / zoom, h = Mathf.Min(1f, asp / screen) / zoom;
-            float x = (1f - w) * Mathf.Lerp(0.42f, 0.58f, drift), y = (1f - h) * 0.5f;
-            img.uvRect = new Rect(x, y, w, h);
+            var rt = (RectTransform)img.transform; var area = ArtArea(); float asp = tex.width / (float)Mathf.Max(1, tex.height);
+            rt.anchorMin = rt.anchorMax = new Vector2(ArtRight * 0.5f, 0.5f); rt.pivot = new Vector2(0.5f, 0.5f); rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = (asp > area.x / area.y ? new Vector2(area.x, area.x / asp) : new Vector2(area.y * asp, area.y)) * scale;
+            img.uvRect = new Rect(0f, 0f, 1f, 1f);
+        }
+        void LogWhole(RawImage img, Texture tex)
+        {
+            var area = ArtArea(); float asp = tex.width / (float)Mathf.Max(1, tex.height); var full = asp > area.x / area.y ? new Vector2(area.x, area.x / asp) : new Vector2(area.y * asp, area.y); var uv = img.uvRect;
+            bool ok = full.x <= area.x + 0.5f && full.y <= area.y + 0.5f && uv.width >= 0.9999f && uv.height >= 0.9999f && Mathf.Abs(full.x / full.y - asp) < 0.01f; if (!ok) _artCropped++;
+            Log($"credits art (QF48 23) {tex.name}: {tex.width} x {tex.height} shown whole at {full.x:0} x {full.y:0} in its {area.x:0} x {area.y:0} area, cropped {(1f - uv.width * uv.height) * 100f:0} % - {(ok ? "ok" : "FAIL")}");
         }
     }
 }
