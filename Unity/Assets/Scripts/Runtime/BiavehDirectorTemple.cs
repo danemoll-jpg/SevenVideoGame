@@ -395,9 +395,17 @@ namespace Seven
             RuneTake.Exit("the mothership", BiavehState.RecordAwarded, _runeHere, Octa);       // QF45 (9)
             FreeBike = true;
             Objective("Ride back to the saucer on the bike - through the restored districts");
-            StartCoroutine(NelaStaysUntilUnseen());             // QF45 (7): she was switched off in full view as the way home began
-            yield return GuideWalk(new[] { L.TempleDoor + new Vector3(0f, 0f, -4f), L.ChamberEntry + new Vector3(-3f, 0f, 0f) }, "back to the bike");
-            if (!Riding) yield return GetBackOn();
+            // QF48 (14): no walk back to the bike (Venus's way, QF43 22) - a fade, and she is on it at the chamber's entrance, facing the way out
+            yield return Cutscene(true);
+            yield return UI.Fade(1f, 0.9f);
+            if (Nela != null) Nela.gameObject.SetActive(false);
+            PlaceRiding(L.ChamberEntry + new Vector3(2f, 0f, -4f), 180f);
+            Seven.Lock(false);
+            yield return Cutscene(false); Cam.SnapBehind();
+            yield return Wait(0.3f);
+            yield return UI.Fade(0f, 0.8f);
+            Log($"ON THE BIKE (QF48 14): after the rune she is {(Bike.Riding ? "on her bike" : "NOT on her bike")} at the chamber's entrance, facing the way out - {(Bike.Riding ? "PASS" : "FAIL")}");
+            ImageGate.Expect(Bike.transform, "7 on her bike, facing the way out", 0f, "qf48_14"); yield return Shot("qf48_14_on_her_bike_facing_the_way_out");
             // the player sees the bridge open, the garden clear, residents moving freely
             if (Crossers != null) for (int i = 0; i < Crossers.Length; i++) if (Crossers[i] != null) Crossers[i].Loop(new[] { new Vector3(196f - i * 3f, 0f, -2.2f), new Vector3(120f - i * 3f, 0f, 3.2f) }, 2f, 1.2f);
             Lights(DistrictLights1, true); Lights(DistrictLights2, true); Lights(DistrictLights3, true);
@@ -440,17 +448,6 @@ namespace Seven
                 { _lastCall = Time.time; _stunCalls++; StartCoroutine(SayIds(new[] { "BIA_09_S1", "BIA_09_S2", "BIA_09_S3" }[(_stunCalls - 1) % 3])); }
             }
             else if (m == "blade_shock" && !_bladeLine && !Dlg.Busy) { _bladeLine = true; StartCoroutine(SayIds("BIA_09_B1", "BIA_09_B2")); }   // He doesn't like those. / Good.
-        }
-        IEnumerator NelaStaysUntilUnseen()
-        {
-            var cam = Cam != null ? Cam.GetComponent<Camera>() : Camera.main;
-            while (Nela != null && cam != null && Nela.gameObject.activeInHierarchy)
-            {
-                var v = cam.WorldToViewportPoint(Nela.transform.position + Vector3.up); float d = Vector3.Distance(cam.transform.position, Nela.transform.position);
-                bool seen = v.z > 0f && v.x > -0.1f && v.x < 1.1f && v.y > -0.2f && v.y < 1.2f && d < 60f;
-                if (!seen && d > 14f) { Nela.gameObject.SetActive(false); yield break; }
-                yield return null;
-            }
         }
         /// <summary>QF45 (16): the call comes once the beam is lit and the marker is up (a moment after the mark is reached).</summary>
         IEnumerator StationCall(RatwingFight f, string id)

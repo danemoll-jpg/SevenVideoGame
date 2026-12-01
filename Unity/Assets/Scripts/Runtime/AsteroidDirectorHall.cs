@@ -455,7 +455,7 @@ namespace Seven
             yield return Wait(1.2f);
             yield return Shot("a44_the_archive_mechanism_the_empty_mountings");
             yield return Cutscene(false);
-            Objective("Go to the rune");
+            Objective("Touch the rune");
             ShowGuide(L.RuneView);
             if (Auto) StartCoroutine(WalkSeven(L.RuneView, 30f));
             yield return Until(() => Flat(P7 - L.RuneView).magnitude < 1.4f || P7.x < L.RuneView.x, "reach the rune", 60f, "The glowing cuboctahedron at the heart of the archive", L.RuneView, () => Seven.Place(L.RuneView, Vector3.left));
@@ -473,6 +473,13 @@ namespace Seven
             yield return Vision5Play();
             yield return VisionTouch.Back("asteroid", Seven, Cam, runeAt, RuneSizes.CuboR * 0.78f, runeGlow);
             yield return Shot("a46_insert_her_fingers_lift_from_the_rune");
+            // QF48 (17): it stays. QF45 (15) let the rings sink right down before the touch, so the rune stood loose and free and the touch
+            // looked like picking it up - and later she really took it, so there seemed to be two. Her fingers lift and the archive's
+            // rings rise and close round it again; she takes it once, when the Machinist has agreed to keep the rest safe.
+            Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 40f, 0.01f);
+            yield return CloseMechanism(1.6f);
+            ImageGate.ExpectPoint(L.RuneAt, "the rune still in the archive, its rings closed round it", 0f, "qf48_17");
+            yield return Shot("qf48_17_the_rune_stays_the_rings_close");
             Shoot(P7 + new Vector3(-0.4f, 1.7f, 1.9f), L.RuneAt + Vector3.up * 0.2f, 44f, 0.5f);
             yield return Say("AST_08", 1, 4);                    // Seven? / They stopped the line. / What line? / All of this. Just to mend a little bird.
             if (AsteroidState.BirdSeen) yield return Say("AST_08", 5, 6);                       // The one you found? / I think so.
@@ -579,6 +586,26 @@ namespace Seven
             _talkCalm = false;
             Log(ClampSummary());
             MemoryOff();
+            // QF48 (17): only now - he has just agreed to keep the rest safe - she takes the cuboctahedron itself out of the archive's
+            // mechanism (a cut to the archive: its rings let it out), into her case beside the others. Once.
+            if (!AsteroidState.RecordAwarded)
+            {
+                yield return UI.Fade(1f, 0.5f);
+                var back = P7;
+                { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 0.78f, Vector3.left); Seven.Lock(true); }
+                Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 40f, 0.01f);
+                yield return null;
+                yield return UI.Fade(0f, 0.5f);
+                _runeHere = true;
+                yield return RuneTake.Take("the asteroid", 4, Seven, Cam, Rune, RuneHolder(), "qf45_15_rune", AsteroidState.AwardRecord, 0.62f, false, OpenMechanism(2.0f));
+                Log($"the asteroid's record + its cuboctahedron: awards {AsteroidState.RecordAwards} (must be 1); the mechanism is empty from now on");
+                yield return UI.Fade(1f, 0.4f);
+                Seven.Place(back, Vector3.left); Seven.Lock(true);
+                MachinistUp(); Cam.SnapBehind();
+                yield return null;
+                yield return UI.Fade(0f, 0.5f);
+            }
+            else if (Rune != null) Rune.gameObject.SetActive(false);
             yield return Cutscene(false);
             // GAMEPLAY: she sets the facility to preservation mode (essential power and the stabilizers stay; production stops)
             Objective("Set the facility to preservation mode (X at the terminal)");
@@ -609,22 +636,6 @@ namespace Seven
             StartCoroutine(PanelsIntoStorage());
             yield return Wait(1.6f);
             yield return Shot("a50_protected_storage_open_the_panels_go_in");
-            // QF45 (15): she takes the cuboctahedron ITSELF, out of the archive's mechanism (a cut to the archive: its rings turn flat and
-            // let it out), into her case beside the others
-            yield return UI.Fade(1f, 0.5f);
-            var back = P7;
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 0.78f, Vector3.left); Seven.Lock(true); }
-            Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 40f, 0.01f);
-            yield return null;
-            yield return UI.Fade(0f, 0.5f);
-            _runeHere = true;
-            yield return RuneTake.Take("the asteroid", 4, Seven, Cam, Rune, RuneHolder(), "qf45_15_rune", AsteroidState.AwardRecord, 0.62f, false, OpenMechanism(2.0f));
-            Log($"the asteroid's record + its cuboctahedron: awards {AsteroidState.RecordAwards} (must be 1); the mechanism is empty from now on");
-            yield return UI.Fade(1f, 0.4f);
-            Seven.Place(back, Vector3.left); Seven.Lock(true);
-            Shoot(new Vector3(-296f, 9f, 128f), new Vector3(-180f, -10f, 40f), 62f, 0.01f);
-            yield return null;
-            yield return UI.Fade(0f, 0.5f);
             // WIDE: most factory lines slow to a stop; essential lights remain; for the first time, the cavern is quiet
             Shoot(new Vector3(-296f, 9f, 128f), new Vector3(-180f, -10f, 40f), 62f, 0.01f);
             yield return Wait(3.2f);
@@ -656,10 +667,27 @@ namespace Seven
         }
         /// <summary>The gimbal rings stop turning, lie flat and sink round the pedestal's stem: the rune stands free.</summary>
         bool _mechOpen;
+        readonly System.Collections.Generic.List<(Transform t, Quaternion q, Vector3 p, AstSpin sp)> _ringsWere = new System.Collections.Generic.List<(Transform, Quaternion, Vector3, AstSpin)>();
+        /// <summary>QF48 (17): the rings rise and turn round the rune again.</summary>
+        IEnumerator CloseMechanism(float secs)
+        {
+            if (!_mechOpen) yield break;
+            AudioKit.Play("ast_servo_small", L.RuneAt, 1f, 0f, AudioKit.Bus.Sfx, 30f);
+            var from = new System.Collections.Generic.List<(Quaternion q, Vector3 p)>(); foreach (var r in _ringsWere) from.Add((r.t.rotation, r.t.position));
+            for (float t = 0f; t < 1f; t += Time.deltaTime / secs)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t);
+                for (int i = 0; i < _ringsWere.Count; i++) { var r = _ringsWere[i]; r.t.SetPositionAndRotation(Vector3.Lerp(from[i].p, r.p, u), Quaternion.Slerp(from[i].q, r.q, u)); }
+                yield return null;
+            }
+            foreach (var r in _ringsWere) { r.t.SetPositionAndRotation(r.p, r.q); if (r.sp != null) r.sp.enabled = true; }
+            _ringsWere.Clear(); _mechOpen = false;
+        }
         IEnumerator OpenMechanism(float secs)
         {
             if (_mechOpen) yield break;
-            _mechOpen = true;
+            _mechOpen = true; _ringsWere.Clear();
+            foreach (Transform c in RuneHolder()) if (c.name.StartsWith("ArchiveMechanism_Ring")) _ringsWere.Add((c, c.rotation, c.position, c.GetComponent<AstSpin>()));
             var rings = new System.Collections.Generic.List<Transform>(); var q0 = new System.Collections.Generic.List<Quaternion>(); var p0 = new System.Collections.Generic.List<Vector3>();
             foreach (Transform c in RuneHolder()) if (c.name.StartsWith("ArchiveMechanism_Ring")) { var sp = c.GetComponent<AstSpin>(); if (sp != null) sp.enabled = false; rings.Add(c); q0.Add(c.rotation); p0.Add(c.position); }
             AudioKit.Play("ast_servo_small", L.RuneAt, 1f, 0f, AudioKit.Bus.Sfx, 30f);

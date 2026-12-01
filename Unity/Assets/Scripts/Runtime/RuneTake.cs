@@ -18,7 +18,7 @@ namespace Seven
     /// </summary>
     public static class RuneTake
     {
-        class State { public int HeldFrames; public float Gap = 9f, MaxGap; public bool Held, InCase, Awarded, Empty; }
+        class State { public int HeldFrames; public float Gap = 9f, MaxGap; public bool Held, InCase, Awarded, Empty; public int Takes; }
         static readonly Dictionary<string, State> _got = new Dictionary<string, State>();
         static readonly List<string> _exits = new List<string>(); static int _failed;
         static State Of(string ch) { if (!_got.TryGetValue(ch, out var s)) _got[ch] = s = new State(); return s; }
@@ -35,7 +35,7 @@ namespace Seven
         /// (a counterpart rising out of the rune that stays). rise = how far it is lifted straight up before it comes to her.</summary>
         public static IEnumerator Take(string chapter, int index, ChapterSeven s, ChapterCamera cam, Transform rune, Transform holder, string prefix, Func<bool> award, float rise = 0.3f, bool grow = false, IEnumerator openHolder = null)
         {
-            var st = Of(chapter);
+            var st = Of(chapter); st.Takes++;
             if (rune == null) { if (award != null) award(); Log($"RUNE TAKEN (QF45 9/15) {chapter}: FAIL - no rune object in the scene"); yield break; }
             var rec = RecordSet.All[Mathf.Clamp(index, 0, RecordSet.All.Length - 1)];
             var fw = Flat(rune.position - s.transform.position).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(s.transform.forward).normalized;
@@ -128,14 +128,15 @@ namespace Seven
         }
 
         /// <summary>A chapter with its own lift (Venus's cube, QF43 20; Cattalus's sphere) reports here: one check covers them all.</summary>
-        public static void Note(string chapter, bool held, bool awarded, bool empty) { var s = Of(chapter); s.Held = held; s.InCase = true; s.Awarded = awarded; s.Empty = empty; }
+        public static void Note(string chapter, bool held, bool awarded, bool empty) { var s = Of(chapter); s.Takes++; s.Held = held; s.InCase = true; s.Awarded = awarded; s.Empty = empty; }
 
         /// <summary>Called as the chapter's way home begins. saved = the award in the save; sceneHere = the rune's scene was played in
         /// this session (a start after it can only check the save); runeLeft = the rune object that must be gone from its holder.</summary>
         public static void Exit(string chapter, bool saved, bool sceneHere, Transform runeLeft)
         {
             bool left = runeLeft != null && runeLeft.gameObject.activeInHierarchy;
-            var s = Of(chapter); bool ok = saved && !left && (!sceneHere || (s.Held && s.InCase && s.Awarded && s.Empty));
+            var s = Of(chapter); bool ok = saved && !left && (!sceneHere || (s.Held && s.InCase && s.Awarded && s.Empty && s.Takes == 1));
+            Log($"RUNE TAKES (QF48 17) {chapter}: {s.Takes}{(sceneHere ? " (must be 1)" : " (taken before this start)")} - {(!sceneHere || s.Takes == 1 ? "PASS" : "FAIL")}");
             string l = $"{chapter}: {(sceneHere ? $"lifted in her hands {(s.Held ? "yes" : "NO")}, put away {(s.InCase ? "yes" : "NO")}" : "its scene was played before this start")}, in the save {(saved ? "yes" : "NO")}, its holder {(left ? "STILL HAS IT" : "as it must be")} - {(ok ? "PASS" : "FAIL")}";
             if (!ok) _failed++;
             _exits.Add(l); Log("RUNE COLLECTED (QF45 9/15) " + l);
