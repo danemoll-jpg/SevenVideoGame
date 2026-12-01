@@ -625,8 +625,9 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
-**QF46 (2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) - Dan's playthrough list part 6 (21 items: Europa, the mothership, Cattalus,
-the finale). Why each repeat got through, decisions and "For Dan to check (QF46)" in `TODO.md`.**
+**QF46 (2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest - Dan's playthrough list part 6 (21 items: Europa, the
+mothership, Cattalus, the finale). Why each repeat got through, decisions and "For Dan to check (QF46)" in `TODO.md`. Still open: "QF47:
+leftovers from QF46's checks" there.**
 - **`python Tools/compile-check.py`** compiles every script with Unity's own compiler, without opening Unity (~1 min). Run it before
   every build.
 - **Shared code (use it, never copy it):**
@@ -639,7 +640,10 @@ the finale). Why each repeat got through, decisions and "For Dan to check (QF46)
   SCREEN MOUNT (from behind and the sides), PAW ON SCREEN, DOOR SWEEP, SEAT CONTACT, WALK FACING, LINE TARGET, BIKE PARK CLEAR,
   VIDEO HANDOFF, ORBIT CLEAN and KIT CARRIED. `Tools/Run-WholeGame.ps1` prints every summary.
 - **Files:** the mothership is in `BiavehDirectorQF46.cs` (the airlock climb), Cattalus in `CattalusDirectorQF46.cs`, the finale in
-  `FinaleDirectorQF46.cs` + `FinaleLayout`. Each has an `Editor/FightDemoBuilder...QF46.cs`.
+  `FinaleDirectorQF46.cs` + `FinaleLayout`. Each has an `Editor/FightDemoBuilder...QF46.cs`. The mothership reunion (BIA_12) is in
+  `Chapter1AboardReunion.cs`: Panther in her lap, legs out (`SevenRestPose.LegReach`), logs `LAP ON THE FLOOR`.
+- **FIN_10's hands:** logs `FIN_10 PALMS` / `FIN_10 SURFACE`. Check-run switches: `-oldnearest` (the old surface point) and
+  `-fin10near <m>` (how close she kneels). Use both to reproduce the rc9 fault.
 - **Rules learned:**
   - **Check what is drawn, not the name of the function that made it.** The blob check searched the editor scripts for `Lump(`; the
     finale's curtain was made at runtime by something else, and other shapes and materials got through too.
@@ -655,8 +659,21 @@ the finale). Why each repeat got through, decisions and "For Dan to check (QF46)
     running. The toys from there to the one she hit now stay aside until she is past it (`CattalusRace.HoldAside`).
   - **The order of `Start` calls is not fixed:** `SaucerCamera.Start` leaves the camera alone once a scene holds it (`Hold`).
   - A build or test script must pass on the exit code of what it runs. The gate only checks the subject it is given: name it, and look.
-  - `HoverBike.Held` (the bike takes no input in a talk: every director but Venus), `MarsDirector.GoUnseen` (moves a person out of view).
+  - `HoverBike.Held` (the bike takes no input in a talk: set in Mars, Europa, the asteroid, the mothership and Cattalus), `MarsDirector.GoUnseen` (moves a person out of view).
   - Never edit scripts while Unity builds. Very long heredocs fail in Git Bash: write the script to a file and run that.
+  - **The gate and both whole-game runs can pass with a key scene broken** (FIN_10 and BIA_12, builds 11-13). Look at the pictures.
+  - **One clean run doesn't prove a fix for a fault that varies from run to run.** Reproduce it with the old code on the same build.
+  - **If a gate failure changes between runs, find the cause.** Never re-run until it passes, change a limit or add to the baseline.
+  - A nearest-surface function must return a point ON the body, not on a plane through it (`FurContact.Nearest`). A contact check that
+    only uses the nearest point passes a floating body.
+  - A camera placed from where the bike stops can end up inside rock (`ClearAhead`). A ray can't tell when a camera is inside a prop:
+    use `RideProbe.Overlap`.
+  - After a reverse-angle shot, use `Seven.Place` + `Cam.SnapBehind` so play starts facing the right way. `Place()` frees her, so call
+    `Lock(true)` after it in a scene.
+  - A component switched off before its `Start` has nothing set up: find what it needs when it's used.
+  - Journeys start with `CloseUpFocus.AllOff()`.
+  - Stopping a background task leaves its child scripts running: check that none are left before the next test. Two at once spoil both.
+  - If publishing stops with `StopIteration`, the draft exists but isn't listed yet: check it, then use `--resume-draft`.
 **QF45 (2026-11-29): 1.1.0-rc9 (build 2016, `game-2016`) PUBLISHED, Latest - Dan's playthrough list part 5 (16 items, Europa + the
 asteroid). Status, causes, decisions and "For Dan to check (QF45)" in `TODO.md`.**
 - **Shared code (use it, never copy it):** `RuneTake` (take a rune + `RuneCase` + the exit check), `BikeExit.IntoHold` (every chapter's bike

@@ -1,5 +1,302 @@
 # Active Development Plan — 7: The Observer
 
+## QF46 — in plain words (Code, 2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest (every earlier release kept)
+**Everywhere**
+- **The black blobs are gone, in every chapter.** Each one is now a real thing: plants, cut stones, rock ledges, tree ferns, proper toys. The
+  build now checks the **shape** of what it makes, and fails in any chapter if a blob comes back.
+- **No flash of the earlier scene after a video.** The next shot is ready before the clip goes away.
+- **The bike stays put during conversations** in every chapter that has it except Venus.
+
+**Europa**
+- **Tunneler's screen is built into a solid wall.** On the way back you see plain wall.
+
+**The mothership**
+- **"It's the only saucer in the bay. I think I'll manage."** is in.
+- **Panther's paw stops on the glass,** with a small ripple. The screen is now a clear map with the paths, the three relays, a "7" marker and
+  Ratwing's marker with a trail. Every chapter's display uses this style.
+- **You're told why the relays matter,** and the objective says it too. Each one brings its district back, and the Guide says what it did.
+- **Ratwing hangs upside down by his claws** under the platform, says his lines from there, then lets go and swoops away.
+- **The garden is new:** trees, hedges, flower beds, benches and a sculpture.
+- **The quiet passage's airlock is a real climb:** up the brackets, round a ledge, a jump to a hanging frame, then she pushes the coupling home
+  by hand. A fall puts her back on the floor. The other mothership climb stays.
+
+**Cattalus**
+- **The public gate slides,** so it can't hit anyone.
+- **She sits on a real cardboard crate.** She walks to it, sits, and stands up afterwards. Panther sits on a smaller box beside her.
+- **Duchess walks in forwards,** looks at the box when she talks about it, peeks in, sniffs the paper and jumps in.
+- **The bike is clear of the railing** before the race.
+- **After the race,** Duchess slows down, pulls over and stops, and so does every racer in the Grand Circuit. The prizes stand on the podium.
+- **Panther has a reason for the planters,** and they're now a screened quiet corner.
+- **Far less meowing,** with 11 new cat sounds, never over a line and never the same one twice running.
+- **"Race you to the tree." → "Oh, really? You're on!"** is timed to his crouch in the meadow clip.
+
+**The finale and the Moon**
+- **The Moon has no bright ring from space.** The landing rings only show close up.
+- **The mining cranes do a real job:** swing, dig, lift, swing, dump.
+- **You sneak in, the Scree catch you, and they recognise you from Europa.** Then they help.
+- **7 and Panther wonder about the seven pedestals** and work out what they are. The marks light 1 → 7 as the runes go in. No puzzle.
+- **The blob curtain is now a curtain of ancient chimes.** Tunneler smashes in through it, and at the end he's trapped behind the barrier in
+  **that same bay**.
+- **She has her arc blades** in the last fight.
+
+**Also found and fixed**
+- **A white screen when control came back after the Moon's galley scene.** This was in rc9.
+- **Duchess's skeleton had been back to front since Round 18:** her head bone was in her tail. That's why she walked backwards and couldn't
+  look at anything.
+- **The Moon seen from space was inside out,** so it was mostly in shadow.
+- **On Mars, at normal speed, the bike could get stuck** on the drawbridge's chain (about two minutes in the test) and in the ravine's arcade
+  (40 s). Most of our tests run at double speed, which skips past thin obstacles, so they didn't show it.
+- **In the race, a toy that hit you could hit you again straight away.** In one test it happened five times running. The toys now stay out of
+  the way until you're past.
+- **On Mars, the gate's cut cable really joins when you hold telekinesis.** Before, you got the sparks and the power, but the two ends never moved.
+- **In the scene where Panther dies, 7 could slide away from him with her hands in the air,** in rc9 too. She now stays with him, her hands
+  stay on him, he's no longer hidden behind her legs, and the close shots show her instead of the wall.
+- **In the mothership reunion, Panther is really in 7's lap.** She sits with her legs out, he's curled up on her thighs, and her hands are on him.
+- **A long objective no longer runs under the boss's energy bar** (rc9 too).
+- **The trip to Cattalus is no longer blurred** (rc9 too).
+- **Four shots on Venus, Europa and the asteroid show what they're meant to** (two on the asteroid, one each on Venus and Europa). On Venus, one
+  more shot, of 7 and Panther on the landing ground, had shown only empty ground. One of the asteroid shots was new in rc10; the others were
+  like this in rc9.
+- **The Chapter 1 fight now starts with you facing the Scree.** Before, they could both be off screen. At least one
+  was on screen in all six pictures I checked (five from build 16, one from a quick build).
+- **On the asteroid, Panther could say "go for the glowing couplings" when none was glowing.** One now glows first, but it can
+  still be off screen (QF47).
+
+## QF46 — status (Code, 2026-11-30): done (items 1–21)
+### Why the earlier fixes missed the repeats
+- **6 (blobs).** The old check looked for the text `Lump(` in the editor scripts, and only Europa could fail. It never saw `Markers.Rock`,
+  which makes rocks while the game runs, or plain smooth balls. `Lump()` and `Markers.Rock` are deleted. `BLOB PROPS` now tests meshes by
+  their shape, in any material, and fails the build in any chapter. `BlobWatch` does the same for things made during play in check runs.
+- **20 (the curtain).** This was **not** `Lump()`. It was 16 floating `Markers.Rock` stones, made while the game runs, so a search of the
+  editor scripts couldn't find it.
+- **9 (her seat).** The seat was only a point in space, used with a pose made for sitting on the floor. The old checks covered free movement,
+  limbs inside things, her root, or the finale. None asked whether anything was under her. My first fix measured her shin instead of her
+  seat and left her floating. The picture showed it, so the fix now measures her drawn body.
+- **10 (Duchess walking backwards).** It wasn't her path. Her rig had been made back to front in Round 18, so her head bone was in her tail,
+  and anything that aimed her head moved her tail. The old checks trusted the rig. She's rigged again from the model. `CAT RIG FRONT`
+  checks the rig at build time, and `WALK FACING` checks walks in play (it couldn't read one Scree worker's front).
+- **11 (the bike in the railing).** The bike's marked spot was 35 cm from the middle of the rail. The old check only ran while she was riding.
+- **15 (the earlier scene after a video).** The clip was hidden first. The fade to black only started after that, over the old shot.
+  Visions 3–7 had a similar fault. Nothing checked the frames between a clip and the next shot.
+
+### What changed, item by item
+1. **The screen:** the likely cause is that the base's camera cut the wall away but still drew the screen bank. The bank is now set into
+   solid wall. `SCREEN MOUNT` also looks from behind and the sides along the routes past each screen, both ways.
+2. **BIA_03_05** is changed, voiced and in the docs.
+3. **The paw** went through for three reasons. His clip had reset to standing and he sat too close, the target was behind the glass, and it
+   was his ankle that was moved to the target, not his paw. He now really sits, and his drawn paw rests just in front of the glass.
+   `SensorMap` draws the map ("INNER SENSORS — LINKED").
+4. **The relays:** BIA_04_04 / 05 / 05b / 05c and the objective are in, and BIA_06_N3, BIA_07_N5 and BIA_08_N4 play as each relay comes back.
+   The lights come back and the memories fade. On the map, that relay and its barrier light up.
+5. **Ratwing** uses the hanging pose from his own wake-up clip, not his standing pose turned over. Every frame, leg IK puts both feet on the
+   bar with the claws over it. His exit is the same clip running on.
+6. **The blobs:** [Docs/QF46-BLOBS.md](Docs/QF46-BLOBS.md) lists each caller and what it became, what's allowed on purpose, and what
+   the check can't see.
+7. **The airlock climb** is in `BiavehDirectorQF46`. N3's new line is voiced. The bridge-controls climb stays.
+8. **The gate** swung across the spots where they all stand. It now slides on wheels along a track into the fence. `DOOR SWEEP` covers every
+   declared door.
+9. **A crate, not a kneel:** it suits the cardboard city, and there's a real surface to measure. Panther is on the smaller box by her right
+   knee. The resident in BIA_03 was floating too, because the "kneel" clip never kneels. They now stand and sway, with a hand to their head.
+10. **Duchess:** see above, for both the winning and losing scenes. Her drawn body was also being measured at 80 % size; that's fixed.
+11. **The bike** starts CAT_06 on its clear spot, wherever she left it. `BIKE PARK CLEAR` checks the parked bike at conversations in every chapter.
+12. **After the finish:** when Duchess won, her racer froze on the line at about 34 m/s. The end of the race then used that old speed and
+    ran her on another 62 m. She now brakes from the line. The prizes are set down on the podium's measured top. CAT_09_P1 / P2 are in.
+13. **The meowing:** the constant part was **baked into `cat_crowd_ambience`**, the crowd loop. Both crowd sounds are remade without animals.
+    `CatVocals` now runs every city cat's voice, with one shared pause between sounds. The 11 new ones are in
+    `Docs/SFX-LIST.md` (`cat_voc_*`).
+14. **The meadow, in clip time:** Panther steps back at 33–34 s and crouches at 34.5–35.5 s. His line starts at 34.6 s and hers at 36.2 s.
+15. **Videos:** `VideoHandoff` runs every full-screen video. `VIDEO HANDOFF` counts frames of the earlier scene.
+16. **The ring** was `EntranceRingGlow` in `MoonApproach`, bright enough to bloom. It wasn't the landing pad's. It's gone, and the berth rings
+    are now `LandingRing`. `ORBIT CLEAN` checks the worlds seen from aboard.
+17. **The cranes:** QF34 changed the model but left the drill's rotation code running. `MiningCrane` runs the new cycle. When the mining
+    stops, each crane finishes its move and hangs still.
+18. **The sneak and the Scree:** FIN_03_S1 and C1–C6 are in and FIN_03_01 is cut. The worker who spoke leads the rest of the scene.
+19. **The pedestals:** FIN_05_A1–A9 are in. **A9 is "Starting with ours, I'd guess."** The runes go in Moon first, then round the circle. That
+    isn't always the order she collected them in, because some chapters can be played in either order.
+20. **One bay:** the barrier frame was in an east alcove, but Tunneler came in from the south. They're now the same place. FIN_08_P0 is in,
+    and FIN_05_P1 is cut. The bay and the cavern behind it are now closed to her for the trap. Before, she could be in his way or behind the
+    shutters. It never got the game stuck, because the next scene moves her.
+21. **The blades:** each chapter has to set whether she owns them, and the finale never did. `KIT CARRIED` checks each fight.
+
+**Other fixes along the way**
+- **Mars:** the drawbridge's chain is out of the riding lane, and the route goes straight through one bay of the arcade. My first arcade
+  fix made it worse (81 s), because I moved one point without checking the geometry around it.
+- **The Mars cable:** each end's direction came from its tip object's position, which is always zero because the offset is in the mesh. So
+  nothing ever turned, probably since QF18, and it was the same in rc9. I only saw it in a check picture. `TK AUDIT` can't see it, because this
+  hold doesn't use the shared telekinesis code. The ends now swing together and stay joined, including after a reload. Each run logs
+  `CABLE TIPS`.
+- **The race:** after a crash, the fade and the ride back took almost exactly one swing of the toy. My first fix moved the toys' clock, but
+  that only worked for a rider at full speed, so I replaced it. `HoldAside` now keeps every toy from the restart point to the one that hit
+  you out of the way until you're past. **I also made the test riders move aside earlier (65 m, not 45 m). That makes their wins easier,
+  so a win doesn't prove this fix.** A run that crashes does.
+- **Shots that showed the wrong thing:**
+  - **Asteroid:** the empty workstations and the first junction are now cuts, not long camera moves.
+  - **Moon:** both Scree blocking the way are now in the shot.
+  - **Finale, FIN_03:** Tunneler's terminal hid the worker, in rc9 too. My first new camera ended up inside a parked pump, so the shot was
+    black, and the release gate caught it. The camera is now on the open floor, and the finale's two-person shots skip spots too close to
+    or inside a prop. The Scree who watches the light no longer walks through the camera.
+- **A bug I added in rc10's builds and fixed:** scenes aboard could lose their first camera angle. The asteroid reunion showed 7 from behind.
+- **FIN_10 (Panther's death).** I only found these by looking at build 11's pictures. Its gate and both whole-game runs had passed.
+  - **She slid about 40 cm away from him and back,** with her hands in the air (also in rc9). `Place()` puts her back in free movement, so her
+    idle "look around" played under the kneel, and that clip can move her hips 76 cm. `Lock(true)` did nothing during a look-around, so **a
+    scene in any chapter that started during one never locked her**. QF30's fix for "she glides backwards on her knees" pinned her root, but
+    her hips could still move. Now `Lock` ends a look-around, the idle never plays while she's posed or without control, and kneeling and
+    floor poses keep her hips over her root. `POSE DRIFT` now checks her hips too.
+  - **He could be hidden behind her legs.** The side she knelt on changed from run to run. His legs now show which side is his back, she can't
+    kneel out of reach, and the camera films from his side as he shrinks. From the checkpoint, the scene waits until he's lying still.
+  - **Close shots missed her,** because they aimed at her standing height. In rc9 and build 11, the first grief shot was mostly wall. "Just
+    stay with me." and "Panther, no!" used the same aim point.
+  - **Her hands lie on the upper side of him, palms down.** The old check only measured distance, so the back of her hand passed too.
+    `FIN_10 PALMS` checks which way they face.
+  - Her boots were about 16 cm through the floor and are now on it.
+  - **Her hands could still miss him, depending on how he came to rest.** Build 13 passed the gate and both whole-game runs, but in run A her palms
+    were about 11-13 cm off him (median) and turned away from him 16.9 % of the time. `FurContact.Nearest` returned a point on a flat plane
+    through the nearest bit of fur, not a point on him. It was up to 38 cm off his body, and her hands were attached to such points and then
+    held on them. I proved it on one build from the same kneeling spot (`-fin10near 0.15`): the old code (`-oldnearest`) put her hands on
+    her own knees (palm to fur, 95th percentile, shoulder / head: 16.2 / 9.9 cm); the new code gave 2.8 / 5.0 cm, and 2.4 / 5.1 cm in the normal scene. My earlier clean
+    runs hadn't proved it fixed. Every petting scene uses this code.
+- **BIA_12, the reunion on the floor. I only found this by looking at build 12's pictures; its gate and both whole-game runs had passed.**
+  - **My item 9 seat fix had made it worse.** It raised her knees, so Panther hung against her shins with one of her hands going through him. In rc9
+    he was already at a fixed point in the air. `SEAT CONTACT` measures only her, so nothing checked where he was.
+  - **The curled-up body never appeared.** The scene switches his component off before its `Start` has run, so it never found that body and the
+    swap silently did nothing. It now finds it when it's needed, and a late `Start` no longer undoes a lap.
+  - **Now:** her legs are out, and he's fitted to her drawn thighs and tilted with them. Her palms follow his drawn fur, and one lies on his
+    head when he presses up. `LAP ON THE FLOOR` checks how he rests and that no part of him is inside her body. My first version of that
+    check passed while he was floating, because it only used the nearest point.
+  - **He no longer sits up in her lap,** because he had no level place to sit. He hops up, and the next shot shows him curled up.
+  - The floor seat's fit now works: the general pose code had been undoing part of it. `SEAT CONTACT` no longer takes straight legs for kneeling.
+- **Shots I found by comparing pictures with rc9:**
+  - **Asteroid, the city and the first junction:** these cameras are placed from where the bike stops. If it stopped early, they were inside the
+    rock over the tunnel's mouth. In build 13's whole-game runs the junction shot was dark (new in rc10) and the city was blocked (rc9 too). The gate's run stops about 5 m further on, so it
+    passed. `ClearAhead` now finds a clear spot outside the mouth.
+  - **Venus:** a worker's cape filled the tremor shot. After 7's second line, the camera stayed on empty ground; it now shows 7 and Panther, from in front of 7.
+  - **Europa, "her eyes through the helmet":** the front of the bike hid her face, so it's now filmed from the side.
+- **Chapter 1's fight. The release gate found this one.** Build 15's gate failed twice, both times in the Moon section and each time on a different picture. Counting
+  four extra runs of that section, it failed in 3 of 6. I didn't just run it again until it passed, and I didn't change a limit or add to the baseline.
+  - **The start of the fight (a real fault; its code hadn't changed this round):** the gameplay camera took its direction from the cutscene shot, which looks back at her from
+    behind the Scree. It then swung round beside the wall. In 2 of the 6 runs, neither Scree was on screen. It now starts behind her, facing them, as it already
+    did after a knockdown.
+  - **The Scree blocking the way:** my change earlier this round had made this shot too wide and dark. Moving closer in wasn't enough: it cut out the bright lamp, and the picture failed in all six Moon runs (contrast 0.27; the limit is 0.30).
+    The Scree now have a soft light on them in this shot (0.33).
+  - **The exit shaft** was almost one dark tone from above. Its light is now brighter.
+- **A boss objective** now wraps before the energy bar.
+- **The blurred trip:** the last close-up's focus stayed on for the whole journey. Every journey now starts with it off.
+- **The last fight's objective** still said the barrier control was "by the east alcove", which item 20 removed. It now says "its lit control
+  on the east wall".
+- **Check pictures only, not the game:**
+  - The picture taken when control comes back could be taken too early. It now starts its wait again each time control comes back.
+  - The Moon lock close-up is skipped once the collapse has been cleared, because there's nothing left to show.
+  - Two Mars pictures (the open service gate and the transport on the ramp) had failed in every whole-game run since they were added. The gate
+    never got that far, because the bike was stuck. The first now checks for the open gateway, not a caretaker far in the background.
+    The second was mostly a shadowed wall, so it's now taken from low on the ramp.
+
+### Decisions
+- A crate, not a kneel (9). A sliding gate (8). Both mothership climbs stay (7).
+- A9 is "Starting with ours, I'd guess." (19). FIN_03_01 and FIN_05_P1 are cut.
+- **Every other proposed line** is in as written.
+
+### Proof (build 17, the published one, unless it says otherwise)
+- **Whole-game runs from a new save, at double speed (`Builds/WholeGame/qf46`), both PASS:**
+
+  | | A: Mars → Europa, asteroid → mothership | B: Europa → Mars, mothership → asteroid |
+  |---|---|---|
+  | Race | won, as wanted | runner-up, as wanted |
+  | Pieces / soft-locks | 9 / 9, **0** | 9 / 9, **0** |
+  | Skips the test player used | 5 | 4 |
+  | Game time | 118.9 min | 121.7 min |
+  | Credits | **rolled** | **rolled** |
+  | Pictures failing the image check (rc9: 235 of 1481 / 235 of 1492) | 216 of 1596 | 213 of 1600 |
+
+  Both logs name the same four skips: the Venus creature observation area, Mars's relay crystal, the mothership's way back, and cover 4 in the Moon finale's sneak. That doesn't quite match the runs' own totals (5 / 4), and I haven't looked into why. The whole-game pictures don't decide the release; the gate does.
+- **New QF46 checks with 0 failures in both runs:** SCREEN MOUNT (20 screens), PAW ON SCREEN (934 frames, nearest 1.9 mm), RATWING HANG (2,755
+  frames), AIRLOCK CLIMB (worst palm 1.5 cm), DOOR SWEEP (62 moves), WALK FACING (it couldn't read one Scree worker's front), LINE LOOK (5 / 10
+  lines), BIKE PARK CLEAR (89 / 95 conversations), VIDEO HANDOFF (19 clips), ORBIT CLEAN, KIT CARRIED (3 fights) and LAP ON THE FLOOR. CABLE TIPS:
+  0.0 / 0.0 cm. CAT VOCALS: 12 plays in 11.2 min / 14 in 11.7 min, shortest gap 10.2 / 9.4 s, none under a line, no clip twice running.
+  **SEAT CONTACT is the new check that still fails** (QF47). QF45's `LINE TARGET` check also fails now; it passed in rc9 (QF47).
+- **FIN_10, A / B:** the palm was turned away in 0.0 / 0.1 % of samples (build 13's run A: 16.9 %). Palm to fur, 95th percentile:
+  shoulder 1.2 / 1.2 cm, head 2.5 / 3.0 cm. Her hips slid 0 frames (worst 0.8 cm). The old nearest-fur point would have been up to
+  83 / 102 cm off his body. The worst gaps are still up to 46 cm (QF47).
+- **Blobs:** `BLOB PROPS` passes in every scene, window view and hologram it checks (0 lumps, 0 floating pieces) and in the source scan. In play, the
+  checks logged at the start of the fights pass too.
+- **Pictures I looked at on build 17 (a sample, not all of them):** FIN_10, the reunion and the asteroid's city and first junction in both
+  runs, and VEN_C01's two-shot, the Venus tremor and Europa's helmet shot in run A. They show what they should. One player's-view picture from the
+  Machinist fight doesn't; it's the first QF47 item.
+- **Release gate:** all 13 sections PASS, with 0 new failures, 0 worse failures and 0 NaN. No limits were changed. This was the only complete
+  gate run on build 17. I had stopped an earlier attempt and threw it away, because it overlapped another test of mine. The earlier gates:
+
+  | Build | Gate |
+  |---|---|
+  | 7 | failed (I didn't go back for the reason) |
+  | 9 | failed on 4 new pictures |
+  | 10 | failed on the Mars transport picture |
+  | 11, 12, 13 | passed, as did both whole-game runs, but the pictures or hand numbers showed broken scenes |
+  | 14 | no gate, short runs only |
+  | 15 | failed twice, both in the Moon section. Counting 4 extra runs of that section, **3 of 6 failed** |
+  | 16 | no gate: **all 6** Moon runs failed, on the Scree shot |
+  | **17** | **passed** |
+
+  **I planned six Moon runs on build 17 but didn't finish them,** because Dan asked me to wrap up. Two short Moon runs on a quick build with the
+  same light passed (0.33), and so did the gate. That isn't enough to say the varying failures are gone.
+- **Baseline 11 → 8:** `b04`, `b10` and `ba03b` (mothership) passed again, as they had in builds 7, 9–13 and 15, so they're off the list. I did this
+  after the gate, so rc10's report still says 11.
+- **The old and new FIN_10 code on one build:** see FIN_10 above. The earlier finale runs `ff1`–`ff3` hadn't shown the fault.
+- **Runs on earlier builds, not repeated on 17:** the race toy run (build 9: one crash, and no toy hit her again); Mars at normal speed (the
+  arcade took 0.3 s, against 40 s before my changes and 81 s with my first fix); the sneak (41.3 s, never caught); the airlock climb (31 s up, 47 s
+  in all); control coming back after the galley (0.7–5.4 % white; rc9: 86.5 %).
+- **Captures:** `Docs/Previews/qf46/before_*` and `after_*`. All 100 after pictures are from build 17 (96 from runs A and B, 4 from the gate). The
+  crane video, `after_17_crane_one_cycle.mp4`, is from build 4.
+- **Publishing:** the first attempt stopped after creating an empty draft, because GitHub's list didn't show it yet. `--resume-draft` finished
+  it. Every uploaded file matched its checksum, and the live update catalog matched. Comparing the release list before and after: `game-2017` was
+  added and Latest moved to it from `game-2016`. Nothing else in the list changed. Rc9's local folder is deleted, and its catalogs are kept in
+  `Builds/ReleaseCatalogs/2016`.
+
+### For Dan to check (QF46)
+- **The ending, above all:** the scene where Panther dies, from the fight and from Scene Select. Check her hands, the framing, and whether she moves.
+- **The mothership reunion:** Panther hopping into her lap, her hands on him, and the moment he presses his head into her hand.
+- **New and changed lines:** BIA_03_05, BIA_04_04 / 05 / 05b / 05c, BIA_06_N3, BIA_07_N5, BIA_08_N3 / N4, CAT_09_P1 / P2, CAT_10_12b, FIN_03_S1 and
+  C1–C6, FIN_05_A1–A9 and FIN_08_P0. The cuts are FIN_03_01 and FIN_05_P1.
+- **The sneak's length:** the test pilot takes 41 s; the target was 45–60 s. It was never caught.
+- **The airlock climb with a controller:** the shimmy round the wall, and stepping onto the frame.
+- **The barrier control in the last fight:** does the objective take you straight to it?
+- **Videos:** the moment of black between memories.
+- **Looks:** Duchess (walking, looking, sniffing, jumping in), the garden, the Moon from space, and the mining cranes.
+- **Mars at normal speed:** the drawbridge, the arcade, and the service gate's cable joining.
+- **The bike** holding still in conversations, and **the toys** staying out of the way after a race crash.
+- **Cattalus's sound:** whether there's now too little meowing, or still too much.
+
+## QF47: leftovers from QF46's checks
+Not fixed in QF46 (Dan: wrap up). Numbers are from build 17's runs A / B unless noted.
+- **`LINE TARGET` (new since rc9):** AST_07_P1 in both runs and AST_07_10 in B point at something off screen with no marker. At the first stun in A, the Machinist isn't on screen either.
+- **`FEET vs GROUND` (worse than rc9):** 271 / 271 frames (rc9: 249). The worst is 98 cm in both, on the finale's walkway near (13, -10, -100) (rc9: 47 cm, at the mothership junction).
+- **`RIDE POSE`:** 200 / 205 samples off (rc9: 208 / 202). Run A's worst is 874 cm at the hips, new in this check (rc9: 55 cm). Cause not found.
+- **`RIDE DIAG`:** one sample has her 9.5 m from the bike as she's put on the race grid (rc9: 8.7 m).
+- **`SEAT CONTACT`, kneeling:** the asteroid reunion fails twice in each run. Her right knee is 19 cm and her left sole 4 cm off the floor (the clip is really a squat).
+- **`SEAT CONTACT`, sitting:** `sit_talking` in the egg chair fails 2 / 1 times. Her soles are 3-6 cm off the floor.
+- **FIN_10 hands (`PETTING`):** the worst gaps are 36 / 33 cm (shoulder) and 46 / 45 cm (head). I haven't checked when they happen.
+- **`PETTING`:** 13 / 13 moments have a 95th percentile over 1 cm (worst 3.1 / 3.2 cm).
+- **`HAND MOTION`:** 22 / 12 speed spikes while she pets or holds Panther (rc9: 32 / 19).
+- **`HAND AUDIT` (conflicts / jitter / stuck):** 1 / 4 / 1 in A and 0 / 5 / 1 in B. The stuck one is the long kneel, as in rc9.
+- **`HOLD`:** in the Venus cube hold, her fingers go 43 mm into the cube. The largest wrist bend in any hold is 137 degrees.
+- **`VOICE REPEAT`:** 1 / 3 lines play twice (Ratwing's fight) and 4 / 3 pairs have the same words (rc9: 2 / 3 and 4 / 3).
+- **`RIDE CAMERA` (worse than rc9):** 47 frames inside geometry in both runs (rc9: 35) and 99 behind a drawn surface (rc9: 75). Earlier in QF46, the inside frames were traced to the intake pipes at Tunneler's base.
+- **`BIKE ON LAND`:** the bike is inside Panther's racer for 2 / 0 frames (rc9: 0).
+- **`BODY vs PROPS`:** 14 / 14 captures (rc9: 14), mostly her boot in the Mars rune pedestal.
+- **`VEHICLE PATH`:** the Mars transport is 5.0 degrees off the slope for one frame (rc9 too). At normal speed on an earlier build it was 5.6. The limit is 5.
+- **`NPC GLIDE`:** one Scree worker in the finale glides for one sample in each run.
+- **`WALK FACING`:** it can't read one Scree worker's front (ScreeWorker3).
+- **The gate's Moon section:** it varied from run to run in build 15 (3 of 6 failed). The six repeat runs weren't done on build 17.
+- **Whole-game pictures:** across both runs, 61 fail the image check with no failure in rc9 (47 passed in rc9, 14 are new pictures). Many are from boss fights. I only looked closely at some of build 13's.
+- **Framing (rc9 too):** the Europa arrival picture (ea01h) is mostly the back of her chair, and Mars's drawbridge (m10c) is mostly out of frame.
+- **Europa's screen** is behind the barrier control's light beam in FIN_08 (rc9 too).
+- **Panther curled up in the egg chair** (Europa, and after Ratwing is caught) is stiff, with his legs out (rc9 looks the same).
+- **VEN_C06_P1** sometimes has no clear camera angle, depending on where the fight ends (seen in build 12's run A and a QF44 run).
+- **Mothership map:** at "Delighted.", 7's marker is out of reach of Panther's paw.
+- **Europa wall test (earlier build):** 7 of 157 attempts fail, with the same counts as rc9.
+- **The Moon's mining cut (earlier build):** only the test autopilot can stall.
+- **Overlapping surfaces (earlier build):** the saucer has 2 tiny overlapping surface pairs.
+- **Scree in fights (earlier build):** a Scree backs away using its forward walk.
+- **What the checks can't see:** undeclared doors, irises and floors that only appear in play; telekinesis holds outside the shared code; which side of her hand is on him, except in FIN_10; and the gaps listed in [Docs/QF46-BLOBS.md](Docs/QF46-BLOBS.md).
+
 ## QF45 — in plain words (Code, 2026-11-29): 1.1.0-rc9 (build 2016, `game-2016`) PUBLISHED, Latest (every earlier release kept)
 **Europa**
 - **"Tell me."** now gets Panther's answer ("I'm sure it's lovely. I'm also sure it's wet. ..."), with a cut to him curled up aboard.
@@ -165,7 +462,7 @@
 6. **The runes:** is the size right when she holds one in both hands (44–48 cm across)? And the case with all seven?
 7. **Each vision touch:** her hand lands on the rune now, so each of these will look different from rc8.
 
-## Quick fix QF46: Dan's playthrough list, part 6 (Europa, mothership, Cattalus, finale) (Dan, 2026-11-29) — to do (items 1–21)
+## Quick fix QF46: Dan's playthrough list, part 6 (Europa, mothership, Cattalus, finale) (Dan, 2026-11-29) — done (status above; items 1–21)
 
 1. **Europa: Tunneler's screen, check it from the way back too** (Dan). QF45 5 moved it out of the hallway onto a wall-mounted bank
    (`Docs/Previews/qf45/after_05_tunneler_screen.png`), but that capture is only from the front. Before QF45 you could see the
