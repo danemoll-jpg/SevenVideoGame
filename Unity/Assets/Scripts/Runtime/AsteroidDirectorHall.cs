@@ -283,6 +283,7 @@ namespace Seven
             yield return Line("AST_07_07");                       // You're waiting for them.
             yield return Line("AST_07_08");                       // Stand aside.
             yield return Line("AST_07_09");                       // I can't let you destroy what they left.
+            yield return ClampsExplained();                       // QF48 (10): what the clamps are and why
             Complete("AST_07_lines");
             _talkCalm = false; if (MRig != null) MRig.Calm = false;
             // the fight
@@ -306,6 +307,33 @@ namespace Seven
             yield return Shot("a42_he_is_dazed_her_takedown");
             yield return CradleEnd();
             if (DemoBoot.BossCheck && DemoBoot.CaptureDir != null) Cap.Finish("boss check (Round 16): the Machinist's fight done - " + _fight.Summary());
+        }
+        /// <summary>QF48 (10): before she needs them, the three clamps on screen while Panther says what they are for (AST_07_P2 / P3). In
+        /// the fight the couplings' line says what those are for (AST_07_P1).</summary>
+        IEnumerator ClampsExplained()
+        {
+            if (Stations == null || Stations.Length == 0) yield break;
+            bool done = false;
+            IEnumerator Talk() { yield return DialogueFraming.Over("the three service clamps (QF48 10)", SayIds("AST_07_P2")); done = true; }
+            for (int i = 0; i < Mathf.Min(3, Stations.Length) && !done; i++)
+            {
+                var st = Stations[i]; if (st == null || st.Grip == null) continue;
+                var at = st.Grip.position; var cam = st.StandAt(8f) + Vector3.up * 2.6f;
+                foreach (var d in new[] { 8f, 6.5f, 10f }) foreach (var y in new[] { 0f, 30f, -30f }) { var c = at + Quaternion.Euler(0f, y, 0f) * st.Front * d + Vector3.down * 1.5f; if (!RideProbe.Overlap(c, 0.35f, null, null, false) && ChapterCamera.ClearLine(c, at)) { cam = c; goto found; } }
+                found:
+                Shoot(cam, at + Vector3.down * 0.6f, 48f, 0.01f);
+                if (st.Lamp != null) Glowing.Set(st.Lamp, 2.6f);
+                AudioKit.Play("ast_clamp", at, 0.4f, 0.05f, AudioKit.Bus.Sfx, 60f);
+                if (i == 0) StartCoroutine(Talk());
+                ImageGate.ExpectPoint(at, $"service clamp {i + 1}", 0f, "qf48_10");
+                yield return Wait(0.5f); yield return Shot($"qf48_10_clamp_{i + 1}");
+                yield return Wait(1.4f);
+            }
+            for (float t = 0f; t < 12f && !done; t += Time.deltaTime) yield return null;
+            Shoot(HerHead + Seven.transform.forward * 1.5f + Vector3.down * 0.1f + Seven.transform.right * 0.4f, HerHead, 36f, 0.01f);
+            yield return SayIds("AST_07_P3");                     // So we hold him still. Nobody gets hurt.
+            foreach (var st in Stations) if (st != null && st.Lamp != null) Glowing.Set(st.Lamp, 0.4f);
+            Log("AST_07 (QF48 10): the three clamps shown and explained before the fight (AST_07_P2 / P3)");
         }
         IEnumerator FightPrompts(BossFight f)
         {

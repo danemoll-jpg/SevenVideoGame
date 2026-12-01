@@ -18,6 +18,7 @@ namespace Seven
     public static class DemoBoot
     {
         public static bool Muted { get; private set; }
+        public static bool GuideSkipTest;
         public static string CaptureDir { get; private set; }
         public static bool Room { get; private set; }
         public static bool Fight { get; private set; }
@@ -304,6 +305,7 @@ namespace Seven
                 if (args[i] == "-recstills" && i + 1 < args.Length) RecStills = args[i + 1];
                 if (args[i] == "-bosscheck") BossCheck = true;
                 if (args[i] == "-bossnovice") BossNovice = true;
+                if (args[i] == "-guideskiptest") GuideSkipTest = true;      // QF48 (8): Europa's autopilot rides 14 m beside every waypoint
                 if (args[i] == "-usefiretest") BossFight.UseFireTest = true;      // QF39 (1): switch presses during every attack type
                 if (args[i] == "-bossdownonce") BossDownOnce = true;
                 if (args[i] == "-holdcheck") HoldCheck = true;

@@ -308,7 +308,7 @@ namespace Seven
         // keeps its size on screen however far away it is) AND the on-screen marker (ChapterUI.SetMarker: a diamond on it, or
         // an arrow at the screen's edge with the distance and an up / down cue when it is off screen or behind her)
         void ShowGuide(Vector3 at) { NextMarker = at; UI.SetMarker(at); if (GuideLight != null) { GuideLight.gameObject.SetActive(true); } }
-        void HideGuide() { NextMarker = null; UI.SetMarker(null); }   // QF40 (6): GuideOrb fades it out
+        void HideGuide() { GuideOrb.SetRoute(null); NextMarker = null; UI.SetMarker(null); }   // QF40 (6): GuideOrb fades it out
         // ---- QF13 (7): inside the base the walls never stand between the camera and her - any wall / door / barrier whose
         // box the line camera -> her head crosses is cut away (not drawn) while it is in the way; the camera stays close
         Renderer[] _baseWalls; int _cutFrames, _baseFrames, _blockedFrames;
@@ -447,7 +447,7 @@ namespace Seven
                 // at or past: any later point already within reach skips ahead
                 for (int j = pts.Length - 1; j >= k; j--) if (Vector3.Distance(Bike.transform.position, pts[j]) < radius) { k = j + 1; break; }
                 if (k >= pts.Length) break;
-                ShowGuide(pts[k]);
+                GuideOrb.SetRoute(pts); ShowGuide(pts[k]);
                 int kk = k;
                 yield return Until(() => Vector3.Distance(Bike.transform.position, pts[kk]) < radius || ReachedAfter(pts, kk, radius), $"{what} ({kk + 1}/{pts.Length})", autoTimeout,
                     "Follow the white light (left stick: steer and dive / climb, RT forward)", pts[kk], () => PlaceRiding(pts[kk]));
@@ -455,7 +455,7 @@ namespace Seven
             }
             HideGuide();
         }
-        bool ReachedAfter(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Vector3.Distance(Bike.transform.position, pts[j]) < r) return true; return false; }
+        bool ReachedAfter(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Vector3.Distance(Bike.transform.position, pts[j]) < r) return true; return GuideOrb.Past(pts, k, Bike.transform.position, 30f); }   // QF48 (8): at or past it
 
         void PlaceRiding(Vector3 at)
         {
@@ -468,8 +468,10 @@ namespace Seven
         IEnumerator AutoSwim(Vector3[] pts, float r)
         {
             _autoSwim = true; Bike.ScriptDriven = true;
-            foreach (var p in pts)
+            for (int pi = 0; pi < pts.Length; pi++)
             {
+                var p = pts[pi];
+                if (DemoBoot.GuideSkipTest && pts.Length > 1 && pi < pts.Length - 1) { var dir = Flat(pts[pi + 1] - pts[pi]).normalized; var beside = p + Vector3.Cross(Vector3.up, dir) * 14f + dir * 4f; if (ChapterCamera.ClearLine(p, beside)) p = beside; }
                 for (float t0 = Time.time; Vector3.Distance(Bike.transform.position, p) > r && Time.time - t0 < 40f && _autoSwim;)
                 {
                     var to = p - Bike.transform.position; var f = Flat(to);

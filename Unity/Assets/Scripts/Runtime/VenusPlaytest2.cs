@@ -147,7 +147,7 @@ namespace Seven
                         yield return WalkTo(VenusLayout.CubeAt + new Vector3(0f, -VenusLayout.CubeAt.y, -2.0f), 0.4f);
                         if (D.Legend.ContextText != null && D.Legend.ContextText.Contains("Touch")) { Press(X); yield return WaitR(1.0f); }
                         break;
-                    case true when Obj.StartsWith("Disable the control devices"):
+                    case true when Obj.StartsWith("Shut down the 3 control devices"):
                         _stick = Vector2.zero; break;          // QF17: the boss fight starts here - the fight pilot (FightPad) plays it
                     case true when Obj.StartsWith("Close the containment barrier"):
                         yield return WalkTo(VenusLayout.ConsoleAt - Vector3.right * 1.3f, 0.5f);

@@ -66,6 +66,7 @@ namespace Seven
 
         protected override void Arena(float dt)
         {
+            KeepAmmo(dt);                                  // QF48 (16)
             if (WaitingOnObjective && _lure < 0 && !Paused && !_busy && State != St.Active && State != St.Telegraph) BeginLure();
             if (_lure < 0) return;
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 4.5f);

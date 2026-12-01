@@ -280,15 +280,24 @@ namespace Seven
         protected virtual Vector3 ClampBoss(Vector3 p) => p;
 
         // ---------------------------------------------------------------- debris for the telekinetic throw
-        protected class Debris { public Transform T; public Vector3 Home; public bool Gone; public float Back; }
+        protected class Debris { public Transform T; public Vector3 Home; public bool Gone, Falling; public float Back; }
         protected readonly List<Debris> Pieces = new List<Debris>();
         protected void AddDebris(Transform t) { if (t != null) Pieces.Add(new Debris { T = t, Home = t.position }); }
         Debris NearestDebris(float range)
         {
             Debris best = null; float bd = range;
-            foreach (var d in Pieces) { if (d.Gone || d.T == null) continue; float k = Flat(d.T.position - Her).magnitude; if (k < bd) { bd = k; best = d; } }
-            return best;
+            // QF48 (16): the nearest one she can really reach - nothing solid between her and it (none clear = the nearest)
+            Debris any = null; float ad = range;
+            foreach (var d in Pieces)
+            {
+                if (d.Gone || d.T == null || d.Falling) continue; float k = Flat(d.T.position - Her).magnitude;
+                if (k < ad) { ad = k; any = d; }
+                if (k < bd && ChapterCamera.ClearLine(Her + Vector3.up * 1.4f, d.T.position + Vector3.up * 0.7f)) { bd = k; best = d; }
+            }
+            return best ?? any;
         }
+        /// <summary>QF48 (16): how many she could throw right now.</summary>
+        public int ThrowablesNear(float range) { int n = 0; foreach (var d in Pieces) if (!d.Gone && !d.Falling && d.T != null && Flat(d.T.position - Her).magnitude < range) n++; return n; }
         public bool DebrisNear => NearestDebris(Def.tkRange) != null;
         public Vector3? NearestDebrisAt { get { var d = NearestDebris(60f); return d != null ? d.T.position : (Vector3?)null; } }
 
@@ -339,6 +348,7 @@ namespace Seven
 
         public string Summary()
         {
+            Log(StunSummary());
             float len = Time.time - FightStart, min = Mathf.Max(0.01f, len / 60f);
             var per = new List<string>(); foreach (var kv in AttackCount) per.Add($"{kv.Key} {kv.Value}");
             return $"BOSS {Def.id}: fight length {Mathf.FloorToInt(len / 60f)}:{len % 60f:00} ({len:0} s), attacks {Attacks} ({Attacks / min:0.0}/min: {string.Join(", ", per)}), her presses: dodge {_herDodges}, jump {_herHops}, block {_herBlocks}, telekinesis {_herTk}, hits she took {HitsOnHer}, she went down {Knockdowns}x, " +
@@ -357,7 +367,7 @@ namespace Seven
             if (Def == null || Over) return;
             float dt = Time.deltaTime;
             Arena(dt);
-            UpdateDebris();
+            UpdateDebris(); if (Phase < SecondsByPhase.Length && !Over) SecondsByPhase[Phase] += Time.deltaTime;
             if (Paused || PauseMenu.IsOpen) { Anim(State == St.Dazed || State == St.Pinned ? State : St.Idle, null, 0f, false, 0f); return; }
             if (Seven.FightDown) return;                    // the director runs the retry
             float u = StateLen > 0f ? Mathf.Clamp01(StateT / StateLen) : 1f;
@@ -450,10 +460,27 @@ namespace Seven
             foreach (var id in P.attacks) { var a = Def.Attack(id); if (a != null && Allowed(a) && (a.kind == "sweep" || a.kind == "ring") && d <= a.maxDist && d >= a.minDist) return a; }
             return null;
         }
+        /// <summary>QF48 (16): never more than this many attacks in a row that leave him no opening (a player who keeps her distance
+        /// drew only those, and nothing could stun him).</summary>
+        protected virtual int MaxClosed => 99;
+        int _closed;
+        /// <summary>QF48 (16): stuns and seconds per phase ("STUN OK").</summary>
+        public readonly int[] StunsByPhase = new int[8]; public readonly float[] SecondsByPhase = new float[8]; public int AmmoMin = 99, AmmoDrops; public float AmmoLow;
+        public string StunSummary()
+        {
+            var l = new List<string>(); bool all = true;
+            for (int i = 0; i < Def.phases.Length; i++) { if (StunsByPhase[i] == 0) all = false; l.Add($"phase {i + 1} {StunsByPhase[i]} in {SecondsByPhase[i]:0} s"); }
+            return $"STUN OK (QF48 16) {Def.id}: stuns {string.Join(", ", l)} - {(all ? "PASS" : "FAIL (a phase without a stun)")}{(AmmoMin < 99 ? $"; throwables within her reach: never fewer than {AmmoMin}, under 3 for {AmmoLow:0.0} s in all, {AmmoDrops} new ones dropped in" : "")}";
+        }
         AttackDef PickAttack()
         {
             float d = Flat(Her - transform.position).magnitude, sum = 0f;
             var ok = new List<AttackDef>();
+            if (_closed >= MaxClosed)
+            {
+                foreach (var id in P.attacks) { var a = Def.Attack(id); if (a != null && a.open > 0f && Allowed(a) && d >= a.minDist && d <= Mathf.Max(a.maxDist, 9f) && !HasCombo(a.id)) { ok.Add(a); sum += a.weight; } }
+                if (ok.Count > 0) { float q = Random.value * sum; foreach (var a in ok) { q -= a.weight; if (q <= 0f) return a; } return ok[ok.Count - 1]; }
+            }
             foreach (var id in P.attacks) { var a = Def.Attack(id); if (a == null || !Allowed(a)) continue; if (d < a.minDist || d > a.maxDist) continue; ok.Add(a); sum += a.weight; }
             if (ok.Count == 0) foreach (var id in P.attacks) { var a = Def.Attack(id); if (a != null && Allowed(a)) { ok.Add(a); sum += a.weight; } }
             if (ok.Count == 0) { var a = Def.Attack(P.attacks[0]); ok.Add(a); sum += a.weight; }
@@ -462,9 +489,11 @@ namespace Seven
             return ok[ok.Count - 1];
         }
 
+        bool HasCombo(string id) { if (P.combos != null) foreach (var c in P.combos) if (c.StartsWith(id + ">")) return true; return false; }
         protected void StartAttack(AttackDef a)
         {
             if (a == null) { _next = Time.time + 1f; return; }
+            if (a.open > 0f && !HasCombo(a.id)) _closed = 0; else _closed++;
             Cur = a; _locked = false; Attacks++;
             AttackCount[a.id] = AttackCount.TryGetValue(a.id, out var n) ? n + 1 : 1;
             _comboNext = null;
@@ -757,6 +786,17 @@ namespace Seven
             d.T.gameObject.SetActive(false);
             d.Back = Time.time + Def.debrisRespawn;
         }
+        /// <summary>QF48 (16): a piece lands near her (from above, with a clank): used up or lying far away, it comes back where she is.</summary>
+        protected IEnumerator DropIn(Debris d, Vector3 at, float from, string sound)
+        {
+            d.Falling = true; d.Gone = false; d.Back = 0f; AmmoDrops++;
+            float rest = d.Home.y - Ground.Height(d.Home.x, d.Home.z); at.y = Ground.Height(at.x, at.z) + rest;
+            d.T.gameObject.SetActive(true); d.T.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            float v = 0f, y = at.y + from;
+            while (y > at.y) { v += 14f * Time.deltaTime; y = Mathf.Max(at.y, y - v * Time.deltaTime); d.T.position = new Vector3(at.x, y, at.z); d.T.Rotate(0f, 120f * Time.deltaTime, 0f); yield return null; }
+            d.T.position = at; d.Home = at; AudioKit.Play(sound, at, 0.9f, 0.1f, AudioKit.Bus.Sfx, 40f); QF45Fx.Sparks(at, 14); CameraShake.Quake(0.12f, 0.06f);
+            d.Falling = false;
+        }
         void UpdateDebris()
         {
             foreach (var d in Pieces)
@@ -766,7 +806,7 @@ namespace Seven
                 d.T.gameObject.SetActive(true); d.Gone = false; d.Back = 0f;
             }
             // throwable pieces glow faintly while he is open (what a player looks for)
-            foreach (var d in Pieces) if (d.T != null && !d.Gone) Markers.DebrisGlow(d.T, Open && !Paused && Flat(d.T.position - Her).magnitude < Def.tkRange);
+            foreach (var d in Pieces) if (d.T != null && !d.Gone && !d.Falling) Markers.DebrisGlow(d.T, Open && !Paused && Flat(d.T.position - Her).magnitude < Def.tkRange);
         }
 
         /// <summary>QF31 (10) proof only (-stuntest): a stun exactly as a telekinetic hit gives one; the energy put back between tries.</summary>
@@ -774,7 +814,7 @@ namespace Seven
         public void TestSetEnergy(float e) => Energy = e;
         void StaggerHim(string how)
         {
-            Staggers++; _phaseStaggers++;
+            Staggers++; _phaseStaggers++; if (Phase < StunsByPhase.Length) StunsByPhase[Phase]++;
             Markers.Hide(); Markers.Beam(From, 0f, 0f, false); Markers.Tell(Centre, 0f); _comboNext = null;
             SetState(St.Staggered, Def.stunTime > 0f ? Def.stunTime : Def.staggerTime);
             CameraKick.Nudge(Flat(Centre - Her).normalized * 0.05f);

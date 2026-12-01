@@ -89,8 +89,9 @@ namespace Seven
                 default: return null;
             }
         }
+        static bool Exists(string track) => AudioKit.Music != null && (AudioKit.Music.Get(track) != null || AudioKit.Music.Get(track + "_loop") != null);
         /// <summary>A boss's own track (started by BossFight.Begin, the fight's first moment).</summary>
-        public static string BossTrack(string boss) => boss == "tunneler" ? "moon_tunneler" : boss == "viper" ? "mars_viper" : boss == "machinist" ? "asteroid_machinist" : boss == "ratwing" ? "biaveh_ratwing" : boss == "wormmaster" ? "venus_underground" : null;
+        public static string BossTrack(string boss) => boss == "tunneler" ? "moon_tunneler" : boss == "viper" ? "mars_viper" : boss == "machinist" ? "asteroid_machinist" : boss == "ratwing" ? "biaveh_ratwing" : boss == "wormmaster" ? (Exists("venus_wormmaster") ? "venus_wormmaster" : "venus_underground") : null;   // QF48 (6): his own track plays as soon as venus_wormmaster.mp3 is in Assets/Audio/Music
         /// <summary>Does the player have control right now (a chapter's follow camera, no fade, no hold)?</summary>
         public static System.Func<bool> HasControl = DefaultControl;
         static bool DefaultControl()

@@ -60,6 +60,32 @@ namespace Seven
             }
         }
 
+        protected override int MaxClosed => 1;
+        // ---------------------------------------------------------------- QF48 (16): always something to throw
+        const float NearHer = 11f; const int Keep = 4; float _ammoAt;
+        /// <summary>Nine pieces lay spread over a hall 80 m wide, each back at its own spot 7 s after a throw - and a throw reaches only 12 m,
+        /// so there was often nothing. Now at least four lie within her reach, round her: when there are fewer, the hoppers over the hall drop
+        /// another one (a used-up piece, or one lying out of reach) a moment later, with a clank.</summary>
+        void KeepAmmo(float dt)
+        {
+            if (Paused || Over) return;
+            int n = ThrowablesNear(NearHer); AmmoMin = Mathf.Min(AmmoMin, Time.time - FightStart > 6f ? n : AmmoMin); if (n < 3) AmmoLow += dt;
+            if (n >= Keep) { _ammoAt = Time.time + (n > Keep ? 1.2f : 0.7f); return; }
+            if (Time.time < _ammoAt) return;
+            Debris pick = null; float far = NearHer + 1f;
+            foreach (var d in Pieces) { if (d.T == null || d.Falling) continue; float k = d.Gone && d.Back > 0f ? 1000f : d.Gone ? -1f : Flat(d.T.position - Her).magnitude; if (k > far) { far = k; pick = d; } }
+            if (pick == null) return;
+            for (int t = 0; t < 24; t++)
+            {
+                var q = Her + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(4f, 8f);
+                if (q.x < L.ArenaX0 + 2f || q.x > L.ArenaX1 - 2f || q.z < L.ArenaZ0 + 2f || q.z > L.ArenaZ1 - 2f || Flat(q - transform.position).magnitude < 3.2f) continue;
+                bool bad = false; foreach (var o in Ground.Obstacles) if ((new Vector2(q.x, q.z) - o.C).magnitude < o.R + 0.6f) { bad = true; break; }
+                foreach (var d in Pieces) if (!bad && d != pick && d.T != null && !d.Gone && Flat(d.T.position - q).magnitude < 2f) bad = true;
+                if (bad || RideProbe.Overlap(q + Vector3.up * 0.9f, 0.45f, null, null, true)) continue;
+                _ammoAt = Time.time + 0.9f; StartCoroutine(DropIn(pick, q, 7.5f, "ast_clamp")); return;
+            }
+        }
+
         // ---------------------------------------------------------------- phases
         public int ToolsLocked { get; private set; }
         void OnDisable() { if (_lure >= 0 && !HeldArm) EndLure(); }

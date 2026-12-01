@@ -104,6 +104,7 @@ namespace Seven
             if (PylonObjs != null && i < PylonObjs.Length && PylonObjs[i] != null) PylonObjs[i].Collapse();
             else if (PylonGlow != null && i < PylonGlow.Length && PylonGlow[i] != null) { var m = PylonGlow[i].material; m.SetColor("_EmissionColor", Color.black); }
             PylonCount?.Invoke(PylonsDown);
+            if (PylonsDown < Required) { AudioKit.Play("mars_platform_rise", DaisAt, 0.8f, 0.05f, AudioKit.Bus.Sfx, 80f); CameraShake.Quake(0.35f, 0.18f); }      // QF48 (10): his platform drops a step
             if (byHer) NudgeCamera(L.Pylons[i] + Vector3.up * 1.6f);
             Log($"boss viper: PYLON (QF19) {i + 1} shut down {(byHer ? "by her X" : "(skip)")} - X presses on the pad at a pylon so far {PadUsePresses} (went to a strike instead {PadUseToStrike}); she is {dist:0.0} m from it; his attack now: {(Cur != null && State != St.Idle ? Cur.id + " " + State : "none")}; bang + sparks, the light and its power beam die, the panels blow open, the prompt is gone; Pylons {PylonsDown} / {Required}");
             if (byHer && DemoBoot.CaptureDir != null && Cap != null) { StartCoroutine(Shoot($"boss_viper_pylon{i + 1}_shutdown", 0.15f)); StartCoroutine(Shoot($"boss_viper_pylon{i + 1}_after", 1.4f)); }
@@ -121,12 +122,12 @@ namespace Seven
                 // his machinery fails: the platform sinks, he drops down onto the plaza and roars
                 AudioKit.Play("mars_platform_rise", Dais != null ? Dais.position : DaisAt, 1f, 0f, AudioKit.Bus.Sfx, 80f);
                 if (Beat != null) StartCoroutine(Beat());
-                var top = transform.position;
+                var top = transform.position; float left = DaisTop - _drop;
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)
                 {
                     float u = Mathf.SmoothStep(0f, 1f, t);
-                    if (Dais != null) Dais.position = DaisAt + Vector3.down * DaisTop * u;
-                    transform.position = top + Vector3.down * DaisTop * u;
+                    if (Dais != null) Dais.position = DaisAt + Vector3.down * (_drop + left * u);
+                    transform.position = top + Vector3.down * left * u;
                     Folk.Play("idle");
                     yield return null;
                 }
@@ -150,16 +151,16 @@ namespace Seven
         }
         protected override void ResetPhase()
         {
-            if (Phase == 0) { transform.position = DaisAt + Vector3.up * DaisTop; Seven.Place(HerStart, Vector3.forward); }
+            if (Phase == 0) { transform.position = DaisAt + Vector3.up * (DaisTop - _drop); Seven.Place(HerStart, Vector3.forward); }
             else { transform.position = HimStart2; Seven.Place(HerStart2, Vector3.forward); }
             transform.rotation = Quaternion.LookRotation(Vector3.back);
             foreach (var g in _globs) if (g != null) g.SetActive(false);
         }
-        public void PlaceStart() { _onDais = true; if (Dais != null) Dais.position = DaisAt; transform.position = DaisAt + Vector3.up * DaisTop; transform.rotation = Quaternion.LookRotation(Vector3.back); }
+        public void PlaceStart() { _onDais = true; _drop = 0f; if (Dais != null) Dais.position = DaisAt; transform.position = DaisAt + Vector3.up * DaisTop; transform.rotation = Quaternion.LookRotation(Vector3.back); }
 
         protected override Vector3 ClampBoss(Vector3 p)
         {
-            if (_onDais) return new Vector3(DaisAt.x, DaisTop, DaisAt.z);
+            if (_onDais) return new Vector3(DaisAt.x, DaisTop - _drop, DaisAt.z);
             p.x = Mathf.Clamp(p.x, -19.5f, 19.5f); p.z = Mathf.Clamp(p.z, 125.5f, 166f);
             return p;
         }
@@ -192,7 +193,17 @@ namespace Seven
                 }
             }
         }
-        protected override void Arena(float dt) { }
+        /// <summary>QF48 (10): the reason shows - each pylon she cuts, his platform drops a step (the third: PhaseBeat sinks it).</summary>
+        public const float Step = 0.75f; float _drop;
+        public float PlatformDrop => _drop;
+        protected override void Arena(float dt)
+        {
+            if (!_onDais || Phase != 0) return;
+            float want = Mathf.Min(PylonsDown, Required - 1) * Step; if (Mathf.Abs(want - _drop) < 1e-3f) return;
+            _drop = Mathf.MoveTowards(_drop, want, dt * 0.9f);
+            if (Dais != null) Dais.position = DaisAt + Vector3.down * _drop;
+            var p = transform.position; p.y = DaisTop - _drop; transform.position = p;
+        }
 
         // ---------------------------------------------------------------- animation: clips + procedural coil / strike / spit
         float _coil, _strike, _rear, _jab;

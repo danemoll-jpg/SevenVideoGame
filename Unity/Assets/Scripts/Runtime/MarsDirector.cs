@@ -211,7 +211,7 @@ namespace Seven
         static void Glow(Renderer r, float v) { if (r == null) return; var m = r.material; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.white * v); }
 
         void ShowGuide(Vector3 at) { NextMarker = at; if (GuideLight != null) { GuideLight.gameObject.SetActive(true); } }
-        void HideGuide() { NextMarker = null; UI.SetMarker(null); }   // QF40 (6): GuideOrb fades it out
+        void HideGuide() { GuideOrb.SetRoute(null); NextMarker = null; UI.SetMarker(null); }   // QF40 (6): GuideOrb fades it out
 
         /// <summary>Wait for a story condition (Venus's rule): check runs log a soft-lock after autoTimeout; a player without
         /// progress gets the hint after HintAfter s (the guide light pulses) and a skip after SkipAfter s (Y / Enter).</summary>
@@ -262,7 +262,7 @@ namespace Seven
             {
                 for (int j = pts.Length - 1; j >= k; j--) if (Flat(Bike.transform.position - pts[j]).magnitude < radius) { k = j + 1; break; }
                 if (k >= pts.Length) break;
-                ShowGuide(pts[k]);
+                GuideOrb.SetRoute(pts); ShowGuide(pts[k]);
                 int kk = k;
                 yield return Until(() => !Riding || Flat(Bike.transform.position - pts[kk]).magnitude < radius || Reached(pts, kk, radius), $"{what} ({kk + 1}/{pts.Length})", autoTimeout, hint, pts[kk], () => PlaceRiding(pts[kk]));
                 if (!Riding) { yield return GetBackOn(); continue; }
@@ -270,7 +270,7 @@ namespace Seven
             }
             HideGuide();
         }
-        bool Reached(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Flat(Bike.transform.position - pts[j]).magnitude < r) return true; return false; }
+        bool Reached(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Flat(Bike.transform.position - pts[j]).magnitude < r) return true; return GuideOrb.Past(pts, k, Bike.transform.position, 24f); }   // QF48 (8): at or past it
         IEnumerator GetBackOn()
         {
             var prev = _objective;
@@ -340,13 +340,13 @@ namespace Seven
             {
                 for (int j = pts.Length - 1; j >= k; j--) if (Flat(P7 - pts[j]).magnitude < r) { k = j + 1; break; }
                 if (k >= pts.Length) break;
-                ShowGuide(pts[k]); int kk = k;
+                GuideOrb.SetRoute(pts); ShowGuide(pts[k]); int kk = k;
                 yield return Until(() => Flat(P7 - pts[kk]).magnitude < r || GuideReached(pts, kk, r), $"{what} ({kk + 1}/{pts.Length})", 40f, "Follow the white light", pts[kk], () => Seven.Place(pts[kk], Vector3.forward));
                 k = kk + 1;
             }
             HideGuide();
         }
-        bool GuideReached(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Flat(P7 - pts[j]).magnitude < r) return true; return false; }
+        bool GuideReached(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Flat(P7 - pts[j]).magnitude < r) return true; return GuideOrb.Past(pts, k, P7, 4f); }   // QF48 (8): at or past it
 
         /// <summary>On foot (or stopped on the bike: she gets off first): walk up to a spot and press X.</summary>
         IEnumerator Interact(Vector3 spot, string label, string what, string hint, Vector3[] autoPath = null, Action skipped = null, float radius = 1.8f)

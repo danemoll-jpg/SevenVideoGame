@@ -240,6 +240,7 @@ namespace Seven
             yield return SayC6(6, "level");        // Turn it off.
             yield return SayC6(7, "lowpush");      // Come and do it yourself.
             yield return Shot("c06_04_come_and_do_it_yourself");
+            yield return ThreeDevices();           // QF48 (6): what they are and why
             Complete("VEN_C06", VenusState.Stage.EncounterActive);
             Objective(VenusState.Objectives[(int)VenusState.Stage.EncounterActive]);
             yield return Cutscene(false);
@@ -296,7 +297,7 @@ namespace Seven
             _encounterOn = true;
             // QF23 (17): the controls box at the start of the fight is gone - small prompts at the moment instead (BossFight.Tip)
             _wmFight.Begin(BossFight.Load("wormmaster"), Seven, Cam);
-            StartCoroutine(FightPrompts());
+            StartCoroutine(FightPrompts()); StartCoroutine(MarkDevices());
             yield return _wmFight.Run(Objective);
             if (DemoBoot.BossIdle) yield break;
             _wmFight.End();

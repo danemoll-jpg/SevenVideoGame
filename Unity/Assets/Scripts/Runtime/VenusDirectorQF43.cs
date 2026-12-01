@@ -204,6 +204,44 @@ namespace Seven
             Log("C06 (QF43 17): the holding cell shown and named before Wormmaster speaks (VEN_C06_00a-c)");
         }
 
+        /// <summary>QF48 (6): nobody told her about the three control devices. The camera pans across them, each pulsing with the call,
+        /// while Panther says what they do and why they matter.</summary>
+        IEnumerator ThreeDevices()
+        {
+            var c = VenusLayout.ControlCentre; Vector3 A(int i) => VenusLayout.DeviceAt[i] + Vector3.up * 1.8f;
+            bool done = false;
+            IEnumerator Talk() { yield return DialogueFraming.Over("the three control devices (QF48 6)", Say("VEN_C06", 900, 900, false)); done = true; }
+            Vector3 From(int i) { var toC = Flat(c - VenusLayout.DeviceAt[i]); toC = toC.sqrMagnitude > 1f ? toC.normalized : Vector3.left; foreach (var d in new[] { 7.5f, 6f, 5f }) foreach (var y in new[] { 0f, 30f, -30f, 60f, -60f }) { var p = A(i) + Quaternion.Euler(0f, y, 0f) * toC * d + Vector3.up * 1.2f; if (!RideProbe.Overlap(p, 0.35f, null, null, false) && ChapterCamera.ClearLine(p, A(i))) return p; } return A(i) + toC * 6f + Vector3.up * 2f; }
+            for (int i = 0; i < 3; i++)
+            {
+                Shoot(From(i), A(i), 46f, 0.01f);
+                if (Devices != null && i < Devices.Length && Devices[i] != null) Devices[i].PulseNow(1f);
+                AudioKit.Play("signal_pulse", A(i), 0.7f, 0.04f, AudioKit.Bus.Sfx, 60f);
+                if (i == 0) StartCoroutine(Talk());
+                ImageGate.ExpectPoint(A(i), $"control device {i + 1}", 0f, "qf48_6");
+                yield return Wait(0.5f); yield return Shot($"qf48_6_device_{i + 1}_pulsing");
+                yield return Wait(1.6f);
+            }
+            for (float t = 0f; t < 12f && !done; t += Time.deltaTime) yield return null;
+            Log("C06 (QF48 6): the three devices shown, each pulsing, as Panther explains them (VEN_C06_P0 / P0b)");
+        }
+        readonly GameObject[] _deviceOrbs = new GameObject[3];
+        /// <summary>QF48 (6): every device still on has the guide's orb over it during the fight.</summary>
+        IEnumerator MarkDevices()
+        {
+            while (_encounterOn && _wmFight != null && !_wmFight.Over)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    bool on = Devices[i] != null && Devices[i].On && !_cut;
+                    if (on && _deviceOrbs[i] == null && _guide != null) _deviceOrbs[i] = GuideOrb.Mark(_guide, VenusLayout.DeviceAt[i] + Vector3.up * 4.2f);
+                    if (_deviceOrbs[i] != null && _deviceOrbs[i].activeSelf != on) _deviceOrbs[i].SetActive(on);
+                }
+                yield return null;
+            }
+            foreach (var o in _deviceOrbs) if (o != null) Destroy(o);
+        }
+
         /// <summary>(17) He is beaten (pinned): Panther - "The holding cell. Get him into it."; RT lifts him (her telekinesis round
         /// him, his body hanging heavy, struggling feebly), carries him through the air into the ring and sets him down; the pylons
         /// light, the wall rises and arcs over into a closed dome; his claws scrape against it.</summary>
@@ -256,6 +294,7 @@ namespace Seven
             Seven.SetEnergyPoint(1f, 1f);
             Log($"CONTAINMENT (QF43 17): she lifted him by telekinesis from {from:0.0} through the air into the ring at {to:0.0} - he never rose by himself");
             yield return CloseCell();
+            MusicSystem.Play("venus_underground", 4f);             // QF48 (6): his music ends as the cell closes
             Seven.Release();
         }
         bool _liftHit;

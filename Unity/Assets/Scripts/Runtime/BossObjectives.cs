@@ -17,10 +17,10 @@ namespace Seven
 
         public static readonly Row[] Rows =
         {
-            new Row("viper", 0, "Shut down his three pylons (X)", "Pylons", 3),
+            new Row("viper", 0, "Shut down the 3 pylons to bring Viper down ({0})", "Pylons", 3),
             new Row("viper", 1, "He hunts you - wear him down", null, 0),
             new Row("viper", 2, "Enraged - wear him down until he falls", null, 0),
-            new Row("wormmaster", 0, "He defends them from his perch - shut his three devices down, in any order (X at the north device, RT for the ledge device and the crystal)", "Devices", 3),
+            new Row("wormmaster", 0, "Shut down the 3 control devices ({0})", "Devices", 3),
             new Row("wormmaster", 1, "He comes down - wear him down", null, 0),
             new Row("wormmaster", 2, "His signal fails - wear him down", null, 0),
             new Row("machinist", 0, "He wants to restrain you - stun him, strike the glowing coupling", null, 1),
@@ -53,6 +53,7 @@ namespace Seven
             var r = Find(boss, phase);
             if (!r.HasValue) return null;
             var v = r.Value;
+            if (v.text.Contains("{0}")) return v.text.Replace("{0}", $"{System.Math.Min(done, v.count)}/{v.count}");      // QF48 (6 / 10): the count in the line itself
             return v.counter != null && v.count >= 2 ? $"{v.text}\n{Counter(v, done)}" : v.text;
         }
         public static string Counter(Row r, int done) => $"{r.counter} {System.Math.Min(done, r.count)} / {r.count}";
@@ -83,6 +84,8 @@ namespace Seven
                     if (v.counter != null && real[ph] < 2) bad.Add($"{boss} phase {ph + 1}: a counter for {real[ph]} objective(s)");
                     // a number word in the text ("his three pylons") must be the real count
                     var low = " " + v.text.ToLowerInvariant().Replace("-", " ") + " ";
+                    if (v.text.Contains("{0}") && real[ph] < 2) bad.Add($"{boss} phase {ph + 1}: a count in the text for {real[ph]} objective(s)");
+                    for (int d = 2; d <= 9; d++) if (low.Contains(" the " + d + " ") && d != real[ph]) bad.Add($"{boss} phase {ph + 1}: the text says '{d}', the fight has {real[ph]}");
                     for (int w = 2; w < Words.Length; w++)
                         if (low.Contains(" " + Words[w] + " ") && w != real[ph]) bad.Add($"{boss} phase {ph + 1}: the text says '{Words[w]}', the fight has {real[ph]}: \"{v.text}\"");
                 }

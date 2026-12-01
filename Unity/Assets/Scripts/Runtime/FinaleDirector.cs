@@ -222,7 +222,7 @@ namespace Seven
         void SetZone(string name, bool on) { var z = Ground.FindZone(name); if (z != null) z.Enabled = on; }
         static void Glow(Renderer r, float v) { if (r != null) Glowing.Set(r, v); }
         void ShowGuide(Vector3 at) { NextMarker = at; if (GuideLight != null) { GuideLight.gameObject.SetActive(true); } }
-        void HideGuide() { NextMarker = null; UI.SetMarker(null); }   // QF40 (6): GuideOrb fades it out
+        void HideGuide() { GuideOrb.SetRoute(null); NextMarker = null; UI.SetMarker(null); }   // QF40 (6): GuideOrb fades it out
 
         /// <summary>Wait for a story condition: check runs log a soft-lock after autoTimeout; a player without progress gets the hint
         /// after HintAfter s (the guide light) and a skip after SkipAfter s (Y / Enter).</summary>
@@ -273,13 +273,13 @@ namespace Seven
             {
                 for (int j = pts.Length - 1; j >= k; j--) if (Flat(P7 - pts[j]).magnitude < r) { k = j + 1; break; }
                 if (k >= pts.Length) break;
-                ShowGuide(pts[k]); int kk = k;
+                GuideOrb.SetRoute(pts); ShowGuide(pts[k]); int kk = k;
                 yield return Until(() => Flat(P7 - pts[kk]).magnitude < r || GuideReached(pts, kk, r), $"{what} ({kk + 1}/{pts.Length})", 40f, "Follow the white light", pts[kk], () => Seven.Place(pts[kk], Vector3.back));
                 k = kk + 1;
             }
             HideGuide();
         }
-        bool GuideReached(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Flat(P7 - pts[j]).magnitude < r) return true; return false; }
+        bool GuideReached(Vector3[] pts, int k, float r) { for (int j = k + 1; j < pts.Length; j++) if (Flat(P7 - pts[j]).magnitude < r) return true; return GuideOrb.Past(pts, k, P7, 4f); }   // QF48 (8): at or past it
 
         /// <summary>Walk up to a spot and press X.</summary>
         IEnumerator Interact(Vector3 spot, string label, string what, string hint, Vector3[] autoPath = null, Action skipped = null, float radius = 1.8f)

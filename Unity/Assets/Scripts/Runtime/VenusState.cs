@@ -27,7 +27,7 @@ namespace Seven
         {
             // QF13 (8): each objective says what to do AND where (the start of each stays the same: the check drivers match on it)
             "Land on Venus", "Ride to the Elarim temple - north along the garden road", "Follow the guardian to the cube chamber", "Investigate beneath the gardens - the root gate below the lookout",
-            "Find the source of the signal - down the root pit stairs, then east along the tunnels", "Disable the control devices - all three, around the chamber", "Return to the guardian at the temple", "Return to the saucer at the landing platform", null,
+            "Find the source of the signal - down the root pit stairs, then east along the tunnels", "Shut down the 3 control devices (0/3)", "Return to the guardian at the temple", "Return to the saucer at the landing platform", null,
         };
 
         [System.Serializable]

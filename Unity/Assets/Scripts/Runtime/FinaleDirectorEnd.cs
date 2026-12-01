@@ -203,6 +203,7 @@ namespace Seven
                 LineTarget.Check("FIN_08_P4", "the cut conduit (dark)", L.ConduitAt + Vector3.up * 2f, _fight.ConduitCut);
                 yield return SayIds("FIN_08_P4");                       // He's cut the conduit. The light's gone out on the left.
                 _conduitBeacon = Highlight("the conduit's control", L.ConduitAt, null, ConduitNode);
+                yield return DialogueFraming.Over("the cut conduit, its control lit (QF48 10: why it matters)", SayIds("FIN_08_P8"));   // That's the archive's link to everyone out there. Restore it, or nothing gets through.
                 FollowCamera();
             }
         }

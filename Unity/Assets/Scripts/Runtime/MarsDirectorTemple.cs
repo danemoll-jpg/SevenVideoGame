@@ -80,13 +80,14 @@ namespace Seven
                 if (Viper != null && t > 0.35f) { float k = Mathf.Clamp01((t - 0.35f) / 0.4f); Viper.transform.position = Vector3.Lerp(from, ViperFight.DaisAt + Vector3.up * ViperFight.DaisTop * u, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 1.2f; }
                 yield return null;
             }
-            if (PylonObjs != null) { foreach (var po in PylonObjs) if (po != null) { po.FeedTo = ViperFight.DaisAt + Vector3.up * (ViperFight.DaisTop - 0.4f); po.Arm(true); } } else if (Pylons != null) foreach (var pr in Pylons) Glow(pr, 1.4f);
+            if (PylonObjs != null) { foreach (var po in PylonObjs) if (po != null) { po.FeedTo = ViperFight.DaisAt + Vector3.up * (ViperFight.DaisTop - 2.1f); po.Arm(true); } } else if (Pylons != null) foreach (var pr in Pylons) Glow(pr, 1.4f);
             foreach (var g in new[] { BarrierWC, BarrierCE, BarrierCentre }) if (g != null) g.SetActive(false);
             if (FallenWalk != null) FallenWalk.gameObject.SetActive(false);
             if (SlideBlock != null) SlideBlock.gameObject.SetActive(false);
             SetZone("Arena", true);
             yield return Wait(0.6f);
             yield return Shot("m26_viper_on_his_platform_the_machinery_arms");
+            yield return ThreePylons();                            // QF48 (10): what they are and why
             // the fight
             _viperFight = Viper.GetComponent<ViperFight>() ?? Viper.gameObject.AddComponent<ViperFight>();
             var deck = GameObject.Find("PlazaDeckW");
@@ -109,6 +110,36 @@ namespace Seven
             _viperFight.End();
             yield return Shot("m28b_viper_pinned");
             yield return Subdue();
+        }
+        /// <summary>QF48 (10): nobody said why she has to shut the three pylons down. A quick pan over them, each humming, its beam running
+        /// up to his platform, as Panther says what they do and why (MAR_07_P0 / P0b) - before she needs it.</summary>
+        IEnumerator ThreePylons()
+        {
+            bool done = false; var dais = ViperFight.DaisAt + Vector3.up * 2.2f;
+            IEnumerator Talk()
+            {
+                yield return DialogueFraming.Over("the three pylons and his platform (QF48 10)", SayIds("MAR_07_P0"));
+                var f = Flat(ViperFight.DaisAt - P7).normalized; var hd = P7 + Vector3.up * 1.55f;
+                Shoot(hd + f * 1.9f + Vector3.Cross(Vector3.up, f) * 0.7f + Vector3.up * 0.1f, hd - Vector3.up * 0.05f, 38f, 0.01f);
+                yield return SayIds("MAR_07_P0b"); done = true;
+            }
+            bool panning = true;
+            for (int i = 0; i < L.Pylons.Length; i++)
+            {
+                var head = L.Pylons[i] + Vector3.up * 2.4f; var away = Flat(L.Pylons[i] - ViperFight.DaisAt).normalized; var side = Vector3.Cross(Vector3.up, away);
+                var cam = head + away * 6f + side * 3f + Vector3.up * 0.6f;
+                foreach (var c in new[] { cam, head + away * 6f - side * 3f + Vector3.up * 0.6f, head + away * 4.5f + Vector3.up * 1.6f, head + side * 7f + Vector3.up * 1f, head - side * 7f + Vector3.up * 1f })
+                    if (!RideProbe.Overlap(c, 0.35f, null, null, false) && ChapterCamera.ClearLine(c, head)) { cam = c; break; }
+                Shoot(cam, Vector3.Lerp(head, dais, 0.35f), 52f, 0.01f);
+                AudioKit.Play("mars_defense_arm", head, 0.5f, 0.05f, AudioKit.Bus.Sfx, 60f);
+                if (i == 0) StartCoroutine(Talk());
+                ImageGate.ExpectPoint(head, $"pylon {i + 1} and its beam to his platform", 0f, "qf48_10");
+                yield return Wait(0.5f); if (panning) yield return Shot($"qf48_10_pylon_{i + 1}_feeds_his_platform");
+                yield return Wait(1.2f);
+                if (done) break;
+            }
+            for (float t = 0f; t < 14f && !done; t += Time.deltaTime) yield return null;
+            Log("MAR_07 (QF48 10): the three pylons shown, their beams to his platform, as Panther explains them (MAR_07_P0 / P0b)");
         }
         IEnumerator FightPrompts(BossFight f)
         {
