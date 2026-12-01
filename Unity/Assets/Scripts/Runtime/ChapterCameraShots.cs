@@ -41,6 +41,8 @@ namespace Seven
             _shotAnchor = pos;
         }
         Vector3 _shotDir;
+        /// <summary>QF48 (19): this shot (only) moves with someone who walks while they talk; the next shot ends it.</summary>
+        public void FollowThisShot(Transform t) { ShotFollow = t; _autoFollow = true; _sfOf = null; }
         /// <summary>QF48: the camera has reached the shot it was told to take (while it still eases there, what it passes is not the shot's).</summary>
         bool ShotSettled() => (transform.position - _shotPos).magnitude < 0.35f && Vector3.Angle(_look - transform.position, _shotLook - _shotPos) < 4f;
         /// <summary>QF48: big enough in the picture to be what the shot is about (Mars's far passers-by took the camera off Viper's platform).</summary>

@@ -314,8 +314,8 @@ namespace Seven
             if (Steward != null) ImageGate.Expect(Steward.transform, "the steward at his desk");
             yield return Shot("c16_the_stewards_desk");
             yield return Say("CAT_05", 1, 5);                     // The sphere in the trophy... / A very old, very beautiful ball. / It's more than that. / You'll have to speak to its owner after the race. / And until then?
-            if (Steward != null) Steward.Play("stretch", 0.3f);   // he turns the registration screen toward her
             yield return Say("CAT_05", 6, 6);                     // We have one place left in the final.
+            if (Steward != null) Steward.Play("stretch", 0.3f);   // (QF48 19: after his line - it took his face under the subtitle)
             HerFaceCloseUp(true);
             yield return Say("CAT_05", 7, 7);                     // Well. We did bring transportation.
             TwoShot((P7 + Cat.transform.position) * 0.5f, Vector3.right, 2.2f, 0.8f, 0.7f, 40f, 0.4f);

@@ -111,7 +111,7 @@ namespace Seven
             {
                 yield return PlayOne(line, far && line.IsCat);
                 float gap = Mathf.Max(DefaultGap, line.PauseAfter);
-                if (AutoSkipAfter >= 0f) gap = Mathf.Min(gap, 0.3f);
+                if (AutoSkipAfter >= 0f && !DemoBoot.NoSkips) gap = Mathf.Min(gap, 0.3f);
                 gap -= LastReactionSeconds;      // Round 13: a reaction already filled (part of) the pause
                 for (float t = 0f; t < gap; t += Time.deltaTime) yield return null;
             }
@@ -190,7 +190,7 @@ namespace Seven
             float len = line.Clip != null ? line.Clip.length : 1.2f + line.Text.Length * 0.06f;
             if (line.Clip != null) { VoiceLevel.For(src, line); src.clip = line.Clip; src.Play(); }      // QF48 (9): at its measured level
             _skip = false;
-            float wait = AutoSkipAfter >= 0f ? Mathf.Min(len, AutoSkipAfter) : len;
+            float wait = AutoSkipAfter >= 0f && !DemoBoot.NoSkips ? Mathf.Min(len, AutoSkipAfter) : len;      // (-noskips / -record: the scripted check runs play every line in full too)
             _speakUntil = Time.time + wait + 0.25f;
             for (float t = 0f; t < wait && !_skip; t += Time.deltaTime) yield return null;
             bool skipped = _skip || wait < len - 0.01f;   // skipped by the player or cut short by a check run's auto-skip

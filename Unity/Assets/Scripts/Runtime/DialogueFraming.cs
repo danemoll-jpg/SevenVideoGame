@@ -61,11 +61,80 @@ namespace Seven
             var cf = t.GetComponent<CatFolk>(); var po = cf != null && cf.Pose != null ? cf.Pose : t.GetComponentInChildren<CatPoseOverlay>();
             if (cf == null && po == null) return false;
             eye = cf != null && cf.Head != null ? cf.Head.position : po != null ? po.Eyes : t.position + Vector3.up * 0.35f * t.lossyScale.y;
-            fwd = cf != null && cf.HeadForward.sqrMagnitude > 0.1f ? cf.HeadForward : t.forward; fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) fwd = t.forward; fwd.Normalize();
+            // (HeadForward is in the head bone's own space: read as a world direction it pointed anywhere - the steward filmed from behind)
+            fwd = cf != null && cf.Head != null ? cf.Head.TransformDirection(cf.HeadForward) : po != null ? po.HeadFacing : t.forward;
+            fwd.y = 0f; if (fwd.sqrMagnitude < 0.01f) { fwd = t.forward; fwd.y = 0f; } fwd.Normalize();
             return eye.y - t.position.y < 1.0f;                    // (Panther in one of his big forms is filmed like anyone else)
         }
+        /// <summary>Where a cat's face will point during the line: its head turns (up to ~66 degrees) toward what it looks at.</summary>
+        static Vector3 CatFace(Transform t, Vector3 eye, Vector3 now)
+        {
+            var cf = t.GetComponent<CatFolk>(); var po = cf != null && cf.Pose != null ? cf.Pose : t.GetComponentInChildren<CatPoseOverlay>();
+            Vector3? at = cf != null && cf.Gaze != null ? cf.Gaze.TransformPoint(cf.GazeOffset) : cf != null && cf.LookTarget != null ? cf.LookTarget.position : po != null ? po.LookAt : null;
+            if (!at.HasValue) return now;
+            var body = Flat(t.forward).normalized; var to = Flat(at.Value - eye); if (to.sqrMagnitude < 0.01f) return now;
+            return Quaternion.AngleAxis(Mathf.Clamp(Vector3.SignedAngle(body, to, Vector3.up), -70f, 70f) * 0.95f, Vector3.up) * body;
+        }
+        /// <summary>7's body in a cat's close shot: across the cat's face, right at the lens, or her body in the frame without her head
+        /// (never allowed). Null = none of these.</summary>
+        static string HerBodyIn(Camera cam, Vector3 p, Vector3 l, float f, Vector3 eye, Transform seven)
+        {
+            var an = seven != null ? seven.GetComponentInChildren<Animator>() : null; if (an == null || !an.isHuman || !seven.gameObject.activeInHierarchy) return null;
+            var rot = Quaternion.Inverse(Quaternion.LookRotation(l - p)); float tv = Mathf.Tan(f * 0.5f * Mathf.Deg2Rad), th = tv * cam.aspect; var seg = eye - p; float catZ = (rot * seg).z;
+            bool In(Vector3 q, float m, out float z) { var v = rot * (q - p); z = v.z; return v.z > 0.05f && Mathf.Abs(v.x / v.z) < th * m && Mathf.Abs(v.y / v.z) < tv * m; }
+            var hb = an.GetBoneTransform(HumanBodyBones.Head); bool head = hb != null && In(hb.position + Vector3.up * 0.18f, 0.94f, out _) && In(hb.position, 0.94f, out _);
+            var prev = Vector3.zero; bool any = false;
+            foreach (var chain in _herBones)
+            {
+                any = false;
+                foreach (var b in chain)
+                {
+                    var t = an.GetBoneTransform(b); if (t == null) continue;
+                    foreach (var q in any ? new[] { Vector3.Lerp(prev, t.position, 0.5f), t.position } : new[] { t.position })
+                    {
+                        float u = Mathf.Clamp01(Vector3.Dot(q - p, seg) / Mathf.Max(0.01f, seg.sqrMagnitude));
+                        if (u > 0.03f && u < 0.9f && (p + seg * u - q).magnitude < 0.2f) return "her body across its face";
+                        if (!In(q, 1.12f, out float z)) continue;
+                        if (z < 0.75f) return "her body at the lens";
+                        if (!head && (chain == _herBones[0] || z < catZ + 0.2f)) return "her body without her head";
+                    }
+                    prev = t.position; any = true;
+                }
+            }
+            return null;
+        }
+        static readonly HumanBodyBones[][] _herBones =
+        {
+            new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.Hips, HumanBodyBones.Chest, HumanBodyBones.Neck },
+            new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand }, new[] { HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand },
+            new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot }, new[] { HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot },
+        };
+        // every frame of every cat's line in a held shot in Cattalus (from 0.5 s in: the head has turned): its eyes in the frame above
+        // the subtitle, nothing in between, its face not turned away, 7's body not in the way
+        static string _ctLine; static float _ctAt; static int _ctN, _ctBad; static string _ctWhy; static int _ctLines; static readonly List<string> _ctFails = new List<string>();
+        public static void CatTick(VoiceBank.Line line, Camera cam)
+        {
+            if (line == null || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Cattalus") return;
+            if (_ctLine != line.Id) { CatTickEnd(); _ctLine = line.Id; _ctAt = Time.time; }
+            if (line.Speaker == "seven" || VoiceOver != null || Time.time - _ctAt < 0.5f || ChapterUI.Live != null && ChapterUI.Live.VideoAlpha > 0.3f) return;
+            var c = Find(line.Speaker, line.Label); if (c == null && line.IsCat && Speaker != null) c = Speaker("cat");
+            if (!CatHead(c, out var eye, out var fwd) || !c.gameObject.activeInHierarchy) return;
+            var t = cam.transform; var q = Quaternion.Inverse(t.rotation) * (eye - t.position); float tv = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad); string why = null;
+            if (q.z < 0.1f || Mathf.Abs(q.x / q.z) > tv * cam.aspect * 0.95f || Mathf.Abs(q.y / q.z) > tv * 0.95f) why = "out of frame";
+            else if (!ChapterCamera.ClearLine(t.position, eye + Vector3.up * 0.03f)) why = "blocked by " + ChapterCamera.LastBlocker;
+            else if (CloseUpFocus.AnyOn) why = null;                     // (the scene's own composed shot: him looking up at her)
+            else if (Vector3.Dot(fwd, Flat(t.position - eye).normalized) < -0.3f) why = "its face turned away";
+            else why = HerBodyIn(cam, t.position, t.position + t.forward, cam.fieldOfView, eye, Find("seven", "7"));
+            _ctN++; if (why != null) { _ctBad++; _ctWhy = why; }
+        }
+        static void CatTickEnd()
+        {
+            if (_ctN > 0) { _ctLines++; if (_ctBad > _ctN * 0.15f) _ctFails.Add($"{_ctLine}: {_ctWhy} ({_ctBad}/{_ctN})"); }
+            _ctN = _ctBad = 0; _ctWhy = null;
+        }
+        static string CatFaceSummary() { CatTickEnd(); return _ctLines == 0 ? null : $"CAT FACE (QF48 19): {_ctLines} cat lines in held shots in Cattalus measured every frame - its face hidden, turned away or behind 7's body in {_ctFails.Count}{(_ctFails.Count > 0 ? " (" + string.Join("; ", _ctFails) + ")" : "")} - {(_ctFails.Count == 0 ? "PASS" : "FAIL")}"; }
         static Transform _lastCat; static float _lastCatAt = -99f;
-        public static int CatLines, CatHigh, CatReframed, CatTo7; static readonly List<string> _catBad = new List<string>();
+        public static int CatLines, CatKept, CatHigh, CatReframed, CatTo7; static readonly List<string> _catBad = new List<string>();
         /// <summary>A talk with a cat (Juniper, Duchess, the steward, small Panther): their lines from near their eye level, close enough
         /// for the face to fill a good part of the frame; 7's lines from over the cat's head, looking up at her. True = the shot is set.</summary>
         static bool CatTalk(VoiceBank.Line line, Camera cam, ChapterCamera cc)
@@ -80,26 +149,40 @@ namespace Seven
             bool CatSeen(Vector3 p, Vector3 l, float f)
             {
                 var q = Quaternion.Inverse(Quaternion.LookRotation(l - p)) * (eye - p); float tv = Mathf.Tan(f * 0.5f * Mathf.Deg2Rad);
-                return q.z > 0.2f && Mathf.Abs(q.y / q.z) < tv * 0.9f && Mathf.Abs(q.x / q.z) < tv * cam.aspect * 0.9f && ChapterCamera.ClearLine(p, eye + Vector3.up * 0.03f);
+                return q.z > 0.2f && q.y / q.z < tv * 0.9f && q.y / q.z > -tv * 0.4f && Mathf.Abs(q.x / q.z) < tv * cam.aspect * 0.9f && ChapterCamera.ClearLine(p, eye + Vector3.up * 0.03f);      // (below -0.4: under the subtitle)
             }
             bool low = pos.y - eye.y < 0.5f && pos.y - eye.y > -0.5f;
             if (!hers)
             {
                 CatLines++; Checked++;
                 bool near = (pos - eye).magnitude < (panther ? 3.4f : 2.3f);
-                if (low && near && CatSeen(pos, look, fov)) { Visible++; return true; }
-                if (panther && CatSeen(pos, look, fov) && pos.y - eye.y < 0.6f) { Visible++; return true; }
-                var to = apart < 5f && apart > 0.3f ? Flat(sh - eye).normalized : fwd;
-                foreach (var dist in new[] { 1.15f, 1.45f, 0.9f, 1.9f })
-                    foreach (var a in new[] { 28f, -28f, 48f, -48f, 14f, -14f, 70f, -70f })
-                        foreach (var up in new[] { 0.16f, 0.3f, 0.42f })
-                        {
-                            var p = eye + Quaternion.Euler(0f, a, 0f) * to * dist + Vector3.up * up; var l = eye + Vector3.up * 0.02f;
-                            if (RideProbe.Overlap(p, 0.18f, null, null, false) || BodyAt(p, 0.15f, out _) || !CatSeen(p, l, 36f)) continue;
-                            if (seven != null && Vector3.Distance(p, sh) < 0.5f) continue;
-                            cc.Shot(p, l, 0.01f, true, 36f); CatReframed++; Reframed++; Changes.Add(line.Id + ": low, at the cat's eye level");
-                            Log($"CAT CAMERA (QF48 19): line {line.Id} ({line.Label}) - the camera was {pos.y - eye.y:+0.00;-0.00} m from their eyes, {(pos - eye).magnitude:0.0} m away; now {up:0.00} m above them, {dist:0.0} m away"); return true;
-                        }
+                // QF48: low and near was not enough (the steward and Panther from behind, 7's leg over Panther, her body cut off at the
+                // neck beside him): the face is toward the camera and her body is out of the way, in a kept shot too
+                // (a shot the scene set its own focus for - the quiet two-shot on the crate, him looking up at her - is kept)
+                if (low && CloseUpFocus.AnyOn && CatSeen(pos, look, fov)) { Visible++; CatKept++; return true; }
+                var face = CatFace(cat, eye, fwd); var walker = cat.GetComponent<CatFolk>(); bool walking = walker != null && walker.Busy;
+                float Toward(Vector3 p) => Vector3.Dot(face, Flat(p - eye).normalized);
+                bool fits = CatSeen(pos, look, fov) && Toward(pos) > (panther ? -0.3f : 0.1f) && HerBodyIn(cam, pos, look, fov, eye, seven) == null;
+                if (fits && !walking && (low && near || panther && pos.y - eye.y < 0.6f && (pos - eye).magnitude < 4.5f)) { Visible++; return true; }
+                bool Try(float dist, float a, float up, bool two)
+                {
+                    var p = eye + Quaternion.Euler(0f, a, 0f) * face * dist + Vector3.up * up; var l = two ? Vector3.Lerp(eye, sh, 0.45f) : eye + Vector3.up * 0.02f; float f = two ? 44f : 36f;
+                    if (RideProbe.Overlap(p, 0.18f, null, null, false) || BodyAt(p, 0.15f, out _) || !CatSeen(p, l, f) || Vector3.Distance(p, sh) < 0.5f) return false;
+                    if (HerBodyIn(cam, p, l, f, eye, seven) != null) return false;
+                    cc.Shot(p, l, 0.01f, true, f); if (walking) cc.FollowThisShot(cat); CloseUpFocus.AllOff();      // (its blur was set for the shot this replaces)
+                    CatReframed++; Reframed++; Changes.Add(line.Id + ": low, at the cat's eye level");
+                    Log($"CAT CAMERA (QF48 19): line {line.Id} ({line.Label}) - the camera was {pos.y - eye.y:+0.00;-0.00} m from their eyes, {(pos - eye).magnitude:0.0} m away; now {up:0.00} m above them, {dist:0.0} m away, {Mathf.Abs(a):0} deg off its face{(two ? ", 7 in it too" : "")}{(walking ? ", moving with it" : "")}");
+                    return true;
+                }
+                foreach (var angles in new[] { new[] { 28f, -28f, 14f, -14f, 48f, -48f }, new[] { 62f, -62f, 76f, -76f } })
+                    foreach (var dist in walking ? new[] { 1.9f, 1.45f } : new[] { 1.15f, 1.45f, 0.9f, 1.9f })
+                        foreach (var a in angles) foreach (var up in new[] { 0.16f, 0.3f, 0.42f }) if (Try(dist, a, up, false)) return true;
+                if (apart < 2.5f)
+                    foreach (var dist in new[] { 2.2f, 2.7f, 3.2f })
+                        foreach (var a in new[] { 20f, -20f, 40f, -40f, 60f, -60f, 80f, -80f }) foreach (var up in new[] { 0.16f, 0.35f, 0.5f }) if (Try(dist, a, up, true)) return true;
+                if (fits && low) { Visible++; return true; }
+                foreach (var dist in new[] { 1.15f, 1.45f, 0.9f })                  // (Duchess with her face in the box: her profile)
+                    foreach (var a in new[] { 88f, -88f, 98f, -98f, 106f, -106f }) foreach (var up in new[] { 0.16f, 0.3f, 0.42f }) if (Try(dist, a, up, false)) return true;
                 CatHigh++; if (_catBad.Count < 10) _catBad.Add($"{line.Id} ({pos.y - eye.y:+0.0;-0.0} m)");
                 return false;
             }
@@ -115,7 +198,7 @@ namespace Seven
                             foreach (var f in new[] { 46f, 54f })
                             {
                                 if (RideProbe.Overlap(p, 0.18f, null, null, false) || !Sees(cam, p, l, f, seven, people)) continue;
-                                cc.Shot(p, l, 0.01f, true, f); CatTo7++; Checked++; Reframed++; Changes.Add(line.Id + ": over the cat's head, up at 7");
+                                cc.Shot(p, l, 0.01f, true, f); CloseUpFocus.AllOff(); CatTo7++; Checked++; Reframed++; Changes.Add(line.Id + ": over the cat's head, up at 7");
                                 return true;
                             }
                         }
@@ -129,7 +212,7 @@ namespace Seven
             float dy = cc.ShotPos.y - eye.y; _catAll++; if (Mathf.Abs(dy) > 0.6f) { _catOff++; if (_catOffs.Count < 12) _catOffs.Add($"{line.Id} {dy:+0.0;-0.0} m"); }
         }
         static int _catAll, _catOff; static readonly List<string> _catOffs = new List<string>(); static bool _catReport;
-        static string CatSummary() => _catAll == 0 ? null : $"CAT CAMERA (QF48 19): {_catAll} lines of a cat under a metre tall in held shots, the camera over 0.6 m from their eye level in {_catOff}{(_catOffs.Count > 0 ? " (" + string.Join(", ", _catOffs) + ")" : "")}; Cattalus: {CatLines} lines, brought down to them {CatReframed}, no clear low angle {CatHigh}{(_catBad.Count > 0 ? " (" + string.Join(", ", _catBad) + ")" : "")}, 7's replies over the cat's head {CatTo7} - {(_catOff == 0 ? "PASS" : "FAIL")}";
+        static string CatSummary() => _catAll == 0 ? null : $"CAT CAMERA (QF48 19): {_catAll} lines of a cat under a metre tall in held shots, the camera over 0.6 m from their eye level in {_catOff}{(_catOffs.Count > 0 ? " (" + string.Join(", ", _catOffs) + ")" : "")}; Cattalus: {CatLines} lines, brought down to them {CatReframed}, the scene's own focused shot kept {CatKept}, no clear low angle {CatHigh}{(_catBad.Count > 0 ? " (" + string.Join(", ", _catBad) + ")" : "")}, 7's replies over the cat's head {CatTo7} - {(_catOff == 0 ? "PASS" : "FAIL")}";
 
         static Vector3 Head(Transform t)
         {
@@ -250,7 +333,7 @@ namespace Seven
             CheckShot(line);
             if (DemoBoot.CaptureDir == null || line == null) return;
             var c = Camera.main != null ? Camera.main.GetComponent<ChapterCamera>() : null; if (c == null || !c.InShot) return;
-            if (!_catReport) { _catReport = true; QF48Watch.Extra.Add(CatSummary); }
+            if (!_catReport) { _catReport = true; QF48Watch.Extra.Add(CatSummary); QF48Watch.Extra.Add(CatFaceSummary); }
             CatCheck(line, c);
         }
         static void CheckShot(VoiceBank.Line line)

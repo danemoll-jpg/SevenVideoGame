@@ -68,6 +68,8 @@ namespace Seven
         /// <summary>The muzzle (approx.): the head bone pushed a little forward along the cat.</summary>
         public Vector3 Muzzle => _head != null ? _head.TransformPoint(_muzzleLocal) : transform.position;
         Vector3 _muzzleLocal;
+        /// <summary>QF48 (19): which way his head points now (flat), from the head bone to the eyes.</summary>
+        public Vector3 HeadFacing { get { if (_head == null) return transform.forward; var f = Eyes - _head.position; f.y = 0f; return f.sqrMagnitude > 1e-6f ? f.normalized : transform.forward; } }
         /// <summary>Eyes (approx.): between the muzzle and the head bone, a little up.</summary>
         public Vector3 Eyes => _head != null ? _head.TransformPoint(_eyesLocal) : transform.position + Vector3.up * 0.25f;
         Vector3 _eyesLocal;

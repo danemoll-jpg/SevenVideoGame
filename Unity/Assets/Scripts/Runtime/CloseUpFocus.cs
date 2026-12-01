@@ -40,6 +40,9 @@ namespace Seven
         }
         public void Focus(float focus) => _dof.focusDistance.Override(focus);
         public bool On => _target > 0.5f;
+        /// <summary>QF48 (19): a scene has its own close-up focus on: the shot it was set for was composed on purpose.</summary>
+        public static bool AnyOn { get { if (_all == null || _allAt != Time.frameCount) { _allAt = Time.frameCount; _all = FindObjectsByType<CloseUpFocus>(FindObjectsInactive.Exclude); } foreach (var f in _all) if (f != null && f.On) return true; return false; } }
+        static CloseUpFocus[] _all; static int _allAt;
         /// <summary>QF46: a journey starts sharp - the last close-up's focus stayed on for the whole trip to Cattalus (rc9 too).</summary>
         public static void AllOff() { foreach (var f in FindObjectsByType<CloseUpFocus>(FindObjectsInactive.Exclude)) f.Set(false); }
 

@@ -97,6 +97,7 @@ namespace Seven
             bool aboardCut = AboardCut.I != null && AboardCut.I.Showing;
             if (_dlg != null && _dlg.Current != null && cc != null && cc.InShot && !dark && !aboardCut)
             {
+                DialogueFraming.CatTick(_dlg.Current, cam);                  // QF48 (19)
                 _frames++; string why = null;
                 if (DialogueFraming.BodyAt(p, 0f, out var who)) { _body++; why = "inside " + who; }
                 else if (DialogueFraming.Volume != null && !DialogueFraming.Volume(p)) { _vol++; why = "outside the playable volume"; }
