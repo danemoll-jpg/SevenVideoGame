@@ -112,6 +112,9 @@ namespace Seven
                 }
                 case "screen": return k > 1.5f ? (c - toD * 0.55f + side * 0.62f + Vector3.up * 1.12f, d - Vector3.up * 0.10f)   // over the chair's shell, past his head (QF46: from beside the chair he was out of the picture)
                                                : (DeskSpot.position - toD * 0.92f + side * 0.56f + Vector3.up * 0.62f, d);   // QF46 (3): the whole map in frame, past his shoulder, his paw on the glass
+                // QF48 (7): curled up asleep in the chair he is low: the sitting framing looked steeply down on him from beside the console,
+                // past the open edge of the chair's shell. Now near his own level, from his head's side: him, the cabin behind him
+                case "him" when Now == Mood.Purr && k > 1.2f: return (c + toD * 0.8f + side * 0.85f + Vector3.up * 0.5f, c + toD * 0.08f + Vector3.up * 0.14f * k);
                 case "him": return k > 1.5f ? (c + side * 1.3f + toD * 0.5f + Vector3.up * 1.0f, c + Vector3.up * 0.32f * k)   // in the pilot's chair: from beside it (the console is in front, the shell behind)
                                             : (c + toD * 0.65f + side * 0.55f + Vector3.up * 0.2f, c + Vector3.up * 0.18f);
                 default: return (c - toD * 2.3f + side * 1.6f + Vector3.up * 0.9f * k, (c + d) * 0.5f);

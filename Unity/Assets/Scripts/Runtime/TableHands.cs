@@ -62,10 +62,30 @@ namespace Seven
                     HandHold.CupHand(_an, transform, right, _s, r + Vector3.up * 0.85f * up - Vector3.up * 0.12f * (1f - up), f + Vector3.up * (0.2f - 0.5f * up) - r * 0.12f, Mathf.SmoothStep(0f, 1f, _hold) * (1f - busy));
                 }
             }
-            for (int k = 0; k < 2; k++) FingersUp(k == 1);
+            for (int k = 0; k < 2; k++) { OutOfTop(k == 1); FingersUp(k == 1); }
             if (DemoBoot.CaptureDir != null && _rest > 0.99f && Time.frameCount % 5 == 0) Check();
         }
 
+        /// <summary>A hand on its way past the table (out of her pocket, up to the plate) goes round its edge or over it, the shorter way.</summary>
+        void OutOfTop(bool right)
+        {
+            var el = _an.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm); var h = _an.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            var sh = _an.GetBoneTransform(right ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm); if (el == null || h == null || sh == null) return;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var push = Vector3.zero; float most = 0.001f;
+                void Test(Vector3 p, float r, float lever)
+                {
+                    var l = p - Centre; l.y = 0f; float m = l.magnitude; if (m > TableR || m < 0.01f || p.y < TopY - 0.06f) return;
+                    float up = TopY + 0.001f - (p.y - r); if (up <= 0f) return; float side = TableR + 0.004f - m;
+                    float d = Mathf.Min(up, side) / lever; if (d <= most) return; most = d; push = up <= side ? Vector3.up * d : l / m * d;
+                }
+                Test(h.position, 0.022f, 1f); Test(Vector3.Lerp(el.position, h.position, 0.67f), 0.022f, 0.67f); Test(Vector3.Lerp(el.position, h.position, 0.34f), 0.022f, 0.5f);
+                if (HandHold.Palm(_an, right, out var pc, out _, out _)) Test(pc, 0.002f, 1f);
+                if (push == Vector3.zero) return;
+                var q = h.rotation; HandHold.ArmTo(_an, right, h.position + Vector3.ClampMagnitude(push, 0.12f), el.position, 1f); h.rotation = q;
+            }
+        }
         /// <summary>Whatever the hand is doing, no finger goes into the tabletop: a finger whose tip is below it is uncurled, joint by joint,
         /// until the tip lies on it (the clip's relaxed curl would put the tips 2 cm inside when the palm lies flat).</summary>
         void FingersUp(bool right)

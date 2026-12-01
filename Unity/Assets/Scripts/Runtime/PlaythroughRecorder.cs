@@ -42,6 +42,7 @@ namespace Seven
             _audio = AudioRenderer.Start();
             Debug.Log($"[Seven] PLAYTHROUGH (QF48 24): recording {W}x{H} at {Fps} fps of game time, sound {(_audio ? $"{_rate} Hz x {_channels} rendered with the frames (silent on the speakers)" : "NOT AVAILABLE")}, to {DemoBoot.RecordDir}");
             StartCoroutine(Frames());
+            if (DemoBoot.WholeGame == null) OpenFile("00_test");        // (a short test of the recorder itself)
         }
         /// <summary>A new file starts (a chapter).</summary>
         public static void File(string name) { if (_i != null && _i._name != name) { _i.CloseFile(); _i.OpenFile(name); } }

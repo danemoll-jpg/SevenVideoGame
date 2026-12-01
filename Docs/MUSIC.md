@@ -23,6 +23,7 @@ whispered phrases, meditative; **not** new-age (no harps / flutes). Made by Dan 
 | --- | --- | --- | --- |
 | `venus_gardens.mp3` | The First Garden | Venus surface and gardens (VEN_01–04), the temple approach | deep space ambient electronica, ethereal evolving synth textures, layered reverb-heavy pads, slow shimmering drones, sparse whispered vocals, soft sub bass pulse, transcendental, meditative, immersive, vast and luminous, slow build, loopable |
 | `venus_underground.mp3` | Venus Underground | Below ground: the burrows / tunnels and the Wormmaster's areas (Round 12) | dark deep space ambient, low evolving drones, cavernous reverb, granular synth textures, distant metallic resonance, slow heavy sub bass, sparse whispered vocals, tense and mysterious, subterranean, immersive, no drums, loopable |
+| `venus_wormmaster.mp3` | (Dan names it) | **Not in yet (QF48 6).** The Wormmaster's fight, from his first attack to the holding cell closing, then back to `venus_underground`. The game uses it as soon as the file is here and the game is built again; until then the fight keeps `venus_underground`. Then add its title to the credits, after "Venus Underground" | Dan's Suno prompt (in chat) |
 
 Both ~3:00, 48 kHz stereo. They contain whispered phrases, so **duck the music well under dialogue** (and drop it
 further during spoken scenes if a whisper collides with a line). Dan may supply `_instrumental` versions later; if
