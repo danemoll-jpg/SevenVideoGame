@@ -303,6 +303,10 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   MMA kick / roundhouse alternating, mixing them chains one combo; the finisher — her real strikes do the real damage) → he recovers and fights back, she backs off, dodges / blocks and sets
   up the next stun. The last phase ends with the finisher → her takedown (Y / E) pins him. Never by flipping switches
   while he waits. Proof logs damage by strikes vs throws: **melee does most of the damage.**
+- **Every fight objective is explained before the fight (QF48 10, Dan):** before control comes back, a companion line says what the
+  objective does to him and why it matters, while the camera shows each objective (lit / pulsing); the objective text counts it
+  ("Shut down the 3 pylons to bring Viper down (0/3)") and each one still on keeps a guide light. Wormmaster VEN_C06_P0, Viper MAR_07_P0,
+  the Machinist AST_07_P2 + P1, Ratwing BIA_09_N1, the Tunneler FIN_08_P7 + P8. A new boss gets its line in the spec first.
 - **A switch in reach always takes the press (QF39, Dan):** during any of his attacks and whatever she is doing, X at a fight
   objective does the objective at once (one shared reach, `BossFight.NearUse`; never a dodge, jump, strike or lunge) and keeps her
   safe for a moment; every objective's text, counter and count come from `BossObjectives` (build check). Prove it under fire
@@ -640,6 +644,29 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF48 (2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest - Dan's playthrough list part 7 (24 items) + the full
+playthrough video (`Builds/Playthrough/rc11/`, git-ignored). Status, why each repeat got through, decisions, "For Dan to check (QF48)" and
+"QF49: leftovers from QF48's checks" in `TODO.md`.**
+- **Shared code (use it, never copy it):** `ChoiceView` + `Chapter1Aboard.ChoiceShot` (every destination choice has its own shot; the
+  whole-game run fails a choice made blind), `GuideOrb` (a fixed A* trail; `SetRoute` / `Past`; `GuideOrb.Mark`), `VoiceLevel` +
+  `Resources/Voice/voice_levels.json` (`python Tools/Voice/make_voice_levels.py` after any new voice line), `AmbienceDuck`, `QuietTime`
+  (no world sound / ads / meows in a vision, a full-screen video or the meadow), `TableHands`, `TrophyCarry`, `BreathHold`,
+  `AboardCutView` + `TriSet` (an aboard cut's framing held clear every frame; build check `CheckAboardCameras`), `TestSaveGuard`,
+  `DialogueFraming.CatHead / CatTalk / During` (cats filmed at their eye level, re-checked through the line), `BossFight.KeepAmmo / DropIn
+  / MaxClosed`, `PlaythroughRecorder` (`-record <dir> -noskips`; `Tools/Run-Playthrough.ps1` + `Tools/Video/finish_playthrough.py`).
+- **Checks:** TEST SAVE ISOLATED, MEAL HANDS, CAPE PIN, GUIDE LIGHT / GUIDE SKIP (`-guideskiptest`), VOICE LEVELS, ABOARD CAMERA,
+  CHOICE SHOT / CHOICE VISIBLE, ON THE BIKE, STUN OK, RUNE TAKES, AD ORDER, CAT CAMERA / CAT FACE, TROPHY CARRIED, QUIET, CREDITS ART,
+  EAR TWITCH. `python Tools/compare_wholegame.py <old> <new>` lists shots that fail now and never failed before.
+- **Rules learned:**
+  - **A check that measures the wrong thing passes while the picture is broken** (item 19: height only; a bone-space direction read as a
+    world one; lines cut to 0.9 s). Measure what the player sees, over the whole line (`-noskips`), and look at the frames.
+  - **Look for what a model already carries before fixing a fit:** the capes kept "hanging low" for three rounds because the top of the old
+    cape had stayed on the body (Round 13's split). Render the body alone.
+  - **A rule in this file can carry a bug:** the BikeExit rule described QF45's beam, so the beam looked intended.
+  - Animation clips with keys for a bone the code also turns: restore the bone's rest at the start of each `LateUpdate`, or the turns add up.
+  - A test that forces something to photograph it must be left out of the count that checks it (the six forced ads in AD ORDER).
+  - A test-only side camera needs clear lines to her feet and head, not just her hips.
+  - Changing a mesh's `indexFormat` drops its triangles: set every submesh again afterwards.
 **QF46 (2026-11-30): 1.1.0-rc10 (build 2017, `game-2017`) PUBLISHED, Latest - Dan's playthrough list part 6 (21 items: Europa, the
 mothership, Cattalus, the finale). Why each repeat got through, decisions and "For Dan to check (QF46)" in `TODO.md`. Still open: "QF47:
 leftovers from QF46's checks" there.**
