@@ -17,6 +17,20 @@ apply to every asset and scene:
   (component + volume profile + `SevenHeightFog` full-screen pass + lights + `Glow*` sources). Knobs, recipe and
   cost in `Docs/ATMOSPHERE.md`.
 
+## How a round runs — STANDING RULES (Dan, 2026-12-01; from the round after QF48 on)
+Dan wants each round done in hours, not a day. Rebuilding the whole game and replaying it after every small fix is what made
+QF46 / QF48 take 15+ hours.
+- **While fixing (fast loop):** build and test only what changed: the chapter(s) and section(s) a fix touches, started at the
+  nearest checkpoint (`-<chapter>cp N`, `-testspeed`, `-stopafter`), plus the specific checks for that item. Batch several fixes
+  per build. No whole-game runs and no full image gate in this loop.
+- **Once, at the end (the proof):** one full build, then whole-game runs A and B from a new save (different chapter orders, real
+  button presses for every choice), run **at the same time** as two processes when the PC can manage it, then the release gate,
+  then publish. If the proof finds a real problem, fix it with the fast loop and repeat the proof once.
+- **What holds a release:** only real problems: a soft-lock, crash, missing step or blocked choice; one of Dan's items for this
+  round still broken; or an image-gate result that's new or worse than the last release. Everything else the checks flag is
+  **reported**, not chased: one line each under "QF<next>: leftovers from QF<n>'s checks" in TODO.md, for Dan to triage.
+- Say in the plain-words summary how long the round took and how many full builds it used.
+
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
   console's pages. **Never** text describing what the player is supposed to be seeing. When a spec describes something to
