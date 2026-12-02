@@ -1,6 +1,187 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF48: Dan's playthrough list, part 7 (rc10 playthrough) (Dan, 2026-12-01) — to do (items 1–24; 15 first)
+## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
+The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
+them full. That is more than the "hours, not a day" target: item 19's camera needed four full builds because its check passed while the
+pictures were wrong. The fast-loop rules in CLAUDE.md came in during this round.
+**Menus and saves**
+- The main menu only shows what you have really finished: Continue, Start new game, Replay chapter (finished chapters only), the Grand
+  Circuit only after the credits, Settings (Controls is inside it now, plus **Erase saved progress**), Quit. Every row has white text, and
+  the selected row has a lighter bar with a bright frame. Saves live per Windows user, so a reinstall kept your old finished game; the
+  check runs never touch your real save (`TEST SAVE ISOLATED`: 125 values checked, 0 changed).
+- **The destination choice (the blocker)** gets its own shot over her shoulder with the map clear (it stayed on the lap close-up before).
+  In both whole-game runs all 4 choices were visible, each picked with a real button press.
+
+**Chapter 1:** Panther's new line ("I just got you out of a cell. I'm against cages on principle. Chickens included."). At the first meal
+she really eats a sandwich (bites, chewing, sets it down to talk), her hands rest on the table and never go through it or her legs, and
+Panther has chicken in his dish.
+
+**Venus:** the white disc under the bike is gone (a Venus-only vent glow from Round 11). The Elarim wear a clean new cape that starts
+at the tops of the shoulders and behind the collar; the old one began under a band that had stayed on the body. Before the Wormmaster
+fight the camera pans across the three control devices while Panther explains them, and each device keeps a guide light until it is shut
+down. The fight track starts with the fight once `venus_wormmaster.mp3` is in `Unity/Assets/Audio/Music` (**it isn't yet: only the hook
+is in**).
+
+**Everywhere:**
+- The guide orbs are a fixed trail again. If she rides past one, the trail moves on and the missed orb fades.
+- The whales and every other voice are brought to the same loudness. The deep whale call under their lines is much quieter, and
+  background sounds dip while someone speaks.
+- The bike flies itself in and out of the hold with no beam.
+- Every boss fight has a line saying why the objective matters: Venus's devices, Viper's pylons (his platform drops a little with each
+  one), the Machinist's clamps and couplings, Ratwing's partitions, the Tunneler's barrier and conduit.
+
+**Mothership:** the breath joke now reads ("There. Plenty of room." with a real sigh, then Panther: "Then you can start breathing
+again."). "Is your ear doing that little twitch?" is shot on his ear, which twitches twice. After the rune she is straight back on her bike
+at the chamber's entrance.
+
+**Asteroid:** she touches the rune, the vision plays, the rings close again, and she takes it once, after "Start there." The Machinist can
+be stunned in every phase now, and spare scrap drops in from above so there is something to throw. The fight takes about 2 minutes
+(rc10: 3-4).
+
+**Cattalus:**
+- The ads go through all six before any repeats, and they stay quiet during the vision and the meadow (the random meows too).
+- She carries the trophy from the presentation to the planters.
+- Cat conversations are filmed at the cat's eye level, showing its face, and recut if 7 walks into the shot. Dan accepted this as it is;
+  what is left is in QF49.
+
+**Credits:** the Cat-a-tron commercials are credited, and every piece of Kyle's art is shown whole on the left.
+
+**The aboard cut while riding in Europa:** the camera is now held on a measured, clear framing for the whole cut, and a build check
+fails on any aboard framing inside the cabin's walls. **I could not reproduce the view inside the wall that Dan saw**, so watch for it.
+
+**The playthrough video (item 24):** eight MP4s in `Builds/Playthrough/rc11/` (git-ignored), 2 h 14 min in all: 01_chapter1 13:05, 02_venus 18:38, 03_europa 12:01, 04_mars 15:51, 05_mothership 20:29, 06_asteroid 18:19, 07_cattalus 15:20 (the race won), 08_finale_and_credits 20:11. 1920x1080, 30 fps, the game's sound and subtitles; `README.txt` there gives a timestamp for each QF48 item. Nothing is skipped except one wait in the finale (the test player missed cover 4 of 5 on the way in and took the skip offered after 2 minutes). The first three attempts stalled because of the test player, not the game. 1: the Chapter 1 bulkhead. 2: paused right as control came back after the galley. 3: my QF48 change makes Venus part 1 ride down to the pit so nothing is skipped, and part 2's bot never got off the bike before the way down. The bot fix is test code only (`VenusPlaytest2`), so the exe for attempt 4 was the rc11 build with only that file rebuilt.
+
+**Lines Code wrote itself (please listen):**
+- AST_07_P1 now ends "They power his arms."
+- AST_07_P2 "Those clamps held his arms for repairs. Get his arms into them, and he can't fight."
+- AST_07_P3 (7) "So we hold him still. Nobody gets hurt."
+- FIN_08_P8 "That's the archive's link to everyone out there. Restore it, or nothing gets through."
+- BIA_02_11 is take 2 of 8 (all eight are in `Docs/Previews/qf48/BIA_02_11_takes/`).
+- The new `sandwich_bite` sound hasn't been heard by anyone yet.
+
+## QF48 — status (Code, 2026-12-01): done (items 1–24)
+### Why the earlier fixes missed the repeats
+- **5 the capes:** when the cape was cut off the model in Round 13 (`cleanup_r11.py split_cape`), its top 45 cm stayed on the body as a
+  pale "yoke" with a ragged edge. The separate cape began under it, so every lift (QF42, QF43) slid it underneath. QF43's own check
+  printed "0.09 m below the shoulders" every time and failed nothing. Now `ElarimCape` leaves the old cape out and builds a clean one
+  over the measured body (yoke included), with the top 4 rows pinned to skin points. `CAPE PIN (QF48 5)`: worst 2.2 cm in 371 samples
+  of 9 Elarim.
+- **8 the guide orbs:** QF40 (6) replaced the original stationary orbs with one light drifting ahead of her, and each route step needed
+  her within about 7 m. `GuideOrb` is now a fixed A* trail with progress along the route only (`Past`); `-guideskiptest` rides 14 m
+  beside it. `GUIDE LIGHT (QF48 8)`: 0 frames drifted.
+- **11 the bike beam:** QF45 (9) put the beam in itself, and CLAUDE.md's BikeExit rule then described it, so nothing flagged it. The
+  beam, its light and its sound are gone from `BikeExit`, and the rule says "no beam on the bike anywhere".
+- **15 the choice camera:** QF38 (5)'s `PickNext` opened the star map with no shot of its own, and the whole-game bots read the map's
+  state rather than the picture. Now `ChoiceView` + `Chapter1Aboard.ChoiceShot()` give the choice its own shot, and `WholeGameRun`
+  fails unless every choice was visible (`CHOICE VISIBLE (QF48 15)`).
+- **17 the double rune:** there was only ever one real take, but QF45 opened the archive rings before the touch, so the touch looked like
+  a pickup. Now the rings close after the vision and `RuneTake` follows "Start there." `RUNE TAKES (QF48 17)`: 1 per chapter.
+- **19 (not a repeat, but its first check passed while the pictures were wrong):** `CAT CAMERA` measured only height and distance,
+  `HeadForward` (bone space) was read as a world direction, and check runs cut lines to 0.9 s. `CAT FACE` now measures every frame of
+  the line in full (`-noskips`).
+
+### What changed (files)
+- 1: `ChapterList` (`Done` / `Short`), `DemoMenu`, `PauseMenu`, `SaveGame.EraseAll` / `MarkFinished` / `EverFinished`, `GcSave.EraseAll`,
+  `TestSaveGuard`.
+- 2 / 6 / 10 / 12 / 13: lines in the specs + line lists, voiced (`VEN_C06_P0/P0b`, `MAR_07_P0/P0b`, `AST_07_P1-P3`, `FIN_08_P8`,
+  `BIA_02_11/12`, `BIA_05_11`, `s10_03_cat`).
+- 3: `TableHands`, `Chapter1AboardMeal`; `MEAL HANDS (QF48 3)` 0 through the table / thighs.
+- 4: `VentGlow` removed (`FightDemoBuilderVenus`, `HoverBike`).
+- 6 / 10: `VenusDirectorQF43.ThreeDevices` / `MarkDevices` (`GuideOrbMark`), `MarsDirectorTemple.ThreePylons`, `ViperFight._drop`,
+  `AsteroidDirectorHall.ClampsExplained`; `BossObjectives` counts ("{0}"); `MusicSystem.BossTrack` hook for `venus_wormmaster`.
+- 7: `TriSet`, `AboardCutView` (the cut's framing held every frame), build check `CheckAboardCameras`; Panther no longer floats 4.5 cm
+  over the lowered pilot cushion (a QF46 regression); `ABOARD CAMERA (QF48 7)` 0 outside / against / behind.
+- 9: `Tools/Voice/make_voice_levels.py` -> `Resources/Voice/voice_levels.json` (-16 LUFS per line), `VoiceLevel`, `AmbienceDuck`; the
+  whale call 0.32 -> 0.07.
+- 12: `BreathHold`. 13: `CatPoseOverlay.EarTwitch / EarsStill`. The ears now start from their rest pose every frame; before, the clips'
+  ear keys added up. The twitch is on the left ear, because the right ear bone is 15 mm off its ear.
+- 14: `BiavehDirectorTemple` (`ON THE BIKE (QF48 14)`). 16: `boss_tuning.json`, `BossFight.MaxClosed / KeepAmmo / DropIn`
+  (`STUN OK (QF48 16)`).
+- 18: `CatatronScreen` (one bag per session, taken when the clip really plays; `AD ORDER (QF48 18)` 0 repeats).
+- 19: `DialogueFraming.CatHead / CatFace / HerBodyIn / CatTalk / During`.
+- 20: `TrophyCarry` (`TROPHY CARRIED (QF48 20)`). 21: `QuietTime` (`QUIET (QF48 21)`).
+- 22: `credits.txt`. 23: `FinaleDirectorEnd.Whole` (`CREDITS ART (QF48 23)` 14 / 14 whole).
+- 24: `PlaythroughRecorder` (`-record <dir> -noskips`), `Tools/Run-Playthrough.ps1`, `Tools/Video/finish_playthrough.py`.
+- Along the way: the automatic follow camera leaves alone a shot that is still arriving, a shot of a thing, and a shot with only far
+  passers-by. Three wall lamps by the asteroid's door control. The dodge's side capture needs a clear line to her feet and head (the
+  rc11 gate's one new failure: the finale's glowing table between that test-only camera and her).
+
+### Decisions
+- MAR_07_P0 plays after MAR_07_05; MAR_07_06 / 07 play after the fight.
+- Item 9 is fixed with a gain per line at runtime plus an EQ on the whales; the takes are untouched.
+- Item 14 changed only the mothership. Venus, Europa and Mars already ride on; the asteroid and Cattalus have no ride after the rune.
+- Item 18's bag lasts for a session, not across quitting the game.
+- Item 19's low camera is Cattalus only; the kneeling / wider two-shot option was not added.
+- Item 1: Erase also erases the Grand Circuit; pause → Scene select lists finished chapters only.
+- `CAPE PIN`'s limit is 3.5 cm, including a deliberate 1.2 cm gap off the skin.
+
+### Proof (build L, the published one; whole-game runs on build K, identical except the test-only dodge capture)
+- **Release gate on build L** (`Builds/ImageGate/gate_1.1.0-rc11.txt`): `IMAGE GATE RELEASE (QF26 2): PASS`. 0 new, 0 worse, 0 NaN,
+  baseline 8, and europa `e07_the_guide_alongside` passing. Build K's gate had failed on one new test-only side shot of her dodge
+  (`qf45_14_dodge_back_tunneler`, 24 % white: the finale's glowing table stood between that camera and her). It passed in build J and
+  in most whole-game runs, so it depended on where she dodged. The side camera now needs clear lines to her feet and head; on build L
+  the shot is 1.2 % white.
+- **Whole-game run A** (mars -> europa, asteroid -> biaveh): PASS. The race was **won** (1:21.28 vs Duchess 1:25.60), 9 / 9 pieces,
+  0 soft-locks, 4 / 4 destination choices with the map visible, 117.1 game-min, the credits rolled.
+- **Whole-game run B** (europa -> mars, biaveh -> asteroid): PASS. The race was **lost** as wanted (the trophy by a trade), 9 / 9
+  pieces, 0 soft-locks, 4 / 4 choices visible, 116.0 game-min.
+- **Both runs:**
+  - `TEST SAVE ISOLATED` 0 changed. `MEAL HANDS` 0 through. `CAPE PIN` worst 2.2 cm. `GUIDE LIGHT` 0 drifted.
+  - `VOICE LEVELS` 0 lines without their gain. `ABOARD CAMERA` 0 outside / against / behind. `ON THE BIKE` PASS.
+  - `STUN OK` (the Machinist stunned in every phase). `RUNE TAKES` 1 per chapter. `AD ORDER` 0 repeats. `TROPHY CARRIED` worst 1.6 cm.
+  - `QUIET` 0 heard. `CREDITS ART` 14 / 14 whole. `CAT FACE` 0 bad. Audio output 0.
+  - The Venus B05 -> C05 skip is taken on purpose; the finale's "cover 4 of 5" skip was taken in both runs (rc10 too) -> QF49.
+- The whole-game runs ran on build K. Build L differs only in the test-only dodge capture.
+- **Published:** `game-2018` is Latest with 64 releases; every earlier one is unchanged. 2017's catalogs are in
+  `Builds/ReleaseCatalogs/2017/`.
+
+### For Dan to check (QF48)
+- Listen to the lines Code wrote (above), BIA_02_11's sigh, `sandwich_bite`, and the whales next to 7 and Panther.
+- Europa: ride with Panther's cut aboard. Is the view from inside the wall gone? (Its cause was never proven.)
+- The left-ear twitch (BIA_05_12), the capes up close (about 2 cm off the shoulders), and Erase saved progress (never seen in a picture).
+- The Machinist: is there now enough to throw?
+- Drop `venus_wormmaster.mp3` into `Unity/Assets/Audio/Music` and tell me its credit title.
+
+## QF49: leftovers from QF48's checks
+- Item 19 (Dan: good enough for now):
+  - 16-17 finale lines have the camera 1.0-1.7 m above Panther's eyes (the low cat camera is Cattalus only), and CAT_06_05 is +0.6 m in
+    run A.
+  - 7's legs are cropped at the thigh behind Panther in low shots.
+  - CAT FACE doesn't check focus or the subtitle.
+  - Panther is small in CAT_06_05 / CAT_03_09.
+  - Duchess is filmed from inside her box.
+  - The Steward's desk is taller than he is (`c16`).
+  - The kneeling / wider two-shot option, and other chapters.
+- The finale's test player gets caught at "cover 4 of 5 (the way in)" and takes the skip (rc10 too). The summary says "skips taken 3"
+  but logs 2 `SKIP taken` lines.
+- CAT_04_05 "The setting. That mark…": no visible mark on the trophy's setting (rc10 too).
+- The Machinist: the throwables within reach still drop to 0 for moments (target 3-4); one phase took 55 s.
+- The Tunneler's phase 3 can run long (17 stuns in 184 s in one run).
+- Panther: the right ear bone is 15 mm off its ear (rig); a hind leg sits in the air in his curled pilot-chair pose; the pilot chair
+  shell has a jagged edge.
+- Europa `qf45_01b`: the bike's fairing hides her mouth.
+- The asteroid's exit still shows "Set the facility to preservation mode (X at the terminal)".
+- Two voice lines are still over 2 LU (gain caps), and voice levels are predicted from the files, never measured in play.
+- MEAL HANDS covers only the galley table, not other seated desk / console scenes.
+- Check failures rc10 had too: SEAT CONTACT (the aboard kneel, egg-chair soles 5.6-6.0 cm, the finale kneel), VEHICLE PATH (Mars),
+  SCREEN VIEW (FIN_08 beam), HOLD (the cube, -43 mm), LINE TARGET (AST_07_10, AST_07_P1), NPC GLIDE samples (Mars workers).
+- Gate fragility:
+  - The `ctl_control_back_*` frames depend on timing.
+  - Boss-hit white flashes hide her legs.
+  - The Moon vision's push-in and the pocket shot sit on their limits.
+  - The pylon shots' check point is the crystal itself.
+  - Clamp 1 is dark (range 0.27).
+  - Each whole-game run carries 200+ known picture failures; use `Tools/compare_wholegame.py`.
+- The recording's test player, item 24 (none of these is in a check):
+  - At the Chapter 1 bulkhead the follow camera swung ±160° in the narrow gap, so the camera-relative stick never settled to jump
+    (`Builds/QF48/pt_fail1`, once in four runs).
+  - Pause pressed one second after control comes back after the galley (checkpoint 10): no pause menu opened and 7 stayed frozen
+    mid-step with the "Set course" prompt (`Builds/QF48/pt_fail2`). **Possibly a real bug for a player who pauses at that moment.**
+  - `-stopafter` is ignored in whole-game runs.
+  - Venus part 2 on the bike: the way down shows no "Leave the bike" prompt (the wrong-state rule) - check.
+- Item 15 is proven in two orders by pictures; the other orders only by `BranchAudit`'s logic.
+
+## Quick fix QF48: Dan's playthrough list, part 7 (rc10 playthrough) (Dan, 2026-12-01) — done (status above; items 1–24)
 
 1. **The main menu on a first install shows everything unlocked** (screenshot `Docs/Previews/qf48/dan_menu_all_unlocked.jpg`: "Continue —
    Venus: the saucer", Start new game, then every chapter from Chapter 1 to the Biavian Mothership). Dan had just installed the game for
