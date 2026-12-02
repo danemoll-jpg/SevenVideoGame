@@ -73,7 +73,7 @@ namespace Seven
                     foreach (float deg in new[] { 0f, 180f, 30f, -30f, 150f, -150f, 60f, -60f })
                     {
                         var c = transform.position + Quaternion.AngleAxis(deg, Vector3.up) * sd * 3.4f + Vector3.up * 1.3f;
-                        if (RideProbe.Overlap(c, 0.3f, null, null, true) || !ChapterCamera.ClearLine(c, mid)) continue;
+                        if (RideProbe.Overlap(c, 0.3f, null, null, true) || !ChapterCamera.ClearLine(c, mid) || !ChapterCamera.ClearLine(c, transform.position + Vector3.up * 0.2f) || !ChapterCamera.ClearLine(c, transform.position + Vector3.up * 1.5f)) continue;      // QF48: her feet and head too (rc11 gate: the finale table in front of her)
                         if (BossFight.Active != null) { var f = c - BossFight.Active.transform.position; f.y = 0f; if (f.magnitude < 4f) continue; }
                         _dShots.Add(key); ImageGate.ExpectSide("qf45_14_dodge_" + key, transform, "7 in the dodge"); StartCoroutine(ChapterCapture.I.ShotFrom("qf45_14_dodge_" + key, c, mid, 46f)); break;
                     }
