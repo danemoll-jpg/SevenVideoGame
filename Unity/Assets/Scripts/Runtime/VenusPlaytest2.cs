@@ -132,6 +132,8 @@ namespace Seven
                 var s7 = D.Seven; var bike = D.Bike;
                 // QF43 (14): the descent round the jammed gate is driven by the director's own human-timed bot (its moves: hang,
                 // shimmy, let go, the jump between pulses, the slab, the release) - the pad stays still meanwhile
+                // QF48 (24): the recording rides part 1 down to the pit - off the bike first, like a player (the way down is on foot)
+                if (bike.Riding && !Obj.StartsWith("Return to")) { _stick = Vector2.zero; if (bike.Speed < 1f) { Press(X); yield return WaitR(0.8f); } else yield return null; continue; }
                 if (D.DescentBotActive) { _stick = Vector2.zero; yield return null; continue; }
                 switch (true)
                 {
