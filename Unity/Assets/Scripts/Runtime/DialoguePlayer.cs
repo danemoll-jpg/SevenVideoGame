@@ -192,7 +192,7 @@ namespace Seven
             _skip = false;
             float wait = AutoSkipAfter >= 0f && !DemoBoot.NoSkips ? Mathf.Min(len, AutoSkipAfter) : len;      // (-noskips / -record: the scripted check runs play every line in full too)
             _speakUntil = Time.time + wait + 0.25f;
-            for (float t = 0f; t < wait && !_skip; t += Time.deltaTime) yield return null;
+            for (float t = 0f; t < wait && !_skip; t += Time.deltaTime) { DialogueFraming.During(line, t); yield return null; }      // QF48 (19)
             bool skipped = _skip || wait < len - 0.01f;   // skipped by the player or cut short by a check run's auto-skip
             if (_skip || skipped) src.Stop();             // QF24 (3): a skipped line's audio stops (check runs' auto-skip too)
             _skip = false;

@@ -154,7 +154,7 @@ namespace Seven
             bool low = pos.y - eye.y < 0.5f && pos.y - eye.y > -0.5f;
             if (!hers)
             {
-                CatLines++; Checked++;
+                if (!_recut) { CatLines++; Checked++; }
                 bool near = (pos - eye).magnitude < (panther ? 3.4f : 2.3f);
                 // QF48: low and near was not enough (the steward and Panther from behind, 7's leg over Panther, her body cut off at the
                 // neck beside him): the face is toward the camera and her body is out of the way, in a kept shot too
@@ -212,7 +212,7 @@ namespace Seven
             float dy = cc.ShotPos.y - eye.y; _catAll++; if (Mathf.Abs(dy) > 0.6f) { _catOff++; if (_catOffs.Count < 12) _catOffs.Add($"{line.Id} {dy:+0.0;-0.0} m"); }
         }
         static int _catAll, _catOff; static readonly List<string> _catOffs = new List<string>(); static bool _catReport;
-        static string CatSummary() => _catAll == 0 ? null : $"CAT CAMERA (QF48 19): {_catAll} lines of a cat under a metre tall in held shots, the camera over 0.6 m from their eye level in {_catOff}{(_catOffs.Count > 0 ? " (" + string.Join(", ", _catOffs) + ")" : "")}; Cattalus: {CatLines} lines, brought down to them {CatReframed}, the scene's own focused shot kept {CatKept}, no clear low angle {CatHigh}{(_catBad.Count > 0 ? " (" + string.Join(", ", _catBad) + ")" : "")}, 7's replies over the cat's head {CatTo7} - {(_catOff == 0 ? "PASS" : "FAIL")}";
+        static string CatSummary() => _catAll == 0 ? null : $"CAT CAMERA (QF48 19): {_catAll} lines of a cat under a metre tall in held shots, the camera over 0.6 m from their eye level in {_catOff}{(_catOffs.Count > 0 ? " (" + string.Join(", ", _catOffs) + ")" : "")}; Cattalus: {CatLines} lines, brought down to them {CatReframed}, the scene's own focused shot kept {CatKept}, no clear low angle {CatHigh}{(_catBad.Count > 0 ? " (" + string.Join(", ", _catBad) + ")" : "")}, new shots when 7 walked into one {CatRecuts}, 7's replies over the cat's head {CatTo7} - {(_catOff == 0 ? "PASS" : "FAIL")}";
 
         static Vector3 Head(Transform t)
         {
@@ -326,6 +326,26 @@ namespace Seven
             }
             return true;
         }
+
+        /// <summary>QF48 (19): every frame of a line. A cat's shot is picked as its line starts, and 7 can walk into it afterwards
+        /// (CAT_04_04: she stops walking as he speaks - whole-game run B had her body without her head behind him for the whole line).
+        /// Her body in the way for 0.2 s = one new shot for that line.</summary>
+        public static void During(VoiceBank.Line line, float t)
+        {
+            if (line == null || line.Speaker == "seven" || VoiceOver != null || CloseUpFocus.AnyOn) return;
+            if (_durLine != line.Id) { _durLine = line.Id; _durBad = 0f; _durCut = false; }
+            if (_durCut || t < 0.1f || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Cattalus") return;
+            var cam = Camera.main; if (cam == null) return; var cc = cam.GetComponent<ChapterCamera>(); if (cc == null || !cc.InShot) return;
+            var c = Find(line.Speaker, line.Label); if (c == null && line.IsCat && Speaker != null) c = Speaker("cat");
+            if (!CatHead(c, out var eye, out _) || !c.gameObject.activeInHierarchy) return;
+            var tr = cam.transform; string why = HerBodyIn(cam, tr.position, tr.position + tr.forward, cam.fieldOfView, eye, Find("seven", "7"));
+            if (why == null) { _durBad = 0f; return; }
+            _durBad += Time.deltaTime; if (_durBad < 0.2f) return;
+            _durCut = true; CatRecuts++; _recut = true;
+            try { Log($"CAT CAMERA (QF48 19): line {line.Id} - {why} {t:0.0} s into the line (she moved into the shot): a new shot"); CatTalk(line, cam, cc); }
+            finally { _recut = false; }
+        }
+        static string _durLine; static float _durBad; static bool _durCut, _recut; public static int CatRecuts;
 
         /// <summary>Called at the start of every line (DialoguePlayer.PlayOne).</summary>
         public static void Check(VoiceBank.Line line)
