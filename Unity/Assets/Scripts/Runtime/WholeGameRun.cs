@@ -160,7 +160,7 @@ namespace Seven
             if (_phase == 0 && _presses.Count > 0) { _cur = _presses.Dequeue(); _phase = 1; }
             uint bits = 0u; if (_phase >= 1 && _phase <= 3) bits |= 1u << (int)_cur;
             if (_phase > 0) _phase = _phase >= 7 ? 0 : _phase + 1;
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, buttons = bits }));
         }
 
         /// <summary>What a chained run picks on the star map: the world the order names if the map offers it, else the first

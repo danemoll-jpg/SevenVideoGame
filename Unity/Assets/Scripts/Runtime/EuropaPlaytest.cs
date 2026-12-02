@@ -47,7 +47,7 @@ namespace Seven
             if (_phase >= 1 && _phase <= 3) bits |= 1u << (int)_cur;
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
             if (_holdA) bits |= 1u << (int)A; if (_holdB) bits |= 1u << (int)B;
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = _rt, leftTrigger = _lt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = _rt, leftTrigger = _lt, buttons = bits }));
         }
 
         IEnumerator Start()
@@ -112,6 +112,7 @@ namespace Seven
                 else
                 {
                     _rt = 0f; _lt = 0f; _holdA = _holdB = false;
+                    if (!m.HasValue && NaturalPad.On && d.Bike != null && !d.Bike.Riding && (d.ObjectiveNow ?? "").IndexOf("bike", System.StringComparison.OrdinalIgnoreCase) >= 0) m = d.Bike.transform.position - d.Bike.transform.right * 1.2f;   // take 2: "Back to the bike" - a person goes to it (no marker: it was spoken)
                     if (!m.HasValue) { _stick = Vector2.zero; continue; }
                     var cam = Camera.main != null ? Camera.main.transform : null;
                     var dir = Flat(m.Value - seven); if (dir.magnitude < 0.5f) { _stick = Vector2.zero; continue; }

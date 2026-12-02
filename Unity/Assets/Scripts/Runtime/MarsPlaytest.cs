@@ -66,7 +66,7 @@ namespace Seven
             float rt = _rt;
             if (_rtTap > 0) { rt = _rtTap > 2 ? 1f : 0f; _rtTap--; }
             if (_holdRT) { rt = _rtPhase < 3 ? 1f : 0f; _rtPhase = (_rtPhase + 1) % 8; }
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits }));
         }
 
         IEnumerator Start()
@@ -129,6 +129,7 @@ namespace Seven
                 else
                 {
                     _rt = 0f; _lt = 0f;
+                    if (!m.HasValue && NaturalPad.On && d.Bike != null && !d.Bike.Riding && (d.ObjectiveNow ?? "").IndexOf("bike", System.StringComparison.OrdinalIgnoreCase) >= 0) m = d.Bike.transform.position - d.Bike.transform.right * 1.2f;   // take 2: "Back to the bike" - a person goes to it (no marker: it was spoken)
                     if (!m.HasValue) { _stick = Vector2.zero; continue; }
                     var dir = Flat(m.Value - seven);
                     // the moving section: wait beside it until it opens
@@ -162,7 +163,7 @@ namespace Seven
         }
         // a player gets on the bike when the light is far, and off when the light is close by (an X / RT spot ahead)
         static bool BikeStep(MarsDirector d) => !(d.WaitingFor == "reset the relay crystal") && (d.ObjectiveNow != null && (d.ObjectiveNow.Contains("bike") || d.ObjectiveNow.IndexOf("ride", System.StringComparison.OrdinalIgnoreCase) >= 0 || d.ObjectiveNow.Contains("route"))) || (d.WaitingFor != null && d.WaitingFor.Contains("on the bike"));   // P2: a riding step - never dismount at a passing "Get off" prompt
-        static bool WantsBike(MarsDirector d) => d.NextMarker.HasValue && (BikeStep(d) || Flat(d.NextMarker.Value - d.Seven.transform.position).magnitude > 14f);
+        static bool WantsBike(MarsDirector d) => (NaturalPad.On && !d.NextMarker.HasValue && d.ObjectiveNow != null && d.ObjectiveNow.IndexOf("bike", System.StringComparison.OrdinalIgnoreCase) >= 0) || d.NextMarker.HasValue && (BikeStep(d) || Flat(d.NextMarker.Value - d.Seven.transform.position).magnitude > 14f);
         static bool WantsOff(MarsDirector d) => d.NextMarker.HasValue && Flat(d.NextMarker.Value - d.Bike.transform.position).magnitude < (BikeStep(d) ? 4f : 12f);   // P2: on a riding step only once arrived
         IEnumerator WaitR(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
         void OnDestroy() { if (_pad != null && _pad.added) InputSystem.RemoveDevice(_pad); }

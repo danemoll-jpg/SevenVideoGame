@@ -30,6 +30,7 @@ namespace Seven
         const GamepadButton X = GamepadButton.West, Y = GamepadButton.North, A = GamepadButton.South, B = GamepadButton.East;
         void Press(GamepadButton b) => _presses.Enqueue(b);
         bool Idle => _phase == 0 && _presses.Count == 0;
+        Vector3 _stallAt; float _stallT; bool _stallLogged, _walkWaitLogged, _busyLogged; float _busyT = -1f;
 
         void Update()
         {
@@ -40,7 +41,7 @@ namespace Seven
             if (_rtTap > 0) { rt = _rtTap > 2 ? 1f : 0f; _rtTap--; }
             if (_phase >= 1 && _phase <= 3) { if (_cur == GamepadButton.RightTrigger) rt = 1f; else bits |= 1u << (int)_cur; }
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits }));
         }
         float _lt; uint _held; int _rtTap;
         /// <summary>QF17: the boss fight - the pilot's read of what a player sees, as pad input.</summary>
@@ -128,6 +129,7 @@ namespace Seven
                 if (D.UI.VideoAlpha > 0.5f && !skippedVision && !DemoBoot.NoSkips) { skippedVision = true; _stick = Vector2.zero; yield return WaitR(7f); Log("the vision plays - skipping it (Y)"); Press(Y); yield return WaitR(1.5f); continue; }
                 if (BossFight.Active != null && !BossFight.Active.Over && D.Seven.InFight && !D.InCutscene) { FightPad(BossFight.Active, D.Seven); yield return null; continue; }
                 _held = 0u; _lt = 0f;
+                if (D.Dlg.Busy && !D.UI.SubtitleVisible) { if (_busyT < 0f) _busyT = Time.time; else if (!_busyLogged && Time.time - _busyT > 6f) { _busyLogged = true; Log($"STALL (take 2): the line player is busy with no subtitle for 6 s - objective '{Obj}', 7 {D.Seven.Current}, riding {D.Bike.Riding}"); } } else _busyT = -1f;
                 if (D.Dlg.Busy) { _stick = Vector2.zero; if (Idle && !DemoBoot.NoSkips && D.UI.SubtitleVisible) Press(Y); yield return WaitR(0.35f); continue; }
                 var s7 = D.Seven; var bike = D.Bike;
                 // QF43 (14): the descent round the jammed gate is driven by the director's own human-timed bot (its moves: hang,
@@ -135,6 +137,8 @@ namespace Seven
                 // QF48 (24): the recording rides part 1 down to the pit - off the bike first, like a player (the way down is on foot)
                 if (bike.Riding && !Obj.StartsWith("Return to")) { _stick = Vector2.zero; if (bike.Speed < 1f) { Press(X); yield return WaitR(0.8f); } else yield return null; continue; }
                 if (D.DescentBotActive) { _stick = Vector2.zero; yield return null; continue; }
+                // take 2: why does the bike sit still after C12 until the hint? (log the state once, 4 s into a stall while riding)
+                if (true) { if (Flat(P - _stallAt).magnitude > 0.4f) { _stallAt = P; _stallT = Time.time; _stallLogged = false; } else if (!_stallLogged && Time.time - _stallT > 4f) { _stallLogged = true; Log($"STALL (take 2): riding {bike.Riding}, objective '{Obj}', stick {_stick}, rt {_rt}, bike speed {bike.Speed:0.0}, scripted {bike.ScriptDriven}, held {(bike.Held != null && bike.Held())}, cutscene {D.InCutscene}, line busy {D.Dlg.Busy}, 7 {s7.Current}, at {P:0.0}"); } }
                 switch (true)
                 {
                     case true when Obj.StartsWith("Find the source of the signal"):
@@ -197,7 +201,8 @@ namespace Seven
             string o0 = Obj;
             for (float t = 0f; t < 25f && D != null && Flat(to - P).magnitude > tol && !D.Dlg.Busy && Obj == o0; t += Time.deltaTime)
             {
-                if (D.Seven.Current != ChapterSeven.Mode.Free) { _stick = Vector2.zero; yield return null; continue; }
+                if (D.Bike != null && D.Bike.Riding) break;      // take 2: she is on the bike now (C12 ends with her mounted): no walking step left to wait out (it sat 3 x 25 s)
+                if (D.Seven.Current != ChapterSeven.Mode.Free) { if (!_walkWaitLogged && t > 4f) { _walkWaitLogged = true; Log($"STALL (take 2): WalkTo waits - 7 {D.Seven.Current}, bike riding {D.Bike.Riding}, objective '{Obj}'"); } _stick = Vector2.zero; yield return null; continue; }
                 _stick = StickFor((to - P).normalized); yield return null;
             }
             _stick = Vector2.zero;

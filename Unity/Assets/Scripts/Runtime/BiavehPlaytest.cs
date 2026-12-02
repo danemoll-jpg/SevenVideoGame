@@ -47,7 +47,7 @@ namespace Seven
             if (_phase >= 1 && _phase <= 3) bits |= 1u << (int)_cur;
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
             float rt = _rt; if (_rtTap > 0) { rt = _rtTap > 2 ? 1f : 0f; _rtTap--; }
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits }));
         }
         void Press(GamepadButton b) { if (_presses.Count < 3) _presses.Enqueue(b); }
         IEnumerator WaitR(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
@@ -157,6 +157,7 @@ namespace Seven
                 else
                 {
                     _rt = 0f; _lt = 0f;
+                    if (!m.HasValue && NaturalPad.On && d.Bike != null && !d.Bike.Riding && (d.ObjectiveNow ?? "").IndexOf("bike", System.StringComparison.OrdinalIgnoreCase) >= 0) m = d.Bike.transform.position - d.Bike.transform.right * 1.2f;   // take 2: "Back to the bike" - a person goes to it (no marker: it was spoken)
                     if (!m.HasValue) { _stick = Vector2.zero; continue; }
                     if (Flat(m.Value - seven).magnitude < 0.5f) { _stick = Vector2.zero; continue; }
                     StickToward(m.Value, seven);
@@ -176,7 +177,7 @@ namespace Seven
             Cap.Finish($"MOTHERSHIP PLAYTEST: 1/1, soft-locks {_soft}, skips taken {_skips}, X presses {_xs}, telekinesis {_tks}, RB {_rbs}, climb presses {_climbs}, ({(Time.time - _t0) / 60f:0.0} game-min) - {BiavehState.Summary()}; {WorldFlags.Summary()}");
         }
         static bool BikeStep(BiavehDirector d) => (d.ObjectiveNow != null && (d.ObjectiveNow.Contains("bike") || d.ObjectiveNow.StartsWith("Ride") || d.ObjectiveNow.Contains("route"))) || (d.WaitingFor != null && d.WaitingFor.Contains("on the bike"));   // P2: a riding step - never dismount at a passing "Get off" prompt
-        static bool WantsBike(BiavehDirector d) => d.NextMarker.HasValue && (BikeStep(d) || Flat(d.NextMarker.Value - d.Seven.transform.position).magnitude > 30f);
+        static bool WantsBike(BiavehDirector d) => (NaturalPad.On && !d.NextMarker.HasValue && d.ObjectiveNow != null && d.ObjectiveNow.IndexOf("bike", System.StringComparison.OrdinalIgnoreCase) >= 0) || d.NextMarker.HasValue && (BikeStep(d) || Flat(d.NextMarker.Value - d.Seven.transform.position).magnitude > 30f);
         static bool WantsOff(BiavehDirector d) => !d.OnRoute && d.NextMarker.HasValue && !BikeStep(d) && Flat(d.NextMarker.Value - d.Bike.transform.position).magnitude < 12f;
         void OnDestroy() { if (_pad != null && _pad.added) InputSystem.RemoveDevice(_pad); }
     }

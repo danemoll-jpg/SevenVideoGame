@@ -58,7 +58,7 @@ namespace Seven
             float rt = 0f;
             if (_phase >= 1 && _phase <= 3) { if (_cur == RT) rt = 1f; else bits |= 1u << (int)_cur; }
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightStick = _look, rightTrigger = rt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightStick = _look, rightTrigger = rt, buttons = bits }));
             if (_hitches && Time.realtimeSinceStartup > _nextHitch) { _nextHitch = Time.realtimeSinceStartup + 4f + (float)_rng.NextDouble() * 4f; System.Threading.Thread.Sleep(150 + _rng.Next(300)); _hitchCount++; }
         }
         int _hitchCount; float _nextHitch;
@@ -155,6 +155,8 @@ namespace Seven
             _quits = _restarts = _fallsWanted = _wanders = _backtracks = _waits = 0; _hitchCount = 0;
             _fellShaft = _fellTerrace = _fellGap = false; _spottedOnPurpose = false;
             _shots = i < 2;
+            if (NaturalPad.On)       // take 2: the recording plays like a person - run 1's pace, no test habits (quits, restarts, falls, wanders, waits, hitches)
+            { _hurry = true; _patient = _backtracker = _wanderer = _skipper = _faller = _hitches = false; _skipLines = false; _quitAt.Clear(); _restartAt = -1; _shots = false; }
             _lastCp = -1;
             string habits = $"{(_hurry ? "hurry " : "")}{(_patient ? "patient " : "")}{(_backtracker ? "backtracker " : "")}{(_wanderer ? "wanderer " : "")}{(_skipper ? "skips-optional " : "")}{(_faller ? "falls " : "")}{(_skipLines ? "skips-lines " : "")}{(_hitches ? "hitches " : "")}";
             Log($"run {i + 1}/{n} starts: habits [{habits.Trim()}], quit+Continue at checkpoints [{string.Join(",", _quitAt)}], restart at {(_restartAt >= 0 ? _restartAt.ToString() : "-")}");
@@ -353,7 +355,7 @@ namespace Seven
             _run = _hurry && !(S7.Crouched);
             // habits that do not depend on the spot
             bool habitDue = Time.time > _nextHabit;
-            if (habitDue && ((_patient && Chance(0.01)) || Chance(0.002))) { _nextHabit = Time.time + 35f; yield return Waits(_patient ? 18f : 6f); yield break; }
+            if (habitDue && !NaturalPad.On && ((_patient && Chance(0.01)) || Chance(0.002))) { _nextHabit = Time.time + 35f; yield return Waits(_patient ? 18f : 6f); yield break; }
             if (habitDue && _wanderer && Chance(0.01) && Free7 && !D.Dlg.Busy) { _nextHabit = Time.time + 35f; yield return Wander(4f + (float)_rng.NextDouble() * 5f, 2.0f); yield break; }
 
             // ---- hanging: what to do on each ledge

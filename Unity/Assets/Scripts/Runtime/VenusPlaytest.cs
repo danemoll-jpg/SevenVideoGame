@@ -37,7 +37,7 @@ namespace Seven
             uint bits = 0u; float rt = _rt;
             if (_phase >= 1 && _phase <= 3) { if (_cur == GamepadButton.RightTrigger) rt = 1f; else bits |= 1u << (int)_cur; }
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = rt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = rt, buttons = bits }));
         }
 
         static VenusDirector D => VenusDirector.I;
@@ -87,8 +87,8 @@ namespace Seven
                         else if (bike.Riding) { _stick = new Vector2(0f, -1f); if (bike.Speed < 1.0f && Idle) { _stick = Vector2.zero; Press(X); yield return WaitR(0.8f); } }
                         break;
                     case true when Obj.StartsWith("Lift the fallen slab"):
-                        if (!waitedHint) { _stick = Vector2.zero; if (D.Hints == 0) { yield return null; continue; } waitedHint = true; Log("the hint showed - now doing it"); }
-                        if (!_climbed)
+                        if (!waitedHint && !NaturalPad.On) { _stick = Vector2.zero; if (D.Hints == 0) { yield return null; continue; } waitedHint = true; Log("the hint showed - now doing it"); }
+                        if (!_climbed && !NaturalPad.On)      // (take 2: a person goes straight to the slab)
                         {
                             // item 1: the garden wall climbs anywhere along it - try a spot 2.5 m from the old mantle point, then jump down
                             _climbed = true;

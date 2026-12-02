@@ -1,5 +1,17 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF50: Dan's rc11 review (from the recorded playthrough) (Dan, 2026-12-02) — Dan is still adding items — wait for the prompt
+
+1. **Grand Circuit shows on the main menu at the start of a new game** (Dan, seen at the start of `Builds/Playthrough/rc11/01_chapter1.mp4`,
+   which was recorded "from a new save"). QF48 1 said the races stay hidden until the game is finished. Find out why it showed:
+   - The finished flag (`SaveGame.EverFinished` / `GcSave.Unlocked` / `GcBoot.Unlocked`) may be kept somewhere a new save doesn't
+     clear (PlayerPrefs / the registry, a separate GC file, or the machine-wide "ever finished" flag), or the recording's test save
+     may have been seeded from an earlier finished run.
+   - Rule: Grand Circuit appears **only** once the credits have rolled in the save being played (or after "Erase saved progress", never
+     on a fresh install). A brand-new player, and a recording "from a new save", must see only **Start new game** (+ Settings / Quit).
+   - Check on a truly empty profile (delete / redirect every save location, PlayerPrefs included) and log every place progress is
+     stored. Capture the first-launch menu.
+
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
 them full. That is more than the "hours, not a day" target: item 19's camera needed four full builds because its check passed while the

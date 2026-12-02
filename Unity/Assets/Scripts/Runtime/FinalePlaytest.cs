@@ -43,7 +43,7 @@ namespace Seven
             if (_phase >= 1 && _phase <= 3) bits |= 1u << (int)_cur;
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
             float rt = _rt; if (_rtTap > 0) { rt = _rtTap > 2 ? 1f : 0f; _rtTap--; }     // QF39: RT taps in the fight
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = rt, leftTrigger = _lt, buttons = bits }));
         }
         void Press(GamepadButton b) { if (_presses.Count < 3) _presses.Enqueue(b); }
         IEnumerator WaitR(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }

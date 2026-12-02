@@ -43,7 +43,7 @@ namespace Seven
             uint bits = _held;
             if (_phase >= 1 && _phase <= 3) bits |= 1u << (int)_cur;
             if (_phase > 0) _phase = _phase >= 6 ? 0 : _phase + 1;
-            InputSystem.QueueStateEvent(_pad, new GamepadState { leftStick = _stick, rightTrigger = _rt, leftTrigger = _lt, buttons = bits });
+            InputSystem.QueueStateEvent(_pad, NaturalPad.Shape(new GamepadState { leftStick = _stick, rightTrigger = _rt, leftTrigger = _lt, buttons = bits }));
         }
         void Press(GamepadButton b) { if (_presses.Count < 3) _presses.Enqueue(b); }
         IEnumerator WaitR(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
@@ -142,6 +142,7 @@ namespace Seven
                 else
                 {
                     _rt = 0f;
+                    if (!m.HasValue && NaturalPad.On && d.Bike != null && !d.Bike.Riding && (d.ObjectiveNow ?? "").IndexOf("bike", System.StringComparison.OrdinalIgnoreCase) >= 0) m = d.Bike.transform.position - d.Bike.transform.right * 1.2f;   // take 2: "Back to the bike" - a person goes to it (no marker: it was spoken)
                     if (!m.HasValue) { _stick = Vector2.zero; continue; }
                     if (Flat(m.Value - seven).magnitude < 0.5f) { _stick = Vector2.zero; continue; }
                     StickToward(m.Value, seven);
