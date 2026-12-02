@@ -146,7 +146,7 @@ namespace Seven
                             { if (P.y < -10f && p.y > -10f) continue; yield return WalkTo(p, 0.9f); if (!Obj.StartsWith("Find")) break; }
                         break;
                     case true when Obj.StartsWith("Lift him into the holding cell"):
-                        yield return WalkTo(D.Wormmaster.transform.position + (P - D.Wormmaster.transform.position).normalized * 5f, 1.0f);
+                        yield return WalkTo(D.Wormmaster.transform.position + (P - D.Wormmaster.transform.position).normalized * 5f, 1.0f, "lift him");
                         if (D.Legend.ContextText != null && D.Legend.ContextText.Contains("lift him")) { Press(GamepadButton.RightTrigger); yield return WaitR(2f); }
                         break;
                     case true when Obj.StartsWith("Touch the cube"):
@@ -196,14 +196,24 @@ namespace Seven
 
         IEnumerator WaitR(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
 
-        IEnumerator WalkTo(Vector3 to, float tol)
+        IEnumerator WalkTo(Vector3 to, float tol, string untilPrompt = null)
         {
-            string o0 = Obj;
+            string o0 = Obj; Vector3 last = P; float lastT = Time.time, sideUntil = -1f; float side = 1f;
             for (float t = 0f; t < 25f && D != null && Flat(to - P).magnitude > tol && !D.Dlg.Busy && Obj == o0; t += Time.deltaTime)
             {
                 if (D.Bike != null && D.Bike.Riding) break;      // take 2: she is on the bike now (C12 ends with her mounted): no walking step left to wait out (it sat 3 x 25 s)
                 if (D.Seven.Current != ChapterSeven.Mode.Free) { if (!_walkWaitLogged && t > 4f) { _walkWaitLogged = true; Log($"STALL (take 2): WalkTo waits - 7 {D.Seven.Current}, bike riding {D.Bike.Riding}, objective '{Obj}'"); } _stick = Vector2.zero; yield return null; continue; }
-                _stick = StickFor((to - P).normalized); yield return null;
+                // take 2: the prompt she came for is up - stop here (she ran in place 18 s against the holding cell's pylons)
+                if (untilPrompt != null && D.Legend.ContextText != null && D.Legend.ContextText.Contains(untilPrompt)) break;
+                var dir = (to - P).normalized;
+                if (NaturalPad.On)
+                {
+                    // no headway for 1.2 s: step round what is in the way for a moment, alternating sides (never run in place)
+                    if (Flat(P - last).magnitude > 0.4f) { last = P; lastT = Time.time; }
+                    else if (Time.time - lastT > 1.2f && Time.time > sideUntil) { side = -side; sideUntil = Time.time + 1.0f; lastT = Time.time; Log("take 2: blocked - steps round it"); }
+                    if (Time.time < sideUntil) dir = (Vector3.Cross(Vector3.up, Flat(dir)).normalized * side * 0.9f + Flat(dir).normalized * 0.3f).normalized;
+                }
+                _stick = StickFor(dir); yield return null;
             }
             _stick = Vector2.zero;
         }
