@@ -53,6 +53,30 @@
    grounds. From there, the way down to the root chambers is on foot." Make the place she parks read as that (the creature
    observation area at the top of the way down, the root chambers' entrance visible below / ahead), and the objective after parking
    says "Go down into the root chambers on foot". Voice with the Guardian; update CHAPTER2_VENUS.md / VENUS-LINES.md.
+8. **Venus, VEN_C05 at the creature observation area: the whole conversation doesn't make sense in play** (Dan): she talks about creatures
+   moving, but none are visible; she says "Hear that?" but it isn't clear there's anything to hear. The spec (QF43 13) wants a full
+   pulse before the first line (a deep boom, a tremor, a ripple of light from the device, the creatures surging the same way), and it
+   isn't reading. Rebuild it as a short **in-engine cutscene** (control taken while it plays, then back), so the player sees what she
+   talks about. Proposed (use unless Dan changes it):
+   - **Staging:** she stops at the overlook; the camera looks down over her shoulder into the feeding grounds: a **herd of the burrowing
+     creatures** (at least 8–12, clearly visible, lit, mid-ground) grazing among the roots, Elarim gardens damaged around them. In the
+     background, at the foot of the cliff, a dark opening into the ground with one of the control devices half-visible inside it.
+   - **Pulse 1** (before any line): a deep throb you **hear and feel** (`venus_pulse`, camera shake, dust falling from the roots, a ring
+     of light rippling out from the opening). Every creature stops, lifts its head and turns toward the opening, then they all slither
+     a few metres toward it together. Quiet. They go back to grazing.
+     - **VEN_C05_00 7:** "Did you feel that?"
+     - **VEN_C05_00b Panther:** "Felt it. So did they. Look at them."
+     - **VEN_C05_01 7:** "They're not attacking anyone. They're being herded."
+     - **VEN_C05_02 Panther:** "Herded by what?"
+   - **Pulse 2:** the same, closer on the creatures, then the camera follows their turn to the opening and pushes in on the device
+     glowing inside it.
+     - **VEN_C05_03 7:** "That. Every time it pulses, they move toward it."
+     - **VEN_C05_04 7:** "Someone down there is calling them."
+     - **VEN_C05_05 Panther:** "Then that's where you're going."
+   - Then control back; objective "Go down into the root chambers on foot" (item 7), the guide orbs leading to the way down.
+   - The pulse keeps playing every ~9 s while she's in this area, with the creatures reacting each time, so it's consistent.
+   - Voice 7 and Panther (the changed lines); update CHAPTER2_VENUS.md / VENUS-LINES.md. Captures: the herd before the pulse, the turn,
+     the push-in on the device.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
