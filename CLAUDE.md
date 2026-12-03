@@ -645,6 +645,21 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF50 (2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED, Latest - Dan's rc11 review, first half (items 1-21; item 22 =
+QF51 item 1). Status, why each repeat got through, "QF51: leftovers from QF50's checks" in `TODO.md`. Playthrough `Builds/Playthrough/rc12/`.**
+- **Shared code:** `RuneSizes.R` = the one rune size (7.5 cm vertex radius) everywhere; `HoloDisplay` films onto the console's monitor
+  (`ShipConsole.ScreenFeed`); `ViewPick` (pick a held framing by rendering each candidate small and measuring it like the gate);
+  `ChapterUI.PlaceCard` (FIN_12 only); `GcSave.Lock` on a new game; `TravelPassage` `ArriveInSpace` + `WARP CLEAN`.
+- **Checks:** FIRST MENU, RUNE SIZE, SET COURSE, EUROPA ORDER, NPC VS VEHICLE, GATEHOUSE / CONTAINMENT, HOLO ON THE MONITOR, VIEW PICK,
+  WARP CLEAN, PLACE CARDS.
+- **Rules learned:**
+  - **A camera spot chosen by numbers is not checked until someone looks at the frame.** Three QF50 framings passed their ray tests
+    and showed a chair back and a flat grey. Use `ViewPick` for any new held framing.
+  - A screen's front is `Display.forward`.
+  - A gate subject on a screen needs a point just in front of it (the screen blocks its own line).
+  - Declare a gate subject right at the shot when other code may set one in between.
+  - `BuildScenesFromCommandLine -onlyscenes` knows only the level scenes (no "saucer"): any one scene rebuilds the player with the
+    runtime code.
 **QF48 (2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest - Dan's playthrough list part 7 (24 items) + the full
 playthrough video (`Builds/Playthrough/rc11/`, git-ignored). Status, why each repeat got through, decisions, "For Dan to check (QF48)" and
 "QF49: leftovers from QF48's checks" in `TODO.md`.**

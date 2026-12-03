@@ -209,17 +209,11 @@ namespace Seven
         /// the camera (the "objects" framing stood behind the console's rim band at the pilot's chair).</summary>
         void RecordsShotClear()
         {
-            var d = RecordDisplayTop() + Up * 0.06f; var buf = new Collider[4];
-            for (int i = 0; i < 12; i++)
-            {
-                var dir = Quaternion.AngleAxis(i * 30f, Up) * (PilotRight * 0.7f + PilotFwd * 0.4f).normalized;
-                foreach (var hgt in new[] { 0.38f, 0.6f })
-                {
-                    var c = d + dir * 0.75f + Up * hgt; var to = d - c;
-                    if (CameraOccluders.Ready && (CameraOccluders.AnyRay(c, to.normalized, to.magnitude - 0.12f, CameraOccluders.SolidMask, out _) || CameraOccluders.OverlapSphere(c, 0.15f, buf, CameraOccluders.SolidMask) > 0)) continue;
-                    Cut(c, d, 36f); if (DemoBoot.CaptureDir != null) Cap?.Log($"records shot (QF26 2): clear view of the display from {i * 30}deg, {hgt:0.00} m above it"); return;
-                }
-            }
+            // QF50 (9): picked by looking at it (ViewPick) - the ray-only test passed a framing that showed a flat grey surface
+            var d = RecordDisplayTop() + Up * 0.06f;
+            var c = ViewPick.Ring(d, ViewPick.Fan(PilotRight * 0.7f + PilotFwd * 0.4f, 30f, 6), new[] { 0.95f, 0.75f, 1.2f }, new[] { 0.62f, 0.85f, 0.4f });
+            ViewPick.Pick(Camera.main, c, d, 36f, out var p, out var how);
+            Cut(p, d, 36f); if (DemoBoot.CaptureDir != null) Cap?.Log($"records shot (QF26 2 / QF50 9): {how}");
         }
 
         // ------------------------------------------------------------------------------------------ CAT_12

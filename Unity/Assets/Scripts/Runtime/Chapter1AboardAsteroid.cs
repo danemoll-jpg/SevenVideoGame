@@ -214,7 +214,8 @@ namespace Seven
             // P3 (1): with the hull gone, tilt toward the place itself as the window shows it (SaucerOutside.DestinationPoint - the arrival
             // view's own subject): "the asteroid beyond" was only stars
             if (toWorld && SaucerOutside.I != null && SaucerOutside.I.DestinationPoint(out _) is Vector3 dp) { var dd = (dp - cam).normalized; toAst = Vector3.Slerp(toAst, dd, 0.6f).normalized; }
-            var look = cam + (toAst * 0.55f + (PilotHead - cam).normalized * 0.45f).normalized * 10f;
+            float wa = toWorld ? 0.72f : 0.55f;                       // QF50 (gate): aa02 "the asteroid beyond" had only a sliver of it at the frame's edge - turn further toward it, her profile kept at the left
+            var look = cam + (toAst * wa + (PilotHead - cam).normalized * (1f - wa)).normalized * 10f;
             if (!(ChapterCamera.ClearLine(cam, PilotHead) && ChapterCamera.ClearLine(PilotHead, cam)))
             { cam = PilotHead + side * 2.4f + wf * 1.8f + Up * 0.25f; look = PilotHead + wf * 1.4f - side * 0.2f - Up * 0.25f; }   // the QF28 framing
             Cut(cam, look, 62f);

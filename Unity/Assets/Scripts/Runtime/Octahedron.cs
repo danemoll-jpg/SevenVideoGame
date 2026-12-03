@@ -11,7 +11,7 @@ namespace Seven
         static readonly int[] F = { 0, 4, 2, 0, 2, 5, 0, 5, 3, 0, 3, 4, 1, 2, 4, 1, 5, 2, 1, 3, 5, 1, 4, 3 };
         public static readonly List<(int, int)> Edges = new List<(int, int)> { (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 4), (4, 3), (3, 5), (5, 2) };
         /// <summary>A little taller than wide (reads as an octahedron, not a diamond square, from a low angle).</summary>
-        public static Vector3 Vertex(int i, float radius) => Vector3.Scale(V[i], new Vector3(1f, 1.12f, 1f)) * radius;
+        public static Vector3 Vertex(int i, float radius) => Vector3.Scale(V[i], new Vector3(1f / 1.12f, 1f, 1f / 1.12f)) * radius;   // QF50 (9): the tip at the radius (was 1.12 x it: 17.1 cm across, not the one 15 cm size)
         public static Mesh Mesh(float radius)
         {
             var v = new List<Vector3>(); var t = new List<int>();

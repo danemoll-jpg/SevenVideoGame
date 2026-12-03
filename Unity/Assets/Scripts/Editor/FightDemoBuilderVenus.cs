@@ -890,7 +890,8 @@ namespace Seven.EditorTools
             float h = s / 2f;
             var corners = new[] { new Vector3(-h, -h, -h), new Vector3(h, -h, -h), new Vector3(h, h, -h), new Vector3(-h, h, -h), new Vector3(-h, -h, h), new Vector3(h, -h, h), new Vector3(h, h, h), new Vector3(-h, h, h) };
             int[,] edges = { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
-            for (int i = 0; i < 12; i++) Sweep(ev, et, new[] { corners[edges[i, 0]], corners[edges[i, 1]] }, 0.006f, false, 6);
+            float ek = (Seven.RuneSizes.R - 0.006f) / Seven.RuneSizes.R;   // QF50 (9): the edge tubes end at the corners (they stuck 6 mm out: 16.0 cm, not 15)
+            for (int i = 0; i < 12; i++) Sweep(ev, et, new[] { corners[edges[i, 0]] * ek, corners[edges[i, 1]] * ek }, 0.006f, false, 6);
             MeshObject("Edges", SaveMesh(SmoothFinish(ev, et), "Venus_Cube_Edges"), em.edges, root, false);
             var mv = new List<Vector3> { new Vector3(-h * 0.8f, -h * 0.8f, -h - 0.002f), new Vector3(h * 0.8f, -h * 0.8f, -h - 0.002f), new Vector3(h * 0.8f, h * 0.8f, -h - 0.002f), new Vector3(-h * 0.8f, h * 0.8f, -h - 0.002f) };
             var mesh = new Mesh { name = "Venus_Cube_Mark" }; mesh.SetVertices(mv); mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);

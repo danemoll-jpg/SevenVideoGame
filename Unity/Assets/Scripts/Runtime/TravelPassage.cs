@@ -230,7 +230,9 @@ namespace Seven
                     if (o != null && o.isActiveAndEnabled)
                     {
                         frames++; var w = o.Showing;
-                        bool ok = w == want || (want == "biaveh" && w == "biaveh") || (want == "space" && w == "space");
+                        bool ok = w == want || (want == "biaveh" && w == "biaveh") || (want == "space" && w == "space")
+                            // FIN_01's own approach: the Moon seen from space (MoonApproach) IS the destination, as WINDOW VIEW counts it
+                            || (want == "moon" && w == "space" && (MoonApproach.Current != null || Chapter1Aboard.I != null && Chapter1Aboard.I.FinaleMode));
                         if (!ok) wrong++; if (from != want && w == from) old++;
                         if (!ok && seen == null) seen = w;
                     }

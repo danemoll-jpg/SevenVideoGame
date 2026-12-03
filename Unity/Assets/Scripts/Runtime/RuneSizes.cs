@@ -61,7 +61,7 @@ namespace Seven
             new Rune { name = "icosahedron", world = "Europa", size = IcoR * 2f, face = IcoR * 0.83f, handHeld = true, touched = true, mesh = () => Icosahedron.Mesh(IcoR) },
             new Rune { name = "tetrahedron", world = "Mars", size = Span, face = R * 0.356f, handHeld = true, touched = true, mesh = () => Tetrahedron.Mesh(R) },   // QF50 (2): taken like every other
             new Rune { name = "cuboctahedron", world = "the asteroid", size = CuboR * 2f, face = CuboR * 0.78f, handHeld = true, touched = true, mesh = () => Cuboctahedron.Mesh(CuboR) },
-            new Rune { name = "octahedron", world = "the mothership", size = OctaR * 2f, face = OctaR * 0.7071f, handHeld = true, touched = true, mesh = () => Octahedron.Mesh(OctaR) },
+            new Rune { name = "octahedron", world = "the mothership", size = OctaR * 2f, face = OctaR * 0.7071f / 1.12f, handHeld = true, touched = true, mesh = () => Octahedron.Mesh(OctaR) },
             new Rune { name = "sphere", world = "Cattalus", size = SphereR * 2f, face = SphereR, handHeld = true, touched = true, mesh = () => CattalusSphere.Mesh(SphereR) },
         };
         /// <summary>The real surface along 8 horizontal directions at the touch height (a little above the centre): min / max.</summary>

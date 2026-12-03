@@ -1,6 +1,172 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–22)
+## QF50 — in plain words (Code, 2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED, Latest (every earlier release kept)
+The round took about 12.5 hours (04:13 to 16:45 on 2026-12-03) and used **7 full builds**, plus a few player-only builds to test
+camera fixes. Two proofs: the first found two runes still oversized and three bad aboard shots, and the repeat found the shots still
+wrong. Those shots then got a proper fix (below), then the final build and the release gate. The playthrough recording on rc12 is in
+`Builds/Playthrough/rc12/` (not committed; its README says where to look for each item).
+**Item 22 (memory crystals) came in after the proof had started, so it is QF51's first item.**
+
+**Menus:** a new game no longer shows the Grand Circuit. The races belong to the save being played: they come back when that save's credits roll.
+
+**Runes:** every rune is one hand-held size (15 cm across) everywhere: on its holder, in her hands, in the case, on the saucer's
+table and on the finale's pedestals. The holders were rebuilt to fit. On Mars she really lifts the one tetrahedron off its pedestal,
+and the pedestal stays empty.
+
+**Chapter 1:** "Come on. Before he turns around." After the meal she walks to the console to set the course to Venus (it only looked
+automatic because the test player used a shortcut). The first star map offers only Venus. The warp no longer shows a second row of
+"windows" (a slit behind the cove light, now closed).
+
+**Venus:** the Wormmaster fight has fight music ("Venus Gardens" until his own track exists). The bike stops at the top of the way
+down, with Dan's new guardian line. The feeding-grounds moment (C05) is a real cutscene: a grazing herd, the pulse, the herd sliding toward
+the opening, then a push-in on the device. The guardian's farewell no longer implies the world keeps the rune.
+
+**Europa:** "I visited. One star." (Panther is never a prisoner). The schematic comes first (one worker at a terminal), then the
+barred door and the crew.
+
+**Mars:** the worker walks round the transport. MAR_06_D5 plays once every sentry is down. "Both ways. That's what a bridge is for."
+plus "You're not from either side...". Viper is carried by her telekinesis into an old gatehouse, and its gate drops on camera.
+
+**Aboard:** the destination talks' map is on the console's monitor (nothing floats over the console). The framings for it, and for the
+Cattalus records, are now picked by rendering each candidate and keeping one that reads (`ViewPick`). After a warp, nothing of the
+world left behind shows through the windows.
+
+**The ending:** FIN_12's montage names each world in a small card. The Archive calls her "Observer".
+
+**Proof:**
+- Whole-game runs A (Mars first, the race won) and B (Europa first, the race lost) from a new save, both PASS: 9 / 9 pieces, 0
+  soft-locks, all 4 destination choices made with the map in view, the credits rolled.
+- Every rune taken (6 / 6). Warp clean 7 / 7 in run A. Run B's one frame was FIN_01's planned Moon-from-space view: the check was fixed.
+- Release gate on the final build: PASS (no new or worse shot, no NaN).
+- The camera fixes after the repeat proof were checked with short runs of the three aboard scenes plus the gate, not a third
+  whole-game pair.
+- Leftovers: "QF51: leftovers from QF50's checks" below.
+
+## Quick fix QF51: to do (from QF50's list: item 22 arrived after QF50's proof had started)
+
+1. **Call the seven objects "crystals", and "memory crystals" at the reveal** (Kyle's idea, Dan agrees). They aren't really runes.
+    - **During the game:** every player-facing use of "rune" becomes **"crystal"**: objectives ("Go to the crystal", "Touch the
+      crystal", "Take the crystal"), prompts, the pause / chapter text, the saucer's display, the finale's objectives, subtitles. No
+      character starts saying "memory" early: the dialogue keeps calling them "it", by their shape, or "the record" as now.
+    - **The reveal (FIN_05):** **FIN_05_05 Archive:** "Records received." → **"Memory crystals received."**, then item 21's "Observer
+      recognized." / "Observer?". Voice with the Archive voice.
+    - Docs: update the chapter specs / lines docs / STORY.md to say crystal (and "memory crystals" from the reveal on). "Rune" can stay
+      as the internal name in code (`RuneTake` etc.); say how many player-facing strings changed. Check nothing player-facing still says
+      "rune" (`RUNE WORD` check over all on-screen strings and subtitles).
+
+## QF50 — status (Code, 2026-12-03): done (items 1–21; item 22 waits for QF51)
+Item 22 (crystals / memory crystals) was added at 09:22, after the proof build had started at 09:06. Under the round rule it waits
+for the next round (it is "Quick fix QF51" item 1, above).
+
+### Why the earlier fixes got the repeats wrong
+- **1 Grand Circuit on a new game:** QF48 1 hid the races until the credits had rolled, but kept that unlock in its own key
+  (`seven_gc_unlocked`) as "earned once". A new game never cleared it. The rc11 recording's test keys still held it from an
+  earlier finale run, so a "new save" showed the Grand Circuit. Now the races belong to the save being played: a new game locks them
+  again (`GcSave.Lock` in the new-game path, `PauseMenu`), they return when this save's credits roll, and best times are kept. Every check run
+  logs `FIRST MENU (QF50 1)` with every place progress is stored (all PlayerPrefs, per Windows user: no file or machine-wide flag).
+- **2 Mars's tetrahedron stayed on its pedestal:** QF45 9 read the script's "great tetrahedron" as a second object that had to stay,
+  so RuneTake gave her a small separate "record" copy and left the big one on the pedestal. The spec never asked for that. Now there
+  is one tetrahedron at the one rune size on a slender pedestal made for it. She lifts it off, it goes into the case, and the
+  pedestal is empty, revisits included (`RuneTake.Exit` checks it).
+- **9 rune sizes:** QF24 20 and QF45 9 sized each world's rune to fit its holder (0.2 m to 1.8 m across), then RuneTake shrank each
+  one into the case. So the size she picked up depended on the world. Now `RuneSizes.R` = 7.5 cm vertex radius (15 cm across, the
+  Moon's hand-held dodecahedron) is used everywhere: on the holder, in her hands, in the case, on the saucer's record table and on the
+  finale's pedestals. The holders were rebuilt to fit it (Venus pedestal, Mars pedestal, the asteroid's iris, the Biavian cradle,
+  Europa's ruin). Nothing scales any more. The check is `RUNE SIZE (QF50 9)` (holder / hands / case within 5 %, across chapters too). The first proof
+  caught two that were still over: the Venus cube at 16.0 cm (its 6 mm glowing edge tubes stood past the corners: now they end at them)
+  and the octahedron at 17.1 cm (it was drawn 1.12x taller than its radius: now the tip is at the radius, still taller than wide).
+- **11 Panther "imprisoned" again:** QF48 2 fixed only Chapter 1's confinement line and didn't sweep the other chapters' lines.
+  EUR_08_05 is now "I visited. One star." A sweep of every chapter's dialogue for cell / prison / captive / accommodation found no other
+  line that makes Panther a prisoner (the rest have him getting her out).
+- **16 MAR_07_04 "Your people":** QF44 7 assumed Viper belonged to one of the kingdoms. He's the outsider who profits from their division
+  (MAR_03). The line is now "Both ways. That's what a bridge is for.", plus MAR_07_06b "You're not from either side. You just profit
+  while they stay apart."
+
+### What changed, item by item
+1. See above. `DemoMenu` logs the first menu; `PauseMenu`'s Grand Circuit row follows the same rule.
+2. See above (`FightDemoBuilderMars` pedestal, `MarsDirectorTemple` take, `RuneSizes` "tetrahedron" hand-held).
+3. **s05_04_7** is now "Come on. Before he turns around." (re-voiced with 7). In the game she only sneaks past; nothing distracts the
+   guard, so this fits rather than the "works out it was us" option.
+4. **The course to Venus was never set automatically for a player.** After the meal, control comes back with "Set course at the console".
+   But the test players used a test-only "Set course" at her galley seat, which made the rc11 recording look automatic (take 1: objective
+   12:48.2, warp 12:55.1 via that shortcut). Now the test players walk to the console like a player. The guide orbs lead there
+   (`SET COURSE (QF50 4)`). The first departure's star map offers only Venus, already highlighted, and the bot holds a beat on it so it
+   reads on video.
+5. **The second row of "windows" in the warp** was a 23 cm slit all the way round behind the cove light. The wall stopped at 2.72 m and the
+   dome began at 2.95 m, so stars and warp shapes showed through it. Arrival haze did too. It's now closed (`CoveBack`): the only glass is
+   the window band and the floor ring. The exterior's glass band was already level with the inside band.
+6. **The Wormmaster fight plays "Venus Gardens" (`gc_venus`)** through `MusicSystem.BossTrack` until `venus_wormmaster` exists (it
+   replaces this automatically). It starts at 31.9 s, where the drums come in, sits a touch under the story's boss tracks, and
+   cross-fades back to `venus_underground` when the cell closes. "Venus Gardens" is in the credits after "Venus Underground" and in
+   MUSIC.md.
+7. **VEN_B05_01** is now Dan's line (re-voiced, Guardian). The bike stops at the observation area at the top of the way down, and the
+   objective after parking is "Go down into the root chambers on foot".
+8. **VEN_C05 is an in-engine cutscene.** A herd of 12 burrowing creatures grazes in the lit feeding grounds below the overlook, with
+   the dark opening and its device at the basin's far foot. Pulse 1: boom, shake, dust, a light ring, every head up, the herd slides
+   toward the opening. Then C05_00 / 00b / 01 / 02. Pulse 2 follows the turn and pushes in on the device, then C05_03 / 04 / 05.
+   Control comes back with item 7's objective. The pulse repeats every ~9 s in the area and the herd reacts each time
+   (`WormCreature` herd behaviour). New / changed lines voiced (7, Panther).
+9. See above.
+10. **VEN_C12_20** is now "And thank you. Because of you, we still have gardens to tend, and a temple to keep." (re-voiced, Guardian).
+    No other chapter's farewell implies the world keeps the rune she took.
+11. See above.
+12. / 13. **Europa §9 reordered.** First the schematic: one worker alone at a maintenance terminal in the control room's west corner,
+    under one of Tunneler's camera fixtures (EUR_09_S0, the existing schematic lines, S1 / S2). Then the barred door with a window: the
+    crew shrinks back, then P1 / P2 / P3, she opens the door and steps aside, then "Where are we being taken this time?". The first
+    worker goes with his crew. The objectives follow the new order. Logged as `EUROPA ORDER (QF50 12/13)`. Lines voiced (ScreeWorker,
+    Panther, 7). Lines with explicit ids are played by id (`EuropaState.Ids`), so the numbered range doesn't repeat them.
+14. **The Mars worker walked through the transport** because `MarsFolk.WalkTo` walks a straight line between two points. Now he walks
+    round its footprint plus 1 m (`MarsDirector.RoundTransport`, `MarsFolk.WalkVia`). New check `NPC VS VEHICLE (QF50 14)` in every
+    scene: no character's body inside a vehicle (Europa's evacuation transports are boarded on purpose and don't count).
+15. **MAR_06_D5** is now "So you stopped my sentries. You won't stop me." It plays once every sentry is down (it used to play after the
+    first). D6 "Enjoy it. Bridges fall." stays where it is; it reads as a threat after the bridge joins.
+16. See above.
+17. **Viper's containment popped in** because three small glowing rings (0.75 m across, smaller than he is) were switched on round him
+    where he lay; nothing moved them there and nothing closed. Now there's an old gatehouse at the plaza's east edge, a stone bay with
+    a raised portcullis. The camera passes it before the fight (MAR_07_P1 Panther "That old gatehouse. Its gate still drops."). After
+    the last stagger her telekinesis carries the dazed Viper in (`BOSS END MOVE`), the portcullis drops on camera (`mars_portcullis`)
+    and locks. He tests the bars, then sits back. The workers and the caretaker come to see it together. Logged as
+    `GATEHOUSE` / `CONTAINMENT (QF50 17)`.
+18. **The destination talks' display is on the console's monitor.** `HoloDisplay` now films its stage into a picture on the screen
+    (`ShipConsole.ScreenFeed`), so nothing floats over the console, then hands back to the star map for the choice. Moved off the console
+    onto its screen: Mars MAR_12 / 13C (the two records), Europa's debrief, and Cattalus CAT_12 (the three talks that used it). Venus C13,
+    the asteroid's AST_11, the mothership's BIA_13 and the finale's records never had a floating display (the star map / record table).
+    Logged as `HOLO ON THE MONITOR (QF50 18)`. The first proof's captures showed Mars's MAR_01 shots still framed for the floating
+    picture: 1.9 m back, the pilot's chair back hid the screen. A fixed new spot still showed the chair's back in the repeat proof
+    (the spot was chosen by numbers, not by looking). Now the framing is chosen by `ViewPick`: candidate cameras in front of the screen's
+    face are each rendered small and measured like the image gate, and the first that would pass wins (`VIEW PICK (QF50 18)`); the shot
+    declares the monitor as its subject. The Cattalus records shot (CAT_12) is picked the same way. It had been a flat grey close-up,
+    and before that a low view into a glowing pad's bloom. Now it shows all seven records on their ring.
+19. **Mars stayed visible after the warp to Veyra** because `TravelPassage.Fold` cleared "travelling" and, for the asteroid / Veyra
+    stops, never set the new place. So the window and the vanish view showed the last world (Mars) for a moment. Now the journey toward
+    Veyra arrives in open space from its first frame (`ArriveInSpace`), and every journey's first 2 s are checked: `WARP CLEAN (QF50 19)`.
+20. **FIN_12 place cards** (`ChapterUI.PlaceCard`): "The Moon", "Venus", "Mars", "Europa", "The Asteroid", "The Biavian Mothership",
+    "Cattalus", lower-left, small, fading in 0.4 s after each cut and out 0.5 s before the next. They sit on a soft dark panel (the
+    Mars and Cattalus stills are bright), and move up over any subtitle. CLAUDE.md notes the one exception to "show, don't caption".
+21. **FIN_05_06 "Observer recognized." / FIN_05_07 "Observer?"** (re-voiced: the Archive voice and 7). Also changed: the Log page
+    ("Witness" → "Observer", "The archive called me the Observer.") and the Field Guide ("to recognise an observer"). No other character
+    calls her a witness. Left alone: `moon_witness`, "I Was There", the trailer line, and the synopsis's "she witnessed".
+
+## QF51: leftovers from QF50's checks
+- `NPC VS VEHICLE (QF50 14)`: Mars folk (Folk7 / Folk11 / Folk2 / Folk0) and the mothership's Resident_C are inside the player's own
+  HoverBike for 8-31 samples. This is the bike riding through a crowd, not item 14's transport (which is clear).
+- `VOICE REPEAT (QF25 3)` from before QF50: AST_08_01 = AST_06_02, BIA_08_03 = BIA_07_12, BIA_09_B2 = BIA_08_11, BIA_09_S1 / S2
+  play again on a retry, BIA_09_09 = BIA_05_02.
+- `PETTING`: 13 moments with a hand over 1 cm off his fur (FIN_10 the worst, 35-47 cm). `HAND MOTION` spikes 14 / 10. `HAND AUDIT`
+  jitter 3, stuck 1, conflicts 1.
+- `BODY vs PROPS (QF30 4)`: 18 captures. `RIDE ROOT`: 214 frames with the hips off the saddle (whole-game run A).
+- Whole-game shots failing now that never failed before (`compare_wholegame.py`, 31): the Wormmaster's side shots, the Viper side
+  shots at range 0.27-0.29, the Machinist's clamp / kick shots, the Europa chase / ride shots, q46_06_venus_basin, qf43_14b_on_the_shelf,
+  qf50_08c (C05's push-in: the device's glow shows through the cage, but a stem crosses the gate's line to it), vision_moon_3 (white
+  20.6 %), the qf45_14 dodges. Most move from run to run. None are in the release gate's chapter runs.
+- `qf16_01_window_view_mars`: the Mars window view's subject point is out of frame (rc11 too).
+- AST_01's aa02 "the asteroid beyond": turned further toward it, but the asteroid still only fills the right edge of the frame.
+- Mars ma15 (the two records on the monitor) is readable but abstract: two clusters of dots.
+- Test runs can't run side by side: both whole-game runs use the same test PlayerPrefs keys, so A and B ran one after the other
+  (~110 min).
+- `WARP CLEAN`: the check didn't count FIN_01's Moon-from-space approach as "the Moon" (fixed in the check; run B flagged one frame).
+
+## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — done (status above; items 1–21; item 22 moved to QF51)
 
 1. **Grand Circuit shows on the main menu at the start of a new game** (Dan, seen at the start of `Builds/Playthrough/rc11/01_chapter1.mp4`,
    which was recorded "from a new save"). QF48 1 said the races stay hidden until the game is finished. Find out why it showed:
@@ -190,15 +356,6 @@
       and FINALE-LINES.md, and search every line, subtitle and objective in the game for any other place she's called the "witness" by
       a character, and change those to "Observer" too (say which). Leave non-dialogue uses alone (file / music names such as
       `moon_witness`, "I Was There", and the trailer's "Every age… had a witness." line unless Dan asks).
-22. **Call the seven objects "crystals", and "memory crystals" at the reveal** (Kyle's idea, Dan agrees). They aren't really runes.
-    - **During the game:** every player-facing use of "rune" becomes **"crystal"**: objectives ("Go to the crystal", "Touch the
-      crystal", "Take the crystal"), prompts, the pause / chapter text, the saucer's display, the finale's objectives, subtitles. No
-      character starts saying "memory" early: the dialogue keeps calling them "it", by their shape, or "the record" as now.
-    - **The reveal (FIN_05):** **FIN_05_05 Archive:** "Records received." → **"Memory crystals received."**, then item 21's "Observer
-      recognized." / "Observer?". Voice with the Archive voice.
-    - Docs: update the chapter specs / lines docs / STORY.md to say crystal (and "memory crystals" from the reveal on). "Rune" can stay
-      as the internal name in code (`RuneTake` etc.); say how many player-facing strings changed. Check nothing player-facing still says
-      "rune" (`RUNE WORD` check over all on-screen strings and subtitles).
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of

@@ -83,9 +83,10 @@ namespace Seven
             var holo = HoloDisplay.Get();                                        // QF23 (3): over the console in front of the chair
             holo?.Show("mars", 1.0f, 1150f, new Vector3(-40f, 0f, 60f));
             holo?.Mark(new Vector3(0f, 0f, 178f), 28f, "the temple");
-            if (holo != null) Cut(holo.transform.position - PilotFwd * 1.9f + PilotRight * 0.55f + Up * 0.45f, holo.transform.position + Up * 0.05f, 44f);
+            if (holo != null) HoloCut(holo, 40f, "ma01");   // QF50 (18): the screen, the framing picked by looking at it (fixed spots showed the chair's back)
             yield return UI.Fade(0f, 1.4f);
             yield return Wait(0.8f);
+            if (_holoPt.HasValue) ImageGate.ExpectPoint(_holoPt.Value, "the hologram on the navigation monitor");   // declared at the shot (an earlier one would be replaced on the way)
             yield return ShotV("ma01_navigation_display_the_temple");
             yield return SayM("MAR_01", 1, 1);                                   // There's the temple.
             StartCoroutine(HullAway(true, "MAR_01", "ma01h"));                   // QF23 (3): the vanish view - the plain all round them
@@ -99,7 +100,7 @@ namespace Seven
                 holo.Bar(new Vector3(51f, 0f, -6f), new Vector3(51f, 0f, 6f), 4f, "the east checkpoint barrier");
                 holo.Bar(new Vector3(-34f, 0f, 143f), new Vector3(-34f, 0f, 157f), 4f, "the west span, out of line");
                 holo.Bar(new Vector3(34f, 0f, 143f), new Vector3(34f, 0f, 157f), 4f, "the east span, out of line");
-                Cut(holo.transform.position - PilotFwd * 0.8f + PilotRight * 0.25f + Up * 0.42f, holo.transform.position, 36f);
+                HoloCut(holo, 36f, "ma02b", 4f);                                          // QF50 (18): picked by looking at it
                 yield return holo.Focus(new Vector3(0f, 0f, 75f), 2.4f, 1.8f);
                 yield return ShotV("ma02b_hologram_the_barricaded_bridges");
             }
@@ -401,6 +402,23 @@ namespace Seven
         RecordDisplay _recordDisplay;
         /// <summary>QF24 (2): the side table stands at her right hand, a little forward, clear of the chair and of Panther.</summary>
         Vector3 RecordDisplayFloor() => Flat(PilotHips + PilotRight * (InEggChair ? 0.92f : 0.78f) + PilotFwd * 0.18f);
+        /// <summary>QF50 (18): the hologram on the monitor, framed from the pilot's side - candidates fanned round the chair's
+        /// direction, each rendered and measured (ViewPick); the first that would pass the image gate.</summary>
+        Vector3? _holoPt;
+        void HoloCut(HoloDisplay holo, float fov, string tag, float hold = 0f, string forShot = null)
+        {
+            var look = holo.transform.position;
+            var con = ShipConsole.I; var front = con != null && con.Display != null ? con.Display.forward : -PilotFwd;   // the screen's face (QF50: the first fan aimed round the chair and found its back)
+            if (con != null && con.Display != null) look = con.Display.position;
+            var c = ViewPick.Ring(look, ViewPick.Fan(front, 12f, 3), new[] { 1.0f, 1.3f, 0.8f, 1.7f }, new[] { 0.12f, 0.25f, 0.0f, 0.4f });
+            ViewPick.Pick(Camera.main, c, look, fov, out var p, out var how);
+            Cut(p, look, fov);
+            // the subject for the image gate: a point just in front of the screen's face (the screen itself would block its own line), held
+            // while this framing lasts (the hull-away's mid-dissolve frame is taken while the camera is still on the monitor)
+            _holoPt = con != null && con.Display != null ? con.Display.position + front * 0.04f : (Vector3?)null;
+            if (_holoPt.HasValue && hold > 0f) ImageGate.ExpectPoint(_holoPt.Value, "the hologram on the navigation monitor", hold, forShot);
+            if (DemoBoot.CaptureDir != null) Cap?.Log($"VIEW PICK (QF50 18) {tag}: the hologram on the monitor - {how}");
+        }
         Vector3 RecordDisplayTop() => _recordDisplay != null ? _recordDisplay.Top : RecordDisplayFloor() + Up * RecordDisplay.TopY;
         int _recordShots;
         IEnumerator RecordShot()
