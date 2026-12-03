@@ -47,6 +47,12 @@
    if its intro is too gentle for a fight (pick the point where the kick comes in, and say the time), and keep the volume under the
    dialogue. When `venus_wormmaster.mp3` is added later it replaces this automatically (the hook prefers it). Add "Venus Gardens" to the
    credits' music list in order of play (after "Venus Underground") while it's used in the story. Update MUSIC.md.
+7. **Venus, VEN_B05_01: "Your vehicle can take you as far as the root chambers." doesn't match the game** (Dan: the bike stops outside, so
+   she never rides to any chambers). Change the line to what the player actually does (proposed, use unless Dan changes it):
+   **VEN_B05_01 Guardian:** "The lower gardens have a maintenance path. Your vehicle can take you as far as the creatures' feeding
+   grounds. From there, the way down to the root chambers is on foot." Make the place she parks read as that (the creature
+   observation area at the top of the way down, the root chambers' entrance visible below / ahead), and the objective after parking
+   says "Go down into the root chambers on foot". Voice with the Guardian; update CHAPTER2_VENUS.md / VENUS-LINES.md.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
