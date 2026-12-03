@@ -34,6 +34,13 @@
    - If the game auto-sets course (or skips straight to the warp after the meal), change it to the above. If the game is right and it
      was only the test player going straight to the console and pressing A quickly, say so with the timestamps in take 1 / take 2 of
      `01_chapter1.mp4`, and make the recording bot pause a beat on the star map so it reads on video.
+5. **The warp: a line of windows shows above the main window band** (Dan). The saucer's one glass design (QF42 5 / QF43 5) is **the main
+   window band (52–128°) plus the glass ring in the floor; the ceiling and the wall above the band are solid.** During the warp there's
+   an extra row of windows above the band. Find what it is and say so: likely the exterior's smoked-glass band on the upper hull
+   (added in QF43 to match the inside) seen from inside, the warp / "vanish ship" effect fading the wall above the band, or a warp
+   streak layer drawn through the hull. Make the warp show only the real glass (the band and the floor ring) with solid wall above,
+   and the exterior's glass sitting exactly where the inside's band is (no second row). Check every warp / pre-warp / arrival view
+   and the hull-away shots. Captures: during the warp from the cabin, and the exterior.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
