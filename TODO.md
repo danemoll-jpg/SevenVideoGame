@@ -162,6 +162,14 @@
     - Hold on him inside: he tests the bars once, then sits back, contained (and alive, dazed: 7 never kills). The workers / caretaker
       then see it (the two sides watching him caught together fits the chapter).
     - Say why it popped in (spawned at the end with no animation). Captures: the setup shot, the closing, him inside.
+18. **Aboard, when they discuss where to go next: the graphics float above the console's monitor** (Dan: why not show them **on** the
+    monitor? If things can be shown off the monitor, why have a monitor at all?). Put that display **on the console's screen**:
+    - Whatever floats above the monitor during the destination talk (the route / worlds / records / markers) is drawn on the monitor's
+      own screen instead, replacing the plain star map there for that moment, in the saucer's screen style (dark, clean bright lines,
+      labels in the UI font, readable in the shot), then back to the star map for the choice. No floating holograms above the console.
+    - The destination-choice shot (QF48 15) frames the monitor so both the talk graphics and the star map are readable on it.
+    - Check every chapter's debrief / destination talk (and the finale's records, the Biavian sensor map on the console, QF46 3) uses
+      the screen, not floating graphics. Say which displays moved. Captures: one debrief per chapter.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
