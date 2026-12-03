@@ -18,6 +18,13 @@
    and the pedestal is left **empty**, including on revisits. Remove the duplicate. If there's a large tetrahedron that's part of the
    temple's architecture (not on the pedestal), it can stay, but it must not look like the rune she just took. The finale's Mars
    pedestal uses this same tetrahedron. Check every chapter: after `RuneTake`, nothing rune-shaped is left in the holder.
+3. **Chapter 1 (the Moon prison), after sneaking past the Scree guard: "Come on. Before they find another way around." makes no sense**
+   (Dan). The line (`s05_04_7`) was written for an undecided "distraction / containment" where the guard is blocked and might route
+   round to them; in the game she simply **sneaks past**, so there's nothing for them to find a way around. Replace it (proposed, use
+   unless Dan changes it):
+   - **s05_04_7 7:** "Come on. Before he turns around." (urgent, quiet). Voice with 7; update DIALOGUE.md / VOICE-LINES.md; subtitles
+     match. If the guard is actually distracted by something in the game (a noise, a thrown object), use "Come on. Before he works out
+     it was us." instead, and say which fits.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
