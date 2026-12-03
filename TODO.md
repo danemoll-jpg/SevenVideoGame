@@ -131,6 +131,13 @@
        routes: "give them agency"), then §10 preparing the destruction, with the schematic already understood.
     - Objectives follow the new order ("Find a way to stop the drills" → "Free the workers behind the door" → "Get everyone to the
       transports" → the destruction). Voices: `ScreeWorker`, Panther, 7; update CHAPTER_EUROPA.md / EUROPA-LINES.md.
+14. **Mars: the lizard who tells her about the maintenance route walks straight through the water-filter transport** (Dan). Route him
+    round it: his walk path (to and from the spot where he talks) goes around the transport (and its cargo, ramp and the workers by it)
+    with clearance, or he starts already standing where he talks and leaves out of frame the clear way. If the transport moves during
+    the scene, he waits for it or the scene is timed so they never overlap. Say why it happened (a straight-line walk between two
+    points ignoring the vehicle, or the transport placed after his path was baked).
+    Add `NPC vs VEHICLE` to the body-vs-props checks: no character's body inside any vehicle (transports, carts, the bike, racers, the
+    saucer) at any sample, in every chapter, plus a capture of this walk.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
