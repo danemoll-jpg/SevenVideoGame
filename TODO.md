@@ -138,6 +138,11 @@
     points ignoring the vehicle, or the transport placed after his path was baked).
     Add `NPC vs VEHICLE` to the body-vs-props checks: no character's body inside any vehicle (transports, carts, the bike, racers, the
     saucer) at any sample, in every chapter, plus a capture of this walk.
+15. **Mars, MAR_06_D5 Viper: "Every bridge has a weak point." after she stops his sentry drones doesn't land** (Dan: what does it mean?).
+    Replace with a plain threat that answers what just happened (Dan's idea; proposed wording, use unless Dan changes it):
+    **MAR_06_D5 Viper** (over the loudspeaker, cold): "So you stopped my sentries. You won't stop me." Viper in frame or on his
+    loudspeaker shot (QF44 5). Keep MAR_06_D6 "Enjoy it. Bridges fall." where it plays now (after the bridge joins) unless it reads as
+    oddly as D5 did; if so, say so and Dan will decide. Voice with Viper; update CHAPTER_MARS.md / MARS-LINES.md.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
