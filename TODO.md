@@ -41,6 +41,12 @@
    streak layer drawn through the hull. Make the warp show only the real glass (the band and the floor ring) with solid wall above,
    and the exterior's glass sitting exactly where the inside's band is (no second row). Check every warp / pre-warp / arrival view
    and the hull-away shots. Captures: during the warp from the cabin, and the exterior.
+6. **Wormmaster fight music: use the Venus race track until the real one exists** (Dan can't make a song for about 5 days). Play
+   **`gc_venus.mp3` ("Venus Gardens")** in the Wormmaster fight through QF48 6's hook (`MusicSystem.BossTrack`): from his first attack
+   after "Come and do it yourself." until the holding cell closes, then crossfade back to `venus_underground`. Start it a few seconds in
+   if its intro is too gentle for a fight (pick the point where the kick comes in, and say the time), and keep the volume under the
+   dialogue. When `venus_wormmaster.mp3` is added later it replaces this automatically (the hook prefers it). Add "Venus Gardens" to the
+   credits' music list in order of play (after "Venus Underground") while it's used in the story. Update MUSIC.md.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
