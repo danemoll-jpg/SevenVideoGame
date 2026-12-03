@@ -143,6 +143,13 @@
     **MAR_06_D5 Viper** (over the loudspeaker, cold): "So you stopped my sentries. You won't stop me." Viper in frame or on his
     loudspeaker shot (QF44 5). Keep MAR_06_D6 "Enjoy it. Bridges fall." where it plays now (after the bridge joins) unless it reads as
     oddly as D5 did; if so, say so and Dan will decide. Voice with Viper; update CHAPTER_MARS.md / MARS-LINES.md.
+16. **Mars, MAR_07_04 7: "It goes both ways. Your people can cross too." doesn't fit** (Dan): neither side is Viper's people; he's the
+    outsider profiting from their division (MAR_03). (QF44 7 made it "Your people", which was the wrong fix.) Replace (proposed, use
+    unless Dan changes it):
+    - **MAR_07_04 7:** "Both ways. That's what a bridge is for."
+    - Optionally, before MAR_07_07, to name what he really is: **MAR_07_06b 7:** "You're not from either side. You just profit while
+      they stay apart." (then "That's their choice. You don't get to make it for them." as now).
+    - Voice with 7; update CHAPTER_MARS.md / MARS-LINES.md.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
