@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–19)
+## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–20)
 
 1. **Grand Circuit shows on the main menu at the start of a new game** (Dan, seen at the start of `Builds/Playthrough/rc11/01_chapter1.mp4`,
    which was recorded "from a new save"). QF48 1 said the races stay hidden until the game is finished. Find out why it showed:
@@ -176,6 +176,13 @@
     ends. Say what caused it (the old scene's skybox or terrain still loaded for a frame, the warp ending before the new view is ready,
     or the arrival camera showing the old scene). Check every journey (every world to every world, including revisits and Veyra):
     `WARP CLEAN` logs the first 2 s after each warp; any frame showing the previous world fails. Capture the Mars → Veyra arrival.
+20. **Finale, FIN_12 "Received" (the montage where every world receives the archive): put each location's name on screen** (Kyle's
+    suggestion, Dan agrees: "to make it clearer"). As each world's shot starts, a small, clean title fades in and out over it: **"The Moon"**,
+    **"Venus"**, **"Mars"**, **"Europa"**, **"The Asteroid"**, **"The Biavian Mothership"**, **"Cattalus"** (the same names as the
+    menu / chapter list, in the order the montage shows them). Lower-left or lower-centre, the game's UI font in white with a soft shadow,
+    smaller than subtitles, fading in ~0.4 s after the cut and out ~0.5 s before the next one; never over a subtitle (move it up while
+    a line is showing). This is a deliberate exception to "show, don't caption" (QF18), for this montage only; note that in CLAUDE.md.
+    Captures of each card.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
