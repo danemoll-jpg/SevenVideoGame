@@ -95,6 +95,10 @@
     **VEN_C12_20 Guardian:** "And thank you. Because of you, we still have gardens to tend, and a temple to keep." (warm). Voice with the
     Guardian; update CHAPTER2_VENUS.md / VENUS-LINES.md. Check the other chapters' farewell lines for the same leftover (anything that
     implies the world keeps the rune she took).
+11. **Europa, EUR_08_05 Panther: "Neither did I." after 7's "I didn't like the accommodation."** doesn't fit (Dan): Panther was never
+    imprisoned, he broke her out (the same mistake as Chapter 1's confinement line, QF48 2). Replace (proposed, use unless Dan changes
+    it): **EUR_08_05 Panther** (privately, dryly): "I visited. One star." Voice with Panther; update CHAPTER_EUROPA.md / EUROPA-LINES.md.
+    Also check every chapter's lines for anything else that says or implies **Panther** was a prisoner (he only came in to get her out).
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
