@@ -89,6 +89,12 @@
      rune, and it never shrinks into her hand.
    - Add `RUNE SIZE`: each rune's world-space size logged on the pedestal, in her hand and in the holder; all three equal for every
      chapter, and the same across chapters (within 5 %). Close-up captures of each pickup side by side.
+10. **Venus, VEN_C12_20 Guardian: "Thank you for giving us the chance to keep it." no longer fits** (Dan): since QF43 20 she takes the cube
+    with her, so "keep it" sounds like the cube they just gave away. (It was meant as their temple / gardens, saved from the Wormmaster,
+    but it doesn't read that way after 7's "Thank you. For trusting me with this.") Replace (proposed, use unless Dan changes it):
+    **VEN_C12_20 Guardian:** "And thank you. Because of you, we still have gardens to tend, and a temple to keep." (warm). Voice with the
+    Guardian; update CHAPTER2_VENUS.md / VENUS-LINES.md. Check the other chapters' farewell lines for the same leftover (anything that
+    implies the world keeps the rune she took).
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
