@@ -454,7 +454,10 @@ namespace Seven
             if (_consoleOrb == null) _consoleOrb = GuideOrb.Make("Saucer", null);
             var cam = Camera.main;
             GuideOrb.Drive(_consoleOrb, show ? con.StandSpot.position : (Vector3?)null, false, cam, Seven.transform, UI, 1.1f, 0.18f, 0.01f, show);
+            if (!show && _consoleMarker && UI != null) UI.SetMarker(null);         // its on-screen marker goes with it (it stayed through the warp)
+            _consoleMarker = show;
         }
+        bool _consoleMarker;
         void LateUpdate()
         {
             LateUpdateStaging(); LateUpdateCatMoments(); LateUpdateBiaveh(); DriveConsoleGuide();
