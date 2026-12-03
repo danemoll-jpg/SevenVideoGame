@@ -25,6 +25,15 @@
    - **s05_04_7 7:** "Come on. Before he turns around." (urgent, quiet). Voice with 7; update DIALOGUE.md / VOICE-LINES.md; subtitles
      match. If the guard is actually distracted by something in the game (a noise, a thrown object), use "Come on. Before he works out
      it was us." instead, and say which fits.
+4. **End of Chapter 1: in the recording it looks as if the course to Venus is set automatically** (Dan: isn't 7 supposed to go to the
+   computer to select it?). Check what the game does after "Venus, then. We'll find the Elarim." (the first meal):
+   - It should work like every other departure: control back to the player aboard (free to explore the saucer: the "explore the
+     saucer" checkpoint), the objective **"Set course at the console"** with the guide orbs leading to it, she walks to the console,
+     sits / stands at it, the **star map** opens on its own shot (QF48 15) with Venus highlighted as the only choice, the player presses A,
+     then the warp.
+   - If the game auto-sets course (or skips straight to the warp after the meal), change it to the above. If the game is right and it
+     was only the test player going straight to the console and pressing A quickly, say so with the timestamps in take 1 / take 2 of
+     `01_chapter1.mp4`, and make the recording bot pause a beat on the star map so it reads on video.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
