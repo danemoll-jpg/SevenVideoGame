@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF50: Dan's rc11 review (from the recorded playthrough) (Dan, 2026-12-02) — Dan is still adding items — wait for the prompt
+## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–19)
 
 1. **Grand Circuit shows on the main menu at the start of a new game** (Dan, seen at the start of `Builds/Playthrough/rc11/01_chapter1.mp4`,
    which was recorded "from a new save"). QF48 1 said the races stay hidden until the game is finished. Find out why it showed:
