@@ -11,6 +11,13 @@
      on a fresh install). A brand-new player, and a recording "from a new save", must see only **Start new game** (+ Settings / Quit).
    - Check on a truly empty profile (delete / redirect every save location, PlayerPrefs included) and log every place progress is
      stored. Capture the first-launch menu.
+2. **Mars: when she takes the tetrahedron, it stays on its pedestal** (Dan: every other rune is picked up; only Mars's remains). QF45 9's note
+   says "Mars keeps its great tetrahedron, as the script says; its counterpart is the one she takes", but the Mars spec only says the
+   rune is a tetrahedron; it doesn't ask for a second one to stay. Make it the same as every other chapter (QF43 20, the Venus cube):
+   **she lifts the tetrahedron itself off the pedestal** (the hold solver, no clipping), it joins the others in the holder (close-up),
+   and the pedestal is left **empty**, including on revisits. Remove the duplicate. If there's a large tetrahedron that's part of the
+   temple's architecture (not on the pedestal), it can stay, but it must not look like the rune she just took. The finale's Mars
+   pedestal uses this same tetrahedron. Check every chapter: after `RuneTake`, nothing rune-shaped is left in the holder.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
