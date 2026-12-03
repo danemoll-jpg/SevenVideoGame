@@ -249,7 +249,7 @@ from below) are the short way back.
 | MAR_06_D2 | Worker | Those are his sentries — they'll wreck the control! | alarmed, pointing |
 | MAR_06_D3 | Panther | Three of them. All heading for the worker. | telepathic, quick |
 | MAR_06_D4 | 7 | Not if I can help it. | |
-| MAR_06_D5 | Viper | Every bridge has a weak point. | mid-fight taunt, over the loudspeaker |
+| MAR_06_D5 | Viper | So you stopped my sentries. You won't stop me. | cold; over the loudspeaker, after the last sentry goes down (QF50 15: was "Every bridge has a weak point." after the first) |
 | MAR_06_D6 | Viper | Enjoy it. Bridges fall. | after the last sentry goes down |
 
 **Hold** (replaces "The far control is ready." / "Tell them to hold." / "They are holding."):
@@ -296,7 +296,9 @@ He blocks 7’s path.
 
 **VIPER:** A way for them to come through.
 
-**7:** It goes both ways. Your people can cross too.
+**7:** Both ways. That's what a bridge is for.
+
+*(QF50 16, Dan: neither side is Viper's people - he is the outsider profiting from their division. QF44 7's "Your people can cross too" was the wrong fix.)*
 
 **VIPER:** That is what concerns me.
 
@@ -314,6 +316,15 @@ the fight starts after MAR_07_05; MAR_07_06 and 07 are the talk after it, so the
 | MAR_07_P0 | Panther | Those three pylons are holding his platform up out of reach. Cut them, and he has to come down to you. | quick, focused |
 | MAR_07_P0b | 7 | Then let's bring him down. | ready |
 
+*(QF50 17: before the fight the camera passes the old gatehouse at the plaza's east edge - a stone bay whose portcullis still drops:)*
+
+| ID | Speaker | Dialogue | Direction |
+|---|---|---|---|
+| MAR_07_P1 | Panther | That old gatehouse. Its gate still drops. | dry, noting it |
+
+*(At the end she carries the dazed Viper into the bay with telekinesis and the portcullis drops on camera, the lock engaging - closed on every
+side and over the top, room for his body and tail. He tests the bars once, then sits back, contained and alive.)*
+
 *(Objective: "Shut down the 3 pylons to bring Viper down (0/3)". The platform drops a step with each pylon; with the third it sinks
 to the ground.)*
 
@@ -326,6 +337,10 @@ Avoid copying Venus’s creature-control fight. This encounter is about position
 **VIPER:** They’ll turn on each other again.
 
 7 looks toward the worker and caretaker approaching from opposite sides.
+
+| ID | Speaker | Dialogue | Direction |
+|---|---|---|---|
+| MAR_07_06b | 7 | You're not from either side. You just profit while they stay apart. | quiet, level (QF50 16) |
 
 **7:** That’s their choice. You don’t get to make it for them.
 

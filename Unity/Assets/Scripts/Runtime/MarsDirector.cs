@@ -47,8 +47,26 @@ namespace Seven
         public Transform WheelW, WheelE, RelayCrystal, CableEndUpper, CableEndLower, ViperHorn; public Transform[] MechGears;
         public MarsDrawbridge Drawbridge; public MarsPylon[] PylonObjs;
         public Transform Conduit, SwingSeg, SpanW, SpanE; public Transform[] Jammers;
+        /// <summary>QF50 (14): a walk from a to b that goes round the stranded supply transport (its footprint + 1 m: the hull, the
+        /// crates, the people by it) - by whichever end is shorter; straight when nothing is in the way.</summary>
+        public static Vector3[] RoundTransport(Vector3 a, Vector3 b)
+        {
+            var c = MarsLayout.TransportAt; float x0 = c.x - 2.9f - 1.0f, x1 = c.x + 3.7f + 1.0f, z0 = c.z - 1.25f - 1.0f, z1 = c.z + 1.25f + 1.0f;
+            bool Hits(Vector3 p, Vector3 q) { for (int i = 0; i <= 40; i++) { var r = Vector3.Lerp(p, q, i / 40f); if (r.x > x0 && r.x < x1 && r.z > z0 && r.z < z1) return true; } return false; }
+            if (!Hits(a, b)) return new[] { b };
+            var best = new[] { b }; float bestLen = 1e9f;
+            foreach (var x in new[] { x0 - 0.2f, x1 + 0.2f })
+            {
+                var p1 = new Vector3(x, 0f, a.z < c.z ? z0 - 0.2f : z1 + 0.2f); var p2 = new Vector3(x, 0f, b.z < c.z ? z0 - 0.2f : z1 + 0.2f);
+                var path = p1 == p2 ? new[] { p1, b } : new[] { p1, p2, b };
+                float len = Vector3.Distance(a, path[0]); for (int i = 0; i + 1 < path.Length; i++) len += Vector3.Distance(path[i], path[i + 1]);
+                bool ok = !Hits(a, path[0]); for (int i = 0; i + 1 < path.Length; i++) ok &= !Hits(path[i], path[i + 1]);
+                if (ok && len < bestLen) { bestLen = len; best = path; }
+            }
+            return best;
+        }
         [Header("The encounter")]
-        public Renderer[] Pylons; public GameObject BarrierWC, BarrierCE, BarrierCentre; public Transform SlideBlock, FallenWalk; public GameObject Restraint;
+        public Renderer[] Pylons; public GameObject BarrierWC, BarrierCE, BarrierCentre; public Transform SlideBlock, FallenWalk; public GameObject Restraint; public Transform ViperGate;   // QF50 (17)
         [Header("The temple")]
         public Renderer SymbolW, SymbolE, SymbolJoin, Display; public Transform Rune, RecordTet, RuneHolder; public GameObject DisplayLeads;
         public UnityEngine.Video.VideoClip Vision4;

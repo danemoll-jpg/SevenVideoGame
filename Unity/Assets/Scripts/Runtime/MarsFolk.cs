@@ -136,6 +136,13 @@ namespace Seven
             _co = StartCoroutine(Walk(new[] { p }, speed, after, false, 0f));
             return _co;
         }
+        /// <summary>QF50 (14): walk a path of points (round something in the way), then <paramref name="after"/>.</summary>
+        public Coroutine WalkVia(Vector3[] pts, float speed = -1f, string after = "idle")
+        {
+            if (_co != null) StopCoroutine(_co);
+            _co = StartCoroutine(Walk(pts, speed, after, false, 0f));
+            return _co;
+        }
         /// <summary>Walk a loop of points for ever (pausing at each), e.g. a trader between stalls.</summary>
         public void Loop(Vector3[] pts, float pause = 2f, float speed = -1f)
         {

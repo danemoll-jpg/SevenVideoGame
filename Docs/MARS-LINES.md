@@ -83,7 +83,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_06_D2` | Worker | Those are his sentries — they'll wreck the control! | alarmed |
 | `MAR_06_D3` | Panther | Three of them. All heading for the worker. | quick |
 | `MAR_06_D4` | 7 | Not if I can help it. |  |
-| `MAR_06_D5` | Viper | Every bridge has a weak point. |  |
+| `MAR_06_D5` | Viper | So you stopped my sentries. You won't stop me. | cold |
 | `MAR_06_D6` | Viper | Enjoy it. Bridges fall. |  |
 | `MAR_06_H1` | Panther | The caretaker's at the far control. They've raised a lamp — they're ready. |  |
 | `MAR_06_H2` | 7 | The other side is ready. Hold until I say. |  |
@@ -99,11 +99,13 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_07_01` | Viper | Do you know what you’ve opened? |  |
 | `MAR_07_02` | 7 | A bridge. |  |
 | `MAR_07_03` | Viper | A way for them to come through. |  |
-| `MAR_07_04` | 7 | It goes both ways. Your people can cross too. |  |
+| `MAR_07_04` | 7 | Both ways. That's what a bridge is for. |  |
 | `MAR_07_05` | Viper | That is what concerns me. |  |
 | `MAR_07_P0` | Panther | Those three pylons are holding his platform up out of reach. Cut them, and he has to come down to you. | quick |
 | `MAR_07_P0b` | 7 | Then let's bring him down. |  |
+| `MAR_07_P1` | Panther | That old gatehouse. Its gate still drops. | dry |
 | `MAR_07_06` | Viper | They’ll turn on each other again. |  |
+| `MAR_07_06b` | 7 | You're not from either side. You just profit while they stay apart. | quiet |
 | `MAR_07_07` | 7 | That’s their choice. You don’t get to make it for them. |  |
 
 ## MAR_08 — The temple — history that belongs to both

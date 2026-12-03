@@ -577,9 +577,9 @@
    "scene": "MAR_06",
    "speaker": "viper",
    "label": "Viper",
-   "text": "Every bridge has a weak point.",
-   "direction": "",
-   "action": "mid-fight taunt, over the loudspeaker",
+   "text": "So you stopped my sentries. You won't stop me.",
+   "direction": "cold",
+   "action": "cold; over the loudspeaker, after the last sentry goes down (QF50 15: was \"Every bridge has a weak point.\" after the first)",
    "voice": "Viper"
   },
   {
@@ -684,7 +684,7 @@
    "scene": "MAR_07",
    "speaker": "seven",
    "label": "7",
-   "text": "It goes both ways. Your people can cross too.",
+   "text": "Both ways. That's what a bridge is for.",
    "direction": "",
    "voice": "Seven"
   },
@@ -718,6 +718,16 @@
    "voice": "Seven"
   },
   {
+   "id": "MAR_07_P1",
+   "scene": "MAR_07",
+   "speaker": "cat",
+   "label": "Panther",
+   "text": "That old gatehouse. Its gate still drops.",
+   "direction": "dry",
+   "action": "dry, noting it",
+   "voice": "Cat"
+  },
+  {
    "id": "MAR_07_06",
    "scene": "MAR_07",
    "speaker": "viper",
@@ -725,6 +735,16 @@
    "text": "They’ll turn on each other again.",
    "direction": "",
    "voice": "Viper"
+  },
+  {
+   "id": "MAR_07_06b",
+   "scene": "MAR_07",
+   "speaker": "seven",
+   "label": "7",
+   "text": "You're not from either side. You just profit while they stay apart.",
+   "direction": "quiet",
+   "action": "quiet, level (QF50 16)",
+   "voice": "Seven"
   },
   {
    "id": "MAR_07_07",

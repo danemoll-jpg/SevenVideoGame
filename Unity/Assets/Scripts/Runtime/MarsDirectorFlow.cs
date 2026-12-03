@@ -50,7 +50,8 @@ namespace Seven
             SetZone("TempleHall", viperDone);
             SetZone("Bridge", back);
             if (Barrier != null) Barrier.SetActive(!back);
-            if (Restraint != null) Restraint.SetActive(viperDone);
+            if (Restraint != null) Restraint.SetActive(false);                 // QF50 (17): the gatehouse holds him now
+            if (ViperGate != null) ViperGate.localPosition = Vector3.up * (viperDone ? 0f : L.GateRaised);
             if (DisplayLeads != null) DisplayLeads.SetActive(false);
             if (RecordTet != null) RecordTet.gameObject.SetActive(false);
             if (Rune != null) Rune.gameObject.SetActive(!(MarsState.RecordAwarded || MarsState.SceneDone("MAR_09")));   // QF50 (2): taken = an empty pedestal, revisits too
@@ -60,7 +61,7 @@ namespace Seven
             if (Guard != null) Guard.Place(back ? L.GuardAt + new Vector3(-3f, 0f, -6f) : L.GuardAt, Vector3.left);
             if (Worker != null) Worker.Place(cp > L.CpControls && cp < L.CpTemple ? L.WestControl + new Vector3(-1.6f, 0f, 0f) : cp >= L.CpTemple && cp < L.CpReturn ? L.TempleDoor + new Vector3(-2.5f, 0f, 2f) : L.WorkerAt, Vector3.right);
             if (Caretaker != null) Caretaker.Place(cp < L.CpSharedDoor ? L.CaretakerAt : cp < L.CpTemple ? L.EastControl + new Vector3(1.6f, 0f, 0f) : cp < L.CpReturn ? L.TempleDoor + new Vector3(2.5f, 0f, 2f) : L.GuardAt + new Vector3(-3f, 0f, -4.4f), Vector3.left);
-            if (Viper != null) { Viper.gameObject.SetActive(cp >= L.CpViper && cp < L.CpReturn); Viper.Place(viperDone ? L.ViperBlocks + new Vector3(4f, 0f, -1f) : L.ViperBlocks, Vector3.back); if (viperDone) Viper.Play("dazed"); }
+            if (Viper != null) { Viper.gameObject.SetActive(cp >= L.CpViper && cp < L.CpReturn); Viper.Place(viperDone ? L.GateCell : L.ViperBlocks, viperDone ? Vector3.left : Vector3.back); if (viperDone) Viper.Play("dazed"); }   // QF50 (17): in the gatehouse once beaten
             if (Transport != null) { var tp = routeOpen && !back ? L.CaretakerAt + new Vector3(4f, 0f, -6f) : L.TransportAt; tp.y = Ground.Height(tp.x, tp.z); Transport.SetPositionAndRotation(tp, Quaternion.Euler(0f, 90f, 0f)); }
             if (Drivers != null) for (int k = 0; k < Drivers.Length; k++) if (Drivers[k] != null) Drivers[k].Place((Transport != null ? Transport.position : L.TransportAt) + new Vector3(-3.4f, 0f, k == 0 ? 1.6f : -1.6f), Vector3.right);
             if (Saucer != null) Saucer.position = L.SaucerAt + (cp <= L.CpArrival ? Vector3.up * 80f : Vector3.zero);
@@ -401,7 +402,9 @@ namespace Seven
             yield return Say("MAR_03", 8, 10);                    // Charming. / He noticed the records. / I noticed him noticing.
             Objective("Find another way across");
             if (Guard != null) Guard.WalkTo(L.GuardAt + new Vector3(-1.5f, 0f, -6.5f), 1.2f);
-            if (Worker != null) { Worker.WalkTo(P7 + Flat(Seven.transform.forward).normalized * 1.6f + Seven.transform.right * 0.6f, 1.3f); }
+            // QF50 (14): his walk goes ROUND the stranded transport (MarsFolk.WalkTo is a straight line between two points: it took him
+            // straight through the water-filter transport and its crates)
+            if (Worker != null) { Worker.WalkVia(RoundTransport(Worker.transform.position, P7 + Flat(Seven.transform.forward).normalized * 1.6f + Seven.transform.right * 0.6f), 1.3f); }
             yield return Wait(1.6f);
             if (Worker != null) { Worker.Face(P7); Seven.transform.rotation = Quaternion.LookRotation(Flat(Worker.transform.position - P7)); }
             { var wq = Worker != null ? Worker.transform.position : P7 + Vector3.right; var md = (P7 + wq) * 0.5f; var sd = Vector3.Cross(Vector3.up, Flat(wq - P7).normalized); TwoShot(md, sd, 3.0f, 1.5f, 1.4f, 42f, 0.5f); }
@@ -418,7 +421,7 @@ namespace Seven
             ImageGate.ExpectPoint(new Vector3(-55.5f, -0.5f, -14f), "the route entrance in the bank", 0f, "m09c_");   // QF26 (2)
             yield return Shot("m09c_the_route_entrance_shown");
             yield return Cutscene(false);
-            if (Worker != null) Worker.WalkTo(L.WorkerAt, 1.2f);            // back to the transport
+            if (Worker != null) Worker.WalkVia(RoundTransport(Worker.transform.position, L.WorkerAt), 1.2f);   // back to the transport (round it, QF50 14)
             Objective("Take the old maintenance route down into the ravine");
         }
 
@@ -931,11 +934,13 @@ namespace Seven
                 StartCoroutine(nt.KnockAside(P7, (x, z) => Ground.Height(x, z)));
                 down++;
                 Objective($"Viper's sentries are attacking the worker's control - knock them aside with telekinesis (RT)  ·  {down} / {sentries.Count}");
-                if (down == 1) { yield return Wait(0.6f); yield return Shot("m18_a_sentry_knocked_aside"); StartCoroutine(HornPulse(2.4f)); yield return SayIds("MAR_06_D5"); }   // Every bridge has a weak point.
+                if (down == 1) { yield return Wait(0.6f); yield return Shot("m18_a_sentry_knocked_aside"); }
             }
             Glow(ControlW, 1.4f);
             yield return Wait(0.8f);
-            StartCoroutine(HornPulse(2.4f));
+            StartCoroutine(HornPulse(5.0f));
+            // QF50 (15): his answer to what just happened, once every sentry is down (it played after the first: "Every bridge has a weak point.")
+            yield return SayIds("MAR_06_D5");                    // So you stopped my sentries. You won't stop me.
             yield return SayIds("MAR_06_D6");                    // Enjoy it. Bridges fall.
             StartCoroutine(FogThin(0f, 2.5f));
             Log($"protect the repair: {sentries.Count} of Viper's sentries knocked aside (machines - nobody hurt); the control took {wear:0.0} s of attack");

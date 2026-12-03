@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-212 sounds.
+213 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -132,6 +132,7 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `mars_platform_rise` | A heavy elevated metal platform rising on hydraulics, deep hum and hiss, a final clunk. | 4 |  | Mars: Viper arrives on his platform (section 3) |
 | `mars_control_on` | An ancient control mechanism engaging: a deep stone clunk, then a resonant rising tone. | 2 |  | Mars: a control / relay restored |
 | `mars_restraint` | A containment field closing around someone: soft electric shimmer tightening into a steady quiet hum. | 2.5 |  | Mars: Viper is contained |
+| `mars_portcullis` | A heavy old iron portcullis dropping fast in stone grooves and slamming into the ground, then a lock bolt clanking home. | 3.0 |  | Mars: the old gatehouse closes on Viper (QF50 17) |
 | `mars_vision_stone` | Soft stone grinding slowly on stone, a gentle distant wind, very quiet, no music. | 12 |  | Mars: the vision (its video is nearly silent) |
 | `mars_transport_hum` | A heavy cargo hover-transport moving slowly, low steady engine hum with a soft whine. | 6 | yes | Mars: the supply transport |
 | `ast_amb_factory` | A vast enclosed factory cavern full of old steam-age machinery working on its own: rhythmic pistons, turning gear wheels, distant hissing steam, conveyors rattling, deep metallic echo, no people. | 20 | yes | Asteroid: the city that still works (the cavern) |

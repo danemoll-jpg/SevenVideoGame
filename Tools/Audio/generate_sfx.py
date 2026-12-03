@@ -159,6 +159,7 @@ SFX = [
     ("mars_platform_rise", "A heavy elevated metal platform rising on hydraulics, deep hum and hiss, a final clunk.", 4, False, "Mars: Viper arrives on his platform (section 3)"),
     ("mars_control_on", "An ancient control mechanism engaging: a deep stone clunk, then a resonant rising tone.", 2, False, "Mars: a control / relay restored"),
     ("mars_restraint", "A containment field closing around someone: soft electric shimmer tightening into a steady quiet hum.", 2.5, False, "Mars: Viper is contained"),
+    ("mars_portcullis", "A heavy old iron portcullis dropping fast in stone grooves and slamming into the ground, then a lock bolt clanking home.", 3.0, False, "Mars: the old gatehouse closes on Viper (QF50 17)"),
     ("mars_vision_stone", "Soft stone grinding slowly on stone, a gentle distant wind, very quiet, no music.", 12, False, "Mars: the vision (its video is nearly silent)"),
     ("mars_transport_hum", "A heavy cargo hover-transport moving slowly, low steady engine hum with a soft whine.", 6, True, "Mars: the supply transport"),
     # Round 16 - the asteroid, the Great Machine Age (riveted steam-age machinery)

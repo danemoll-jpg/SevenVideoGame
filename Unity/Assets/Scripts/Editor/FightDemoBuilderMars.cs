@@ -820,6 +820,29 @@ namespace Seven.EditorTools
                 var mp = root.gameObject.AddComponent<Seven.MarsPylon>(); mp.Head = hr; mp.Lamp = lamp; mp.Panels = panels.ToArray(); mp.HeadT = head;
                 pylons.Add(hr); pylonObjs.Add(mp);
             }
+            // QF50 (17): the old gatehouse - a masonry bay at the plaza's east edge with a portcullis that still drops (raised in its slot
+            // until the end of the fight). Viper is carried into it and it closes on camera: walls on three sides, a roof, the gate in front.
+            Transform viperGate;
+            {
+                var gh = new GameObject("Gatehouse").transform; gh.SetParent(isl, false);
+                float x0 = M.GateX - 0.1f, x1 = 21.0f, z0 = M.GateZ0, z1 = M.GateZ1, top = M.GateTop;
+                MBlock("Gatehouse_Back", new Vector3(x1, 0f, z0 - 0.8f), new Vector3(x1 + 0.8f, top + 0.6f, z1 + 0.8f), m.stone, gh);
+                MBlock("Gatehouse_SideS", new Vector3(x0 - 0.5f, 0f, z0 - 0.8f), new Vector3(x1, top + 0.6f, z0), m.stone, gh);
+                MBlock("Gatehouse_SideN", new Vector3(x0 - 0.5f, 0f, z1), new Vector3(x1, top + 0.6f, z1 + 0.8f), m.stone, gh);
+                MBlock("Gatehouse_Roof", new Vector3(x0 - 0.5f, top, z0 - 0.8f), new Vector3(x1 + 0.8f, top + 0.6f, z1 + 0.8f), m.stoneDark, gh);
+                MBlock("Gatehouse_Lintel", new Vector3(x0 - 0.7f, top - 0.35f, z0 - 1.0f), new Vector3(x0 - 0.3f, top + 0.9f, z1 + 1.0f), m.stone, gh, false);
+                // the portcullis: iron bars on a grid, in grooves cut in the side walls; raised it sits in the roof's slot
+                viperGate = new GameObject("ViperGate").transform; viperGate.SetParent(gh, false);
+                var gv = new List<Vector3>(); var gt = new List<int>();
+                for (float z = z0 + 0.12f; z <= z1 - 0.1f; z += 0.3f) Sweep(gv, gt, new[] { new Vector3(M.GateX, 0.0f, z), new Vector3(M.GateX, top - 0.05f, z) }, 0.045f, false, 6);
+                foreach (var y in new[] { 0.55f, 1.5f, 2.45f, 3.4f }) Sweep(gv, gt, new[] { new Vector3(M.GateX, y, z0 + 0.02f), new Vector3(M.GateX, y, z1 - 0.02f) }, 0.05f, false, 6);
+                for (float z = z0 + 0.12f; z <= z1 - 0.1f; z += 0.3f) Sweep(gv, gt, new[] { new Vector3(M.GateX, -0.02f, z), new Vector3(M.GateX, -0.16f, z) }, 0.03f, false, 5);   // the points that bite the ground
+                MeshObject("ViperGate_Bars", SaveMesh(SmoothFinish(gv, gt), "Mars_ViperGateBars"), m.metalDark, viperGate).transform.localPosition = Vector3.zero;
+                var lockBar = MBlock("ViperGate_Lock", new Vector3(M.GateX - 0.25f, 1.25f, z1 - 0.3f), new Vector3(M.GateX - 0.1f, 1.45f, z1 + 0.55f), m.metalDark, gh, false);
+                lockBar.name = "ViperGate_Lock";
+                PointLight("Gatehouse_Lamp", new Vector3(M.GateX - 1.8f, top + 1.6f, (z0 + z1) * 0.5f), 10f, 1.4f, gh);
+                viperGate.localPosition = Vector3.up * M.GateRaised;
+            }
             var restraint = new GameObject("ViperRestraint"); restraint.transform.SetParent(isl, false);
             { var v = new List<Vector3>(); var t = new List<int>(); for (int k = 0; k < 3; k++) Sweep(v, t, Enumerable.Range(0, 28).Select(i => new Vector3(Mathf.Cos(i / 28f * Mathf.PI * 2f) * 0.75f, 0.3f + k * 0.5f, Mathf.Sin(i / 28f * Mathf.PI * 2f) * 0.75f)).ToList(), 0.035f, true, 6);
               var r = MeshObject("RestraintRings", SaveMesh(SmoothFinish(v, t), "Mars_Restraint"), m.glow, restraint.transform, false); r.transform.localPosition = Vector3.zero; restraint.SetActive(false); }
@@ -1031,7 +1054,7 @@ namespace Seven.EditorTools
             d.WheelW = wheelW; d.WheelE = wheelE; d.MechGears = gears.ToArray(); d.RelayCrystal = relayT;
             d.GateLine = gateLine; d.GateFeed = feedLine; d.CableEndUpper = endUp; d.CableEndLower = endLo; d.Drawbridge = slab.GetComponent<Seven.MarsDrawbridge>(); d.ViperHorn = horn;
             d.Conduit = conduit; d.SwingSeg = swing; d.SpanW = spanW; d.SpanE = spanE; d.Jammers = jammers.ToArray();
-            d.Pylons = pylons.ToArray(); d.PylonObjs = pylonObjs.ToArray(); d.BarrierWC = bWC; d.BarrierCE = bCE; d.BarrierCentre = bC; d.SlideBlock = slide; d.FallenWalk = fallen; d.Restraint = restraint; d.Dais = dais;
+            d.Pylons = pylons.ToArray(); d.PylonObjs = pylonObjs.ToArray(); d.BarrierWC = bWC; d.BarrierCE = bCE; d.BarrierCentre = bC; d.SlideBlock = slide; d.FallenWalk = fallen; d.Restraint = restraint; d.ViperGate = viperGate; d.Dais = dais;
             d.SymbolW = symW; d.SymbolE = symE; d.SymbolJoin = symJ; d.Display = disp; d.Rune = rune; d.RecordTet = recordTet; d.RuneHolder = runePed.transform; d.DisplayLeads = leads;
             d.Vision4 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_04_mars.mp4");
             AddProbe(new Vector3(-110f, 6f, 0f), new Vector3(240f, 30f, 120f), Vector3.zero);

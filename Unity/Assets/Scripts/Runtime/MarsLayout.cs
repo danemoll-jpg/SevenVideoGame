@@ -122,6 +122,10 @@ namespace Seven
 
         // ---- the temple (sections 8-10)
         public static readonly Vector3 TempleDoor = new Vector3(0f, 0f, 170f);
+        /// <summary>QF50 (17): the old gatehouse at the plaza's east edge - a stone bay (inside x 16.8..21, z 143.4..148.6, 3.8 m high) whose
+        /// portcullis (the plane x = GateX) still drops. Viper ends the fight inside it.</summary>
+        public static readonly Vector3 GateCell = new Vector3(19.1f, 0f, 146f);
+        public const float GateX = 16.9f, GateZ0 = 143.4f, GateZ1 = 148.6f, GateTop = 3.8f, GateRaised = 3.5f;
         public static readonly Vector3 SymbolWall = new Vector3(0f, 2.6f, 189.6f);
         public const float SymbolApart = 2.6f;                                                    // QF44 (8): each kingdom's mark this far either side
         public static readonly Vector3 RuneAt = new Vector3(0f, 1.25f, 183f);
