@@ -193,7 +193,7 @@ Voice"), the Machinist, Nela (the "Biavian Guide").
 - **Archive** — the chamber's recorded system voice (FIN_05, FIN_06, FIN_11, FIN_12). Not a character. Design:
   "A calm, soft, ageless voice, neither clearly male nor female, quiet and restrained, slightly distant as if recorded long ago,
   gentle and precise, warm underneath, unhurried with small pauses. Clear studio recording." Preview text: "Records received.
-  Witness recognized. Living testimony available. Permission to preserve and share? Record complete." In Unity: a faint
+  Observer recognized. Living testimony available. Permission to preserve and share? Record complete." In Unity: a faint
   chamber reverb and a very light shimmer, no robotic effect.
 - **ScreeWorker2** — the second Scree voice (FIN_07_04, FIN_12_02, heard over the network; QF46: FIN_03_C5, in person). Description:
   "An older, larger humanoid creature of the same weary laboring people, with a low, steady, gravelly voice, slower and calmer than

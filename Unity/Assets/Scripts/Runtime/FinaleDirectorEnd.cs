@@ -226,19 +226,22 @@ namespace Seven
             ImageGate.ExpectPoint(L.CavernC + Vector3.up * 1f, "the mining cavern (the arena's far side)");
             yield return Cap.ShotFrom("f36d_the_arena_wide_chamber_and_cavern", L.ChamberC + new Vector3(-1.5f, 4.2f, -2.2f), new Vector3(L.BayX, L.Y + 2.4f, -180f), 66f);   // from above the breach, down into the cavern
         }
-        IEnumerator Received(string still, string what, System.Func<IEnumerator> lines, string sfx, float hold = 2.4f)
+        IEnumerator Received(string still, string what, System.Func<IEnumerator> lines, string sfx, float hold = 2.4f, string place = null)
         {
             var tex = Resources.Load<Texture2D>("Finale/Received/" + still);
             if (tex == null) { Log("FIN_12 montage: MISSING " + still); yield break; }
             float asp = tex.width / (float)tex.height;
+            if (place != null) StartCoroutine(UI.PlaceCardIn(place));          // QF50 (20): the place's name, in ~0.4 s after the cut
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) { UI.SetVideo(tex, asp, t / 0.5f); yield return null; }
             UI.SetVideo(tex, asp, 1f);
+            if (place != null) { yield return Wait(0.35f); Log($"PLACE CARD (QF50 20): \"{place}\" over {still}"); }
             if (sfx != null) AudioKit.Play(sfx, null, 0.6f);
             yield return Shot($"f52_received_video_frame_{still}");
             Log($"FIN_12 montage: {what}");
             DialogueFraming.VoiceOver = "FIN_12's montage (the received record, " + what + ")";
             if (lines != null) yield return lines(); else yield return Wait(Auto ? 1.0f : hold);
             DialogueFraming.VoiceOver = null;
+            if (place != null) yield return UI.PlaceCardOut(0.5f);            // QF50 (20): out ~0.5 s before the next cut
             yield return VideoHandoff.Cover("FIN_12 " + still, UI, 0f, 0.4f);      // QF46 (15): to black between the records (the Scree's shot showed through between them)
         }
 

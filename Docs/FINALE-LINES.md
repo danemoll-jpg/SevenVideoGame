@@ -76,8 +76,8 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_05_04b` | 7 | For sealing off that end of the chamber? | Curious, quiet |
 | `FIN_05_04c` | Panther | And whatever's in it. | Dry, quiet |
 | `FIN_05_05` | Archive | Records received. | Soft, restrained |
-| `FIN_05_06` | Archive | Witness recognized. |  |
-| `FIN_05_07` | 7 | Witness? | Almost to herself |
+| `FIN_05_06` | Archive | Observer recognized. |  |
+| `FIN_05_07` | 7 | Observer? | Almost to herself |
 | `FIN_05_A1` | 7 | Seven of them. | Quiet wonder |
 | `FIN_05_A2` | Panther | Seats? For very small guests? | Dry, amused |
 | `FIN_05_A3` | 7 | Too narrow. Pedestals, maybe. For whatever this place used to show. | Thoughtful, quiet |

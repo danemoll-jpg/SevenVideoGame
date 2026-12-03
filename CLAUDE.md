@@ -33,7 +33,8 @@ QF46 / QF48 take 15+ hours.
 
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
-  console's pages. **Never** text describing what the player is supposed to be seeing. When a spec describes something to
+  console's pages. **Never** text describing what the player is supposed to be seeing. **One deliberate exception (QF50 20, Kyle / Dan):**
+  FIN_12's "Received" montage names each world in a small lower-left card (`ChapterUI.PlaceCard`), that montage only. When a spec describes something to
   show, build it (even simply) — never caption it. Display / window views are built from the real levels (baked at build
   time), so they always match.
 - **Objectives come from the story — she can't just know.** Every objective follows from something she was told or saw

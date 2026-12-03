@@ -165,7 +165,7 @@ A small wind-up bird; one wing repaired several times with mismatched pieces. Wo
 
 `fin_archive` · unlock `finale>=5`
 
-A round chamber beneath the lunar city, older than the mine: seven sockets round a central platform, walls for showing what it holds. It was built to bring the surviving records together - and to recognise a witness.
+A round chamber beneath the lunar city, older than the mine: seven sockets round a central platform, walls for showing what it holds. It was built to bring the surviving records together - and to recognise an observer.
 
 ### The lunar network
 

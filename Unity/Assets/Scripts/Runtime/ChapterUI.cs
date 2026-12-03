@@ -181,6 +181,7 @@ namespace Seven
         }
         void LateUpdate()
         {
+            if (_placeHeld != null && _place != null) PlaceCard(_placeHeld, 1f);      // QF50 (20): a held place card keeps clear of a new subtitle
             if (_mark == null) return;
             var cam = Cam != null ? Cam : Camera.main;
             bool fading = _fade != null && _fade.color.a > 0.5f;
@@ -309,6 +310,51 @@ namespace Seven
         }
 
         public void ShowTitle(string text, float alpha) { Build(); _title.text = text; _title.color = new Color(1f, 1f, 1f, alpha); }
+
+        // ---- QF50 (20): FIN_12's place names (Kyle's idea) - a small clean title lower-left over the montage's shots, below the subtitle
+        // panel's height and left of it; the one deliberate exception to "show, don't caption" (that montage only)
+        Text _place; Image _placePanel; string _placeHeld; public int PlaceOverSubtitleFrames, PlaceFrames;
+        public void PlaceCardOverSubtitleReset() { PlaceOverSubtitleFrames = 0; PlaceFrames = 0; }
+        public void PlaceCard(string text, float alpha)
+        {
+            Build();
+            if (_place == null)
+            {
+                _place = MakeText(CanvasRoot, "", 20, TextAnchor.LowerLeft, Vector2.zero, new Vector2(520f, 30f));
+                var r = (RectTransform)_place.transform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0f); r.anchoredPosition = new Vector2(44f, 46f);
+                _placePanel = Panel(CanvasRoot, new Vector2(0f, 0f), new Vector2(32f, 40f), new Vector2(120f, 36f), 0f);   // readable over a bright still
+            }
+            _placePanel.transform.SetAsLastSibling(); _place.transform.SetAsLastSibling();       // above the video layer
+            _place.text = text ?? ""; _place.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+            _placePanel.color = new Color(0f, 0f, 0f, 0.5f * Mathf.Clamp01(alpha));
+            if (alpha <= 0.01f || string.IsNullOrEmpty(text)) return;
+            PlaceFrames++;
+            // never over a subtitle: while a line shows and the two would touch, the card moves up above the subtitle panel
+            var pr = (RectTransform)_place.transform; bool clash = false;
+            if (_subPanel != null && _subPanel.activeSelf)
+            {
+                var a = new Vector3[4]; var b = new Vector3[4]; pr.GetWorldCorners(a); ((RectTransform)_subPanel.transform).GetWorldCorners(b);
+                float aw = _place.preferredWidth * pr.lossyScale.x;
+                clash = a[0].x < b[2].x && a[0].x + aw > b[0].x && a[0].y < b[1].y && a[1].y > b[0].y;
+            }
+            pr.anchoredPosition = new Vector2(44f, clash ? 220f : 46f);
+            var pp = (RectTransform)_placePanel.transform; pp.anchoredPosition = pr.anchoredPosition + new Vector2(-14f, -5f); pp.sizeDelta = new Vector2(_place.preferredWidth + 28f, 34f);
+            if (clash) PlaceOverSubtitleFrames++;
+        }
+        /// <summary>QF50 (20): fade a place card in (after the cut) and keep it until <see cref="PlaceCardOut"/>.</summary>
+        public IEnumerator PlaceCardIn(string text, float delay = 0.4f, float fade = 0.4f)
+        {
+            for (float t = 0f; t < delay; t += Time.deltaTime) yield return null;
+            for (float t = 0f; t < fade; t += Time.deltaTime) { PlaceCard(text, t / fade); yield return null; }
+            PlaceCard(text, 1f); _placeHeld = text;
+        }
+        public IEnumerator PlaceCardOut(float fade = 0.5f)
+        {
+            if (_place == null) yield break;
+            string text = _place.text; _placeHeld = null; float a0 = _place.color.a;
+            for (float t = 0f; t < fade; t += Time.deltaTime) { PlaceCard(text, a0 * (1f - t / fade)); yield return null; }
+            PlaceCard("", 0f);
+        }
 
         // ---- QF18 (19d): the boss's energy bar (top centre: his name, the bar draining with her hits, phase marks, a notch +
         // shake on each stun), her own state (a small bar of the hits she can still take, bottom left) and a white flash

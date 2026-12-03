@@ -413,10 +413,10 @@ namespace Seven
             AudioKit.Play("europa_seal_tone", L.PlatformAt + Vector3.up, 0.7f);
             Shoot(L.PlatformAt + new Vector3(2.4f, 2.4f, 4.8f), L.PlatformAt + Vector3.up * 1.0f, 44f, 0.3f);
             ImageGate.Expect(PlatformSurface.transform, "the archive surface lighting");
-            yield return DialogueFraming.Over("the archive surface (the Archive's voice: no figure)", Say("FIN_05", 5, 6));   // Records received. / Witness recognized.
+            yield return DialogueFraming.Over("the archive surface (the Archive's voice: no figure)", Say("FIN_05", 5, 6));   // Records received. / Observer recognized.
             yield return Shot("f23_the_archive_surface_lights");
             HerFaceCloseUp();
-            yield return Say("FIN_05", 7, 7);                       // Witness?
+            yield return Say("FIN_05", 7, 7);                       // Observer?
             Complete("FIN_05");
             yield return Cutscene(false);
         }

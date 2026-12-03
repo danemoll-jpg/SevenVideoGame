@@ -668,18 +668,22 @@ namespace Seven
             var elderWas = Elder != null ? Elder.transform.position : Vector3.zero;
             if (Elder != null && CityTerminals != null && CityTerminals.Length > 1) { Elder.gameObject.SetActive(true); var t2 = CityTerminals[1]; Elder.transform.position = t2.transform.position - t2.transform.forward * 1.3f; Elder.transform.rotation = Quaternion.LookRotation(Flat(t2.transform.position - Elder.transform.position)); }
             if (term != null) { Shoot(term.transform.position + new Vector3(2.6f, 1.3f, 2.8f), term.transform.position + Vector3.down * 0.2f, 46f, 0.01f); ImageGate.Expect(Worker != null ? Worker.transform : term.transform, "the Scree at their own stations"); }
-            yield return Wait(0.4f);
+            UI.PlaceCardOverSubtitleReset();
+            StartCoroutine(UI.PlaceCardIn("The Moon"));                  // QF50 (20): each world's name over its part of the montage
+            yield return Wait(0.85f);
+            Log("PLACE CARD (QF50 20): \"The Moon\" over the Scree at their stations");
             UsInFrame("f52_received_the_scree_at_their_stations");
             yield return Shot("f52_received_the_scree_at_their_stations");
             yield return Say("FIN_12", 1, 1);                           // We have it. Our records... they're here.
             if (Elder != null) { Shoot(Elder.transform.position + Elder.transform.forward * 2.6f + Vector3.up * 1.5f + Elder.transform.right * 0.8f, Elder.transform.position + Vector3.up * 1.4f, 42f, 0.01f); UsInFrame("the elder at the terminal"); }
             yield return Say("FIN_12", 2, 2);                           // Send them to the other districts.
-            yield return Received("rec_1_venus", "Venus: the temple receives it", () => Say("FIN_12", 3, 3), null);
-            yield return Received("rec_2_mars", "Mars: the temple of both kingdoms - the caretaker", () => SayIds("FIN_12_03a"), "mars_vision_stone");
-            yield return Received("rec_3_europa", "Europa: the Cetaceans gathering, the familiar call - the Keeper", () => SayIds("FIN_12_03b"), "europa_call_deep");
-            yield return Received("rec_4_asteroid", "the asteroid: the Machinist beside the archive", () => Say("FIN_12", 4, 5), null);
-            yield return Received("rec_5_mothership", "the mothership: the memory structures", () => Say("FIN_12", 6, 6), "bia_barrier");
-            yield return Received("rec_6_cattalus", "Cattalus: the city's cats", null, null, 1.4f);
+            yield return UI.PlaceCardOut(0.5f);
+            yield return Received("rec_1_venus", "Venus: the temple receives it", () => Say("FIN_12", 3, 3), null, 2.4f, "Venus");
+            yield return Received("rec_2_mars", "Mars: the temple of both kingdoms - the caretaker", () => SayIds("FIN_12_03a"), "mars_vision_stone", 2.4f, "Mars");
+            yield return Received("rec_3_europa", "Europa: the Cetaceans gathering, the familiar call - the Keeper", () => SayIds("FIN_12_03b"), "europa_call_deep", 2.4f, "Europa");
+            yield return Received("rec_4_asteroid", "the asteroid: the Machinist beside the archive", () => Say("FIN_12", 4, 5), null, 2.4f, "The Asteroid");
+            yield return Received("rec_5_mothership", "the mothership: the memory structures", () => Say("FIN_12", 6, 6), "bia_barrier", 2.4f, "The Biavian Mothership");
+            yield return Received("rec_6_cattalus", "Cattalus: the city's cats", null, null, 1.4f, "Cattalus");
             yield return Received("rec_7_cattalus_meadow", "Cattalus: the old meadow on the Cat-a-tron (the old vision) - Juniper", () => SayIds("FIN_12_06a"), "cat_meadow_breeze", 2.6f);
             UI.SetVideo(null, 1f, 0f);
             if (Worker != null) Worker.gameObject.SetActive(false);
@@ -693,6 +697,7 @@ namespace Seven
             yield return Shot("f53_back_to_her_still_kneeling_over_him");
             yield return DialogueFraming.Over("the archive (its voice) over her", Say("FIN_12", 8, 8));   // All connected archives have received it.
             Complete("FIN_12");
+            Log($"PLACE CARDS (QF50 20): The Moon, Venus, Mars, Europa, The Asteroid, The Biavian Mothership, Cattalus - shown {UI.PlaceFrames} frames, moved up over a subtitle in {UI.PlaceOverSubtitleFrames}");
             Log($"RECEIVED MONTAGE (QF31 4): the in-scene shots - 7 / Panther visible in {_usSeen} of {_usChecked} (must be 0)");
         }
         int _usSeen, _usChecked; bool _highShot;

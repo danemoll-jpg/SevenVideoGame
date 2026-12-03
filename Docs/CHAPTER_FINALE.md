@@ -248,8 +248,8 @@ The central platform responds to 7.
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
 | FIN_05_05 | Archive | Records received. | Soft, restrained. |
-| FIN_05_06 | Archive | Witness recognized. | The central surface illuminates. |
-| FIN_05_07 | 7 | Witness? | Almost to herself. |
+| FIN_05_06 | Archive | Observer recognized. | The central surface illuminates. |
+| FIN_05_07 | 7 | Observer? | Almost to herself. |
 
 ---
 
