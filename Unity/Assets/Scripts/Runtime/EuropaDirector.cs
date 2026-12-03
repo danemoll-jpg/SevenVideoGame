@@ -45,6 +45,7 @@ namespace Seven
         public Transform[] Transports;               // the evacuation transports (leave one by one)
         public Transform[] DeviceSlots; public Renderer[] DeviceGlows;
         public Renderer[] BasePanels;                // transport access, lift power, schematic
+        public Renderer SchematicTerminal, CameraLens; public Transform CameraFixture;   // QF50 (13): the lone worker's terminal + Tunneler's camera on it
         public Transform[] EscapeSupports; public Transform EscapeCollapse;
         public ParticleSystem Ruptures, Bubbles;
         public Transform Rune, RecordIco;
@@ -194,6 +195,9 @@ namespace Seven
                 case "Go in through the pressure chamber": return "Walk into the pressure chamber at the end of the dock";
                 case "Find the workers": return "Find the workers - follow the corridor north to the control room";
                 case "Reach the worker holding area": return "Open the barred door in the control room's west wall (X at its panel)";
+                case "Find a way to stop the drills": return "Find a way to stop the drills - the worker at the terminal in the control room's west corner";   // QF50 (13)
+                case "Free the workers behind the door": return "Free the workers behind the barred door in the control room's west wall";               // QF50 (12)
+                case "Get everyone to the transports - restore power to the evacuation lift": return "Get everyone to the transports - the lift's power panel in the transport dock (west)";
                 case "Free the workers": return "Free the workers in the holding area (west)";
                 case "Restore power to the evacuation lift": return "Restore the evacuation lift's power - the panel in the transport dock (west)";
                 case "Talk to the worker at the schematic": return "Talk to the worker at the schematic on the holding area's north wall";
@@ -674,8 +678,9 @@ namespace Seven
             else
             {
                 Seven.gameObject.SetActive(true);
-                var stand = cp == EuropaLayout.CpBase ? EuropaLayout.DockStep : cp == EuropaLayout.CpWorkers ? EuropaLayout.HoldingSpot + Vector3.right * 2f : EuropaLayout.WindowSpot - Vector3.forward * 2f;
-                if (cp >= EuropaLayout.CpWorkers) { SetZone("HoldingDoor", true); SetZone("WindowHall", cp >= EuropaLayout.CpEscape); if (DoorHolding != null) DoorHolding.SetActive(false); }
+                var stand = cp == EuropaLayout.CpBase ? EuropaLayout.DockStep : cp == EuropaLayout.CpWorkers ? (EuropaState.SceneDone("EUR_09") ? EuropaLayout.HoldingSpot + Vector3.right * 2f : EuropaLayout.ControlSpot) : EuropaLayout.WindowSpot - Vector3.forward * 2f;   // QF50 (13): section 9 starts in the control room
+                bool penOpen = cp > EuropaLayout.CpWorkers || EuropaState.SceneDone("EUR_09");   // QF50 (12): the pen's door opens in section 9 now
+                if (cp >= EuropaLayout.CpWorkers) { SetZone("HoldingDoor", penOpen); SetZone("WindowHall", cp >= EuropaLayout.CpEscape); if (DoorHolding != null) DoorHolding.SetActive(!penOpen); }
                 if (cp >= EuropaLayout.CpEscape) { SetZone("TransportDoor", true); SetZone("MachineDoor", true); if (DoorTransport != null) DoorTransport.SetActive(false); if (DoorMachine != null) DoorMachine.SetActive(false); }
                 Seven.Place(stand, Vector3.forward);
             }

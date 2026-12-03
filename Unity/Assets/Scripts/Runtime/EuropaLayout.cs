@@ -69,6 +69,8 @@ namespace Seven
         public static readonly Vector3 WindowSpot = new Vector3(-181f, BaseY, 503.5f);       // section 11: the sealed observation window
         public static readonly Vector3 TunnelerDock = new Vector3(-181f, BaseY - 1f, 514f);  // his craft, beyond the glass
         public static readonly Vector3 HoldingScreeAt = new Vector3(-196.5f, BaseY, 490.5f);   // the worker who steps to the threshold
+        /// <summary>QF50 (13): the maintenance terminal in the control room's west corner (Console_ControlD's foot) - the lone worker's.</summary>
+        public static readonly Vector3 TerminalAt = new Vector3(-189.2f, BaseY, 480.95f);
 
         // ---- the escape (section 12) and after
         public static readonly Vector3[] Escape =

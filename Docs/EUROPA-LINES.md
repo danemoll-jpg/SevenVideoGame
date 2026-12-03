@@ -122,7 +122,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_08_02` | 7 | You remember me. |  |
 | `EUR_08_03` | Tunneler | You were supposed to remain where you were put. |  |
 | `EUR_08_04` | 7 | I didn’t like the accommodation. |  |
-| `EUR_08_05` | Panther | Neither did I. | privately, dryly |
+| `EUR_08_05` | Panther | I visited. One star. | privately, dryly |
 | `EUR_08_06` | Tunneler | Leave my operation alone. |  |
 | `EUR_08_07` | 7 | Your machinery is closing their routes. Your workers can’t leave. |  |
 | `EUR_08_08` | Tunneler | My workers have obligations. |  |
@@ -134,14 +134,20 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 
 | id | who | line | direction |
 | --- | --- | --- | --- |
-| `EUR_09_01` | Scree worker | Where are we being taken? |  |
-| `EUR_09_02` | 7 | Out. | gently |
-| `EUR_09_03` | Scree worker | All of us? |  |
-| `EUR_09_04` | 7 | All of you. |  |
+| `EUR_09_S0` | 7 | I'm here to stop the drills. |  |
 | `EUR_09_05` | Scree worker | These connections feed the drills. Break them, and he cannot restart them. |  |
 | `EUR_09_06` | 7 | What happens to the base? |  |
 | `EUR_09_07` | Scree worker | This section will not survive. |  |
 | `EUR_09_08` | 7 | Then nobody stays in it. |  |
+| `EUR_09_S1` | Panther | Then count who's in it. There are more of them behind that door. | privately |
+| `EUR_09_S2` | Scree worker | My crew. He locks us in between shifts. |  |
+| `EUR_09_P1` | Panther | They think you're one of his. | privately |
+| `EUR_09_P2` | 7 | It's all right. I'm not with him. | gently, through the window |
+| `EUR_09_P3` | Scree worker | Every time that door opens, some of us are taken down to the deep shafts. | wary, not moving |
+| `EUR_09_01` | Scree worker | Where are we being taken this time? |  |
+| `EUR_09_02` | 7 | Out. | gently |
+| `EUR_09_03` | Scree worker | All of us? |  |
+| `EUR_09_04` | 7 | All of you. |  |
 
 ## EUR_10 — Preparing the destruction
 

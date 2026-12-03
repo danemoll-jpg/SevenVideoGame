@@ -166,13 +166,7 @@ namespace Seven
             Complete("EUR_08");
             Log(Drill != null ? Drill.Report("Europa (Tunneler on the screen)") : "DRILL HEAD (QF30 5) Europa: he never spoke in this run");
             yield return Cutscene(false);
-            // reach the worker holding area: the override panel beside the barred door (no guard is ever harmed)
-            Objective("Reach the worker holding area");
-            yield return Interact(EuropaLayout.HoldingDoor + new Vector3(2.0f, 0f, -2.9f), "Override the lock", "the holding-area door", "The barred door on the west wall: X at its panel");
-            if (DoorHolding != null) StartCoroutine(Drop(DoorHolding, true));
-            SetZone("HoldingDoor", true);
-            AudioKit.Play("europa_pressure_door", EuropaLayout.HoldingDoor, 0.7f);
-            yield return Wait(0.6f);
+            // QF50 (12 / 13): the worker pen's door is opened in section 9 now - after she has learnt what breaking the drills will do
         }
         /// <summary>QF13 (7): the walk in, from the gameplay camera - the dock, the pressure chamber, the corridor, the
         /// control room door - one capture every 1.2 s with the cut-away / blocked state.</summary>
@@ -200,42 +194,95 @@ namespace Seven
         {
             if (!EuropaState.SceneDone("EUR_09"))
             {
-                Objective("Free the workers");
-                if (Auto) StartCoroutine(WalkRoute(EuropaLayout.HoldingSpot + Vector3.right * 2.5f, 20f)); StartCoroutine(GuideTo(EuropaLayout.HoldingSpot, () => P7.x < -193.5f));
-                yield return Until(() => P7.x < -193.5f, "into the holding area", 60f, "Through the opened door, west", EuropaLayout.HoldingSpot, () => Seven.Place(EuropaLayout.HoldingSpot + Vector3.right * 2.5f, Vector3.left));
+                // QF50 (13): THE SCHEMATIC FIRST - one worker alone at a maintenance terminal in the control room's west corner, kept
+                // working between shifts under one of Tunneler's camera fixtures. Before, she freed the workers first and only then
+                // learnt that breaking the drills would destroy the base (Dan: the stakes come first).
+                var sw = Scree != null && Scree.Length > 1 ? Scree[1] : null;
+                var term = EuropaLayout.TerminalAt;
+                if (sw != null) { sw.gameObject.SetActive(true); sw.position = term + new Vector3(0f, 0f, 1.05f); sw.rotation = Quaternion.LookRotation(Vector3.back); Anim(sw, "work"); }
+                HuddleWorkers(false);
+                Objective("Find a way to stop the drills");
+                var meet = term + new Vector3(1.9f, 0f, 1.6f);
+                if (Auto) StartCoroutine(WalkRoute(meet, 20f)); StartCoroutine(GuideTo(meet, () => Flat(P7 - meet).magnitude < 1.6f));
+                yield return Until(() => Flat(P7 - meet).magnitude < 1.6f, "the worker at the terminal", 60f, "A worker alone at a terminal in the control room's west corner", meet, () => Seven.Place(meet, Vector3.left));
                 yield return Cutscene(true);
-                // she opens the secured passage; a worker hesitates at the threshold; she steps aside, leaving the doorway clear
+                var swp = sw != null ? sw.position : term;
+                Seven.transform.rotation = Quaternion.LookRotation(Flat(swp - P7));
+                if (sw != null) { Anim(sw, "alert"); sw.rotation = Quaternion.LookRotation(Flat(P7 - swp)); }          // the worker freezes, turns to her
+                Seven.Gesture(swp + Vector3.up * 1.2f);                                                                   // she shows open hands
+                Shoot(P7 + Flat(swp - P7).normalized * -1.4f + Vector3.Cross(Vector3.up, Flat(swp - P7).normalized) * 1.1f + Vector3.up * 1.7f, swp + Vector3.up * 1.3f, 44f, 0.01f);
+                yield return Wait(0.6f);
+                yield return Shot("qf50_13a_the_worker_at_the_terminal");
+                yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_S0"), false);                 // I'm here to stop the drills.
+                Seven.Release();
+                // the worker glances at the camera fixture, then brings up the schematic
+                if (sw != null && CameraFixture != null) { var q0 = sw.rotation; var qc = Quaternion.LookRotation(Flat(CameraFixture.position - sw.position)); for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { sw.rotation = Quaternion.Slerp(q0, qc, t); yield return null; } Shoot(sw.position + Vector3.up * 1.6f + Flat(P7 - sw.position).normalized * 1.6f, CameraFixture.position, 46f, 0.01f); if (CameraLens != null) Glow(CameraLens, 2.2f); yield return Wait(0.9f); for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { sw.rotation = Quaternion.Slerp(qc, Quaternion.LookRotation(Vector3.back), t); yield return null; } }
+                if (sw != null) Anim(sw, "work");
+                if (SchematicTerminal != null) Glow(SchematicTerminal, 1.6f);
+                AudioKit.Play("console_select", term, 0.6f);
+                var scr = term + new Vector3(0f, 1.15f, 0.05f);
+                Shoot(scr + new Vector3(0.9f, 0.55f, 1.6f), scr, 40f, 0.01f);
+                ImageGate.ExpectPoint(scr, "the schematic on the terminal", 0f, "qf50_13b");
+                yield return Wait(0.6f);
+                yield return Shot("qf50_13b_the_schematic_on_the_terminal");
+                yield return Say("EUR_09", 5, 6);                                                // These connections feed the drills... / What happens to the base?
+                Shoot(scr + new Vector3(0.35f, 0.25f, 0.75f), scr + new Vector3(-0.1f, -0.05f, 0f), 30f, 0.8f);     // the section, on the schematic
+                yield return Say("EUR_09", 7, 8);                                                // This section will not survive. / Then nobody stays in it.
+                // Panther: count who's in it - the camera finds the barred door of the worker pen down the room (7 in the frame)
+                var door = EuropaLayout.HoldingDoor + Vector3.up * 1.7f;
+                Shoot(P7 + Vector3.up * 1.75f + Flat(P7 - door).normalized * 1.3f + Vector3.Cross(Vector3.up, Flat(door - P7).normalized) * 0.6f, door, 46f, 0.9f);
+                ImageGate.ExpectPoint(door, "the barred door of the worker pen", 0f, "qf50_13c");
+                yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_S1", "EUR_09_S2"), false);      // Then count who's in it... / My crew. He locks us in between shifts.
+                yield return Shot("qf50_13c_the_barred_door_down_the_room");
+                yield return Cutscene(false);
+
+                // QF50 (12): THE RESCUE - they shrink back from the door like they would for a guard; she stops at the window
+                Objective("Free the workers behind the door");
+                var win = EuropaLayout.HoldingDoor + new Vector3(1.1f, 0f, 0f);
+                if (Auto) StartCoroutine(WalkRoute(win, 20f)); StartCoroutine(GuideTo(win, () => Flat(P7 - win).magnitude < 1.4f));
+                yield return Until(() => Flat(P7 - win).magnitude < 1.4f, "the window in the barred door", 60f, "The barred door on the west wall", win, () => Seven.Place(win, Vector3.left));
+                yield return Cutscene(true);
+                Seven.Place(win, Vector3.left); Seven.Lock(true);
+                HuddleWorkers(true);
+                var inside = EuropaLayout.HoldingDoor + new Vector3(-3.2f, 1.4f, 0.4f);
+                Shoot(P7 + new Vector3(1.2f, 1.75f, -0.9f), inside, 44f, 0.01f);                                          // over her shoulder through the window
+                ImageGate.ExpectPoint(inside, "the workers huddled back from the door", 0f, "qf50_12a");
+                yield return Wait(1.4f);
+                yield return Shot("qf50_12a_they_huddle_back_from_the_door");
+                yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_P1"), false);                   // They think you're one of his.
+                Shoot(EuropaLayout.HoldingDoor + new Vector3(0.9f, 1.7f, 1.6f), P7 + Vector3.up * 1.6f, 42f, 0.01f);      // her face at the window
+                yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_P2"), false);                   // It's all right. I'm not with him.
+                Shoot(P7 + new Vector3(0.9f, 1.7f, 0.7f), inside, 40f, 0.01f);
+                yield return Shot("qf50_12b_the_window_line");
+                yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_P3"), false);                   // Every time that door opens...
+                yield return Cutscene(false);
+                // she opens the door: the override panel beside it (no guard is ever harmed)
+                yield return Interact(EuropaLayout.HoldingDoor + new Vector3(2.0f, 0f, -2.9f), "Open the door", "the worker pen's door", "The barred door's panel, beside it on the west wall");
+                yield return Cutscene(true);
+                if (DoorHolding != null) StartCoroutine(Drop(DoorHolding, true));
+                SetZone("HoldingDoor", true);
+                AudioKit.Play("europa_pressure_door", EuropaLayout.HoldingDoor, 0.7f);
+                // she steps aside, leaving the doorway clear; the first worker stands beside her at the door
+                var aside = EuropaLayout.HoldingDoor + new Vector3(1.4f, 0f, 1.6f);
+                Seven.Place(aside, Vector3.left); Seven.Lock(true);
+                if (sw != null) { sw.position = EuropaLayout.HoldingDoor + new Vector3(1.3f, 0f, -1.3f); sw.rotation = Quaternion.LookRotation(Vector3.left); Anim(sw, "idle"); }
                 var w0 = Scree != null && Scree.Length > 0 ? Scree[0] : null;
-                if (w0 != null) { w0.position = EuropaLayout.HoldingScreeAt; w0.rotation = Quaternion.LookRotation(Flat(P7 - w0.position)); }
-                Shoot(P7 + new Vector3(-1.5f, 1.6f, 3.4f), (P7 + (w0 != null ? w0.position : P7)) * 0.5f + Vector3.up * 1.2f, 50f, 0.01f);
-                yield return Wait(0.7f);
-                yield return Shot("e18_worker_at_the_threshold");
-                yield return Say("EUR_09", 1, 1);                // Where are we being taken?
-                yield return WalkSeven(P7 + Vector3.forward * 1.3f, 2f);   // she steps aside
-                Seven.Lock(true);
-                yield return Say("EUR_09", 2, 4);                // Out. / All of us? / All of you.
+                if (w0 != null) { w0.position = EuropaLayout.HoldingDoor + new Vector3(-1.4f, 0f, 0f); w0.rotation = Quaternion.LookRotation(Vector3.right); Anim(w0, "idle"); }
+                Shoot(EuropaLayout.HoldingDoor + new Vector3(4.2f, 1.7f, -1.2f), EuropaLayout.HoldingDoor + new Vector3(-0.6f, 1.2f, 0.2f), 50f, 0.01f);
+                yield return Wait(1.3f);
+                yield return Shot("qf50_12c_the_doorway_clear");
+                yield return Say("EUR_09", 1, 4);                                                // Where are we being taken this time? / Out. / All of us? / All of you.
                 yield return Cutscene(false);
                 // gameplay with agency: one worker opens the transport access, she restores power to the evacuation lift
-                Objective("Restore power to the evacuation lift");
+                Objective("Get everyone to the transports - restore power to the evacuation lift");
                 StartCoroutine(WorkerOpensTransport());
                 yield return Interact(EuropaLayout.LiftPanel + new Vector3(0f, 0f, -0.95f), "Restore power", "the evacuation lift's power", "The lift's power panel is in the transport dock (north wall)");
                 if (BasePanels != null && BasePanels.Length > 1) Glow(BasePanels[1], 1.6f);
                 AudioKit.Play("energy_point", EuropaLayout.LiftPanel, 0.7f);
                 Log("evacuation lift powered; the workers walk to the transports (away from the extraction machinery)");
                 StartCoroutine(WorkersToTransports());
-                // a worker shows her the schematic
-                Objective("Talk to the worker at the schematic");
-                if (Scree != null && Scree.Length > 1 && Scree[1] != null) { Scree[1].position = EuropaLayout.SchematicAt + new Vector3(1.75f, 0f, -1.7f); Scree[1].rotation = Quaternion.LookRotation(Vector3.forward); }
-                yield return Interact(EuropaLayout.SchematicAt + new Vector3(-0.8f, 0f, -2.0f), "Look", "the schematic", "A worker waits at the wall schematic in the holding area");
-                yield return Cutscene(true);
-                if (BasePanels != null && BasePanels.Length > 2) Glow(BasePanels[2], 1.4f);
-                Shoot(EuropaLayout.SchematicAt + new Vector3(-2.4f, 1.75f, -4.6f), EuropaLayout.SchematicAt + new Vector3(0.1f, 1.5f, -0.9f), 46f, 0.01f);      // QF45 (6): the board, 7 and the worker before it (the old panel was inside the wall)
-                yield return Wait(0.6f);
-                WorkerToMachineDoor();                           // QF46 (8): under the schematic's close shots, out of sight in the other room
-                yield return Shot("e19_the_schematic");
-                yield return Say("EUR_09", 5, 8);
+                Log("EUROPA ORDER (QF50 12/13): the schematic at the terminal first (the stakes), then the window, the door, the evacuation");
                 Complete("EUR_09");
-                yield return Cutscene(false);
             }
             // section 10: the demolition devices (abstract), detonation only once everyone is clear - no timer
             Objective($"Place the demolition devices ({EuropaState.Devices.Count}/3)");
@@ -301,7 +348,7 @@ namespace Seven
             if (Scree == null) yield break;
             for (int i = 0; i < Scree.Length; i++)
             {
-                var w = Scree[i]; if (w == null || i == 1) continue;   // the schematic worker comes later
+                var w = Scree[i]; if (w == null) continue;              // QF50 (13): the schematic worker goes with his crew now
                 StartCoroutine(WalkWorker(w, EuropaLayout.TransportDock + new Vector3(-1.5f * (i % 3), 0f, -2f + 1.5f * (i / 3)), 1.0f));
                 yield return Wait(0.4f);
             }
@@ -318,6 +365,27 @@ namespace Seven
                 yield return null;
             }
             Anim(w, "idle");
+        }
+        /// <summary>QF50 (12): the crew in their pen - by the north wall (off the door line), or shrunk back from the door when she is at
+        /// the window (heads down, together at the far side, the way they would for a guard).</summary>
+        void HuddleWorkers(bool back)
+        {
+            if (Scree == null) return;
+            for (int i = 0; i < Scree.Length; i++)
+            {
+                var w = Scree[i]; if (w == null || i == 1) continue;
+                int k = i == 0 ? 0 : i - 1;
+                var at = back ? EuropaLayout.HoldingDoor + new Vector3(-5.2f - 0.9f * (k % 3), 0f, -1.2f + 1.0f * (k / 3) + 0.35f * (k % 2)) : new Vector3(-197.5f - 2.2f * (k % 3), EuropaLayout.BaseY, 491.6f + 1.6f * (k / 3));
+                if (back) StartCoroutine(ShrinkBack(w, at)); else { w.position = at; w.rotation = Quaternion.LookRotation(Vector3.back); Anim(w, "idle"); }
+            }
+        }
+        IEnumerator ShrinkBack(Transform w, Vector3 at)
+        {
+            Anim(w, "walk");
+            for (float t0 = Time.time; Flat(at - w.position).magnitude > 0.2f && Time.time - t0 < 4f;) { var d = Flat(at - w.position); w.position += d.normalized * Mathf.Min(d.magnitude, 1.4f * Time.deltaTime); if (d.sqrMagnitude > 1e-3f) w.rotation = Quaternion.RotateTowards(w.rotation, Quaternion.LookRotation(d), 360f * Time.deltaTime); yield return null; }
+            var face = Flat(EuropaLayout.HoldingDoor - w.position);
+            for (float t = 0f; t < 0.5f; t += Time.deltaTime) { w.rotation = Quaternion.RotateTowards(w.rotation, Quaternion.LookRotation(face), 300f * Time.deltaTime); yield return null; }
+            Anim(w, "alert");                                                    // cowering, facing the door
         }
         void Anim(Transform w, string state)
         {

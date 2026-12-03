@@ -133,10 +133,17 @@ namespace Seven
             foreach (var x in F.lines)
             {
                 if (x.scene != scene) continue;
-                int n = int.Parse(x.id.Substring(x.id.LastIndexOf('_') + 1));
+                if (!int.TryParse(x.id.Substring(x.id.LastIndexOf('_') + 1), out int n)) continue;     // QF50: an explicit id ("EUR_09_S0") is played by Ids()
                 if (n < from || n > to) continue;
                 l.Add(new VoiceBank.Line { Id = x.id, Speaker = x.speaker, Text = x.text, Scene = 300, PauseAfter = 0.45f, Clip = Resources.Load<AudioClip>("EuropaVoice/" + x.id), Label = x.label });
             }
+            return l;
+        }
+        /// <summary>QF50 (12 / 13): lines by id, in the order given.</summary>
+        public static List<VoiceBank.Line> Ids(params string[] ids)
+        {
+            var l = new List<VoiceBank.Line>();
+            foreach (var id in ids) { var x = F.lines.Find(y => y.id == id); if (x != null) l.Add(new VoiceBank.Line { Id = x.id, Speaker = x.speaker, Text = x.text, Scene = 300, PauseAfter = 0.45f, Clip = Resources.Load<AudioClip>("EuropaVoice/" + x.id), Label = x.label }); else Debug.LogWarning("[Seven] Europa: no line " + id); }
             return l;
         }
         public static int Count(string scene) => F.lines.FindAll(x => x.scene == scene).Count;

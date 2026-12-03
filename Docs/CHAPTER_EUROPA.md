@@ -302,7 +302,9 @@ She stops, then looks directly at the display.
 
 **7:** I didn’t like the accommodation.
 
-**PANTHER — privately, dryly:** Neither did I.
+**PANTHER — privately, dryly:** I visited. One star.
+
+*(QF50 11, Dan: Panther was never a prisoner - he came in to get her out. "Neither did I." said he had been.)*
 
 **TUNNELER:** Leave my operation alone.
 
@@ -330,43 +332,69 @@ Do not require killing guards or workers.
 
 **9. FREEING THE SCREE**
 
-**WIDE — WORKER AREA**
+*(QF50 12 / 13, Dan: she learns that breaking the drills will destroy this section BEFORE she frees the workers, and "Where are we being
+taken?" gets its lead-in - they are marched off by Tunneler's guards whenever their door opens, so they take her for one more. Every line
+of this section has its own id: the order changed, the voice files keep theirs.)*
 
-7 opens a secured passage. A Scree worker hesitates at the threshold.
+**THE SCHEMATIC FIRST — CONTROL ROOM, WEST CORNER**
 
-**SCREE WORKER:** Where are we being taken?
+One Scree worker alone at a maintenance terminal, kept working between shifts, watched by one of Tunneler's camera fixtures on the wall
+above. The worker freezes when she appears; she shows open hands.
 
-7 steps aside, leaving the doorway clear.
+**7 [EUR_09_S0]:** I'm here to stop the drills.
 
-**7 — gently:** Out.
+The worker glances at the camera fixture, then brings up the schematic on the terminal.
+
+**SCREE WORKER [EUR_09_05]:** These connections feed the drills. Break them, and he cannot restart them.
+
+**7 [EUR_09_06]:** What happens to the base?
+
+The worker indicates an isolated machinery section and the evacuation passages (the camera on the section, on the schematic).
+
+**SCREE WORKER [EUR_09_07]:** This section will not survive.
+
+7 studies the route.
+
+**7 [EUR_09_08]:** Then nobody stays in it.
+
+**PANTHER [EUR_09_S1] — privately:** Then count who's in it. There are more of them behind that door.
+
+The camera finds the barred door of the worker pen down the room.
+
+**SCREE WORKER [EUR_09_S2]:** My crew. He locks us in between shifts.
+
+**THE RESCUE — THE BARRED DOOR**
+
+The workers are locked in their pen behind a barred door with a window. As 7 comes up, they shrink back from the door (heads down,
+huddled), the way they would for a guard. She stops at the window.
+
+**PANTHER [EUR_09_P1] — privately:** They think you're one of his.
+
+**7 [EUR_09_P2] — gently, through the window:** It's all right. I'm not with him.
+
+**SCREE WORKER [EUR_09_P3] — wary, not moving:** Every time that door opens, some of us are taken down to the deep shafts.
+
+She opens the door and steps aside, leaving the doorway clear. The first worker stands beside her at the door.
+
+**SCREE WORKER [EUR_09_01]:** Where are we being taken this time?
+
+**7 [EUR_09_02] — gently:** Out.
 
 The worker looks toward the others.
 
-**SCREE WORKER:** All of us?
+**SCREE WORKER [EUR_09_03]:** All of us?
 
-**7:** All of you.
+**7 [EUR_09_04]:** All of you.
 
 Keep this moment simple.
 
 **GAMEPLAY**
 
-Open transport access, restore power to an evacuation lift, and guide workers away from the extraction machinery.
+Open transport access, restore power to an evacuation lift, and guide workers away from the extraction machinery (then section 10, the
+schematic already understood). Objectives in order: "Find a way to stop the drills" -> "Free the workers behind the door" -> "Get
+everyone to the transports" -> the destruction.
 
 Some workers can help operate doors or identify safe routes. Give them agency rather than making them passive followers.
-
-A worker shows 7 a schematic.
-
-**SCREE WORKER:** These connections feed the drills. Break them, and he cannot restart them.
-
-**7:** What happens to the base?
-
-The worker indicates an isolated machinery section and the evacuation passages.
-
-**SCREE WORKER:** This section will not survive.
-
-7 studies the route.
-
-**7:** Then nobody stays in it.
 
 ---
 

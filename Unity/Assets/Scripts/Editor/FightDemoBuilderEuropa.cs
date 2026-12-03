@@ -373,7 +373,7 @@ namespace Seven.EditorTools
             }
             // ---------------------------------------------------------------- the base (dry, on foot)
             var barriers = new List<GameObject>(); var baseLights = new List<Light>(); var transports = new List<Transform>(); var devSlots = new List<Transform>(); var panels = new List<Renderer>();
-            GameObject doorHolding, doorTransport, doorMachine, shutter; Renderer screenR; Camera screenCam; Transform tunneler = null, drill = null, craft;
+            GameObject doorHolding, doorTransport, doorMachine, shutter; Renderer schematicTerminal = null, cameraLens = null; Transform cameraFixture = null; Renderer screenR; Camera screenCam; Transform tunneler = null, drill = null, craft;
             var screeIn = new List<Transform>();
             {
                 var bs = new GameObject("TunnelerBase").transform; bs.SetParent(world, false);
@@ -421,7 +421,20 @@ namespace Seven.EditorTools
                     }
                     dk.Save("EuBaseWallDetail", bs, false, false);
                 }
-                doorHolding = Block("Door_Holding", new Vector3(-192.2f, y, 486.4f), new Vector3(-191.4f, y + 3.4f, 489.6f), m.metal, bs);
+                // QF50 (12): the worker pen's door is barred with a window at head height - the huddled workers are seen through it
+                {
+                    doorHolding = new GameObject("Door_Holding"); doorHolding.transform.SetParent(bs, false);
+                    var dh = doorHolding.transform; float wy0 = y + 1.35f, wy1 = y + 2.15f, wz0 = 487.3f, wz1 = 488.7f;
+                    Block("Door_Holding_Low", new Vector3(-192.2f, y, 486.4f), new Vector3(-191.4f, wy0, 489.6f), m.metal, dh);
+                    Block("Door_Holding_High", new Vector3(-192.2f, wy1, 486.4f), new Vector3(-191.4f, y + 3.4f, 489.6f), m.metal, dh);
+                    Block("Door_Holding_SideS", new Vector3(-192.2f, wy0, 486.4f), new Vector3(-191.4f, wy1, wz0), m.metal, dh);
+                    Block("Door_Holding_SideN", new Vector3(-192.2f, wy0, wz1), new Vector3(-191.4f, wy1, 489.6f), m.metal, dh);
+                    var bv = new List<Vector3>(); var bt = new List<int>();
+                    for (int k = 0; k < 5; k++) { float bz = Mathf.Lerp(wz0 + 0.14f, wz1 - 0.14f, k / 4f); Sweep(bv, bt, new[] { new Vector3(-191.8f, wy0, bz), new Vector3(-191.8f, wy1, bz) }, 0.022f, false, 8); }
+                    Sweep(bv, bt, new[] { new Vector3(-191.4f, wy0 + 0.02f, wz0), new Vector3(-191.4f, wy0 + 0.02f, wz1) }, 0.03f, false, 6);
+                    Sweep(bv, bt, new[] { new Vector3(-191.4f, wy1 - 0.02f, wz0), new Vector3(-191.4f, wy1 - 0.02f, wz1) }, 0.03f, false, 6);
+                    var bars = MeshObject("Door_Holding_Bars", SaveMesh(SmoothFinish(bv, bt), "Europa_HoldingDoorBars"), m.metalDark, dh); bars.transform.localPosition = Vector3.zero;
+                }
                 doorTransport = Block("Door_Transport", new Vector3(-209.4f, y, 486.4f), new Vector3(-208.6f, y + 3.4f, 489.6f), m.metal, bs);
                 doorMachine = Block("Door_Machine", new Vector3(-170.8f, y, 486.4f), new Vector3(-170f, y + 3.4f, 489.6f), m.metal, bs);
                 barriers.Add(Block("Barrier_Corridor", new Vector3(-183f, y, 479.4f), new Vector3(-179f, y + 3.4f, 479.9f), m.metalDark, bs));
@@ -461,7 +474,22 @@ namespace Seven.EditorTools
                 }
                 Con("Console_HoldingOverride", ConsoleKind.Wall, new Vector3(-191f, y, 485.1f), 90f, 2);
                 Con("Console_ControlA", ConsoleKind.Desk, new Vector3(-175.6f, y, 480.95f), 0f, 1); Con("Console_ControlB", ConsoleKind.Desk, new Vector3(-173.4f, y, 480.95f), 0f, 0);
-                Con("Console_ControlC", ConsoleKind.Cabinet, new Vector3(-187.4f, y, 480.8f), 0f, 3); Con("Console_ControlD", ConsoleKind.Desk, new Vector3(-189.2f, y, 480.95f), 0f, 2);
+                Con("Console_ControlC", ConsoleKind.Cabinet, new Vector3(-187.4f, y, 480.8f), 0f, 3);
+                schematicTerminal = Con("Console_ControlD", ConsoleKind.Desk, new Vector3(-189.2f, y, 480.95f), 0f, 0);      // QF50 (13): the maintenance terminal the lone worker shows her the schematic on
+                {   // QF50 (13): one of Tunneler's camera fixtures, on the west wall above the terminal, watching the worker
+                    var cf = new GameObject("CameraFixture").transform; cf.SetParent(bs, false); cf.position = new Vector3(-190.9f, y + 3.05f, 483.4f);
+                    cf.rotation = Quaternion.LookRotation(new Vector3(-189.2f, y + 1.1f, 481.8f) - cf.position);
+                    var cfv = new List<Vector3>(); var cft = new List<int>();
+                    Sweep(cfv, cft, new[] { new Vector3(-191.0f, y + 3.3f, 483.4f), new Vector3(-190.9f, y + 3.12f, 483.4f) }, 0.025f, false, 6);
+                    MeshObject("CameraFixture_Arm", SaveMesh(SmoothFinish(cfv, cft), "Europa_CameraFixtureArm"), m.metalDark, bs, false);
+                    var chv = new List<Vector3>(); var cht = new List<int>();
+                    Append(chv, cht, Lathe(new[] { new Vector2(0f, -0.16f), new Vector2(0.06f, -0.15f), new Vector2(0.075f, -0.05f), new Vector2(0.075f, 0.1f), new Vector2(0.065f, 0.13f), new Vector2(0f, 0.13f) }, 0f, 360f, 16), Vector3.zero, Quaternion.Euler(90f, 0f, 0f));
+                    MeshObject("CameraFixture_Housing", SaveMesh(SmoothFinish(chv, cht), "Europa_CameraFixtureHousing"), cBody, cf, false).transform.localPosition = Vector3.zero;
+                    var clv = new List<Vector3>(); var clt = new List<int>();
+                    Append(clv, clt, Lathe(new[] { new Vector2(0.045f, 0f), new Vector2(0.03f, 0.012f), new Vector2(0f, 0.014f) }, 0f, 360f, 16), new Vector3(0f, 0f, 0.13f), Quaternion.Euler(90f, 0f, 0f));
+                    cameraLens = MeshObject("CameraFixture_Lens", SaveMesh(SmoothFinish(clv, clt), "Europa_CameraFixtureLens"), cLit, cf, false).GetComponent<Renderer>(); cameraLens.transform.localPosition = Vector3.zero;
+                    cameraFixture = cf;
+                }
                 Con("Console_Holding", ConsoleKind.Cabinet, new Vector3(-195.5f, y, 482.0f), 0f, 2); Con("Console_DockWall", ConsoleKind.Wall, new Vector3(-183f, y, 471.5f), 90f, 1);
                 // the transports (they leave one by one through the west tunnel), the machinery, the device slots
                 // QF13 (10): the evacuation transports are real vessels (a rounded hull, a canopy at the bow, lit windows, a
@@ -691,7 +719,7 @@ namespace Seven.EditorTools
             d.Vehicles = vehicles.ToArray(); d.RaceRings = rings.ToArray(); d.Rivals = rivals.ToArray(); d.RaceRegistration = registration;
             d.Tunneler = tunneler; d.TunnelerHead = drill; d.TunnelerCraft = craft; d.ScreenCam = screenCam; d.Screen = screenR;
             d.Barriers = barriers.ToArray(); d.DoorHolding = doorHolding; d.DoorTransport = doorTransport; d.DoorMachine = doorMachine; d.WindowShutter = shutter;
-            d.Scree = screeIn.ToArray(); d.Transports = transports.ToArray(); d.DeviceSlots = devSlots.ToArray(); d.BasePanels = panels.ToArray();
+            d.Scree = screeIn.ToArray(); d.Transports = transports.ToArray(); d.DeviceSlots = devSlots.ToArray(); d.BasePanels = panels.ToArray(); d.SchematicTerminal = schematicTerminal; d.CameraFixture = cameraFixture; d.CameraLens = cameraLens;
             d.EscapeSupports = supports.ToArray(); d.EscapeCollapse = collapse; d.Ruptures = ruptures; d.Bubbles = bubbles; hb.Streaks = streaks;
             d.EscapeBlast = blast; d.EscapeDebris = debris.ToArray();
             d.Rune = rune; d.RuneHolder = runeHolderT; d.RecordIco = recordIco; d.BaseLights = baseLights.ToArray(); d.GuideLight = guideLight.transform;

@@ -26,7 +26,7 @@ START = {"EUR_16": 3}
 text = open(SRC, encoding="utf-8").read().replace("\r\n", "\n")
 scenes, lines = [], []
 sec, sub, n = None, None, {}
-line_re = re.compile(r"^\*\*(7|PANTHER|KEEPER|TUNNELER|SCREE WORKER)(?:\s*[—-]\s*([^:*]+?))?:\*\*\s*(.+)$")
+line_re = re.compile(r"^\*\*(7|PANTHER|KEEPER|TUNNELER|SCREE WORKER)(?:\s*\[(EUR_[0-9A-Z]+_[0-9A-Za-z]+)\])?(?:\s*[—-]\s*([^:*]+?))?:\*\*\s*(.+)$")   # QF50: "**7 [EUR_09_S0] — gently:**" = an explicit id
 for raw in text.split("\n"):
     s = raw.strip()
     m = re.match(r"^\*\*(\d+)\.\s+(.+?)\*\*$", s)
@@ -43,13 +43,13 @@ for raw in text.split("\n"):
         elif "EXTRACTION PULSE" in u: sub = "E"
     m = line_re.match(s)
     if not m or sec is None: continue
-    who, direction, said = m.group(1), (m.group(2) or "").strip(), m.group(3).strip()
+    who, explicit, direction, said = m.group(1), m.group(2), (m.group(3) or "").strip(), m.group(4).strip()
     sid = f"EUR_{sec:02d}" + (sub if sec == 5 and sub else "")
     if sec == 5 and sub and not any(x["id"] == sid for x in scenes):
         scenes.append({"id": sid, "title": {"R": "Race registration", "O": "Race: clean overtake", "L": "Race: after a loss", "W": "Race: after a win", "E": "After the race"}[sub], "round": 14})
-    n[sid] = n.get(sid, START.get(sid, 0)) + 1
+    if not explicit: n[sid] = n.get(sid, START.get(sid, 0)) + 1
     speaker, label, voice = SPK[who]
-    lines.append({"id": f"{sid}_{n[sid]:02d}", "scene": sid, "speaker": speaker, "label": label, "text": said,
+    lines.append({"id": explicit or f"{sid}_{n[sid]:02d}", "scene": sid, "speaker": speaker, "label": label, "text": said,
                   "direction": direction, "voice": voice, "delivery": "", "cue": ""})
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
