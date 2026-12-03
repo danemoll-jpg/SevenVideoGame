@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–20)
+## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–21)
 
 1. **Grand Circuit shows on the main menu at the start of a new game** (Dan, seen at the start of `Builds/Playthrough/rc11/01_chapter1.mp4`,
    which was recorded "from a new save"). QF48 1 said the races stay hidden until the game is finished. Find out why it showed:
@@ -183,6 +183,13 @@
     smaller than subtitles, fading in ~0.4 s after the cut and out ~0.5 s before the next one; never over a subtitle (move it up while
     a line is showing). This is a deliberate exception to "show, don't caption" (QF18), for this montage only; note that in CLAUDE.md.
     Captures of each card.
+21. **Finale: the Archive should call her "Observer", not "Witness"** (Dan: to match the game's title, *7: The Observer*).
+    - **FIN_05_06 Archive:** "Observer recognized." (the central surface illuminates)
+    - **FIN_05_07 7:** "Observer?" (almost to herself)
+    - Voice the Archive line with the Archive voice and 7's with 7 (keep the delivery of the current takes). Update CHAPTER_FINALE.md
+      and FINALE-LINES.md, and search every line, subtitle and objective in the game for any other place she's called the "witness" by
+      a character, and change those to "Observer" too (say which). Leave non-dialogue uses alone (file / music names such as
+      `moon_witness`, "I Was There", and the trailer's "Every age… had a witness." line unless Dan asks).
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
