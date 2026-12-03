@@ -111,6 +111,26 @@
     - **EUR_09_01 Scree Worker:** "Where are we being taken this time?" (the existing line, with "this time" added) → **7:** "Out." →
       "All of us?" → "All of you." (as now).
     - Voices: `ScreeWorker`, Panther, 7; update CHAPTER_EUROPA.md / EUROPA-LINES.md. Captures: the huddle, the window line, the doorway.
+13. **Europa: she should learn that breaking the drills will destroy the base *before* she frees the Scree** (Dan). Reorder §9 so the
+    stakes come first, then the rescue (works with item 12). Proposed (use unless Dan changes it):
+    1. **The schematic first.** Before the worker pen, she finds **one Scree worker alone at a maintenance terminal** (kept working
+       between shifts, watched by one of Tunneler's camera fixtures). The worker freezes when she appears; she shows open hands.
+       - **EUR_09_S0 7:** "I'm here to stop the drills."
+       - The worker glances at the camera fixture, then brings up the schematic (the existing beat):
+       - **Scree Worker:** "These connections feed the drills. Break them, and he cannot restart them." (existing)
+       - **7:** "What happens to the base?" (existing)
+       - **Scree Worker:** "This section will not survive." (existing, the camera showing the section on the schematic)
+       - **7:** "Then nobody stays in it." (existing)
+       - **EUR_09_S1 Panther** (privately): "Then count who's in it. There are more of them behind that door." (the camera finds the
+         barred door of the worker pen down the corridor)
+       - **EUR_09_S2 Scree Worker:** "My crew. He locks us in between shifts."
+    2. **Then the rescue** (item 12's lead-in: they huddle back from the door, "They think you're one of his.", "I'm not with him.",
+       "Every time that door opens…", she opens it and steps aside, "Where are we being taken this time?" / "Out." / "All of us?" /
+       "All of you."). The first worker stands beside her at the door, which helps them trust her.
+    3. Then the evacuation gameplay (transport access, the evacuation lift, guiding the workers; the first worker helps with doors /
+       routes: "give them agency"), then §10 preparing the destruction, with the schematic already understood.
+    - Objectives follow the new order ("Find a way to stop the drills" → "Free the workers behind the door" → "Get everyone to the
+      transports" → the destruction). Voices: `ScreeWorker`, Panther, 7; update CHAPTER_EUROPA.md / EUROPA-LINES.md.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
