@@ -54,8 +54,8 @@ namespace Seven
         void MakeTable()
         {
             // a tulip stem: a flared foot, a slim waist, a cup under the round top
-            Part("RecordTable_Stem", Lathe(new[] { new Vector2(0.17f, 0f), new Vector2(0.16f, 0.015f), new Vector2(0.05f, 0.07f), new Vector2(0.028f, 0.3f),
-                new Vector2(0.035f, 0.5f), new Vector2(0.12f, 0.6f), new Vector2(0.235f, 0.625f), new Vector2(0.24f, 0.64f), new Vector2(0.23f, 0.655f), new Vector2(0f, 0.655f) }, 40), Table(), Vector3.zero);
+            Part("RecordTable_Stem", Lathe(new[] { new Vector2(0.24f, 0f), new Vector2(0.23f, 0.015f), new Vector2(0.06f, 0.07f), new Vector2(0.032f, 0.3f),
+                new Vector2(0.04f, 0.5f), new Vector2(0.2f, 0.6f), new Vector2(0.365f, 0.625f), new Vector2(0.375f, 0.64f), new Vector2(0.365f, 0.655f), new Vector2(0f, 0.655f) }, 48)   /* QF50 (9): a top wide enough for the seven full-size runes */, Table(), Vector3.zero);
             // the display ring: a thin band of light floating a little above the top
             if (_glow == null) _glow = Markers.Additive(0.9f);
             Part("RecordTable_Ring", Markers.RingMesh(RingR - 0.006f, RingR + 0.006f, 0f), _glow, Vector3.up * (TopY + 0.004f));

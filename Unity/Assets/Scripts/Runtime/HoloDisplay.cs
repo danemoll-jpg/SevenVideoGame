@@ -10,6 +10,10 @@ namespace Seven
     /// from the real scene at build time), markers on it (the temple highlighted, the barricades on the bridges), zooms to a
     /// place, and the two records side by side (the Mars route, the Cetaceans' sequence as pulses, the intervals lining up,
     /// the route completing out to Biaveh). White additive light only.
+    /// QF50 (18), Dan: "the graphics float above the console's monitor - why not show them ON the monitor? If things can be shown off
+    /// the monitor, why have a monitor at all?" The hologram is now built on a stage far from the cabin and filmed by its own camera
+    /// into a picture that the console's monitor shows (ShipConsole.ScreenFeed), in the saucer's screen style: dark glass, bright lines.
+    /// This object stays at the monitor (callers frame <c>transform.position</c>), nothing floats over the console any more.
     /// </summary>
     public class HoloDisplay : MonoBehaviour
     {
@@ -18,6 +22,11 @@ namespace Seven
         float _scale = 0.001f; Vector3 _focus; float _zoom = 1f, _spin; bool _spinOn = true;
         Material _add;
         public string Showing => _modelGo != null && _modelGo.activeSelf ? _world : null;
+        Transform _stage; Camera _cam; RenderTexture _rt;
+        static readonly Vector3 StagePos = new Vector3(4200f, -60f, 4200f);
+        /// <summary>QF50 (18): the hologram is on the console's monitor now (never over it).</summary>
+        public static bool OnScreen => I != null && I.isActiveAndEnabled && I._cam != null && I._cam.enabled;
+        public static int ScreenShows { get; private set; }
 
         /// <summary>The hologram over the console's navigation display (made on first use).</summary>
         public static HoloDisplay Get(Vector3? at = null, Vector3? facing = null)
@@ -25,20 +34,36 @@ namespace Seven
             if (I == null) { var go = new GameObject("NavHologram"); I = go.AddComponent<HoloDisplay>(); I.Build(); }
             var con = ShipConsole.I;
             if (at.HasValue) { I.transform.position = at.Value; var f = facing ?? Vector3.forward; f.y = 0f; I.transform.rotation = Quaternion.LookRotation(f.sqrMagnitude > 1e-4f ? f : Vector3.forward); }
-            else if (con != null && con.Display != null) { I.transform.position = con.Display.position + Vector3.up * 0.55f - con.Display.forward * 0.25f; I.transform.rotation = Quaternion.Euler(0f, con.Display.eulerAngles.y, 0f); }
+            else if (con != null && con.Display != null) { I.transform.position = con.Display.position; I.transform.rotation = Quaternion.Euler(0f, con.Display.eulerAngles.y, 0f); }   // QF50 (18): ON the monitor (was 0.55 m over it)
             return I;
         }
-        void OnDestroy() { if (I == this) I = null; }
+        void OnDestroy() { if (I == this) I = null; if (_stage != null) Destroy(_stage.gameObject); if (_rt != null) _rt.Release(); }
+        void OnDisable() { if (_stage != null) _stage.gameObject.SetActive(false); if (ShipConsole.I != null) ShipConsole.I.ScreenFeed(null); }
+        void OnEnable()
+        {
+            if (_stage == null) return;
+            _stage.gameObject.SetActive(true);
+            if (ShipConsole.I != null) { ShipConsole.I.ScreenFeed(_rt); ScreenShows++; Log($"HOLO ON THE MONITOR (QF50 18): the display's picture is on the console's screen ({_rt.width}x{_rt.height}), nothing floats over the console"); }
+        }
         void Build()
         {
-            _pivot = new GameObject("Pivot").transform; _pivot.SetParent(transform, false);
+            // QF50 (18): the stage + its camera (the plain renderer: no fog pass, no post) -> a picture for the monitor
+            _stage = new GameObject("NavHologramStage").transform; _stage.position = StagePos;
+            _rt = new RenderTexture(1024, 814, 16, RenderTextureFormat.ARGB32) { name = "NavHologramRT", antiAliasing = 2 }; _rt.Create();
+            _cam = new GameObject("NavHologramCam").AddComponent<Camera>(); _cam.transform.SetParent(_stage, false);
+            _cam.transform.localPosition = new Vector3(0f, 0.42f, -1.3f); _cam.transform.LookAt(_stage.position + Vector3.up * 0.04f);
+            _cam.clearFlags = CameraClearFlags.SolidColor; _cam.backgroundColor = new Color(0.02f, 0.02f, 0.02f, 1f); _cam.fieldOfView = 38f; _cam.nearClipPlane = 0.05f; _cam.farClipPlane = 12f;
+            _cam.targetTexture = _rt; _cam.depth = -50;
+            var ud = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(_cam);
+            if (ud != null) { ud.renderPostProcessing = false; if (UiOverlay.RendererIndex >= 0) ud.SetRenderer(UiOverlay.RendererIndex); }
+            _pivot = new GameObject("Pivot").transform; _pivot.SetParent(_stage, false);
             _model = new GameObject("Model").transform; _model.SetParent(_pivot, false);
             _marks = new GameObject("Marks").transform; _marks.SetParent(_pivot, false);
-            _light = new GameObject("HoloLight").AddComponent<Light>(); _light.transform.SetParent(transform, false); _light.transform.localPosition = Vector3.up * 0.2f;
+            _light = new GameObject("HoloLight").AddComponent<Light>(); _light.transform.SetParent(_stage, false); _light.transform.localPosition = Vector3.up * 0.2f;
             _light.type = LightType.Point; _light.color = Color.white; _light.range = 2.2f; _light.intensity = 0f; _light.shadows = LightShadows.None;
             _add = Markers.Additive(0.9f);
             // the projector base: a soft disc of light under it
-            var disc = new GameObject("HoloBase"); disc.transform.SetParent(transform, false); disc.transform.localPosition = Vector3.down * 0.18f;
+            var disc = new GameObject("HoloBase"); disc.transform.SetParent(_stage, false); disc.transform.localPosition = Vector3.down * 0.18f;
             disc.AddComponent<MeshFilter>().sharedMesh = Markers.RingMesh(0.0f, 0.62f, 0f); var r = disc.AddComponent<MeshRenderer>(); r.sharedMaterial = Markers.Additive(0.18f); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             gameObject.SetActive(false);
         }

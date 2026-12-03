@@ -235,6 +235,29 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) StarMapSelfTest();
         }
 
+        // ---- QF50 (18): the destination talks' graphics ON the monitor (HoloDisplay films them; nothing floats over the console)
+        GameObject _feedGo; RawImage _feed;
+        public bool FeedOn => _feedGo != null && _feedGo.activeSelf;
+        /// <summary>Show <paramref name="tex"/> on the navigation monitor in place of the star map (null = the star map again).</summary>
+        public void ScreenFeed(Texture tex)
+        {
+            if (_mapRoot == null) return;
+            if (_feedGo == null)
+            {
+                _feedGo = new GameObject("MonitorFeed", typeof(RectTransform)); _feedGo.transform.SetParent(_mapRoot, false);
+                var rt = (RectTransform)_feedGo.transform; rt.anchoredPosition = Vector2.zero; rt.sizeDelta = _mapRoot.sizeDelta;
+                var bg = new GameObject("Glass", typeof(RectTransform)); bg.transform.SetParent(rt, false); ((RectTransform)bg.transform).sizeDelta = _mapRoot.sizeDelta;
+                var bgi = bg.AddComponent<Image>(); bgi.color = new Color(0.02f, 0.02f, 0.02f, 1f); bgi.raycastTarget = false;
+                var pic = new GameObject("Picture", typeof(RectTransform)); pic.transform.SetParent(rt, false); ((RectTransform)pic.transform).sizeDelta = _mapRoot.sizeDelta - new Vector2(24f, 24f);
+                _feed = pic.AddComponent<RawImage>(); _feed.raycastTarget = false;
+                foreach (var y in new[] { -1f, 1f }) { var ln = new GameObject("Rule", typeof(RectTransform)); ln.transform.SetParent(rt, false); var lr = (RectTransform)ln.transform; lr.sizeDelta = new Vector2(_mapRoot.sizeDelta.x - 40f, 2f); lr.anchoredPosition = new Vector2(0f, y * (_mapRoot.sizeDelta.y * 0.5f - 10f)); var li = ln.AddComponent<Image>(); li.color = new Color(1f, 1f, 1f, 0.55f); li.raycastTarget = false; }
+            }
+            _feedGo.transform.SetAsLastSibling();
+            if (_feed != null) _feed.texture = tex;
+            _feedGo.SetActive(tex != null);
+            if (tex != null && _mapGroup != null) _mapGroup.alpha = 1f;
+        }
+
         GameObject MakeCanvas(string name, Transform at, Vector2 sizeM, out RectTransform root, out CanvasGroup group)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -323,7 +346,7 @@ namespace Seven
         void Update()
         {
             HookEscape();
-            bool vis = Director == null || Director.Reveal == null || Director.Reveal.Progress < 0.02f;      // the canvases don't dissolve: hide them for the reveal
+            bool vis = Director == null || Director.Reveal == null || Director.Reveal.Progress < 0.02f || FeedOn;      // the canvases don't dissolve: hide them for the reveal (QF50 18: the monitor stays on while it shows the talk - the console is kept solid)
             if (_menuCanvasGo != null && _menuCanvasGo.activeSelf != vis) _menuCanvasGo.SetActive(vis);
             if (_mapCanvasGo != null && _mapCanvasGo.activeSelf != vis) _mapCanvasGo.SetActive(vis);
             _map?.Tick(Time.unscaledDeltaTime);

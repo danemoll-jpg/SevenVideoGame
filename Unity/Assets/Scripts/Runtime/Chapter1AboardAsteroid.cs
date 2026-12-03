@@ -152,6 +152,8 @@ namespace Seven
                 if (!InEggChair && ShipConsole.I != null && ShipConsole.I.PilotChair != null) keep.AddRange(ShipConsole.I.PilotChair.GetComponentsInChildren<Renderer>(true));
                 if (InEggChair) { var ped = GameObject.Find("ChairPedestal"); if (ped != null) keep.AddRange(ped.GetComponentsInChildren<Renderer>(true)); }
                 if (_recordDisplay != null) keep.AddRange(_recordDisplay.GetComponentsInChildren<Renderer>(true));
+                // QF50 (18): the console whose monitor shows the talk stays (its picture is on the screen now, not floating over it)
+                if (HoloDisplay.OnScreen && ShipConsole.I != null) foreach (var cr in ShipConsole.I.GetComponentsInChildren<Renderer>(true)) if (cr.bounds.size.magnitude < 2.6f) keep.Add(cr);
                 var catSeat = PilotHips + PilotFwd * 0.62f - PilotRight * 0.42f;
                 var ship = GameObject.Find("Ship");
                 if (ship != null)
