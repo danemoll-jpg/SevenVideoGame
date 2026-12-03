@@ -99,6 +99,18 @@
     imprisoned, he broke her out (the same mistake as Chapter 1's confinement line, QF48 2). Replace (proposed, use unless Dan changes
     it): **EUR_08_05 Panther** (privately, dryly): "I visited. One star." Voice with Panther; update CHAPTER_EUROPA.md / EUROPA-LINES.md.
     Also check every chapter's lines for anything else that says or implies **Panther** was a prisoner (he only came in to get her out).
+12. **Europa §9, freeing the Scree: she runs up and they say "Where are we being taken?" with no lead-in** (Dan: how do they know they're
+    being taken anywhere?). The idea is that they're used to being marched off by Tunneler's guards whenever their door opens, so they
+    assume she's one more. Show that and set it up (proposed, use unless Dan changes it):
+    - **Staging:** the workers are locked in their quarters / worker pen behind a barred door with a window. As 7 comes up, they shrink
+      back from the door (heads down, huddled), the way they would for a guard. She stops at the window.
+    - **EUR_09_P1 Panther** (privately): "They think you're one of his."
+    - **EUR_09_P2 7** (through the window, gently): "It's all right. I'm not with him."
+    - **EUR_09_P3 Scree Worker** (wary, not moving): "Every time that door opens, some of us are taken down to the deep shafts."
+    - She opens the door and **steps aside**, leaving the doorway clear (as now).
+    - **EUR_09_01 Scree Worker:** "Where are we being taken this time?" (the existing line, with "this time" added) → **7:** "Out." →
+      "All of us?" → "All of you." (as now).
+    - Voices: `ScreeWorker`, Panther, 7; update CHAPTER_EUROPA.md / EUROPA-LINES.md. Captures: the huddle, the window line, the doorway.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
