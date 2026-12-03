@@ -319,7 +319,7 @@ namespace Seven
             // QF24 (18): the boss track starts HERE - the fight's first moment (control back, his bar on screen) - with a short
             // cross-fade; the approach, the reveal and the pre-fight talk keep the area's music
             var bt = MusicSystem.BossTrack(Def.id);
-            if (bt != null) { MusicSystem.EndSilence(); MusicSystem.Play(bt, 1.2f); Log($"BOSS MUSIC (QF24 18) {Def.id}: '{bt}' starts with the fight (1.2 s cross-fade); before it: '{_musicBefore ?? "(none)"}'"); }
+            if (bt != null) { MusicSystem.EndSilence(); MusicSystem.Play(bt, 1.2f, MusicSystem.BossSeek(bt), MusicSystem.BossGain(bt)); Log($"BOSS MUSIC (QF24 18) {Def.id}: '{bt}' starts with the fight (1.2 s cross-fade{(MusicSystem.BossSeek(bt) > 0f ? $", from {MusicSystem.BossSeek(bt):0.0} s in, gain {MusicSystem.BossGain(bt):0.00}" : "")}); before it: '{_musicBefore ?? "(none)"}'"); }
             PhaseLog.Add($"phase 1 '{P.name}' from 0:00");
         }
         void ArmSeven()

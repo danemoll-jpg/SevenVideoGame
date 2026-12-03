@@ -45,7 +45,7 @@ Camera: Wide — arrival. She dismounts; the bike settles into a low idle hover 
 ## VEN_B05 — THE LOWER GARDENS: RIDING TOWARD THE SOURCE (R11, cutscene)
 Trigger: After 7 agrees to help (end of VEN_C04).  
 
-- `VEN_B05_01` **Guardian** (spoken): The lower gardens have a maintenance path. Your vehicle can take you as far as the root chambers.
+- `VEN_B05_01` **Guardian** (spoken): The lower gardens have a maintenance path. Your vehicle can take you as far as the creatures’ feeding grounds. From there, the way down to the root chambers is on foot.
 - `VEN_B05_02` **7** (spoken): And after that?
 - `VEN_B05_03` **Guardian** (spoken): You’ll have to continue on foot.
 
@@ -127,13 +127,13 @@ Camera: Wide chamber.; Over 7’s shoulder toward cube.; Matching inserts of rel
 Trigger: Reach the creature observation area.  
 Result: Set VEN_S04_CONTROL_DISCOVERED.  
 
-- `VEN_C05_00` **7** (in-gameplay): Hear that?
-- `VEN_C05_00b` **Panther** (telepathic): Felt it.
-- `VEN_C05_01` **7** (in-gameplay): They aren’t attacking the people.
-- `VEN_C05_02` **Panther** (telepathic): What are they doing?
-- `VEN_C05_03` **7** (in-gameplay): Following something. Every time that pulse comes, they move.
-- `VEN_C05_04` **7** (in-gameplay): There.
-- `VEN_C05_05` **Panther** (telepathic): Then find what’s calling them.
+- `VEN_C05_00` **7** (in-gameplay): Did you feel that?
+- `VEN_C05_00b` **Panther** (telepathic): Felt it. So did they. Look at them.
+- `VEN_C05_01` **7** (in-gameplay): They’re not attacking anyone. They’re being herded.
+- `VEN_C05_02` **Panther** (telepathic): Herded by what?
+- `VEN_C05_03` **7** (in-gameplay): That. Every time it pulses, they move toward it.
+- `VEN_C05_04` **7** (in-gameplay): Someone down there is calling them.
+- `VEN_C05_05` **Panther** (telepathic): Then that’s where you’re going.
 - `VEN_C05_P1` **Panther** (telepathic): That’s not opening from this side.
 - `VEN_C05_P2` **7** (in-gameplay): The root wall beside it goes down. I’ll go around.
 - `VEN_C05_P3` **Panther** (telepathic): Wait for the next one… now.
@@ -214,7 +214,7 @@ Result: **Mars and Europa become available in the saucer's navigation** (the sta
 - `VEN_C12_17` **Panther** (telepathic): Received. Two destinations.
 - `VEN_C12_18` **7** (telepathic): We’ll look at them together when I get back.
 - `VEN_C12_19` **7** (spoken): Thank you. For trusting me with this.
-- `VEN_C12_20` **Guardian** (spoken): Thank you for giving us the chance to keep it.
+- `VEN_C12_20` **Guardian** (spoken): And thank you. Because of you, we still have gardens to tend, and a temple to keep.
 
 ## VEN_C11 — SAUCER DEBRIEF (R12, cutscene)
 Trigger: Enter saucer after receiving record (after VEN_B07, the ride back).  

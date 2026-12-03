@@ -33,7 +33,9 @@ TAGS = {
     "VEN_B01_01": "[looking into the distance] The temple's all the way over there. That's a long walk.",   # QF43 6
     "VEN_C01_03": "[quietly] [in awe] After all that dust and machinery... I'd forgotten a place could look like this.",
     "VEN_C01_08": "[amused] Mm-hmm.",
-    "VEN_C05_00": "[quietly] Hear that?",                                           # QF43 13
+    "VEN_C05_00": "[quietly, a little startled] Did you feel that?",                # QF50 8 (was QF43 13 "Hear that?")
+    "VEN_C05_01": "[quiet realisation] They're not attacking anyone. They're being herded.",   # QF50 8
+    "VEN_C05_04": "[quietly, grim] Someone down there is calling them.",          # QF50 8
     "VEN_B01_08": "[a small, surprised laugh] Panther?",
     "VEN_B01_09": "[dryly] Ahem. You could say it without looking down at me.",
     "VEN_B01_10": "[teasing] I'd have to lie on the floor.",

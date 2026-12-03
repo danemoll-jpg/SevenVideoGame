@@ -91,7 +91,12 @@ namespace Seven
         }
         static bool Exists(string track) => AudioKit.Music != null && (AudioKit.Music.Get(track) != null || AudioKit.Music.Get(track + "_loop") != null);
         /// <summary>A boss's own track (started by BossFight.Begin, the fight's first moment).</summary>
-        public static string BossTrack(string boss) => boss == "tunneler" ? "moon_tunneler" : boss == "viper" ? "mars_viper" : boss == "machinist" ? "asteroid_machinist" : boss == "ratwing" ? "biaveh_ratwing" : boss == "wormmaster" ? (Exists("venus_wormmaster") ? "venus_wormmaster" : "venus_underground") : null;   // QF48 (6): his own track plays as soon as venus_wormmaster.mp3 is in Assets/Audio/Music
+        public static string BossTrack(string boss) => boss == "tunneler" ? "moon_tunneler" : boss == "viper" ? "mars_viper" : boss == "machinist" ? "asteroid_machinist" : boss == "ratwing" ? "biaveh_ratwing" : boss == "wormmaster" ? (Exists("venus_wormmaster") ? "venus_wormmaster" : "gc_venus") : null;   // QF48 (6): his own track plays as soon as venus_wormmaster.mp3 is in Assets/Audio/Music; QF50 (6): until then "Venus Gardens" (the Grand Circuit's Venus race)
+        /// <summary>QF50 (6): where a borrowed fight track starts - "Venus Gardens" from its kick (31.9 s: the drums come in, +9 dB over
+        /// the gentle opening), so the fight starts on the beat; and how loud it sits (a touch under the story's own boss tracks).</summary>
+        public static float BossSeek(string track) => track == "gc_venus" ? 31.9f : 0f;
+        public static float BossGain(string track) => track == "gc_venus" ? 0.85f : 1f;
+        float _trackGain = 1f;
         /// <summary>Does the player have control right now (a chapter's follow camera, no fade, no hold)?</summary>
         public static System.Func<bool> HasControl = DefaultControl;
         static bool DefaultControl()
@@ -142,9 +147,12 @@ namespace Seven
         }
 
         /// <summary>Cross-fade to a track (no-op if it is already playing). null / missing = fade to silence.</summary>
-        public static void Play(string track, float fade = 2.5f)
+        public static void Play(string track, float fade = 2.5f) => Play(track, fade, 0f, 1f);
+        /// <summary>QF50 (6): start <paramref name="seek"/> s into the song (an intro + loop body: past the intro, into the body) at
+        /// <paramref name="gain"/> of the music bus.</summary>
+        public static void Play(string track, float fade, float seek, float gain)
         {
-            var m = I;
+            var m = I; m._trackGain = gain;
             if (_suspended != null) { if (track == _suspended) { Resume(fade); return; } _suspended = null; }
             if (Current == track && (track == null || m._a.isPlaying || m._aT.isPlaying)) return;
             // QF36: a track made of an intro + a seamless loop body (<name>_intro / <name>_loop, Tools/Music/make_gc_loops.py)
@@ -161,12 +169,14 @@ namespace Seven
             {
                 double t0 = AudioSettings.dspTime + 0.06;
                 m._aT.clip = body; m._aT.loop = true; m._aT.timeSamples = 0;
+                float introLen = clip != null ? clip.samples / (float)clip.frequency : 0f;
+                if (seek > introLen && seek - introLen < body.length) { m._aT.timeSamples = Mathf.Clamp((int)((seek - introLen) * body.frequency), 0, body.samples - 1); clip = null; }
                 if (clip != null) { m._a.clip = clip; m._a.loop = false; m._a.timeSamples = 0; m._a.PlayScheduled(t0); m._aT.PlayScheduled(t0 + clip.samples / (double)clip.frequency); }
                 else { m._a.clip = null; m._aT.PlayScheduled(t0); }
                 if (clip != null) clip.LoadAudioData(); body.LoadAudioData();
                 m._aW = 0f; m._loopTrack = track; m._lastBodySample = 0; m._playAt = Time.unscaledTime; m._introStarted = clip == null; IntroPlaying = false;
             }
-            else if (clip != null) { m._a.clip = clip; m._a.loop = true; m._a.time = 0f; m._a.Play(); m._aW = 0f; m._loopTrack = null; m._playAt = Time.unscaledTime; }
+            else if (clip != null) { m._a.clip = clip; m._a.loop = true; m._a.time = seek > 0f && seek < clip.length ? seek : 0f; m._a.Play(); m._aW = 0f; m._loopTrack = null; m._playAt = Time.unscaledTime; }
             m.StartCoroutine(m.CrossFade(has, fade));
         }
         public static void Stop(float fade = 2.5f) => Play(null, fade);
@@ -240,7 +250,7 @@ namespace Seven
             }
             bool duckNow = DialoguePlayer.AnyBusy || Purr.Playing || Time.unscaledTime < _duckUntil;   // QF23 (11): under his purr too; QF43 (13): under Venus's pulse
             _duck = Mathf.MoveTowards(_duck, duckNow ? DuckLevel : 1f, Time.unscaledDeltaTime * (duckNow ? 2.5f : 0.8f));
-            float g = AudioKit.Gain(AudioKit.Bus.Music) * _duck * Mathf.Clamp01(Level);
+            float g = AudioKit.Gain(AudioKit.Bus.Music) * _duck * Mathf.Clamp01(Level) * _trackGain;
             _a.volume = _aW * g; _b.volume = _bW * g; _aT.volume = _a.volume; _bT.volume = _b.volume;
             // QF36: the loop's bookkeeping (wraps of the body, frames with a track set but nothing sounding, songs heard at once)
             if (_aT.clip != null)

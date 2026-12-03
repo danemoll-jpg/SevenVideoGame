@@ -325,7 +325,11 @@ SCENE VEN_B05 — THE LOWER GARDENS: RIDING TOWARD THE SOURCE
 Trigger: After 7 agrees to help (end of VEN_C04).
 
 VEN_B05_01 | Guardian  
-“The lower gardens have a maintenance path. Your vehicle can take you as far as the root chambers.”
+“The lower gardens have a maintenance path. Your vehicle can take you as far as the creatures’ feeding grounds. From there, the way down to the root chambers is on foot.”
+
+*(QF50 7, Dan: the old line said the bike went "as far as the root chambers", but she parks at the creature observation area above the
+feeding grounds and goes down on foot. She parks at the overlook, the root chambers' gate visible below; the objective after parking is
+"Go down into the root chambers on foot".)*
 
 VEN_B05_02 | 7  
 “And after that?”
@@ -564,33 +568,40 @@ SCENE VEN_C05 — DISCOVER THE SIGNAL
 Trigger: Reach the creature observation area.  
 Delivery: In gameplay.
 
-*(QF43 13: the control devices pulse every ~9 s - a deep throbbing boom, a small tremor, a ripple of light from the device, the
-creatures surging the same way. At least one full pulse plays as she reaches the overlook, before the first line.)*
+*(QF50 8, Dan: "the whole conversation doesn't make sense in play" - she talked about creatures moving with none in sight, and "Hear
+that?" with nothing clearly to hear. Now a short in-engine cutscene (control taken while it plays): she stops at the overlook; over her
+shoulder, down into the feeding grounds, a herd of the burrowing creatures (12) grazing among the roots, the damaged Elarim gardens round
+them; in the background at the foot of the cliff, the dark opening into the ground with a control device half-visible in it.)*
+
+**Pulse 1** (before any line): a deep throb heard and felt (`venus_pulse`, the camera shakes, dust falls from the roots, a ring of light
+ripples out of the opening). Every creature stops, lifts its head and turns toward the opening, then they all slither a few metres
+toward it together. Quiet. They go back to grazing.
 
 VEN_C05_00 | 7  
-“Hear that?”
+“Did you feel that?”
 
 VEN_C05_00b | Cat, telepathic  
-“Felt it.”
+“Felt it. So did they. Look at them.”
 
 VEN_C05_01 | 7  
-“They aren’t attacking the people.”
+“They’re not attacking anyone. They’re being herded.”
 
 VEN_C05_02 | Cat, telepathic  
-“What are they doing?”
+“Herded by what?”
 
-On the next pulse, as the creatures surge:
+**Pulse 2:** the same, closer on the creatures; the camera follows their turn to the opening and pushes in on the device glowing inside it.
 
 VEN_C05_03 | 7  
-“Following something. Every time that pulse comes, they move.”
-
-*(Framed on the nearest device glowing with the pulse.)*
+“That. Every time it pulses, they move toward it.”
 
 VEN_C05_04 | 7  
-“There.”
+“Someone down there is calling them.”
 
 VEN_C05_05 | Cat, telepathic  
-“Then find what’s calling them.”
+“Then that’s where you’re going.”
+
+Then control back; objective "Go down into the root chambers on foot", the guide orbs leading to the way down. The pulse keeps
+playing every ~9 s while she is in this area, the creatures reacting each time.
 
 Result: Set VEN_S04_CONTROL_DISCOVERED.
 
@@ -858,8 +869,10 @@ VEN_C12_19 | 7 — warmly
 
 Her hand rests briefly over the secured cube.
 
-VEN_C12_20 | Guardian  
-“Thank you for giving us the chance to keep it.”
+VEN_C12_20 | Guardian — warmly  
+“And thank you. Because of you, we still have gardens to tend, and a temple to keep.”
+
+*(QF50 10, Dan: "keep it" read as the cube they had just given her.)*
 
 7 inclines her head and leaves. Gameplay: Mars and Europa become available in the saucer’s navigation.
 

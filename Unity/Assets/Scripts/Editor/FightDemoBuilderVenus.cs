@@ -716,11 +716,15 @@ namespace Seven.EditorTools
             Block("Vessel_Stand", V.VesselAt + new Vector3(-0.5f, -0.95f, -0.5f), V.VesselAt + new Vector3(0.5f, -0.9f, 0.5f), m.stoneDark, world);
             // the burrowing creatures in the basin
             var worms = new List<Seven.WormCreature>();
-            for (int i = 0; i < 4; i++)
+            // QF50 (8): a herd of 12 grazing in the feeding grounds below the overlook, mid-ground in her view, lit - the C05 cutscene
+            // shows them stop, lift their heads and turn to the call on every pulse (there were 4, burrowed half the time, 28 m off)
+            var herdC = new Vector3(97f, 0f, 143f);
+            for (int i = 0; i < 12; i++)
             {
                 var root = new GameObject($"Creature{i}");
-                var c0 = V.BasinCentre + new Vector3(Mathf.Cos(i * 1.7f) * 14f, 0f, Mathf.Sin(i * 1.7f) * 16f);
-                root.transform.position = c0;
+                float ha = i * 2.39996f, hr = 2.2f + 1.9f * Mathf.Sqrt(i);
+                var c0 = herdC + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr * 1.25f); c0.y = Seven.VenusTerrain.Height(c0.x, c0.z) + 0.45f;
+                root.transform.position = c0; root.transform.rotation = Quaternion.Euler(0f, i * 53f, 0f);
                 if (worm != null)
                 {
                     var wm = (GameObject)PrefabUtility.InstantiatePrefab(worm); wm.name = "WormModel"; wm.transform.SetParent(root.transform, false);
@@ -735,7 +739,30 @@ namespace Seven.EditorTools
                 var emi = dust.emission; emi.rateOverTime = 14f;
                 dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = AdditiveMatTex("Venus_dust", 0.35f);
                 w.Dust = dust;
+                w.Herd = true; w.GrazeAt = c0; w.GrazeR = 2.6f;
                 worms.Add(w);
+            }
+            PointLight("Herd_Light", herdC + new Vector3(-2f, Seven.VenusTerrain.Height(herdC.x, herdC.z) + 9f, 0f), 26f, 1.6f, world);
+            // QF50 (8): the opening the pulse comes out of - a dark mouth into the ground at the foot of the basin's far side, roots arched
+            // over it, one of the control devices half-visible inside, its crystal lit (the same device as the three in the chamber)
+            Transform herdSource; Light herdLamp;
+            {
+                var at = V.HerdSource; at.y = Seven.VenusTerrain.Height(at.x, at.z);
+                herdSource = new GameObject("HerdSource").transform; herdSource.SetParent(world, false); herdSource.position = at;
+                herdSource.rotation = Quaternion.LookRotation(new Vector3(herdC.x - at.x, 0f, herdC.z - at.z));
+                var dark = Dissolve("Venus_opening_dark", Gray(0.015f), 0.1f, false);
+                var mv = new List<Vector3>(); var mt = new List<int>();
+                Append(mv, mt, Lathe(new[] { new Vector2(3.4f, 0.02f), new Vector2(3.0f, -0.6f), new Vector2(2.2f, -3.0f), new Vector2(0f, -3.2f) }, 0f, 360f, 28, null, Vector3.zero));
+                MeshObject("Opening_Pit", SaveMesh(Finish(mv, mt), "Venus_HerdOpening"), dark, herdSource, false);
+                var orv = new List<Vector3>(); var ort = new List<int>();
+                for (int k = 0; k < 5; k++) { float a0 = -70f + k * 35f; var d0 = Quaternion.Euler(0f, a0, 0f) * Vector3.forward; Tube(orv, ort, new[] { d0 * 3.6f + Vector3.down * 0.3f, d0 * 3.0f + Vector3.up * 2.6f, d0 * 0.8f + Vector3.up * 3.6f + Vector3.back * 0.6f, -d0 * 1.6f + Vector3.up * 2.4f + Vector3.back * 1.2f }, 0.32f, 0.12f, 8); }
+                MeshObject("Opening_Roots", SaveMesh(SmoothFinish(orv, ort), "Venus_HerdOpeningRoots"), m.stone, herdSource);
+                var dev = new GameObject("Device").transform; dev.SetParent(herdSource, false); dev.localPosition = new Vector3(0f, -1.7f, -0.4f);
+                MeshObject("Pylon", SaveMesh(Lathe(new[] { new Vector2(0f, 2.7f), new Vector2(0.3f, 2.7f), new Vector2(0.45f, 1.2f), new Vector2(0.7f, 0f), new Vector2(0f, 0f) }, 0f, 360f, 16, null, Vector3.zero), "Venus_HerdDevicePylon"), Dissolve("Venus_herd_device", Gray(0.42f), 0.55f, false, 0.4f), dev);
+                var cv = new List<Vector3>(); var ct = new List<int>(); DeviceCrystal(cv, ct, new Vector3(0f, 3.0f, 0f), 0.19f, 0.3f, 77);
+                MeshObject("Core", SaveMesh(Finish(cv, ct), "Venus_HerdDeviceCore"), Dissolve("Venus_herd_device_core", Gray(0.95f), 0.6f, false), dev, false);
+                herdLamp = new GameObject("SourceLamp").AddComponent<Light>(); herdLamp.transform.SetParent(dev, false); herdLamp.transform.localPosition = new Vector3(0f, 3.3f, 0.5f);
+                herdLamp.type = LightType.Point; herdLamp.range = 9f; herdLamp.intensity = 1.2f; herdLamp.color = Color.white; herdLamp.shadows = LightShadows.None;
             }
             // flyers high over the platform (C01)
             var flyers = new List<Transform>();
@@ -783,7 +810,7 @@ namespace Seven.EditorTools
             d.Additive = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/Fx_additive.mat");   // QF40 (6): the guide light's halo
             d.Seven = s7; d.Cat = cat; d.Cam = ccam; d.Input = input; d.Dlg = dlg; d.UI = ui; d.Legend = legend; d.Bike = hb;
             d.Saucer = saucer; d.Hatch = hatch; d.SaucerBeam = beamC; d.Vessel = vessel; d.VesselWater = water; d.Cube = cube; d.CubeCage = cage.transform;
-            d.Guardian = guardian; d.Attendant = attendant; d.Workers = workers.ToArray(); d.Worms = worms.ToArray(); d.CeilingDust = cdust;
+            d.Guardian = guardian; d.Attendant = attendant; d.Workers = workers.ToArray(); d.Worms = worms.ToArray(); d.HerdSource = herdSource; d.HerdSourceLamp = herdLamp; d.CeilingDust = cdust;
             d.Flyers = flyers.ToArray(); d.Shape = shape; d.MaintGate = maintGate; d.Atmo = atmo.GetComponent<Seven.Atmosphere>();
             d.Slab = slab; d.BridgeRamps = ramps; d.WalkwayIntact = walkway; d.TremorStones = stones; d.SlabDust = slabDust; d.TkMotes = tkMotes;                 // QF10: the telekinesis bridge
             d.HatchSeam = saucer.Find("HatchSeam").GetComponent<Renderer>(); d.BayLight = saucer.Find("Bay/BayLight").GetComponent<Light>();

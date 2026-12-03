@@ -61,6 +61,7 @@ namespace Seven
         bool _cut; public bool InCutscene => _cut;
         /// <summary>QF40 (6): where the shared guide light leads right now (the step the flow waits for; null = none).</summary>
         public Vector3? GuideAt; public Material Additive; Transform _guide;
+        public Transform HerdSource; public Light HerdSourceLamp;          // QF50 (8)
         CarriedShape _carry;
         bool _firstFrameCovered;
         static readonly HashSet<string> _taught = new HashSet<string>();
@@ -1750,51 +1751,65 @@ namespace Seven
                 StartCoroutine(AutoRide(new[] { new Vector3(46f, 0f, 199f), new Vector3(76f, 0f, 199f), new Vector3(76.5f, -3f, 175f), new Vector3(76.5f, -6f, 152f), VenusLayout.ObsPark }, () => P7.z < 151f && P7.y < -5f)); }
             yield return Until(() => P7.x > 64f && P7.z < 152f && P7.y < -5f, "the creature observation area (B05 -> C05)", 200f,
                 "Back to the bike, then east through the opened gate and down the maintenance path", VenusLayout.ObsPark, () => PlaceRiding(VenusLayout.ObsPark, 180f));
-            // she parks and watches; C05 plays in gameplay (movement not locked)
+            // she parks at the overlook (QF50 7: the creatures' feeding grounds - the bike goes no further)
             if (Bike.Riding) { yield return Until(() => Bike.Speed < 1.2f || Auto, "stopped", 10f, "Brake (LT) to stop", VenusLayout.ObsPark, () => { }); Bike.Dismount(true); FollowCamera(); }
             if (Auto) yield return WalkSeven(VenusLayout.ObsSpot, 6f);
-            Shoot(VenusLayout.ObsSpot + new Vector3(-2.5f, 2.2f, 3.5f), VenusLayout.BasinCentre + Vector3.up * 2f, 55f, 1.2f);
-            yield return Wait(1.0f);
-            yield return Shot("v22_c05_observation_area");
-            // QF43 (13): the player hears and feels a full pulse at the overlook BEFORE any line about it (the creatures below surge)
-            _coverage = true; _lastSpeaker = null;
-            Cam.Follow();
-            _nextPulseAt = Mathf.Min(_nextPulseAt < 0f ? 1e9f : _nextPulseAt, Time.time + 1.2f);
+            // QF50 (8): C05 is a short cutscene now - the player SEES what she talks about. Before, it ran in gameplay with the herd 28 m
+            // off and burrowed half the time, and "Hear that?" came with nothing clearly heard: Dan, "the whole conversation doesn't make
+            // sense in play". She stops at the overlook; over her shoulder, down into the feeding grounds: the herd grazing, the damaged
+            // gardens round them, and at the foot of the far side the dark opening with a control device half-visible in it.
+            yield return Cutscene(true);
+            _pulseInCut = true;
+            var src = HerdSource != null ? HerdSource.position : VenusLayout.HerdSource;
+            var herd = Vector3.zero; int hn = 0; if (Worms != null) foreach (var w in Worms) if (w != null && w.Herd) { herd += w.transform.position; hn++; }
+            herd = hn > 0 ? herd / hn : VenusLayout.BasinCentre;
+            var toHerd = Flat(herd - P7).normalized; var side = Vector3.Cross(Vector3.up, toHerd);
+            Seven.Place(VenusLayout.ObsSpot, toHerd); Seven.Lock(true);
+            Vector3 OverShoulder() => Head7 - toHerd * 1.6f + side * 0.7f + Vector3.up * 0.55f;
+            Shoot(OverShoulder(), Vector3.Lerp(herd, src, 0.3f) + Vector3.up * 0.5f, 50f, 0.01f);
+            ImageGate.Expect(Worms != null && Worms.Length > 0 ? Worms[0].transform : null, "the herd grazing in the feeding grounds", 0f, "qf50_08a");
+            _nextPulseAt = 1e9f;                                             // this scene times its own pulses
             if (!_pulseLoop) StartCoroutine(AmbientPulses());
-            yield return UntilPulse(12f);
-            yield return Wait(2.6f);                                         // the whole pulse, then the lines
-            yield return SayInGameplay("VEN_C05", 0, 0);                    // Hear that? / Felt it.
-            yield return SayInGameplay("VEN_C05", 1, 2);                    // They aren't attacking the people. / What are they doing?
-            // the next pulse comes as she watches: the creatures visibly surge (toward the temple foundations)
-            var before = new List<Vector3>();
-            if (Worms != null) foreach (var w in Worms) before.Add(w.Heading);
-            var nearW = Worms != null && Worms.Length > 0 ? Worms[0].transform.position : VenusLayout.BasinCentre;
-            if (Worms != null) foreach (var w in Worms) if (Flat(w.transform.position - P7).magnitude < Flat(nearW - P7).magnitude) nearW = w.transform.position;
-            Shoot(P7 + Vector3.up * 2.6f + Flat(nearW - P7).normalized * -2.4f + Vector3.Cross(Vector3.up, Flat(nearW - P7).normalized) * 0.8f, (nearW + P7 + Vector3.up * 1.4f) * 0.5f, 56f, 1.0f);
-            _nextPulseAt = Time.time + 0.6f;
-            yield return UntilPulse(4f);
-            yield return Wait(0.4f);
-            yield return SayInGameplay("VEN_C05", 3, 3);                    // Following something. Every time that pulse comes, they move.
-            float turn = 0f; if (Worms != null) for (int i = 0; i < Worms.Length && i < before.Count; i++) turn = Mathf.Max(turn, Vector3.Angle(before[i], Worms[i].Heading));
-            Log($"C05 pulse (QF43 13): {_pulsesFired} pulses heard so far, the first before any line; {Worms?.Length ?? 0} creatures surged toward the temple foundations (largest turn {turn:0} deg)");
-            yield return Shot("v23_c05_creatures_change_direction");
-            // "There." - the source: the root gate below the lookout, glowing with the pulse (QF24 7: the line shows the thing)
-            {
-                var g = VenusLayout.RootGateIn + Vector3.up * 1.6f; var d = Flat(g - P7).normalized; var rr = Vector3.Cross(Vector3.up, d);
-                for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime); yield return null; }
-                Shoot(new Vector3(73.6f, -2.6f, 141.0f), g + Vector3.down * 0.6f, 48f, 0.01f);   // from the lookout above the trees: her at the rail, the gate below
-                StartCoroutine(PulseLight(VenusLayout.RootGateIn + new Vector3(0f, 1.5f, -1.5f), 1f));
-                ImageGate.ExpectPoint(g, "the root gate glowing with the pulse", 0f, "qf43_13");
-                bool cov = _coverage; _coverage = false;
-                yield return SayInGameplay("VEN_C05", 4, 4);                // There.
-                yield return Shot("qf43_13_c05_there_the_root_gate");
-                _coverage = cov;
-            }
-            Cam.Follow();
-            yield return SayInGameplay("VEN_C05", 5, 5);
-            _coverage = false;
+            yield return Wait(1.6f);
+            yield return Shot("qf50_08a_c05_the_herd_before_the_pulse");
+            // pulse 1, before any line: heard and felt (the throb, the shake, dust from the roots, the ring of light out of the opening);
+            // every creature stops, lifts its head, turns to the opening and slithers toward it together - quiet - then back to grazing
+            int turns0 = 0; if (Worms != null) foreach (var w in Worms) if (w != null) turns0 += w.HerdTurns;
+            PulseNow(); _nextPulseAt = 1e9f;
+            yield return Wait(2.6f);
+            yield return Shot("qf50_08b_c05_the_herd_turns_to_the_opening");
+            yield return Wait(2.6f);
+            _coverage = true; _lastSpeaker = null;
+            yield return SayInGameplay("VEN_C05", 0, 0);                    // Did you feel that? / Felt it. So did they. Look at them.
+            yield return SayInGameplay("VEN_C05", 1, 2);                    // They're not attacking anyone. They're being herded. / Herded by what?
+            // pulse 2: closer on the creatures; the camera follows their turn to the opening and pushes in on the device glowing in it
+            var near = herd; if (Worms != null) { float best = 1e9f; foreach (var w in Worms) if (w != null && w.Herd) { float dd = Flat(w.transform.position - P7).sqrMagnitude; if (dd < best) { best = dd; near = w.transform.position; } } }
+            var toSrc = Flat(src - near).normalized; var sideS = Vector3.Cross(Vector3.up, toSrc);
+            Shoot(near - toSrc * 7f + sideS * 3.5f + Vector3.up * 3.2f, near + Vector3.up * 0.6f, 46f, 0.01f);
+            bool cov = _coverage; _coverage = false;
+            PulseNow(); _nextPulseAt = 1e9f;
+            yield return Wait(1.5f);
+            Shoot(near - toSrc * 5f + sideS * 2.2f + Vector3.up * 2.6f, Vector3.Lerp(near, src, 0.6f) + Vector3.up * 0.8f, 44f, 1.4f);   // follows their turn
+            yield return Wait(1.6f);
+            var dev = src + Vector3.up * 1.4f;
+            Shoot(dev - toSrc * 8f + sideS * 1.5f + Vector3.up * 2.2f, dev, 34f, 2.2f);                  // the push-in on the device in the opening
+            ImageGate.ExpectPoint(dev, "the control device glowing inside the opening", 0f, "qf50_08c");
+            if (HerdSourceLamp != null) StartCoroutine(LampFlash(HerdSourceLamp, 3.5f, 4.5f));
+            yield return Wait(1.0f);
+            yield return Shot("qf50_08c_c05_push_in_on_the_device");
+            yield return SayInGameplay("VEN_C05", 3, 4);                    // That. Every time it pulses, they move toward it. / Someone down there is calling them.
+            _coverage = cov;
+            Shoot(OverShoulder(), Vector3.Lerp(herd, src, 0.5f) + Vector3.up * 0.4f, 48f, 1.0f);
+            yield return SayInGameplay("VEN_C05", 5, 5);                    // Then that's where you're going.
+            int turns = 0; if (Worms != null) foreach (var w in Worms) if (w != null) turns += w.HerdTurns;
+            Log($"C05 (QF50 8): a cutscene - {hn} creatures in the herd below the overlook, two pulses (the first before any line), the herd turned to the opening {turns - turns0} times in all (must be at least {hn * 2}); the push-in on the device in the opening");
+            _coverage = false; _pulseInCut = false;
+            _nextPulseAt = Time.time + PulsePeriod;                          // the pulse goes on every ~9 s while she is here
+            FollowCamera(); Cam.SnapBehind();
+            yield return Cutscene(false);
             Complete("VEN_C05", VenusState.Stage.ControlDiscovered);
             Objective(VenusState.Objectives[(int)VenusState.Stage.ControlDiscovered]);
+            GuideAt = VenusLayout.RootGate;                                  // the guide orbs lead to the way down (the gate below the lookout)
         }
 
         IEnumerator EndOfPart1()

@@ -23,6 +23,56 @@ namespace Seven
         public bool PingPong;
         public bool Telegraph;
         public string Group;                         // the control device that drives it (chamber creatures)
+        /// <summary>QF50 (8): one of the herd in the feeding grounds below the overlook - it grazes on the surface (head down, slow,
+        /// in a small patch round <see cref="GrazeAt"/>), and on a pulse it stops, lifts its head, turns to the call and slithers a few
+        /// metres toward it with the others, then goes back to grazing.</summary>
+        public bool Herd; public Vector3 GrazeAt; public float GrazeR = 3.5f;
+        public int HerdTurns { get; private set; }
+        enum HerdStep { Graze, Stop, Lift, Turn, Go, Settle }
+        HerdStep _hs = HerdStep.Graze; float _hsT; Vector3 _callAt, _goFrom; Quaternion _turnFrom; Vector3 _grazeTo; float _lift;
+        /// <summary>QF50 (8): the pulse reaches the herd - stop, look up, turn to <paramref name="at"/>, slither toward it.</summary>
+        public void HerdPulse(Vector3 at, float delay) { if (!Herd || Calm || Withdrawn) return; _callAt = at; _hs = HerdStep.Stop; _hsT = -delay; HerdTurns++; Turns++; }
+        float TerrainY(Vector3 p) => VenusTerrain.Height(p.x, p.z);
+        void HerdUpdate()
+        {
+            float dt = Time.deltaTime; _t += dt; _hsT += dt;
+            var p = transform.position;
+            var toCall = _callAt - p; toCall.y = 0f;
+            switch (_hs)
+            {
+                case HerdStep.Graze:
+                {
+                    if ((_grazeTo - p).sqrMagnitude < 1f || _grazeTo == Vector3.zero)
+                    { var r = Random.insideUnitCircle * GrazeR; _grazeTo = GrazeAt + new Vector3(r.x, 0f, r.y); }
+                    var d = _grazeTo - p; d.y = 0f;
+                    if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 20f * dt);
+                    p += transform.forward * 0.45f * dt;
+                    _lift = Mathf.MoveTowards(_lift, 0f, dt * 0.6f);
+                    break;
+                }
+                case HerdStep.Stop: if (_hsT > 0.5f) { _hs = HerdStep.Lift; _hsT = 0f; } break;
+                case HerdStep.Lift: _lift = Mathf.MoveTowards(_lift, 1f, dt * 1.6f); if (_hsT > 0.8f) { _hs = HerdStep.Turn; _hsT = 0f; _turnFrom = transform.rotation; } break;
+                case HerdStep.Turn:
+                    if (toCall.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(_turnFrom, Quaternion.LookRotation(toCall), Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_hsT / 1.1f)));
+                    if (_hsT > 1.2f) { _hs = HerdStep.Go; _hsT = 0f; _goFrom = p; }
+                    break;
+                case HerdStep.Go:
+                    if (toCall.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toCall), 60f * dt);
+                    p += transform.forward * 1.9f * Mathf.Sin(Mathf.Clamp01(_hsT / 2.4f) * Mathf.PI) * 1.4f * dt;
+                    _lift = Mathf.MoveTowards(_lift, 0.35f, dt);
+                    if (_hsT > 2.4f) { _hs = HerdStep.Settle; _hsT = 0f; GrazeAt = Vector3.Lerp(GrazeAt, p, 0.5f); _grazeTo = Vector3.zero; }
+                    break;
+                case HerdStep.Settle: _lift = Mathf.MoveTowards(_lift, 0f, dt * 0.8f); if (_hsT > 1.5f) _hs = HerdStep.Graze; break;
+            }
+            Heading = transform.forward;
+            float bob = 0.06f * Mathf.Sin(_t * 1.7f);
+            p.y = TerrainY(p) + Surface * 0.75f + bob + 0.45f * _lift;
+            transform.position = p;
+            var model = transform.childCount > 0 ? transform.GetChild(0) : null;
+            if (model != null && model.name == "WormModel") model.localRotation = Quaternion.Euler(-22f * _lift + 6f * (1f - _lift), 0f, 0f);
+            if (Dust != null) { var em = Dust.emission; em.enabled = _hs == HerdStep.Go; Dust.transform.position = new Vector3(p.x, TerrainY(p), p.z) + transform.forward * 1.5f; }
+        }
+
         Animator _anim; int _i = 0, _dir = 1; float _t; Vector3? _driven; float _drivenUntil;
         public int Turns { get; private set; }
         public Vector3 Heading { get; private set; }
@@ -70,6 +120,7 @@ namespace Seven
 
         void Update()
         {
+            if (Herd && !Calm && !Withdrawn && !_hole.HasValue && !Stunned) { HerdUpdate(); return; }
             if (Withdrawn || Route == null || Route.Length == 0) return;
             _t += Time.deltaTime;
             if (Stunned)

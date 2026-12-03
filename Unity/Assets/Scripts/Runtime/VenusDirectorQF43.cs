@@ -54,13 +54,34 @@ namespace Seven
             if (VesselWater != null) StartCoroutine(Ripple(VesselWater, 1.4f, 0.03f * s));
             if (Devices != null) foreach (var d in Devices) if (d != null && d.On) d.PulseNow(s);
             // the creatures surge the same way on every pulse (toward the temple's foundations), then mill until the next
-            if (Worms != null) foreach (var w in Worms) if (w != null && !w.Calm) w.Drive(VenusLayout.Foundations, 3.2f);
+            // QF50 (8): the herd below the overlook stops, looks up and turns to the opening the pulse comes out of (the nearest first)
+            var src = HerdSource != null ? HerdSource.position : VenusLayout.HerdSource;
+            if (Worms != null) foreach (var w in Worms) if (w != null && !w.Calm) { if (w.Herd) w.HerdPulse(src, Mathf.Clamp(Flat(w.transform.position - src).magnitude * 0.012f, 0f, 0.5f)); else w.Drive(VenusLayout.Foundations, 3.2f); }
+            if (HerdSourceLamp != null) StartCoroutine(LampFlash(HerdSourceLamp, 1.2f, 5.5f * s));
             if (ChamberWorms != null) foreach (var w in ChamberWorms) if (w != null && w.gameObject.activeSelf && !w.Withdrawn && !w.Calm) w.Drive(w.transform.position + w.transform.forward * 6f, 1.6f);
             // a ripple of light from the source: at the root gate below the lookout (where it comes up from) - and in the chamber the devices
-            StartCoroutine(PulseLight(down ? (VenusLayout.Underground(P7) ? VenusLayout.ControlCentre + Vector3.up * 3f : VenusLayout.RootGateIn + new Vector3(0f, 1.5f, -1.5f)) : P7 + Vector3.down * 3f, s));
+            bool overlook = Flat(P7 - VenusLayout.ObsSpot).magnitude < 30f && !VenusLayout.Underground(P7);
+            StartCoroutine(PulseLight(down ? (VenusLayout.Underground(P7) ? VenusLayout.ControlCentre + Vector3.up * 3f : overlook ? src + Vector3.up * 1.2f : VenusLayout.RootGateIn + new Vector3(0f, 1.5f, -1.5f)) : P7 + Vector3.down * 3f, s));   // QF50 (8): at the overlook the ring of light comes out of the herd's opening
+            if (overlook) StartCoroutine(RootDust());
             if (_pulsesFired <= 3 || _pulsesFired % 10 == 0) Log($"PULSE (QF43 13) #{_pulsesFired}: strength {s:0.00} ({(Devices != null ? System.Array.FindAll(Devices, x => x != null && !x.On).Length : 0)} devices off), heard {(down ? "near the source" : "from the gardens")} at {vol:0.00}, music ducked, tremor, creatures surge");
         }
         bool _pulseInCut;
+        IEnumerator LampFlash(Light l, float secs, float peak) { float i0 = l.intensity; for (float t = 0f; t < 1f; t += Time.deltaTime / secs) { l.intensity = Mathf.Lerp(peak, i0, t * t); yield return null; } l.intensity = i0; }
+        ParticleSystem _rootDust;
+        /// <summary>QF50 (8): dust falls from the roots over the overlook with the pulse (felt as well as heard).</summary>
+        IEnumerator RootDust()
+        {
+            if (_rootDust == null)
+            {
+                var go = new GameObject("QF50_RootDust"); go.transform.position = VenusLayout.ObsSpot + new Vector3(2f, 7f, 0f);
+                _rootDust = go.AddComponent<ParticleSystem>(); _rootDust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = _rootDust.main; main.startColor = new Color(0.7f, 0.7f, 0.7f, 0.55f); main.startSize = 0.18f; main.startLifetime = 3.2f; main.startSpeed = 0.2f; main.gravityModifier = 0.25f; main.loop = false; main.duration = 1f; main.playOnAwake = false;
+                var sh = _rootDust.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(14f, 0.5f, 10f);
+                var em = _rootDust.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 160) });
+                var r = _rootDust.GetComponent<ParticleSystemRenderer>(); var src2 = CeilingDust != null ? CeilingDust.GetComponent<ParticleSystemRenderer>() : null; if (src2 != null) r.sharedMaterial = src2.sharedMaterial;   // the soft dot of the chamber dust (never a square)
+            }
+            _rootDust.Play(); yield break;
+        }
         IEnumerator PulseLight(Vector3 at, float s)
         {
             if (_pulseGlow == null) { var go = new GameObject("QF43_PulseGlow"); _pulseGlow = go.AddComponent<Light>(); _pulseGlow.type = LightType.Point; _pulseGlow.color = Color.white; _pulseGlow.shadows = LightShadows.None; }

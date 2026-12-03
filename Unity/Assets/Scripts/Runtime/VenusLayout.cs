@@ -73,6 +73,8 @@ namespace Seven
         public static readonly Vector3 ObsPark = new Vector3(74f, -6f, 148f);
         public static readonly Vector3 RootGate = new Vector3(69f, -6f, 137f);       // toward VEN_05 (Round 12) - shut
         public static readonly Vector3 BasinCentre = new Vector3(106f, -12f, 142f);  // the creatures move down here
+        /// <summary>QF50 (8): the dark opening at the foot of the feeding grounds' far side - the pulse comes out of it; the herd turns to it.</summary>
+        public static readonly Vector3 HerdSource = new Vector3(116f, -12f, 137f);
         public static readonly Vector3 Foundations = new Vector3(40f, -14f, 228f);   // under the temple: where the signal drives them
 
         // ---- Round 12: VEN_04 -> VEN_05, the way down (on foot): through the root gate (it opens after C05) down an open
