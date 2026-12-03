@@ -150,6 +150,18 @@
     - Optionally, before MAR_07_07, to name what he really is: **MAR_07_06b 7:** "You're not from either side. You just profit while
       they stay apart." (then "That's their choice. You don't get to make it for them." as now).
     - Voice with 7; update CHAPTER_MARS.md / MARS-LINES.md.
+17. **Mars: Viper's "cell" at the end of the fight doesn't look like it would hold him, and it just appears** (Dan). Same standard as the
+    Wormmaster's holding cell (QF43 17) and Ratwing's compartment: something real, set up beforehand, that closes on screen.
+    Proposed (use unless Dan changes it):
+    - **Set it up:** use something that's already in the fight arena and shown earlier: e.g. his own **cage trap** (he uses a cage
+      attack in the fight: turn it on him) or the temple approach's old **gate / portcullis bay**. Show it once before or at the start of
+      the fight (the camera passes it, Panther: "That old gatehouse. Its gate still drops." or similar), so it isn't a surprise.
+    - **Closing it:** after the third pylon and his last stagger, she drives / lures him into it (or telekinesis pushes the dazed Viper
+      in, his body moved by something on screen, QF45 15's `BOSS END MOVE`), and it **closes on camera**: heavy bars / a gate dropping, the
+      lock engaging, closed on every side and over the top (`CONTAINMENT` share 0), sized for his body and tail with room to spare.
+    - Hold on him inside: he tests the bars once, then sits back, contained (and alive, dazed: 7 never kills). The workers / caretaker
+      then see it (the two sides watching him caught together fits the chapter).
+    - Say why it popped in (spawned at the end with no animation). Captures: the setup shot, the closing, him inside.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
