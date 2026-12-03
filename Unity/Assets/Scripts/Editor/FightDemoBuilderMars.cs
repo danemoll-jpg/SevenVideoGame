@@ -831,6 +831,7 @@ namespace Seven.EditorTools
                 MBlock("Gatehouse_SideN", new Vector3(x0 - 0.5f, 0f, z1), new Vector3(x1, top + 0.6f, z1 + 0.8f), m.stone, gh);
                 MBlock("Gatehouse_Roof", new Vector3(x0 - 0.5f, top, z0 - 0.8f), new Vector3(x1 + 0.8f, top + 0.6f, z1 + 0.8f), m.stoneDark, gh);
                 MBlock("Gatehouse_Lintel", new Vector3(x0 - 0.7f, top - 0.35f, z0 - 1.0f), new Vector3(x0 - 0.3f, top + 0.9f, z1 + 1.0f), m.stone, gh, false);
+                MBlock("Gatehouse_GateHood", new Vector3(M.GateX - 0.45f, top + 0.5f, z0 - 0.8f), new Vector3(M.GateX + 0.5f, top + M.GateRaised + 0.4f, z1 + 0.8f), m.stone, gh, false);   // the raised portcullis hangs inside its hood
                 // the portcullis: iron bars on a grid, in grooves cut in the side walls; raised it sits in the roof's slot
                 viperGate = new GameObject("ViperGate").transform; viperGate.SetParent(gh, false);
                 var gv = new List<Vector3>(); var gt = new List<int>();

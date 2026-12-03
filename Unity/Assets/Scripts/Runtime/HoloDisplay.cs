@@ -63,7 +63,7 @@ namespace Seven
             _light.type = LightType.Point; _light.color = Color.white; _light.range = 2.2f; _light.intensity = 0f; _light.shadows = LightShadows.None;
             _add = Markers.Additive(0.9f);
             // the projector base: a soft disc of light under it
-            var disc = new GameObject("HoloBase"); disc.transform.SetParent(_stage, false); disc.transform.localPosition = Vector3.down * 0.18f;
+            var disc = new GameObject("HoloBase"); disc.transform.SetParent(_stage, false); disc.transform.localPosition = Vector3.down * 0.18f; disc.SetActive(false);   // QF50 (18): no projector base on a screen
             disc.AddComponent<MeshFilter>().sharedMesh = Markers.RingMesh(0.0f, 0.62f, 0f); var r = disc.AddComponent<MeshRenderer>(); r.sharedMaterial = Markers.Additive(0.18f); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             gameObject.SetActive(false);
         }

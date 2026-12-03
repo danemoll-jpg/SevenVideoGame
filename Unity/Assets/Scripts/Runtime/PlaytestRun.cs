@@ -81,6 +81,8 @@ namespace Seven
         static bool Controlling => OnMoon ? !D.Resetting && !PauseMenu.IsOpen && D.UI.FadeAlpha < 0.3f
                                             && S7.Current != ChapterSeven.Mode.Locked && S7.Current != ChapterSeven.Mode.Touch && S7.Current != ChapterSeven.Mode.Float && S7.Current != ChapterSeven.Mode.Gesture
                                           : Aboard && !PauseMenu.IsOpen && Ab.Director.Seven.Current == SaucerSeven.Mode.Free && !Ab.Director.Seven.Frozen;
+        /// <summary>QF50 (4): she is using the console (its menu / star map): the player drives it with the pad.</summary>
+        static bool AtConsole => Aboard && !PauseMenu.IsOpen && Ab.Explored && ShipConsole.I != null && ShipConsole.I.Current == ShipConsole.State.Using;
         Transform CamT => OnMoon ? D.Cam.transform : Aboard ? Ab.Director.Cam.transform : null;
 
         Vector2 StickFor(Vector3 dir)
@@ -217,7 +219,7 @@ namespace Seven
                 if (_skipLines && (OnMoon ? D.Dlg.Busy : Aboard && Ab.Dlg.Busy) && _rng.NextDouble() < 0.03 && Idle) Press(Y);
                 // ---- play
                 if (OnMoon && Controlling) yield return MoonStep();
-                else if (Aboard && Controlling) yield return AboardStep();
+                else if (Aboard && (Controlling || AtConsole)) yield return AboardStep();
                 else { _stick = Vector2.zero; }
             }
             _stick = Vector2.zero; _run = false;
@@ -703,7 +705,7 @@ namespace Seven
                     if (Time.realtimeSinceStartup - _sigAt > 240f) break;
                     if (_skipLines && (OnMoon ? D.Dlg.Busy : Aboard && Ab.Dlg.Busy) && _rng.NextDouble() < 0.03 && Idle) Press(Y);
                     if (OnMoon && Controlling) yield return MoonStep();
-                    else if (Aboard && Controlling) yield return AboardStep();
+                    else if (Aboard && (Controlling || AtConsole)) yield return AboardStep();
                     else _stick = Vector2.zero;
                 }
                 _stick = Vector2.zero;

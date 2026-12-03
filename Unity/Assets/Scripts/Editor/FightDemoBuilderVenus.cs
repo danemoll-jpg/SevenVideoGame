@@ -751,8 +751,11 @@ namespace Seven.EditorTools
                 herdSource = new GameObject("HerdSource").transform; herdSource.SetParent(world, false); herdSource.position = at;
                 herdSource.rotation = Quaternion.LookRotation(new Vector3(herdC.x - at.x, 0f, herdC.z - at.z));
                 var dark = Dissolve("Venus_opening_dark", Gray(0.015f), 0.1f, false);
-                var mv = new List<Vector3>(); var mt = new List<int>();
-                Append(mv, mt, Lathe(new[] { new Vector2(3.4f, 0.02f), new Vector2(3.0f, -0.6f), new Vector2(2.2f, -3.0f), new Vector2(0f, -3.2f) }, 0f, 360f, 28, null, Vector3.zero));
+                // a broken-edged hole in the ground (flat, jagged rim of torn earth) - never a smooth bowl (the blob check: a gumdrop)
+                var mv = new List<Vector3>(); var mt = new List<int>(); var hr = new System.Random(5050);
+                int hn = 17; mv.Add(new Vector3(0f, -0.06f, 0f));
+                for (int k = 0; k < hn; k++) { float a = k * Mathf.PI * 2f / hn, rad = 2.3f + (float)hr.NextDouble() * 1.3f; mv.Add(new Vector3(Mathf.Cos(a) * rad, 0.03f, Mathf.Sin(a) * rad)); }
+                for (int k = 0; k < hn; k++) { mt.Add(0); mt.Add(1 + (k + 1) % hn); mt.Add(1 + k); }
                 MeshObject("Opening_Pit", SaveMesh(Finish(mv, mt), "Venus_HerdOpening"), dark, herdSource, false);
                 var orv = new List<Vector3>(); var ort = new List<int>();
                 for (int k = 0; k < 5; k++) { float a0 = -70f + k * 35f; var d0 = Quaternion.Euler(0f, a0, 0f) * Vector3.forward; Tube(orv, ort, new[] { d0 * 3.6f + Vector3.down * 0.3f, d0 * 3.0f + Vector3.up * 2.6f, d0 * 0.8f + Vector3.up * 3.6f + Vector3.back * 0.6f, -d0 * 1.6f + Vector3.up * 2.4f + Vector3.back * 1.2f }, 0.32f, 0.12f, 8); }

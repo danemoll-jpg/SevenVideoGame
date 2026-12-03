@@ -176,7 +176,8 @@ namespace Seven
             if (Viper != null) BossEndMove.Begin("viper (into the gatehouse, QF50 17)", Viper.transform, 8f);
             Seven.Gesture(from + Vector3.up * 1.2f);
             AudioKit.Play("tk_gather", from, 0.8f, 0.05f, AudioKit.Bus.Sfx, 40f);
-            if (Viper != null) { Viper.Play("dazed"); Viper.Flare = 0f; }
+            if (Viper != null) Viper.Flare = 0f;                                  // he stays as he lies (switching to a standing clip here snapped his body 1.45 m)
+            Objective(null);
             float maxSpeed = 0f; var last = from;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 3.4f)
             {
@@ -188,7 +189,7 @@ namespace Seven
                 if (t > 0.45f && t - Time.deltaTime / 3.4f <= 0.45f) yield return Shot("qf50_17b_she_carries_him_into_the_gatehouse");
                 yield return null;
             }
-            if (Viper != null) { Viper.transform.position = to; Viper.Play("down", 0.3f); }
+            if (Viper != null) Viper.transform.position = to;
             Seven.Release(); Seven.Lock(true);
             // the gate drops on camera, closed on every side and over the top
             var gc = L.GateCell + Vector3.up * 1.5f; var front = new Vector3(L.GateX, 0f, L.GateCell.z);
@@ -208,7 +209,7 @@ namespace Seven
             Shoot(front + new Vector3(-3.6f, 1.6f, -1.4f), gc + Vector3.up * 0.2f, 40f, 0.01f);
             if (Viper != null)
             {
-                Viper.Play("idle", 0.4f); yield return Wait(0.5f);
+                Viper.Play("dazed", 0.9f); yield return Wait(1.0f);
                 var p0 = Viper.transform.position; var bars = new Vector3(L.GateX + 0.7f, p0.y, p0.z);
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { Viper.transform.position = Vector3.Lerp(p0, bars, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
                 AudioKit.Play("mars_restraint", bars + Vector3.up * 1.4f, 0.6f, 0.04f, AudioKit.Bus.Sfx, 30f);

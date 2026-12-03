@@ -19,9 +19,9 @@ namespace Seven
     public sealed class LauncherBridge : MonoBehaviour
     {
         /// <summary>Release version of this build: 0.&lt;round&gt;.&lt;fix&gt;. Raise it every round before the final build.</summary>
-        public const string Version = "1.1.0-rc11";
+        public const string Version = "1.1.0-rc12";
         /// <summary>Release build number: round * 100 + fix (0.8.0 = 800). Must rise with every published release.</summary>
-        public const int Build = 2018;   // QF48: playthrough list part 7 (rc10) (QF46 = 2017): playthrough list part 6 (Europa, the mothership, Cattalus, the finale) (QF45 = 2016): playthrough list part 5 (Europa + the asteroid) (QF44 = 2015: Dan's playthrough list part 4 (QF43 = 2014: Dan's playthrough list part 3; QF42 = 2013: the race ad without a glitch + the six designed ad voices (QF41 = 2012: the Cat-a-tron commercials; QF40 = 2011: Dan's playthrough list part 1; QF39 = 2010): boss switches always take the press, Viper's three pylons (QF38 = 2009): Dan's full playthrough fixes (P3 = 2008) (QF37 = 2007, Round 22 = 2006)
+        public const int Build = 2019;   // QF50: Dan's rc11 review, first half (QF48 = 2018): playthrough list part 7 (rc10) (QF46 = 2017): playthrough list part 6 (Europa, the mothership, Cattalus, the finale) (QF45 = 2016): playthrough list part 5 (Europa + the asteroid) (QF44 = 2015: Dan's playthrough list part 4 (QF43 = 2014: Dan's playthrough list part 3; QF42 = 2013: the race ad without a glitch + the six designed ad voices (QF41 = 2012: the Cat-a-tron commercials; QF40 = 2011: Dan's playthrough list part 1; QF39 = 2010): boss switches always take the press, Viper's three pylons (QF38 = 2009): Dan's full playthrough fixes (P3 = 2008) (QF37 = 2007, Round 22 = 2006)
 
         const string ReadyArg = "-sevenLauncherReady", NonceArg = "-sevenLauncherNonce";
 
