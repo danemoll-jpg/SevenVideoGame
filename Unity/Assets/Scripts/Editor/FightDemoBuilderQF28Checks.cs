@@ -122,7 +122,7 @@ namespace Seven.EditorTools
                 var c0 = root.position + Vector3.up * 1.18f;
                 Check("the sphere (both hands, CAT_09)", Seven.CattalusSphere.Mesh(Seven.RuneSizes.SphereR), Seven.RuneSizes.SphereR, true, true, c0 + Vector3.forward * 0.34f);
                 Check("the sphere (left palm, CAT_09_09)", Seven.CattalusSphere.Mesh(Seven.RuneSizes.SphereR), Seven.RuneSizes.SphereR, true, false, c0 + Vector3.forward * 0.34f + Vector3.left * 0.04f + Vector3.down * 0.02f);
-                Check("the cube (both hands)", Seven.RecordSet.Cube(0.42f * 0.866f), 0f, true, true, c0 + Vector3.forward * 0.42f);
+                Check("the cube (both hands)", Seven.RecordSet.Cube(Seven.RuneSizes.R), 0f, true, true, c0 + Vector3.forward * 0.42f);
                 Check("the octahedron (both hands)", Seven.Octahedron.Mesh(Seven.RuneSizes.OctaR), 0f, true, true, c0 + Vector3.forward * 0.42f);
                 // the dodecahedron: CarriedShape's grip - against the palm (centre + normal * (0.8 R + 12 mm)), fingers closed to it
                 foreach (var r in new[] { true, false })

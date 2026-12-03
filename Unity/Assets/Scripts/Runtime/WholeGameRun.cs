@@ -49,11 +49,15 @@ namespace Seven
             }
             if (!Active || _i != null) return;
             // a NEW save (the test keys): every chapter, the world flags, the saucer's place, the menu's chapter unlocks
-            if (DemoBoot.WholeGameFrom <= 0) { SaveGame.NewGame(); SaveGame.ClearTestSave(); }
+            // QF50 (1): from a truly empty profile (EraseAll: the Grand Circuit unlock and the "ever finished" flag too), before the
+            // first menu is drawn - the rc11 recording opened on a menu with Grand Circuit left over from earlier test runs
+            if (DemoBoot.WholeGameFrom <= 0) { SaveGame.EraseAll(); SaveGame.ClearTestSave(); LogFirstMenu = true; }
             var go = new GameObject("WholeGameRun"); DontDestroyOnLoad(go); _i = go.AddComponent<WholeGameRun>();
             SceneManager.sceneLoaded += (sc, m) => { if (_i != null) _i.OnScene(sc.name); };
         }
         bool _auditOnly;
+        /// <summary>QF50 (1): the first main menu of a new-save run is logged (FIRST MENU) and captured.</summary>
+        public static bool LogFirstMenu;
 
         ChapterCapture Cap => ChapterCapture.I;
         void Log(string s) { Debug.Log("[Seven] whole game: " + s); Cap?.Log("WHOLE GAME (QF38): " + s); }
@@ -75,7 +79,7 @@ namespace Seven
                 while (true) { yield return null; if (_driver == null) AboardPilot(); }
             }
             var audit = BranchAudit.Run(); foreach (var l in audit.Split('\n')) Cap.Log(l);
-            SaveGame.NewGame(); SaveGame.ClearTestSave();         // the audit used the test keys: start the playthrough from nothing again
+            SaveGame.EraseAll(); SaveGame.ClearTestSave();        // the audit used the test keys: start the playthrough from nothing again (QF50 1: everything)
             Log($"a NEW save, then the whole game in the order {First} -> {Second}, {PairFirst} -> {PairSecond}, Cattalus, the finale ({(DemoBoot.CatLose ? "a sloppy race: Duchess wins" : "the race to win")}); {WorldFlags.Summary()}; the finale save {(FinaleState.OwnComplete ? "COMPLETE (stale!)" : "empty")}; the saucer at {SaucerLocation.Saved} ({SaucerLocation.System})");
             _piece = 0;
             Log("piece 1 / 9: the Moon (Chapter 1's run 5 from the main menu)");

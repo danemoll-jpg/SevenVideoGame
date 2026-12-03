@@ -166,6 +166,8 @@ namespace Seven
             DialoguePlayer.ReportOverlaps("the whole run");                        // QF24 (3)
             MusicSystem.Report();                                                  // QF24 (21)
             if (RuneTake.Any) Log(RuneTake.Summary());                             // QF45 (9 / 15)
+            if (RuneSizes.AnySize) Log(RuneSizes.SizeSummary());                  // QF50 (9)
+            if (TravelPassage.AnyWarp) Log(TravelPassage.WarpSummary());           // QF50 (19)
             QF45Watch.Report();                                                    // QF45
             QF48Watch.Report();                                                    // QF48
             if (RidePose.Checks > 0) Log(RidePose.Summary());                      // QF24 (15)

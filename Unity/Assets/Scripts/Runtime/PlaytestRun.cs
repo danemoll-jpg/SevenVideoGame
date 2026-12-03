@@ -615,9 +615,33 @@ namespace Seven
                 yield break;
             }
             _phaseName = "set course";
-            yield return Go(Ab.SeatStandPos, 0.3f, 25f, 0.8f);
-            if (dir.ExtraPrompt == "Set course") { Press(X); yield return Wait(2f); }
-            else yield return Idle0(0.3f);
+            var con = ShipConsole.I;
+            if (con == null)
+            {
+                yield return Go(Ab.SeatStandPos, 0.3f, 25f, 0.8f);
+                if (dir.ExtraPrompt == "Set course") { Press(X); yield return Wait(2f); }
+                else yield return Idle0(0.3f);
+                yield break;
+            }
+            // QF50 (4): as a player does - walk to the console, X, the star map, Venus highlighted (a beat so it reads on video), A, A
+            if (con.Map != null && con.Current == ShipConsole.State.Using && con.CurrentPage == ShipConsole.Page.Map)
+            {
+                if (con.Map.Selected != "venus") { Press(GamepadButton.DpadRight); yield return Wait(0.6f); yield break; }
+                if (Once("venusbeat")) { Log($"star map: Venus highlighted ({con.LastStarMapLog}) - a beat on it"); yield return Wait(2.2f); }
+                Press(A); yield return Wait(0.9f); Press(A); yield return Wait(3f); yield break;
+            }
+            if (con.Current == ShipConsole.State.Using && con.CurrentPage == ShipConsole.Page.Main)
+            {
+                int idx = ShipConsole.MainLabels().IndexOf("Star map");
+                for (int k = 0; k < idx; k++) { Press(GamepadButton.DpadDown); yield return Wait(0.35f); }
+                Press(A); yield return Wait(2f); yield break;
+            }
+            if (con.Current == ShipConsole.State.Off && !con.Busy)
+            {
+                if (!con.NearConsole) { yield return Go(con.StandSpot.position, 0.4f, 25f, 1f); yield break; }
+                Log("at the console - X"); Press(X); yield return Wait(1.8f); yield break;
+            }
+            yield return Idle0(0.3f);
         }
 
         // ------------------------------------------------------------------------------------------ Scene Select test

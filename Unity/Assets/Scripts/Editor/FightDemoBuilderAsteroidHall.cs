@@ -257,14 +257,14 @@ namespace Seven.EditorTools
                 for (int i = 0; i < 3; i++)
                 {
                     var rv = new List<Vector3>(); var rt = new List<int>();
-                    float rr = 0.34f + i * 0.075f;       // QF45 (15): round the smaller rune (each opens flat to let it out)
-                    Sweep(rv, rt, Enumerable.Range(0, 33).Select(j => new Vector3(Mathf.Cos(j / 32f * Mathf.PI * 2f) * rr, 0f, Mathf.Sin(j / 32f * Mathf.PI * 2f) * rr)).ToList(), 0.025f, true, 6);
-                    for (int j = 0; j < 8; j++) Ellipsoid(rv, rt, new Vector3(Mathf.Cos(j * 45f * Mathf.Deg2Rad) * rr, 0.03f, Mathf.Sin(j * 45f * Mathf.Deg2Rad) * rr), Vector3.one * 0.018f, 3, 6);
+                    float rr = 0.16f + i * 0.045f;       // QF50 (9): round the one-size rune (15 cm; each opens flat to let it out)
+                    Sweep(rv, rt, Enumerable.Range(0, 33).Select(j => new Vector3(Mathf.Cos(j / 32f * Mathf.PI * 2f) * rr, 0f, Mathf.Sin(j / 32f * Mathf.PI * 2f) * rr)).ToList(), 0.016f, true, 6);
+                    for (int j = 0; j < 8; j++) Ellipsoid(rv, rt, new Vector3(Mathf.Cos(j * 45f * Mathf.Deg2Rad) * rr, 0.03f, Mathf.Sin(j * 45f * Mathf.Deg2Rad) * rr), Vector3.one * 0.012f, 3, 6);
                     var ring = MeshObject($"ArchiveMechanism_Ring{i}", SaveMesh(SmoothFinish(rv, rt), $"Ast_ArchiveRing{i}"), i == 1 ? m.steel : m.metal, hall);
                     ring.transform.position = A.RuneAt + Vector3.up * 0.1f; ring.transform.rotation = Quaternion.Euler(i < 2 ? 90f : 0f, i * 60f, i == 2 ? 90f : 0f);   // a gimbal: rings round it in three planes
                     var sp = ring.AddComponent<Seven.AstSpin>(); sp.Axis = Vector3.up; sp.Speed = 6f + i * 4f; sp.Essential = true;
                 }
-                var pk = new AK(); { var (v, t) = pk.Of(m.stone); Append(v, t, Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.42f, -1.25f), new Vector2(0.36f, -1.1f), new Vector2(0.15f, -0.85f), new Vector2(0.13f, -0.5f), new Vector2(0.24f, -0.36f), new Vector2(0.18f, -0.345f), new Vector2(0f, -0.36f) }, 0f, 360f, 20, null, A.RuneAt)); } pk.Save("Archive_RunePedestal", hall);
+                var pk = new AK(); { var (v, t) = pk.Of(m.stone); Append(v, t, Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.42f, -1.25f), new Vector2(0.36f, -1.1f), new Vector2(0.15f, -0.85f), new Vector2(0.11f, 0.1f - Seven.RuneSizes.CuboR - 0.26f), new Vector2(0.15f, 0.1f - Seven.RuneSizes.CuboR - 0.03f), new Vector2(0.11f, 0.1f - Seven.RuneSizes.CuboR - 0.005f), new Vector2(0f, 0.1f - Seven.RuneSizes.CuboR - 0.01f) }   /* QF50 (9): the top under the 15 cm rune */, 0f, 360f, 20, null, A.RuneAt)); } pk.Save("Archive_RunePedestal", hall);
                 PointLight("Archive_RuneLight", A.RuneAt + Vector3.up * 2f, 9f, 1.8f, hall);
                 PointLight("Archive_Light", new Vector3(-420f, 11f, 106f), 30f, 1.2f, hall);
             }

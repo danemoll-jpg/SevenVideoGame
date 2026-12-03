@@ -12,7 +12,7 @@ namespace Seven
     /// </summary>
     public class RecordDisplay : MonoBehaviour
     {
-        public const float TopY = 0.66f, RingR = 0.17f, RecR = 0.036f;
+        public const float TopY = 0.66f, RingR = 0.26f, RecR = RuneSizes.R;   // QF50 (9): the runes at their one size (was 7 cm copies)
         readonly List<Transform> _recs = new List<Transform>();
         public int Count => _recs.Count;
         public IReadOnlyList<Transform> Records => _recs;

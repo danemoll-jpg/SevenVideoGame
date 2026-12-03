@@ -56,7 +56,7 @@ namespace Seven
         [Tooltip("The fallen slab on ruin terrace C (telekinesis clears the stair).")]
         public Transform Slab;
         [Tooltip("Kyle's floating shape in the vision alcove (InscriptionGlow = its edges) and its light; its outline on the sealed door.")]
-        public Transform Shape;
+        public Transform Shape; float _shapeSize0;
         Vector3 _shapeDrift;   // QF23 (22): the shape drifted toward her fingers during the touch
         public Light ShapeLight;
         [Tooltip("QF7: the collapse that buries the lock in the present (cleared by telekinesis after the vision).")]
@@ -1126,6 +1126,7 @@ namespace Seven
             // it, and when it ends she is holding it. Then the pocket, then the hidden lock (Scene6Door).
             Step("take the glowing shape (the vision plays as she touches it)", 4, MoonLayout.ShapeSpot);
             Objective("Take the shape");
+            _shapeSize0 = RuneSizes.Measure(Shape);                                  // QF50 (9): on its table
             Cat.Follow();
             _catWatch = true; StartCoroutine(CatWatchesInChamber());
             if (Auto) yield return AutoWalk(new Vector3(16.5f, MoonLayout.Lower, -30.6f));
@@ -1274,6 +1275,7 @@ namespace Seven
             ik.RightPos = pocket; ik.LookPos = pocket; ik.LookW = 0.5f; ik.Ease = 3f;
             yield return Wait(0.55f);
             yield return LogGrip("hand at the pocket", 0.05f);
+            { float h = RuneSizes.Measure(Shape); RuneSizes.Report("the Moon", _shapeSize0, h, h); }   // QF50 (9): pocketed as it is
             _carry.Set(CarriedShape.Where.Pocket, 0.35f);
             yield return Wait(0.5f);
             yield return Shot("qf7_03_into_her_pocket");

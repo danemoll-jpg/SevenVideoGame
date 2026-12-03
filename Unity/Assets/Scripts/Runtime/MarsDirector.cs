@@ -50,7 +50,7 @@ namespace Seven
         [Header("The encounter")]
         public Renderer[] Pylons; public GameObject BarrierWC, BarrierCE, BarrierCentre; public Transform SlideBlock, FallenWalk; public GameObject Restraint;
         [Header("The temple")]
-        public Renderer SymbolW, SymbolE, SymbolJoin, Display; public Transform Rune, RecordTet; public GameObject DisplayLeads;
+        public Renderer SymbolW, SymbolE, SymbolJoin, Display; public Transform Rune, RecordTet, RuneHolder; public GameObject DisplayLeads;
         public UnityEngine.Video.VideoClip Vision4;
 
         public static MarsDirector I { get; private set; }

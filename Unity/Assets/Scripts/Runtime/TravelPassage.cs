@@ -40,8 +40,14 @@ namespace Seven
         }
         /// <summary>Play the journey to <paramref name="to"/> (sets the saucer's location at the end). With
         /// <paramref name="holdOpen"/> the rings stay open (the caller plays a scene inside the passage, then <see cref="Close"/>).</summary>
+        /// <summary>QF50 (19): the next journey arrives in open space (the first long jump toward Veyra: TRV_AST happens there).</summary>
+        public static bool ArriveInSpace;
+        static string _from; static int _warps, _warpBad; static readonly List<string> _warpLog = new List<string>();
+        public static string WarpSummary() => $"WARP CLEAN (QF50 19): {_warps} journey(s) checked for 2 s after the warp, frames showing the world left behind or not the destination: {_warpBad} journey(s) (must be 0){(_warpLog.Count > 0 ? " - " + string.Join(" | ", _warpLog) : "")}";
+        public static bool AnyWarp => _warps > 0;
         public static IEnumerator Run(string to, bool holdOpen = false)
         {
+            _from = SaucerLocation.Saved;
             WorldFlags.UseOwnSaves($"setting course for {to}");      // QF38 (8): a Scene Select session ends when the story travels on
             CloseUpFocus.AllOff();
             var go = new GameObject("TravelPassage"); var tp = go.AddComponent<TravelPassage>();
@@ -183,8 +189,13 @@ namespace Seven
                 foreach (var s in _shapes) if (s.t != null && sizes.TryGetValue(s.t, out var sc)) { s.t.localScale = sc * (1f - Mathf.SmoothStep(0f, 1f, t)); s.t.Rotate(Vector3.up, s.spin * 4f * Time.deltaTime, Space.World); }
                 yield return null;
             }
-            if (to != null && to != "biaveh" && to != "asteroid") SaucerLocation.Set(to);
-            SaucerLocation.Travelling = false;
+            // QF50 (19): the window shows the destination BEFORE the fold opens onto it. Here Travelling went false for every journey,
+            // and for "biaveh" / "asteroid" the place was left unset - so the windows fell back to the place she had left (Mars after
+            // the long jump to Veyra) until the caller set it a few seconds later
+            string want;
+            if (ArriveInSpace) { ArriveInSpace = false; if (SaucerLocation.System != StarMap.Bia) SaucerLocation.System = StarMap.Bia; SaucerLocation.Travelling = true; want = "space"; }
+            else { if (to != null) SaucerLocation.Set(to); SaucerLocation.Travelling = false; want = to ?? SaucerLocation.Saved; }
+            StartWarpWatch(_from, want);
             yield return null;
             if (cap != null && _cam != null) { yield return cap.Shot($"qf16_02_passage_c_arrived_{SaucerLocation.Current}"); }
             if (_hum != null) StartCoroutine(AudioKit.Fade(_hum, 0f, 1.2f, true));
@@ -200,6 +211,37 @@ namespace Seven
             if (dirc != null && dirc.Cam != null) dirc.Cam.Hold = _hold0;
             if (cap != null) cap.Log($"travel (QF16 2): arrived - the saucer is at '{SaucerLocation.Saved}' ({(_skip ? "skipped" : "played in full")})");
             Running = false;
+        }
+
+        /// <summary>QF50 (19): WARP CLEAN - for 2 s after the fold, every frame: the windows show the destination, never the world left behind.</summary>
+        static void StartWarpWatch(string from, string want)
+        {
+            var g = new GameObject("WarpCleanWatch"); DontDestroyOnLoad(g); g.AddComponent<WarpWatch>().Begin(from, want);
+        }
+        class WarpWatch : MonoBehaviour
+        {
+            public void Begin(string from, string want) { StartCoroutine(Watch(from, want)); }
+            IEnumerator Watch(string from, string want)
+            {
+                _warps++; int frames = 0, wrong = 0, old = 0; string seen = null;
+                for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
+                {
+                    var o = SaucerOutside.I;
+                    if (o != null && o.isActiveAndEnabled)
+                    {
+                        frames++; var w = o.Showing;
+                        bool ok = w == want || (want == "biaveh" && w == "biaveh") || (want == "space" && w == "space");
+                        if (!ok) wrong++; if (from != want && w == from) old++;
+                        if (!ok && seen == null) seen = w;
+                    }
+                    yield return null;
+                }
+                bool bad = wrong > 0 || old > 0; if (bad) _warpBad++;
+                var l = $"WARP CLEAN (QF50 19) {from} -> {want}: {frames} frames in the 2 s after the warp, showing the world left behind {old}, not the destination {wrong}{(seen != null ? " (first wrong view: " + seen + ")" : "")} - {(bad ? "FAIL" : "PASS")}";
+                _warpLog.Add($"{from}->{want} {(bad ? "FAIL" : "ok")}");
+                Debug.Log("[Seven] " + l); if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log(l);
+                Destroy(gameObject);
+            }
         }
     }
 }

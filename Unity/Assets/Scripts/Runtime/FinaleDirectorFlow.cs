@@ -45,7 +45,7 @@ namespace Seven
             for (int i = 0; i < 7; i++)
             {
                 var r = MakeRune(i); r.gameObject.SetActive(i < placed);
-                if (i < placed) r.position = L.SocketTop(i) + Vector3.up * 0.16f;
+                if (i < placed) r.position = L.SocketTop(i) + Vector3.up * SocketLift;
                 Glow(i < SocketLights.Length ? SocketLights[i] : null, i < placed ? 1.4f : 0f);
             }
             Glow(PlatformSurface, cp > L.CpChamber ? 0.3f : 0.05f);
@@ -105,11 +105,13 @@ namespace Seven
             float r = RuneR(i);
             go.AddComponent<MeshFilter>().sharedMesh = rec.Mesh(r);
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = RuneMat();
-            go.transform.position = L.SocketTop(i) + Vector3.up * 0.16f;
+            go.transform.position = L.SocketTop(i) + Vector3.up * SocketLift;
             _runes.Add(go.transform);
             return go.transform;
         }
-        static float RuneR(int i) => L.SocketRunes[i] == "sphere" ? RuneSizes.SphereR * 1.2f : L.SocketRunes[i] == "octahedron" ? RuneSizes.OctaR * 0.7f : 0.13f;
+        // QF50 (9): every rune the one size (RuneSizes.R) it had on its holder, in her hands and in her case
+        static float RuneR(int i) => RuneSizes.R;
+        const float SocketLift = RuneSizes.R + 0.03f;
         Material _runeMat;
         Material RuneMat()
         {
@@ -436,7 +438,7 @@ namespace Seven
             ImageGate.Expect(Sockets != null && i < Sockets.Length ? Sockets[i] : Seven.transform, $"socket {i + 1} and the {L.SocketRunes[i]} in her hands");
             yield return Wait(0.45f);
             yield return Shot($"f15_rune_{i + 1}_{L.SocketRunes[i]}_in_her_hands");
-            var a = rune.position; var b = L.SocketTop(i) + Vector3.up * 0.16f;
+            var a = rune.position; var b = L.SocketTop(i) + Vector3.up * SocketLift;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f) { rune.position = Vector3.Lerp(a, b, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             hold.Release("placed in its socket");
             AudioKit.Play("europa_device_place", b, 0.8f);

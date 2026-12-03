@@ -74,7 +74,7 @@ namespace Seven
         Transform MakeCuboctahedronCopy()
         {
             var go = new GameObject("AsteroidRecordCopy");
-            go.AddComponent<MeshFilter>().sharedMesh = Cuboctahedron.Mesh(0.06f);
+            go.AddComponent<MeshFilter>().sharedMesh = Cuboctahedron.Mesh(RuneSizes.CuboR);
             var mr = go.AddComponent<MeshRenderer>();
             var src = Shape != null ? Shape.GetComponentInChildren<Renderer>() : null;
             if (src != null) mr.sharedMaterial = src.sharedMaterial;

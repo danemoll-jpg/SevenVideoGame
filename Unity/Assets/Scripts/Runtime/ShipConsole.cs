@@ -313,6 +313,8 @@ namespace Seven
             if (selectable != null) foreach (var id in selectable) if (!shown.Contains(id)) shown.Add(id);
             // Round 18 / 19: after CAT_12 the star map offers only the Moon (the finale)
             if (selectable == null && CattalusState.OwnComplete) selectable = new List<string> { "moon" };
+            // QF50 (4): the first departure (Chapter 1 done, Venus never reached) offers only Venus, already highlighted
+            if (selectable == null && !VenusState.OwnReached && !VenusState.SceneSelectRun) { selectable = new List<string> { "venus" }; if (select == null) select = "venus"; }
             _map.Configure(shown, selectable ?? shown, notes, Here(), select);
             LastStarMapLog = $"star map: shown [{string.Join(", ", _map.ShownIds())}], selectable [{string.Join(", ", _map.SelectableIds())}], ship at {Here()}, selected {_map.Selected}";
         }

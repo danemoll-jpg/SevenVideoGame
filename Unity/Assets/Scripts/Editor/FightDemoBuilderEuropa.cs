@@ -590,7 +590,7 @@ namespace Seven.EditorTools
                 rune = BuildIcosahedronShape("EuropaRune", tem, Seven.RuneSizes.IcoR, em2, "Europa_Rune").transform; rune.position = E.RuneAt; rune.rotation = Quaternion.Euler(20f, 30f, 10f);
                 runeHolderT = EuropaRuneDais(tem, m);
                 PointLight("RuneLight", E.RuneAt + Vector3.up * 2.5f, 10f, 2.2f, tem);
-                recordIco = BuildIcosahedronShape("EuropaRecordCopy", tem, 0.07f, em2, "Europa_RecordIco").transform; recordIco.gameObject.SetActive(false);
+                recordIco = BuildIcosahedronShape("EuropaRecordCopy", tem, Seven.RuneSizes.IcoR, em2, "Europa_RecordIco").transform; recordIco.gameObject.SetActive(false);
             }
             // ---------------------------------------------------------------- the saucer (hovering over the shelf) + the beam
             // QF13 (16): the ONE saucer prefab, unchanged - the beam for 7, the bike hold for the bike (QF13 5)

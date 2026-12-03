@@ -13,21 +13,53 @@ namespace Seven
     /// </summary>
     public static class RuneSizes
     {
-        /// <summary>The mothership's octahedron, vertex radius (was 0.45 m: a 0.9 m shape that filled a third of the screen).</summary>
-        public const float OctaR = 0.22f;
-        /// <summary>Round 18: Cattalus's sphere, radius (20 cm across: hand-sized, it rests between her hands).</summary>
-        public const float SphereR = 0.10f;
-        /// <summary>QF45 (9): Europa's icosahedron, vertex radius (was 1 m: too big for anybody to take; now she lifts it out), and the
-        /// asteroid's cuboctahedron (was 0.42 m).</summary>
-        public const float IcoR = 0.22f, CuboR = 0.24f;
+        /// <summary>QF50 (9) - ONE size for all seven runes (Dan: "sometimes very large, sometimes not"): every rune is drawn inside the
+        /// same 15 cm sphere - vertex radius <see cref="R"/> = 7.5 cm, the Moon's hand-held dodecahedron (MoonLayout.ShapeRadius) -
+        /// on its holder, in her hands, in her rune case, on the saucer's display ring and on the finale's pedestals. Nothing scales
+        /// during a pickup, a vision, a carry or the move into the case (QF45 9 shrank each one into the case, and QF24 20 / QF45 9 had
+        /// sized each world's rune to its own holder: 0.2 m to 1.8 m). Holders are sized to this rune, never the other way round.</summary>
+        public const float R = MoonLayout.ShapeRadius, Span = R * 2f;
+        /// <summary>Each shape's vertex radius = <see cref="R"/> (the sphere's radius too). The names stay for the callers.</summary>
+        public const float OctaR = R, SphereR = R, IcoR = R, CuboR = R, TetraR = R;
+        /// <summary>The cube's circumradius = R (its side = 2R / sqrt 3, 8.7 cm).</summary>
+        public static float CubeSide => R * 2f / Mathf.Sqrt(3f);
+        /// <summary>QF50 (9): a rune's world-space size = twice the furthest vertex from its centre (the circumscribed sphere).</summary>
+        public static float Measure(Transform rune)
+        {
+            if (rune == null) return 0f;
+            float best = 0f; var c = rune.position;
+            foreach (var mf in rune.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null || mf.name.Contains("Light") || mf.name.Contains("Glow") || mf.name.Contains("Halo")) continue;
+                foreach (var v in mf.sharedMesh.vertices) best = Mathf.Max(best, (mf.transform.TransformPoint(v) - c).magnitude);
+            }
+            return best * 2f;
+        }
+        static readonly List<string> _sizes = new List<string>(); static readonly List<float> _all = new List<float>(); static int _bad;
+        /// <summary>QF50 (9): RUNE SIZE - the rune measured on its holder, in her hands and in the case (or wherever it is kept).</summary>
+        public static void Report(string chapter, float onHolder, float inHands, float inCase)
+        {
+            float lo = Mathf.Min(onHolder, Mathf.Min(inHands, inCase)), hi = Mathf.Max(onHolder, Mathf.Max(inHands, inCase));
+            bool same = hi - lo <= 0.05f * Span && Mathf.Abs(hi - Span) <= 0.05f * Span;
+            if (!same) _bad++;
+            _all.Add(onHolder); _all.Add(inHands); _all.Add(inCase);
+            var l = $"RUNE SIZE (QF50 9) {chapter}: on its holder {onHolder * 100f:0.0} cm, in her hands {inHands * 100f:0.0} cm, in the case {inCase * 100f:0.0} cm (every rune {Span * 100f:0} cm, within 5 %) - {(same ? "PASS" : "FAIL")}";
+            _sizes.Add(l); Debug.Log("[Seven] " + l); if (DemoBoot.CaptureDir != null) ChapterCapture.I?.Log(l);
+        }
+        public static bool AnySize => _sizes.Count > 0;
+        public static string SizeSummary()
+        {
+            float lo = 9f, hi = 0f; foreach (var x in _all) { lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x); }
+            return $"RUNE SIZE (QF50 9) SUMMARY: {_sizes.Count} rune(s) measured, failed {_bad} (must be 0); across chapters {lo * 100f:0.0}..{hi * 100f:0.0} cm";
+        }
         public const float MaxSpan = 0.5f;
         public struct Rune { public string name, world; public float size, face; public bool handHeld, touched; public System.Func<Mesh> mesh; }
         public static List<Rune> Table() => new List<Rune>
         {
             new Rune { name = "dodecahedron", world = "the Moon", size = MoonLayout.ShapeRadius * 2f, face = MoonLayout.ShapeRadius * 0.7947f, handHeld = true, touched = true, mesh = () => ElarimShape.BodyMesh(MoonLayout.ShapeRadius) },
-            new Rune { name = "cube", world = "Venus", size = 0.42f, face = 0.21f, handHeld = true, touched = true, mesh = () => RecordSet.Cube(0.42f * 0.866f) },
+            new Rune { name = "cube", world = "Venus", size = Span, face = R * 0.5774f, handHeld = true, touched = true, mesh = () => RecordSet.Cube(R) },
             new Rune { name = "icosahedron", world = "Europa", size = IcoR * 2f, face = IcoR * 0.83f, handHeld = true, touched = true, mesh = () => Icosahedron.Mesh(IcoR) },
-            new Rune { name = "tetrahedron", world = "Mars (a temple piece)", size = 1.8f, face = 0.32f, handHeld = false, touched = true, mesh = () => Tetrahedron.Mesh(0.9f) },
+            new Rune { name = "tetrahedron", world = "Mars", size = Span, face = R * 0.356f, handHeld = true, touched = true, mesh = () => Tetrahedron.Mesh(R) },   // QF50 (2): taken like every other
             new Rune { name = "cuboctahedron", world = "the asteroid", size = CuboR * 2f, face = CuboR * 0.78f, handHeld = true, touched = true, mesh = () => Cuboctahedron.Mesh(CuboR) },
             new Rune { name = "octahedron", world = "the mothership", size = OctaR * 2f, face = OctaR * 0.7071f, handHeld = true, touched = true, mesh = () => Octahedron.Mesh(OctaR) },
             new Rune { name = "sphere", world = "Cattalus", size = SphereR * 2f, face = SphereR, handHeld = true, touched = true, mesh = () => CattalusSphere.Mesh(SphereR) },

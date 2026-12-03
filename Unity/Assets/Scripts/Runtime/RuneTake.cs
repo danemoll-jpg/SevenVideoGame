@@ -12,8 +12,9 @@ namespace Seven
     /// FLAG had been set once ("awards 1, must be 1"), so it passed while nothing on screen was taken.
     /// Now: she takes the rune itself in both hands (HoldPose - palms on its faces), lifts it clear of its holder
     /// (RuneHolderCheck: no clipping), it answers and draws itself in to the size of the other records, and the insert shows it
-    /// settling into its place in her rune case beside the ones she already has. The holder stays empty from then on. (Mars's
-    /// script keeps the great tetrahedron in the temple: its counterpart rises out of it and is taken the same way.)
+    /// settling into its place in her rune case beside the ones she already has. The holder stays empty from then on.
+    /// QF50 (2 / 9): no rune changes size any more - each is RuneSizes.Span (15 cm) on its holder, in her hands and in the case
+    /// (RUNE SIZE logs all three); Mars's "counterpart rising out of the great tetrahedron" is gone - she takes the tetrahedron itself.
     /// <see cref="Exit"/> is called by every chapter before its way home and fails when any of it did not happen on screen.
     /// </summary>
     public static class RuneTake
@@ -35,7 +36,8 @@ namespace Seven
         /// (a counterpart rising out of the rune that stays). rise = how far it is lifted straight up before it comes to her.</summary>
         public static IEnumerator Take(string chapter, int index, ChapterSeven s, ChapterCamera cam, Transform rune, Transform holder, string prefix, Func<bool> award, float rise = 0.3f, bool grow = false, IEnumerator openHolder = null)
         {
-            var st = Of(chapter); st.Takes++;
+            var st = Of(chapter); st.Takes++; grow = false;                      // QF50 (2): nothing rises out of a rune that stays
+            float sizeHolder = RuneSizes.Measure(rune), sizeHands = 0f;
             if (rune == null) { if (award != null) award(); Log($"RUNE TAKEN (QF45 9/15) {chapter}: FAIL - no rune object in the scene"); yield break; }
             var rec = RecordSet.All[Mathf.Clamp(index, 0, RecordSet.All.Length - 1)];
             var fw = Flat(rune.position - s.transform.position).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(s.transform.forward).normalized;
@@ -100,21 +102,21 @@ namespace Seven
                 }
                 yield return null;
             }
-            st.Held = st.HeldFrames >= 8;
+            st.Held = st.HeldFrames >= 8; sizeHands = RuneSizes.Measure(rune);
             // it answers her: it draws itself in to the size of the other records, and goes into its place in the case
             bool first = award != null && award(); st.Awarded = true;
             hold.Release("the rune goes into the case");
             AudioKit.Play("energy_point", held, 0.7f);
-            float span = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.extents.magnitude * mf.transform.lossyScale.x / Mathf.Sqrt(3f) : 0.1f;
-            float k1 = Mathf.Min(1f, RuneCase.RecR / Mathf.Max(0.02f, span));
+            // QF50 (9): it keeps its size - the case's place is made for it
             var above = held + Vector3.up * 0.18f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f) { float u = Mathf.SmoothStep(0f, 1f, t); rune.localScale = scale0 * Mathf.Lerp(1f, k1, u); rune.position = Vector3.Lerp(held, above, u); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f) { float u = Mathf.SmoothStep(0f, 1f, t); rune.position = Vector3.Lerp(held, above, u); yield return null; }
             var body = rune.GetComponentInChildren<Renderer>();
             var box = RuneCase.Make(held + Vector3.down * 0.03f, fw, index, body != null ? body.sharedMaterial : null, out var slot, out int others);
             hold.Hold(box.transform, true, true, "her rune case");
             cam.Shot(ClearCam(held, held + fw * 0.4f + Vector3.up * 0.5f + r * 0.08f, held + r * 0.45f + Vector3.up * 0.5f, held - r * 0.45f + Vector3.up * 0.5f), held, 0.01f, true, 38f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f) { rune.position = Vector3.Lerp(above, slot.position, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             rune.position = slot.position; st.InCase = true;
+            RuneSizes.Report(chapter, sizeHolder, sizeHands, RuneSizes.Measure(rune));
             AudioKit.Play("release_click", held, 0.5f);
             ImageGate.Expect(rune, $"the {rec.Name} in her rune case beside the {others} other(s)", 0f, prefix + "_c_insert");
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) yield return null;
@@ -150,7 +152,8 @@ namespace Seven
     /// <see cref="RecordSet.All"/>'s order (the records she already has are in theirs).</summary>
     public static class RuneCase
     {
-        public const float RecR = 0.034f, R = 0.17f, Ring = 0.105f, H = 0.05f;
+        // QF50 (9): the places are made for the full-size runes (RuneSizes.R, 15 cm across) - the case is a 60 cm tray held in both hands
+        public const float RecR = RuneSizes.R, R = 0.30f, Ring = 0.205f, H = 0.06f;
         static Material _shell, _well;
         static Material Mat(ref Material m, string n, float g, float metal, float smooth)
         {
@@ -194,8 +197,8 @@ namespace Seven
             for (int i = 0; i < RecordSet.All.Length; i++)
             {
                 float a = (90f + i * 360f / RecordSet.All.Length) * Mathf.Deg2Rad; var l = new Vector3(Mathf.Cos(a) * Ring, 0f, Mathf.Sin(a) * Ring);
-                Part(go.transform, "Well" + i, Lathe(new[] { new Vector2(0.042f, -0.003f), new Vector2(0.036f, 0.001f), new Vector2(0f, 0.001f) }, 24), well, l);
-                var p = new GameObject("Place" + i).transform; p.SetParent(go.transform, false); p.localPosition = l + Vector3.up * (RecR * 0.9f);
+                Part(go.transform, "Well" + i, Lathe(new[] { new Vector2(RecR * 1.12f, -0.003f), new Vector2(RecR * 0.96f, 0.001f), new Vector2(0f, 0.001f) }, 24), well, l);
+                var p = new GameObject("Place" + i).transform; p.SetParent(go.transform, false); p.localPosition = l + Vector3.up * (RecR * 0.8f);
                 if (i == index) { slot = p; continue; }
                 bool has = false; try { has = RecordSet.All[i].Has(); } catch { }
                 if (!has) continue;

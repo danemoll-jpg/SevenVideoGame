@@ -519,6 +519,11 @@ namespace Seven.EditorTools
             for (int i = 0; i <= 40; i++) { float r = DomeEdgeR * (1f - i / 40f); domeProf.Add(new Vector2(r, DomeY(r))); }
             Obj("Dome", Lathe(domeProf, 0f, 360f, 160), m.dome, ceil);
             Obj("CoveLedge", Lathe(new[] { new Vector2(7.5f, 2.72f), new Vector2(7.2f, 2.72f), new Vector2(7.2f, 2.66f) }, 0f, 360f, 160), m.wall, ceil);
+            // QF50 (5): the cove is closed behind its light. The wall stopped at (7.5 m, 2.72 m) and the dome began at (7.35 m, 2.95 m):
+            // a 23 cm slit all the way round behind the cove light, open to the outside - in the warp its shapes and the stars showed
+            // through it as a second row of "windows" above the band (and a world's bright haze on arrival). Solid wall up to the
+            // dome's edge, then a cap over to it: the only glass is the window band and the floor ring.
+            Obj("CoveBack", Lathe(new[] { new Vector2(7.5f, 2.70f), new Vector2(7.5f, 2.975f), new Vector2(7.3f, 2.975f) }, 0f, 360f, 160), m.wall, ceil);
             var gv = new List<Vector3>(); var gt = new List<int>();
             Sweep(gv, gt, Enumerable.Range(0, 180).Select(i => Polar(7.42f, i * 2f, 2.82f)).ToList(), 0.035f, true, 6);
             Obj("CoveLight", SmoothFinish(gv, gt), m.cove, ceil, false);

@@ -201,7 +201,7 @@ namespace Seven
         Transform MakeIcosahedronCopy()
         {
             var go = new GameObject("EuropaRecordCopy");
-            var mf = go.AddComponent<MeshFilter>(); mf.sharedMesh = Icosahedron.Mesh(0.06f);
+            var mf = go.AddComponent<MeshFilter>(); mf.sharedMesh = Icosahedron.Mesh(RuneSizes.IcoR);
             var mr = go.AddComponent<MeshRenderer>();
             var src = Shape != null ? Shape.GetComponentInChildren<Renderer>() : null;
             if (src != null) mr.sharedMaterial = src.sharedMaterial;

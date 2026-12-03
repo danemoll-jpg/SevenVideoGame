@@ -576,7 +576,7 @@ namespace Seven.EditorTools
                 var stem = MeshObject("Stem" + i, SaveMesh(SmoothFinish(cv, ct), "Venus_CubeCageStem" + i), m.stone, cage.transform);
                 stem.transform.position = b;
             }
-            MeshObject("Cube_Pedestal", SaveMesh(Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.7f, 0f), new Vector2(0.5f, 0.2f), new Vector2(0.32f, V.CubeAt.y - 0.42f), new Vector2(0.55f, V.CubeAt.y - 0.32f), new Vector2(0f, V.CubeAt.y - 0.32f) }, 0f, 360f, 24, null, new Vector3(V.CubeAt.x, 0f, V.CubeAt.z)), "Venus_CubePedestal"), m.stoneMid, world);
+            MeshObject("Cube_Pedestal", SaveMesh(Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.7f, 0f), new Vector2(0.5f, 0.2f), new Vector2(0.13f, V.CubeAt.y - 0.3f), new Vector2(0.18f, V.CubeAt.y - 0.075f), new Vector2(0f, V.CubeAt.y - 0.075f) }   /* QF50 (9): a cup made for the 15 cm cube */, 0f, 360f, 24, null, new Vector3(V.CubeAt.x, 0f, V.CubeAt.z)), "Venus_CubePedestal"), m.stoneMid, world);
             var em = ElarimMaterials(false);
             var cube = BuildVenusCube(world, m, em);
             // VEN_03 court + garden: planters, trees, a fountain basin
@@ -853,7 +853,7 @@ namespace Seven.EditorTools
         {
             var root = new GameObject("VenusCube").transform; root.SetParent(parent, false); root.position = V.CubeAt;
             root.rotation = Quaternion.Euler(0f, 30f, 0f);
-            const float s = 0.42f;
+            float s = Seven.RuneSizes.CubeSide;                                   // QF50 (9): the one rune size (was 0.42 m)
             var v = new List<Vector3>(); var t = new List<int>(); AddBox(v, t, Vector3.zero, Vector3.one * s);
             MeshObject("Body", SaveMesh(Finish(v, t), "Venus_Cube_Body"), em.stone, root);
             var ev = new List<Vector3>(); var et = new List<int>();

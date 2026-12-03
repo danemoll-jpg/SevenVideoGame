@@ -199,7 +199,7 @@ namespace Seven.EditorTools
             // the rune (a cuboctahedron, generated in code like the others) + its small counterpart for 7
             var em = ElarimMaterials(false);
             var rune = BuildCuboctahedronShape("AsteroidRune", world, Seven.RuneSizes.CuboR, em, "Ast_Rune").transform; rune.position = A.RuneAt + Vector3.up * 0.1f;      // QF45 (15): at her hands' height
-            var recordCubo = BuildCuboctahedronShape("AsteroidRecordCopy", world, 0.06f, em, "Ast_RecordCubo").transform; recordCubo.gameObject.SetActive(false);
+            var recordCubo = BuildCuboctahedronShape("AsteroidRecordCopy", world, Seven.RuneSizes.CuboR, em, "Ast_RecordCubo").transform; recordCubo.gameObject.SetActive(false);
 
             // ---------------------------------------------------------------- the saucer (inside the receiving chamber)
             var saucer = PlaceSaucer(world, A.SaucerAt);

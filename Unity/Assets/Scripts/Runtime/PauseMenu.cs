@@ -474,7 +474,11 @@ namespace Seven
             // the Moon after CAT_12 went to the "visited (its record is aboard)" revisit instead of the finale. And the saucer's place
             // / star system (a new game starts at the Moon, in our solar system - never the last game's Veyra)
             CatatronScreen.ResetBag();
-            if (WorldFlags.GameFinished) MarkFinished();           // QF48 (1): earned once, kept
+            if (WorldFlags.GameFinished) MarkFinished();           // QF48 (1): earned once, kept (only the Erase row reads it)
+            // QF50 (1): the Grand Circuit belongs to the save being played - it shows only once the credits have rolled in THIS save.
+            // QF48 kept it through a new game ("earned once"), so a "new save" whose profile had finished before (the test keys every
+            // finale / whole-game run left set) opened on a menu with Grand Circuit.
+            GcSave.Lock();
             FinaleState.ClearOwnSave(); WorldFlags.Clear(); ClearDone();
             SaucerLocation.System = "sol"; SaucerLocation.Set("moon");
             PlayerPrefs.Save();

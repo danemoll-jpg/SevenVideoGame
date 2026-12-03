@@ -53,6 +53,7 @@ namespace Seven
             if (Restraint != null) Restraint.SetActive(viperDone);
             if (DisplayLeads != null) DisplayLeads.SetActive(false);
             if (RecordTet != null) RecordTet.gameObject.SetActive(false);
+            if (Rune != null) Rune.gameObject.SetActive(!(MarsState.RecordAwarded || MarsState.SceneDone("MAR_09")));   // QF50 (2): taken = an empty pedestal, revisits too
             if (ViperPlatform != null) ViperPlatform.position = L.PlatformAt + Vector3.down * 3f;
             if (PlatformLight != null) PlatformLight.enabled = false;
             // the people

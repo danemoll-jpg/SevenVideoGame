@@ -188,6 +188,15 @@ namespace Seven
         {
             Items = PageItems();
             _sel = Mathf.Clamp(_sel, 0, Mathf.Max(0, Items.Length - 1));
+            if (WholeGameRun.LogFirstMenu && _page == Page.Main && DemoBoot.CaptureDir != null)
+            {
+                // QF50 (1): the first menu of a new-save run - what a brand-new player sees (must be Start new game, Settings, Quit)
+                WholeGameRun.LogFirstMenu = false;
+                var firstRows = string.Join(" | ", System.Array.ConvertAll(Items, x => x.label));
+                bool gc = System.Array.Exists(Items, x => x.key == GcKey), cont = System.Array.Exists(Items, x => x.label == "Continue");
+                ChapterCapture.Ensure().Log($"FIRST MENU (QF50 1): {firstRows} - Grand Circuit {(gc ? "SHOWN (FAIL)" : "hidden")}, Continue {(cont ? "SHOWN (FAIL)" : "hidden")}; {GcSave.Where()}");
+                StartCoroutine(ShotTo("00_qf50_1_first_menu.png"));
+            }
             if (_canvasGo == null) { MusicSystem.Play("main_theme", 1.5f); GalleryTV.Preload(); }   // Round 8: decode the gallery while the menu is idle
             else Destroy(_canvasGo);
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

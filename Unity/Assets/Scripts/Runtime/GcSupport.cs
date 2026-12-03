@@ -59,8 +59,12 @@ namespace Seven
         public const int TrialLaps = 3;
         static string K(string k) => (DemoBoot.CaptureDir != null ? "seven_test_gc_" : "seven_gc_") + k;
         // QF48 (1): a test run reads only its own keys (it used to read the player's unlock too)
-        public static bool Unlocked => PlayerPrefs.GetInt(K("unlocked"), 0) == 1 || GcBoot.Unlocked;      // (set after the credits, with its card; a new game keeps it)
+        public static bool Unlocked => PlayerPrefs.GetInt(K("unlocked"), 0) == 1 || GcBoot.Unlocked;      // (set after the credits, with its card; QF50 (1): a new game locks it again)
         public static void Unlock() { PlayerPrefs.SetInt(K("unlocked"), 1); PlayerPrefs.Save(); }
+        /// <summary>QF50 (1): a new game locks the races again (they come back when this save's credits roll); best times stay.</summary>
+        /// <summary>QF50 (1): every place progress is stored, for the FIRST MENU log line (all PlayerPrefs, per Windows user).</summary>
+        public static string Where() => $"progress stored in PlayerPrefs only (the registry, per Windows user): gc unlock '{K("unlocked")}'={PlayerPrefs.GetInt(K("unlocked"), 0)}, finished flag={(SaveGame.EverFinished ? 1 : 0)}, any chapter progress={SaveGame.AnyProgress}, -racingunlocked={GcBoot.Unlocked}";
+        public static void Lock() { PlayerPrefs.DeleteKey(K("unlocked")); PlayerPrefs.Save(); }
         /// <summary>QF48 (1): "Erase saved progress" - the unlock, the best times, the ghosts, the last choices (this run's own keys).</summary>
         public static void EraseAll() { Wipe(); PlayerPrefs.DeleteKey(K("unlocked")); PlayerPrefs.Save(); }
         public static int LastRacer, LastTrack, LastMode; public static bool LastSide;

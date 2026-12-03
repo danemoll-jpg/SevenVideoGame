@@ -154,13 +154,13 @@ namespace Seven.EditorTools
             MeshObject("RuneDaisInlay", SaveMesh(SmoothFinish(rings, rtr), "Europa_RuneDaisInlay"), m.stoneDark, tem, false);
             var ped = new GameObject("RunePedestal").transform; ped.SetParent(tem, false);
             var pv = new List<Vector3>(); var pt = new List<int>(); float py = E.RuneAt.y - y, rr = Seven.RuneSizes.IcoR;
-            Append(pv, pt, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.36f, 0f), new Vector2(0.3f, 0.08f), new Vector2(0.12f, 0.3f), new Vector2(0.11f, py - rr - 0.2f), new Vector2(0.2f, py - rr - 0.06f), new Vector2(0.14f, py - rr - 0.045f), new Vector2(0f, py - rr - 0.06f) }, 0f, 360f, 28, null, new Vector3(E.RuneAt.x, y, E.RuneAt.z)));
+            Append(pv, pt, Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.36f, 0f), new Vector2(0.3f, 0.08f), new Vector2(0.12f, 0.3f), new Vector2(0.09f, py - rr - 0.2f), new Vector2(rr * 1.6f, py - rr - 0.06f), new Vector2(rr * 1.2f, py - rr - 0.045f), new Vector2(0f, py - rr - 0.06f) }   /* QF50 (9): the cup sized to the rune */, 0f, 360f, 28, null, new Vector3(E.RuneAt.x, y, E.RuneAt.z)));
             MeshObject("RunePedestal_Stem", SaveMesh(Finish(pv, pt), "Europa_RunePedestal"), m.stone, ped);
             var sv = new List<Vector3>(); var st = new List<int>();
             for (int k = 0; k < 3; k++)
             {
                 var d = Quaternion.Euler(0f, k * 120f + 60f, 0f) * Vector3.forward;                                       // three low prongs, open above: it lifts straight out
-                Sweep(sv, st, new[] { E.RuneAt + d * 0.16f + Vector3.down * (rr + 0.05f), E.RuneAt + d * (rr + 0.05f) + Vector3.down * (rr * 0.75f), E.RuneAt + d * (rr + 0.075f) + Vector3.down * (rr * 0.35f) }, 0.012f, false, 6);
+                Sweep(sv, st, new[] { E.RuneAt + d * (rr * 1.2f) + Vector3.down * (rr + 0.05f), E.RuneAt + d * (rr + 0.05f) + Vector3.down * (rr * 0.75f), E.RuneAt + d * (rr + 0.075f) + Vector3.down * (rr * 0.35f) }, 0.012f, false, 6);
             }
             MeshObject("RunePedestal_Prongs", SaveMesh(SmoothFinish(sv, st), "Europa_RuneProngs"), m.stoneDark, ped, false);
             return ped;

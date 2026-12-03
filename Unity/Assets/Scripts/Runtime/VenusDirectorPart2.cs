@@ -899,7 +899,7 @@ namespace Seven
             // stem; RuneHolderCheck measures the cube against the stems every frame of the touch.
             yield return OpenCage(1.1f);
             var rhc = Cube != null && CubeCage != null ? RuneHolderCheck.Watch(Cube, CubeCage, "Venus: the cube vs its cage") : null;
-            yield return VisionTouch.Into("venus", Seven, Cam, UI, Cube != null ? Cube.position : VenusLayout.CubeAt, 0.21f, null, true, p => { if (Cube != null) Cube.position = p; });
+            yield return VisionTouch.Into("venus", Seven, Cam, UI, Cube != null ? Cube.position : VenusLayout.CubeAt, RuneSizes.CubeSide * 0.5f, null, true, p => { if (Cube != null) Cube.position = p; });
             if (Cube != null) Cube.position = VenusLayout.CubeAt;
             // the vision: full screen (skippable; a still if the video can't play). Under it her hand comes back and opens,
             // palm up in front of her at chest height (ready for the match cut)
@@ -944,6 +944,7 @@ namespace Seven
             if (Cube != null)
             {
                 for (float t = 0f; t < 0.5f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(VenusLayout.CubeAt - P7)), 300f * Time.deltaTime); yield return null; }
+                _cubeSize0 = RuneSizes.Measure(Cube);                             // QF50 (9)
                 hold.Hold(Cube, true, true, "the Elarim cube");
                 var c0 = Cube.position; var rhc2 = CubeCage != null ? RuneHolderCheck.Watch(Cube, CubeCage, "Venus: the cube lifted out of its cage") : null;
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.4f) { Cube.position = Vector3.Lerp(c0, heldAt, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
@@ -962,6 +963,7 @@ namespace Seven
             yield return Shot("c10_02_he_looks_toward_the_gardens");
             bool first = VenusState.AwardRecord();
             RuneTake.Note("Venus", Cube != null, true, true); _runeHere = true;       // QF45 (9)
+            if (Cube != null) { float inHands = RuneSizes.Measure(Cube); RuneSizes.Report("Venus", _cubeSize0, inHands, inHands); }   // QF50 (9): secured with the dodecahedron as it is
             // insert: the cube in her hands, close (she secures it with the dodecahedron)
             if (Cube != null) { Shoot(heldAt + fwC * 1.1f + Seven.transform.right * 0.55f + Vector3.up * 0.3f, heldAt + Vector3.up * 0.1f, 40f, 0.01f); yield return Wait(0.6f); yield return Shot("c10_03_insert_the_cube_in_her_hands"); }
             _keepCube = false;
@@ -980,7 +982,7 @@ namespace Seven
         }
         // ------------------------------------------------------------------------------------------ C12: two locations (Round 13, 0m)
         // QF43 (21/22): VEN_C12 lives in VenusDirectorQF43.cs (re-staged at the cage, the projection, then straight to her bike)
-        bool _keepCube;
+        bool _keepCube; float _cubeSize0;
         IEnumerator KeepCubeAt(Vector3 at, float max) { _keepCube = true; for (float t = 0f; t < max && _keepCube && Cube != null; t += Time.deltaTime) { Cube.position = at; yield return null; } }
         static Vector3 CubeTouchSpot => VenusLayout.CubeAt + new Vector3(0f, -VenusLayout.CubeAt.y, -1.98f);
         bool _autoRideStop;

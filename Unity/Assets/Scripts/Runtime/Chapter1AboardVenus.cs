@@ -65,7 +65,7 @@ namespace Seven
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "VenusRecordCopy";
             Destroy(go.GetComponent<Collider>());
-            go.transform.localScale = Vector3.one * 0.1f;
+            go.transform.localScale = Vector3.one * RuneSizes.CubeSide;          // QF50 (9): the cube at its one size
             var src = Shape != null ? Shape.GetComponentInChildren<Renderer>() : null;
             if (src != null) go.GetComponent<Renderer>().sharedMaterial = src.sharedMaterial;
             go.SetActive(false);
@@ -224,6 +224,7 @@ namespace Seven
             yield return UI.Fade(0f, 1.4f);
             StartCoroutine(SetCourseWatch());
             Objective(ShipConsole.I != null ? "Set course at the console" : "Set course");   // QF38: says where (the galley seat only hints at the console)
+            GuideToConsole(true);                                                    // QF50 (4): the guide orbs to it
             if (DemoBoot.CaptureDir != null) Cap?.Log($"aboard after Venus: free exploration; 'Set course' at her galley seat opens the destination screen ({VenusState.CurrentId})");
             yield return Wait(6f);
             Objective(null);

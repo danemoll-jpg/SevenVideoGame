@@ -912,10 +912,13 @@ namespace Seven.EditorTools
             }
             // the rune: a tetrahedron (generated in code like the others) on its pedestal; its small counterpart for 7
             var em2 = ElarimMaterials(false);
-            var rune = BuildTetrahedronShape("MarsRune", tem, 0.9f, em2, "Mars_Rune").transform; rune.position = M.RuneAt;
-            MeshObject("RunePedestal", SaveMesh(Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.9f, -1.25f), new Vector2(0.5f, -0.5f), new Vector2(0.8f, -0.42f), new Vector2(0f, -0.42f) }, 0f, 360f, 20, null, M.RuneAt), "Mars_RunePedestal"), m.stone, tem);
+            // QF50 (2 / 9): the rune itself is the one-size tetrahedron (15 cm, vertex up) on a slender pedestal made for it - she lifts it
+            // off and the pedestal stays empty. The great 1.8 m tetrahedron whose "counterpart" rose out of it (QF45 9) is gone.
+            var rune = BuildTetrahedronShape("MarsRune", tem, Seven.RuneSizes.TetraR, em2, "Mars_Rune").transform; rune.position = M.RuneAt;
+            float pedTop = -(Seven.RuneSizes.TetraR / 3f) - 0.004f;                 // the pedestal's top just under the rune's base face
+            var runePed = MeshObject("RunePedestal", SaveMesh(Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.55f, -1.25f), new Vector2(0.42f, -1.12f), new Vector2(0.16f, -0.86f), new Vector2(0.11f, pedTop - 0.2f), new Vector2(0.15f, pedTop - 0.03f), new Vector2(0.12f, pedTop), new Vector2(0f, pedTop) }, 0f, 360f, 24, null, M.RuneAt), "Mars_RunePedestal"), m.stone, tem);
             PointLight("RuneLight", M.RuneAt + Vector3.up * 1.8f, 8f, 1.8f, tem);
-            var recordTet = BuildTetrahedronShape("MarsRecordCopy", tem, 0.065f, em2, "Mars_RecordTet").transform; recordTet.gameObject.SetActive(false);
+            Transform recordTet = null;                                            // QF50 (2): no duplicate
             // the display: the temple's old connections - a route leading out from Mars beyond the edge of the solar system,
             // breaking off partway (spec 10, revised): Mars a dot, rings of the system, the route's dashes, then nothing
             var disp = MBlock("TempleDisplay", M.DisplayAt + new Vector3(-0.05f, -1.1f, -1.6f), M.DisplayAt + new Vector3(0.05f, 1.1f, 1.6f), GlowMat("Mars_display"), tem, false).GetComponent<Renderer>();
@@ -1029,7 +1032,7 @@ namespace Seven.EditorTools
             d.GateLine = gateLine; d.GateFeed = feedLine; d.CableEndUpper = endUp; d.CableEndLower = endLo; d.Drawbridge = slab.GetComponent<Seven.MarsDrawbridge>(); d.ViperHorn = horn;
             d.Conduit = conduit; d.SwingSeg = swing; d.SpanW = spanW; d.SpanE = spanE; d.Jammers = jammers.ToArray();
             d.Pylons = pylons.ToArray(); d.PylonObjs = pylonObjs.ToArray(); d.BarrierWC = bWC; d.BarrierCE = bCE; d.BarrierCentre = bC; d.SlideBlock = slide; d.FallenWalk = fallen; d.Restraint = restraint; d.Dais = dais;
-            d.SymbolW = symW; d.SymbolE = symE; d.SymbolJoin = symJ; d.Display = disp; d.Rune = rune; d.RecordTet = recordTet; d.DisplayLeads = leads;
+            d.SymbolW = symW; d.SymbolE = symE; d.SymbolJoin = symJ; d.Display = disp; d.Rune = rune; d.RecordTet = recordTet; d.RuneHolder = runePed.transform; d.DisplayLeads = leads;
             d.Vision4 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_04_mars.mp4");
             AddProbe(new Vector3(-110f, 6f, 0f), new Vector3(240f, 30f, 120f), Vector3.zero);
             AddProbe(new Vector3(0f, -8f, 80f), new Vector3(140f, 40f, 300f), Vector3.zero);

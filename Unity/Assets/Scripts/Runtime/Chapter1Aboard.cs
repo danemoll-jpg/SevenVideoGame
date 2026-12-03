@@ -438,9 +438,26 @@ namespace Seven
         }
 
         bool _forkInHand, _shapeInLeft;
+        // ---- QF50 (4): the guide orbs to the console while "Set course at the console" is the objective
+        Transform _consoleOrb; bool _guideConsole;
+        public void GuideToConsole(bool on)
+        {
+            _guideConsole = on && ShipConsole.I != null;
+            if (_guideConsole && DemoBoot.CaptureDir != null) ChapterCapture.I?.Log("SET COURSE (QF50 4): objective 'Set course at the console', the guide orbs lead to the console");
+        }
+        void DriveConsoleGuide()
+        {
+            var con = ShipConsole.I;
+            if (_guideConsole && (con == null || con.Current != ShipConsole.State.Off || _settingCourse || CourseSetCount > 0)) { _guideConsole = false; Objective(null); }
+            bool show = _guideConsole && Seven != null && Seven.Current == SaucerSeven.Mode.Free && !con.NearConsole;
+            if (!show && _consoleOrb == null) return;
+            if (_consoleOrb == null) _consoleOrb = GuideOrb.Make("Saucer", null);
+            var cam = Camera.main;
+            GuideOrb.Drive(_consoleOrb, show ? con.StandSpot.position : (Vector3?)null, false, cam, Seven.transform, UI, 1.1f, 0.18f, 0.01f, show);
+        }
         void LateUpdate()
         {
-            LateUpdateStaging(); LateUpdateCatMoments(); LateUpdateBiaveh();
+            LateUpdateStaging(); LateUpdateCatMoments(); LateUpdateBiaveh(); DriveConsoleGuide();
             if (!Active) return;
             if (_shapeInLeft && Shape != null) Shape.transform.position = Palm(false) + Vector3.up * (MoonLayout.ShapeRadius * 0.6f) + Seven.transform.forward * 0.02f;
         }
@@ -1020,7 +1037,7 @@ namespace Seven
             bool wasNear = false;
             while (true)
             {
-                bool legacy = ShipConsole.I == null || DemoBoot.PlayerSim && !(WholeGameRun.Active && VenusMode);   // QF38: the whole-game run plays it as a player does (the console)
+                bool legacy = ShipConsole.I == null;   // QF50 (4): the test players walk to the console too (the seat's test-only "Set course" made the rc11 recording look as if the course set itself)
                 bool near = Seven.Current == SaucerSeven.Mode.Free && !_settingCourse && Flat(Seven.transform.position - SeatStand).magnitude < 1.1f
                             && (Director.Reveal == null || Director.Reveal.Progress <= 0f) && !PauseMenu.IsOpen
                             && (ShipConsole.I == null || !ShipConsole.I.Busy);
@@ -1062,7 +1079,7 @@ namespace Seven
                 }
                 yield break;
             }
-            if (ShipConsole.I != null && !DemoBoot.PlayerSim) { UI.Hint("Set course at the console", 3.5f); yield break; }
+            if (ShipConsole.I != null) { UI.Hint("Set course at the console", 3.5f); yield break; }   // QF50 (4)
             yield return SetCourseLegacy();
         }
 
@@ -1207,9 +1224,9 @@ namespace Seven
             ChapterCapture.I?.Log("aboard: free exploration (chapter done)");
             if (Auto) Cap.Log($"free exploration of the saucer begins ({(fromContinue ? "Continue from the menu" : "after scene 10 - chapter complete")}); music {MusicSystem.Current}");
             StartCoroutine(SetCourseWatch());
-            Objective("Set course for Venus");
-            yield return Wait(6f);
-            Objective(null);
+            // QF50 (4): like every departure - the objective says where, it stays until she is at the console, and the guide orbs lead there
+            Objective(ShipConsole.I != null ? "Set course at the console" : "Set course for Venus");
+            GuideToConsole(true);
             if (!Auto) yield break;
             if (DemoBoot.QF16Check) { yield return QF16Check(); yield break; }     // QF16: cat moments + journeys + window views
             if (ConsoleCaptureRun.Active) yield break;      // Round 13: -r13 console / consolefresh drive the console instead

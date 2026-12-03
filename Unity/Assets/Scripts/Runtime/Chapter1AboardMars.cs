@@ -311,6 +311,7 @@ namespace Seven
         /// (the asteroid is found on the way, TRV_AST; Biaveh is not reached yet, so nothing is saved).</summary>
         IEnumerator TowardBiaveh()
         {
+            TravelPassage.ArriveInSpace = true;                                  // QF50 (19): open space in Veyra's system from the first frame
             yield return TravelPassage.Run("biaveh");
             SaucerLocation.System = StarMap.Bia;                                 // QF18 (22): the long jump arrives in Biaveh's system
             SaucerLocation.Travelling = true;
@@ -416,7 +417,7 @@ namespace Seven
         Transform MakeTetrahedronCopy()
         {
             var go = new GameObject("MarsRecordCopy");
-            var mf = go.AddComponent<MeshFilter>(); mf.sharedMesh = Tetrahedron.Mesh(0.065f);
+            var mf = go.AddComponent<MeshFilter>(); mf.sharedMesh = Tetrahedron.Mesh(RuneSizes.TetraR);
             var mr = go.AddComponent<MeshRenderer>();
             var src = Shape != null ? Shape.GetComponentInChildren<Renderer>() : null;
             if (src != null) mr.sharedMaterial = src.sharedMaterial;

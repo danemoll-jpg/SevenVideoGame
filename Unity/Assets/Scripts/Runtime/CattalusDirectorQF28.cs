@@ -24,7 +24,7 @@ namespace Seven
             }
             var hold = HoldPose.On(Seven.gameObject);
             // two-handed holds: the sphere (CAT_09), the cube and the octahedron (the solver on the bigger runes)
-            foreach (var (name, mesh, rad, reach) in new (string, Mesh, float, float)[] { ("sphere", CattalusSphere.Mesh(RuneSizes.SphereR), RuneSizes.SphereR, 0.34f), ("cube", RecordSet.Cube(0.42f * 0.866f), 0f, 0.42f), ("octahedron", Octahedron.Mesh(RuneSizes.OctaR), 0f, 0.42f) })
+            foreach (var (name, mesh, rad, reach) in new (string, Mesh, float, float)[] { ("sphere", CattalusSphere.Mesh(RuneSizes.SphereR), RuneSizes.SphereR, 0.34f), ("cube", RecordSet.Cube(RuneSizes.R), 0f, 0.42f), ("octahedron", Octahedron.Mesh(RuneSizes.OctaR), 0f, 0.42f) })
             {
                 var t = Make(name, mesh); t.position = P7 + Vector3.up * 1.18f + f * reach; t.rotation = Quaternion.Euler(0f, 20f, 0f);
                 hold.Hold(t, true, true, $"the {name} (both hands)", rad);

@@ -138,9 +138,9 @@ This preserves the mystery without deciding how much 7 remembers.
 
 **CAT:** I was rather hoping you’d say that.
 
-After a distraction, containment or other nonlethal solution:
+After the telekinesis distraction (QF50 3: a dropped stone draws the guard to the noise while she slips past):
 
-**7:** Come on. Before they find another way around.
+**7:** Come on. Before he works out it was us.
 
 Avoid explaining the Scree’s entire situation here. Let the player see evidence of their treatment before 7 draws firm conclusions.
 

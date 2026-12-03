@@ -256,15 +256,15 @@ namespace Seven
             HideGuide();
             yield return Cutscene(true);
             // QF18 (20): the shared touch -> vision -> return - she steps to arm's reach and touches the rune
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 0.95f, Vector3.forward); Seven.Lock(true); }
+            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 0.62f, Vector3.forward); Seven.Lock(true); }
             Shoot(L.RuneView + new Vector3(2.2f, 1.6f, 0.6f), L.RuneAt, 38f, 0.01f);
             yield return Wait(0.5f);
             yield return Shot("m34_she_touches_the_rune");
             System.Action<float> runeGlow = k => { if (Rune != null) foreach (var rr in Rune.GetComponentsInChildren<Renderer>()) if (rr.name == "Edges") Glow(rr, 1.1f * k); };
-            yield return VisionTouch.Into("mars", Seven, Cam, UI, L.RuneAt, 0.32f, runeGlow);
+            yield return VisionTouch.Into("mars", Seven, Cam, UI, L.RuneAt, RuneSizes.TetraR * 0.356f, runeGlow);
             yield return Vision4Play();
             // RETURN - her hand still on the rune as the white clears, the glow settling, the insert of her hand leaving it
-            yield return VisionTouch.Back("mars", Seven, Cam, L.RuneAt, 0.32f, runeGlow);
+            yield return VisionTouch.Back("mars", Seven, Cam, L.RuneAt, RuneSizes.TetraR * 0.356f, runeGlow);
             yield return Shot("m35_insert_her_hand_leaving_the_rune");
             var mid = L.RuneView + Vector3.up * 1.3f;
             Shoot(mid + new Vector3(0f, 0.6f, 4.2f), mid, 50f, 0.5f);
@@ -275,13 +275,13 @@ namespace Seven
             yield return Wait(2.2f);                              // let the silence carry the discovery
             yield return Shot("m36_let_the_silence_carry_it");
             yield return Say("MAR_09", 6, 6);                    // Then people should see this.
-            // they agree to preserve and share the record; 7 receives a small counterpart while the original remains
-            // QF45 (9): taken the same way as every rune - the script keeps the great tetrahedron: its counterpart rises out of it into
-            // her hands, then into her case
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 1.35f, Vector3.forward); Seven.Lock(true); }
+            // they agree to preserve and share the record; she takes it
+            // QF50 (2): she lifts the tetrahedron itself off its pedestal (like every other rune: QF43 20, the Venus cube), it goes into her
+            // case beside the others and the pedestal stays empty - QF45 9 read "a counterpart while the original remains" into the spec
+            // and kept a 1.8 m tetrahedron on the pedestal with a copy rising out of it
+            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 0.62f, Vector3.forward); Seven.Lock(true); }
             _runeHere = true;
-            if (RecordTet != null) RecordTet.position = L.RuneAt - Vector3.forward * 0.1f;
-            yield return RuneTake.Take("Mars", 3, Seven, Cam, RecordTet, null, "m37", MarsState.AwardRecord, 0.04f, true);
+            yield return RuneTake.Take("Mars", 3, Seven, Cam, Rune, RuneHolder, "m37", MarsState.AwardRecord, 0.3f, false);
             Log($"Mars's record: awards {MarsState.RecordAwards} (must be 1)");
             Complete("MAR_09");
             // section 10 (revised): the temple systems reactivate; a display shows its old connections - OVER 7's SHOULDER, A
@@ -428,7 +428,7 @@ namespace Seven
         bool _runeHere;
         IEnumerator Home()
         {
-            RuneTake.Exit("Mars", MarsState.RecordAwarded, _runeHere, null);        // QF45 (9)
+            RuneTake.Exit("Mars", MarsState.RecordAwarded, _runeHere, Rune);        // QF45 (9) / QF50 (2): its pedestal must be empty
             yield return Cutscene(true);
             Checkpoint(L.CpHome);
             var land = L.SaucerAt;

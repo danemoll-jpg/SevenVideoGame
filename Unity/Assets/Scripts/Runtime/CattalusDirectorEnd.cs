@@ -258,6 +258,7 @@ namespace Seven
             // through it), the wrists natural (HandHold; was: palms pushed at its sides with the clip's wrists and fixed curls)
             tik.enabled = true; tik.Ease = 2.5f; tik.LeftW = 0f; tik.RightW = 0f; tik.LeftPalmW = 0f; tik.RightPalmW = 0f;
             tik.LookPos = held; tik.LookW = 0.8f;
+            float size0 = RuneSizes.Measure(Sphere), size1 = 0f;                     // QF50 (9)
             if (Sphere != null) Sphere.SetParent(null, true);                         // released from the cradle
             var hold = HoldPose.On(Seven.gameObject);
             if (Sphere != null) hold.Hold(Sphere, true, true, "the sphere (both hands)", RuneSizes.SphereR);
@@ -272,7 +273,7 @@ namespace Seven
             yield return Wait(0.3f);
             if (Sphere != null) ImageGate.Expect(Sphere, "the sphere cupped in her hands", 0f, "c43b_");
             yield return Shot("c43b_hold_close_her_hands_cup_the_sphere");
-            LogHold("CAT_09 the sphere, both hands", hold);
+            LogHold("CAT_09 the sphere, both hands", hold); size1 = RuneSizes.Measure(Sphere);
             Log($"CAT_09: the sphere between her hands - {RuneSizes.SphereR * 200f:0} cm across (hand-sized), the lines lit, the cradle released");
             // the return
             HerFaceCloseUp();
@@ -290,6 +291,7 @@ namespace Seven
             if (pose != null) pose.EarToward = null;
             // she puts the sphere safely away (the pocket - as the dodecahedron on the Moon)
             LogHold("CAT_09 the sphere, left palm", hold);
+            RuneSizes.Report("Cattalus", size0, size1, RuneSizes.Measure(Sphere));   // QF50 (9): put away as it is
             hold.Release("CAT_09 the sphere put away"); tik.ReleaseAll("CAT_09 the sphere put away");
             if (Sphere != null) Sphere.gameObject.SetActive(false);
             if (Trophy != null) Trophy.gameObject.SetActive(false);

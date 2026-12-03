@@ -315,7 +315,7 @@ namespace Seven.EditorTools
                 }
 
             // ---- the small cube: the copy of Venus's record the guardian gives her (C10)
-            var rec = BuildVenusCube(world, m, em); rec.name = "RecordCopy"; rec.localScale = Vector3.one * 0.24f; rec.position = V.CubeAt + new Vector3(1.5f, 0f, -2f);
+            var rec = BuildVenusCube(world, m, em); rec.name = "RecordCopy"; rec.localScale = Vector3.one;   /* QF50 (9): the one size */ rec.position = V.CubeAt + new Vector3(1.5f, 0f, -2f);
             var rl = rec.Find("CubeLight"); if (rl != null) Object.DestroyImmediate(rl.gameObject);
             rec.gameObject.SetActive(false);
 
