@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–21)
+## Quick fix QF50: Dan's rc11 review, first half (from the recorded playthrough) (Dan, 2026-12-02/03) — to do (items 1–22)
 
 1. **Grand Circuit shows on the main menu at the start of a new game** (Dan, seen at the start of `Builds/Playthrough/rc11/01_chapter1.mp4`,
    which was recorded "from a new save"). QF48 1 said the races stay hidden until the game is finished. Find out why it showed:
@@ -190,6 +190,15 @@
       and FINALE-LINES.md, and search every line, subtitle and objective in the game for any other place she's called the "witness" by
       a character, and change those to "Observer" too (say which). Leave non-dialogue uses alone (file / music names such as
       `moon_witness`, "I Was There", and the trailer's "Every age… had a witness." line unless Dan asks).
+22. **Call the seven objects "crystals", and "memory crystals" at the reveal** (Kyle's idea, Dan agrees). They aren't really runes.
+    - **During the game:** every player-facing use of "rune" becomes **"crystal"**: objectives ("Go to the crystal", "Touch the
+      crystal", "Take the crystal"), prompts, the pause / chapter text, the saucer's display, the finale's objectives, subtitles. No
+      character starts saying "memory" early: the dialogue keeps calling them "it", by their shape, or "the record" as now.
+    - **The reveal (FIN_05):** **FIN_05_05 Archive:** "Records received." → **"Memory crystals received."**, then item 21's "Observer
+      recognized." / "Observer?". Voice with the Archive voice.
+    - Docs: update the chapter specs / lines docs / STORY.md to say crystal (and "memory crystals" from the reveal on). "Rune" can stay
+      as the internal name in code (`RuneTake` etc.); say how many player-facing strings changed. Check nothing player-facing still says
+      "rune" (`RUNE WORD` check over all on-screen strings and subtitles).
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
