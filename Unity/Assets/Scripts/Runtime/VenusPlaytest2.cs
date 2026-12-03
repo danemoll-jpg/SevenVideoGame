@@ -141,9 +141,9 @@ namespace Seven
                 if (true) { if (Flat(P - _stallAt).magnitude > 0.4f) { _stallAt = P; _stallT = Time.time; _stallLogged = false; } else if (!_stallLogged && Time.time - _stallT > 4f) { _stallLogged = true; Log($"STALL (take 2): riding {bike.Riding}, objective '{Obj}', stick {_stick}, rt {_rt}, bike speed {bike.Speed:0.0}, scripted {bike.ScriptDriven}, held {(bike.Held != null && bike.Held())}, cutscene {D.InCutscene}, line busy {D.Dlg.Busy}, 7 {s7.Current}, at {P:0.0}"); } }
                 switch (true)
                 {
-                    case true when Obj.StartsWith("Find the source of the signal"):
+                    case true when Obj.StartsWith("Find the source of the signal") || Obj.StartsWith("Go down into the root chambers on foot - the root gate"):   // QF50 (7)
                         foreach (var p in new[] { new Vector3(69f, -6f, 137.5f), new Vector3(69f, -6f, 132f), new Vector3(69f, -14f, 117f), new Vector3(69f, -18f, 106f), new Vector3(69f, -22f, 95f), new Vector3(71f, -22f, 89f), new Vector3(81f, -22f, 89f), new Vector3(97f, -27f, 89f), new Vector3(106f, -30f, 89f) })
-                            { if (P.y < -10f && p.y > -10f) continue; yield return WalkTo(p, 0.9f); if (!Obj.StartsWith("Find")) break; }
+                            { if (P.y < -10f && p.y > -10f) continue; yield return WalkTo(p, 0.9f); if (!(Obj.StartsWith("Find") || Obj.StartsWith("Go down into the root"))) break; }
                         break;
                     case true when Obj.StartsWith("Lift him into the holding cell"):
                         yield return WalkTo(D.Wormmaster.transform.position + (P - D.Wormmaster.transform.position).normalized * 5f, 1.0f, "lift him");

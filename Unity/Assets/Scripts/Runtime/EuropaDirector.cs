@@ -77,6 +77,7 @@ namespace Seven
         // ------------------------------------------------------------------------------------------ setup
         void Start()
         {
+            if (Transports != null) foreach (var tr in Transports) if (tr != null) NpcGlideProbe.Boardable.Add(tr);   // QF50 (14): the workers board them
             I = this;
             if (DemoBoot.CaptureDir != null && !EuropaState.SceneSelectRun && !DemoBoot.Continue && DemoBoot.EuropaCp >= 0) EuropaState.ResetForTest();
             int startCp = DemoBoot.EuropaCp >= 0 && DemoBoot.CaptureDir != null ? DemoBoot.EuropaCp : EuropaState.Checkpoint;

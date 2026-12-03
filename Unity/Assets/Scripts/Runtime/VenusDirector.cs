@@ -1764,9 +1764,18 @@ namespace Seven
             var herd = Vector3.zero; int hn = 0; if (Worms != null) foreach (var w in Worms) if (w != null && w.Herd) { herd += w.transform.position; hn++; }
             herd = hn > 0 ? herd / hn : VenusLayout.BasinCentre;
             var toHerd = Flat(herd - P7).normalized; var side = Vector3.Cross(Vector3.up, toHerd);
-            Seven.Place(VenusLayout.ObsSpot, toHerd); Seven.Lock(true);
-            Vector3 OverShoulder() => Head7 - toHerd * 1.6f + side * 0.7f + Vector3.up * 0.55f;
-            Shoot(OverShoulder(), Vector3.Lerp(herd, src, 0.3f) + Vector3.up * 0.5f, 50f, 0.01f);
+            // at the overlook's edge: from 10 m back its own floor hid the feeding grounds 7 m below
+            var edge = new Vector3(86.2f, VenusLayout.ObsSpot.y, VenusLayout.ObsSpot.z);
+            Seven.Place(edge, toHerd); Seven.Lock(true);
+            toHerd = Flat(herd - P7).normalized; side = Vector3.Cross(Vector3.up, toHerd);
+            var herdLook = herd + Vector3.up * 0.8f;
+            bool Sees(Vector3 c, Vector3 at) => ChapterCamera.ClearLine(c, at) && !RideProbe.Overlap(c, 0.25f, null, null, false);
+            Vector3 Pick(Vector3 fallback, Vector3 look, IEnumerable<Vector3> cands) { foreach (var c in cands) if (Sees(c, look)) return c; Log($"C05 (QF50 8): no clear framing of {look:0.0} - the fallback"); return fallback; }
+            IEnumerable<Vector3> Shoulder() { foreach (var up in new[] { 0.6f, 1.3f, 2.2f, 3.2f }) foreach (var back in new[] { 1.4f, 2.2f }) foreach (var sd in new[] { 0.7f, -0.7f }) yield return Head7 - toHerd * back + side * sd + Vector3.up * up; }
+            var shoulderCam = Pick(Head7 - toHerd * 1.6f + side * 0.7f + Vector3.up * 1.3f, herdLook, Shoulder());
+            Vector3 OverShoulder() => shoulderCam;
+            Shoot(OverShoulder(), Vector3.Lerp(herd, src, 0.25f) + Vector3.up * 0.5f, 50f, 0.01f);
+            Log($"C05 (QF50 8): over her shoulder from {shoulderCam:0.0} at the overlook's edge, the herd at {herd:0.0} in view");
             ImageGate.Expect(Worms != null && Worms.Length > 0 ? Worms[0].transform : null, "the herd grazing in the feeding grounds", 0f, "qf50_08a");
             _nextPulseAt = 1e9f;                                             // this scene times its own pulses
             if (!_pulseLoop) StartCoroutine(AmbientPulses());
@@ -1785,14 +1794,23 @@ namespace Seven
             // pulse 2: closer on the creatures; the camera follows their turn to the opening and pushes in on the device glowing in it
             var near = herd; if (Worms != null) { float best = 1e9f; foreach (var w in Worms) if (w != null && w.Herd) { float dd = Flat(w.transform.position - P7).sqrMagnitude; if (dd < best) { best = dd; near = w.transform.position; } } }
             var toSrc = Flat(src - near).normalized; var sideS = Vector3.Cross(Vector3.up, toSrc);
-            Shoot(near - toSrc * 7f + sideS * 3.5f + Vector3.up * 3.2f, near + Vector3.up * 0.6f, 46f, 0.01f);
+            IEnumerable<Vector3> Close() { foreach (var up in new[] { 3.2f, 5f, 7f }) foreach (var k in new[] { 7f, 10f }) foreach (var sd in new[] { 3.5f, -3.5f }) yield return near - toSrc * k + sideS * sd + Vector3.up * up; }
+            var closeCam = Pick(near - toSrc * 7f + sideS * 3.5f + Vector3.up * 5f, near + Vector3.up * 0.6f, Close());
+            Shoot(closeCam, near + Vector3.up * 0.6f, 46f, 0.01f);
             bool cov = _coverage; _coverage = false;
             PulseNow(); _nextPulseAt = 1e9f;
             yield return Wait(1.5f);
-            Shoot(near - toSrc * 5f + sideS * 2.2f + Vector3.up * 2.6f, Vector3.Lerp(near, src, 0.6f) + Vector3.up * 0.8f, 44f, 1.4f);   // follows their turn
+            Shoot(closeCam + toSrc * 2f, Vector3.Lerp(near, src, 0.6f) + Vector3.up * 0.8f, 44f, 1.4f);   // follows their turn
             yield return Wait(1.6f);
             var dev = src + Vector3.up * 1.4f;
-            Shoot(dev - toSrc * 8f + sideS * 1.5f + Vector3.up * 2.2f, dev, 34f, 2.2f);                  // the push-in on the device in the opening
+            // the push-in on the device in the opening: a framing with nothing between (no creature, no root, no rock)
+            bool WormFree(Vector3 c) { if (Worms == null) return true; foreach (var w in Worms) { if (w == null) continue; var p = w.transform.position + Vector3.up * 0.6f; var ab = dev - c; float t = Mathf.Clamp01(Vector3.Dot(p - c, ab) / ab.sqrMagnitude); if ((c + ab * t - p).magnitude < 2.2f) return false; } return true; }
+            Vector3 devCam = dev - toSrc * 8f + Vector3.up * 3f;
+            foreach (var up in new[] { 2.5f, 4f, 6f }) foreach (var k in new[] { 6f, 8f, 11f }) foreach (var sd in new[] { 0f, 3f, -3f, 6f, -6f }) { var c = dev - toSrc * k + sideS * sd + Vector3.up * up; if (Sees(c, dev) && WormFree(c)) { devCam = c; goto found; } }
+            Log("C05 (QF50 8): no clear push-in on the device - the fallback");
+            found:
+            Shoot(devCam + (devCam - dev) * 0.4f, dev, 40f, 0.01f);
+            Shoot(devCam, dev, 32f, 2.2f);
             ImageGate.ExpectPoint(dev, "the control device glowing inside the opening", 0f, "qf50_08c");
             if (HerdSourceLamp != null) StartCoroutine(LampFlash(HerdSourceLamp, 3.5f, 4.5f));
             yield return Wait(1.0f);

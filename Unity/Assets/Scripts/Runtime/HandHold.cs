@@ -183,6 +183,15 @@ namespace Seven
             ArmTo(an, right, contact - offAfter, pole, w);
             h.rotation = Quaternion.Slerp(h.rotation, q, w);
             CurlTo(an, right, s, w);
+            // QF50 (9): on a small pointed shape (the 15 cm octahedron) a knuckle could stay inside after the curl: then the whole hand
+            // backs out along the palm's direction by that depth (plus the skin) and the fingers close again
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var rep = Measure(an, right, s); if (rep.Deepest >= InsideMax) break;
+                var fpos = (an.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand) ?? h).position + palmDir * (-rep.Deepest + Skin);
+                ArmTo(an, right, fpos, pole, w); h.rotation = Quaternion.Slerp(h.rotation, q, w);
+                CurlTo(an, right, s, w);
+            }
         }
         /// <summary>Both palms cupped under and round it (the sphere between her hands), or one palm under it (left / right).</summary>
         public static void Cup(Animator an, Transform root, Surface s, bool left, bool right, float w)

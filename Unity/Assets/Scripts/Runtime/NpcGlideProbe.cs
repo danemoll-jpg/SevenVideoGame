@@ -22,6 +22,8 @@ namespace Seven
         public static int Knockbacks;   // P3 (3): knockback pushes seen (not glides)
         /// <summary>P3 (3): people riding a vehicle (declared by the director) - carried, not walking.</summary>
         public static readonly HashSet<Transform> Riding = new HashSet<Transform>();
+        /// <summary>QF50 (14): vehicles people board on purpose (Europa's evacuation transports) - not "walked through".</summary>
+        public static readonly HashSet<Transform> Boardable = new HashSet<Transform>();
         public static int Glides { get; private set; }
 
         void Update()
@@ -83,7 +85,7 @@ namespace Seven
                 var hips = a.isHuman ? a.GetBoneTransform(HumanBodyBones.Hips) : null; var p = hips != null ? hips.position : root.position + Vector3.up * 0.9f;
                 foreach (var (t, b) in _veh)
                 {
-                    if (t == null || !t.gameObject.activeInHierarchy || root.IsChildOf(t) || t.IsChildOf(root)) continue;
+                    if (t == null || !t.gameObject.activeInHierarchy || root.IsChildOf(t) || t.IsChildOf(root) || Boardable.Contains(t)) continue;
                     _vehSamples++;
                     if (b.Contains(p)) { _vehInside++; var k = $"{root.name} in {t.name}"; _vehBad.TryGetValue(k, out int c); _vehBad[k] = c + 1; if (c == 0) Log($"NPC VS VEHICLE (QF50 14): '{root.name}' inside '{t.name}' at {p:0.0}"); }
                 }

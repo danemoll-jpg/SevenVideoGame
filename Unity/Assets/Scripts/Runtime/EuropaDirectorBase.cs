@@ -199,6 +199,8 @@ namespace Seven
                 // learnt that breaking the drills would destroy the base (Dan: the stakes come first).
                 var sw = Scree != null && Scree.Length > 1 ? Scree[1] : null;
                 var term = EuropaLayout.TerminalAt;
+                Transform screeSpeaking = sw;                                    // the shared speaker check finds the worker who speaks
+                DialogueFraming.Speaker = id => id == "scree" ? screeSpeaking : null;
                 if (sw != null) { sw.gameObject.SetActive(true); sw.position = term + new Vector3(0f, 0f, 1.05f); sw.rotation = Quaternion.LookRotation(Vector3.back); Anim(sw, "work"); }
                 HuddleWorkers(false);
                 Objective("Find a way to stop the drills");
@@ -230,7 +232,8 @@ namespace Seven
                 yield return Say("EUR_09", 7, 8);                                                // This section will not survive. / Then nobody stays in it.
                 // Panther: count who's in it - the camera finds the barred door of the worker pen down the room (7 in the frame)
                 var door = EuropaLayout.HoldingDoor + Vector3.up * 1.7f;
-                Shoot(P7 + Vector3.up * 1.75f + Flat(P7 - door).normalized * 1.3f + Vector3.Cross(Vector3.up, Flat(door - P7).normalized) * 0.6f, door, 46f, 0.9f);
+                { var dd = Flat(door - P7).normalized; for (float t = 0f; t < 0.5f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(dd), 300f * Time.deltaTime); yield return null; }
+                  Shoot(P7 - dd * 1.6f + Vector3.Cross(Vector3.up, dd) * 0.45f + Vector3.up * 1.85f, door, 42f, 0.01f); }
                 ImageGate.ExpectPoint(door, "the barred door of the worker pen", 0f, "qf50_13c");
                 yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_S1", "EUR_09_S2"), false);      // Then count who's in it... / My crew. He locks us in between shifts.
                 yield return Shot("qf50_13c_the_barred_door_down_the_room");
@@ -250,8 +253,9 @@ namespace Seven
                 yield return Wait(1.4f);
                 yield return Shot("qf50_12a_they_huddle_back_from_the_door");
                 yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_P1"), false);                   // They think you're one of his.
-                Shoot(EuropaLayout.HoldingDoor + new Vector3(0.9f, 1.7f, 1.6f), P7 + Vector3.up * 1.6f, 42f, 0.01f);      // her face at the window
+                Shoot(EuropaLayout.HoldingDoor + new Vector3(-2.4f, 1.72f, 0.05f), P7 + Vector3.up * 1.6f, 42f, 0.01f);   // her face at the window, from the workers' side through the bars
                 yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_P2"), false);                   // It's all right. I'm not with him.
+                screeSpeaking = Scree != null && Scree.Length > 3 ? Scree[3] : sw;      // one of the crew answers from the back of the pen
                 Shoot(P7 + new Vector3(0.9f, 1.7f, 0.7f), inside, 40f, 0.01f);
                 yield return Shot("qf50_12b_the_window_line");
                 yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_P3"), false);                   // Every time that door opens...
@@ -267,7 +271,7 @@ namespace Seven
                 Seven.Place(aside, Vector3.left); Seven.Lock(true);
                 if (sw != null) { sw.position = EuropaLayout.HoldingDoor + new Vector3(1.3f, 0f, -1.3f); sw.rotation = Quaternion.LookRotation(Vector3.left); Anim(sw, "idle"); }
                 var w0 = Scree != null && Scree.Length > 0 ? Scree[0] : null;
-                if (w0 != null) { w0.position = EuropaLayout.HoldingDoor + new Vector3(-1.4f, 0f, 0f); w0.rotation = Quaternion.LookRotation(Vector3.right); Anim(w0, "idle"); }
+                if (w0 != null) { w0.position = EuropaLayout.HoldingDoor + new Vector3(-1.4f, 0f, 0f); w0.rotation = Quaternion.LookRotation(Vector3.right); Anim(w0, "idle"); screeSpeaking = w0; }
                 Shoot(EuropaLayout.HoldingDoor + new Vector3(4.2f, 1.7f, -1.2f), EuropaLayout.HoldingDoor + new Vector3(-0.6f, 1.2f, 0.2f), 50f, 0.01f);
                 yield return Wait(1.3f);
                 yield return Shot("qf50_12c_the_doorway_clear");
@@ -281,6 +285,7 @@ namespace Seven
                 AudioKit.Play("energy_point", EuropaLayout.LiftPanel, 0.7f);
                 Log("evacuation lift powered; the workers walk to the transports (away from the extraction machinery)");
                 StartCoroutine(WorkersToTransports());
+                DialogueFraming.Speaker = null;
                 Log("EUROPA ORDER (QF50 12/13): the schematic at the terminal first (the stakes), then the window, the door, the evacuation");
                 Complete("EUR_09");
             }

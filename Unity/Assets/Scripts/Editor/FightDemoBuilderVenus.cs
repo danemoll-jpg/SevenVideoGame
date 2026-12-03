@@ -718,13 +718,13 @@ namespace Seven.EditorTools
             var worms = new List<Seven.WormCreature>();
             // QF50 (8): a herd of 12 grazing in the feeding grounds below the overlook, mid-ground in her view, lit - the C05 cutscene
             // shows them stop, lift their heads and turn to the call on every pulse (there were 4, burrowed half the time, 28 m off)
-            var herdC = new Vector3(97f, 0f, 143f);
+            var herdC = new Vector3(101f, 0f, 143f);
             for (int i = 0; i < 12; i++)
             {
                 var root = new GameObject($"Creature{i}");
-                float ha = i * 2.39996f, hr = 2.2f + 1.9f * Mathf.Sqrt(i);
+                float ha = i * 2.39996f, hr = 3.2f + 2.5f * Mathf.Sqrt(i);
                 var c0 = herdC + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr * 1.25f); c0.y = Seven.VenusTerrain.Height(c0.x, c0.z) + 0.45f;
-                root.transform.position = c0; root.transform.rotation = Quaternion.Euler(0f, i * 53f, 0f);
+                root.transform.position = c0; root.transform.rotation = Quaternion.Euler(0f, i * 53f, 0f); root.transform.localScale = Vector3.one * 0.6f;   // herd animals, not the chamber's giants
                 if (worm != null)
                 {
                     var wm = (GameObject)PrefabUtility.InstantiatePrefab(worm); wm.name = "WormModel"; wm.transform.SetParent(root.transform, false);

@@ -132,7 +132,7 @@ namespace Seven
                 yield return SayDescent(2);                                      // The root wall beside it goes down. I'll go around.
                 FollowCamera(); Cam.SnapBehind();
                 yield return Cutscene(false);
-                Objective("Find a way down to the source - climb down the root wall beside the gate");
+                Objective("Go down into the root chambers on foot - climb down the root wall beside the gate");   // QF50 (7)
                 if (Auto || DemoBoot.PlayerSim) StartCoroutine(DescentBot(DemoBoot.PlayerSim));
                 // 1. down onto the shelf
                 yield return Until(() => OnZone("CutShelf") || OnZone("CutLedge") || OnZone("CutBottom") || _released, "descent: the shelf below the edge", 120f,

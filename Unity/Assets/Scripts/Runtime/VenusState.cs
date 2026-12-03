@@ -26,8 +26,8 @@ namespace Seven
         public static readonly string[] Objectives =
         {
             // QF13 (8): each objective says what to do AND where (the start of each stays the same: the check drivers match on it)
-            "Land on Venus", "Ride to the Elarim temple - north along the garden road", "Follow the guardian to the cube chamber", "Go down into the root chambers on foot - the root gate below the lookout",   /* QF50 (7) */
-            "Find the source of the signal - down the root pit stairs, then east along the tunnels", "Shut down the 3 control devices (0/3)", "Return to the guardian at the temple", "Return to the saucer at the landing platform", null,
+            "Land on Venus", "Ride to the Elarim temple - north along the garden road", "Follow the guardian to the cube chamber", "Ride to the lower gardens - the maintenance path east of the temple",   /* QF50 (7): the ride; once she has parked: [4] */
+            "Go down into the root chambers on foot - the root gate below the lookout",   /* QF50 (7): after she parks at the feeding grounds */ "Shut down the 3 control devices (0/3)", "Return to the guardian at the temple", "Return to the saucer at the landing platform", null,
         };
 
         [System.Serializable]
