@@ -77,6 +77,18 @@
    - The pulse keeps playing every ~9 s while she's in this area, with the creatures reacting each time, so it's consistent.
    - Voice 7 and Panther (the changed lines); update CHAPTER2_VENUS.md / VENUS-LINES.md. Captures: the herd before the pulse, the turn,
      the push-in on the device.
+9. **The runes are different sizes when she picks them up** (Dan: sometimes very large, sometimes not). Make every rune the **same, final
+   size** the moment she takes it, in every chapter:
+   - **One size for all seven runes**: the size they have in her holder / the saucer's display ring / the finale's pedestals (one shared
+     constant in `RuneTake`, say what it is, e.g. ~12–15 cm across, small enough to hold in one hand).
+   - **The rune in its holder is already that size** before she touches it (the Venus cage, the Europa ruin, the Mars pedestal, the
+     asteroid's mechanism, the Biavian cradle, the Cattalus trophy's cradle, the Moon's dodecahedron). Size each holder / socket to
+     fit the rune, not the rune to fit the holder. No scaling up or down during the pickup, the vision, the carry or the move into
+     the holder.
+   - If a world wants something big and impressive (e.g. Mars's great tetrahedron, item 2), that's architecture, separate from the
+     rune, and it never shrinks into her hand.
+   - Add `RUNE SIZE`: each rune's world-space size logged on the pedestal, in her hand and in the holder; all three equal for every
+     chapter, and the same across chapters (within 5 %). Close-up captures of each pickup side by side.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
