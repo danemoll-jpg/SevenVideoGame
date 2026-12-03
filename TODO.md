@@ -53,6 +53,15 @@ world left behind shows through the windows.
     - Docs: update the chapter specs / lines docs / STORY.md to say crystal (and "memory crystals" from the reveal on). "Rune" can stay
       as the internal name in code (`RuneTake` etc.); say how many player-facing strings changed. Check nothing player-facing still says
       "rune" (`RUNE WORD` check over all on-screen strings and subtitles).
+2. **Mothership, BIA_02 (flying the saucer in through the iris): don't show the inside of the ship** (Dan: she sits petting Panther the whole
+   time, and we never show her actually flying). Play the whole approach on **exterior shots** (the orb guiding them, the hull, the
+   circular seam, the iris opening, the saucer slipping through, the reverse shot from inside the mothership as the iris closes, the
+   route of lights to the berth), with BIA_02's lines as voice-over (7 and Panther from inside, the Guide over the comms). No cuts to
+   the cabin until they've docked (BIA_03 starts outside).
+   - This replaces QF48 12's close shot of 7 holding her breath: keep the joke in the audio (a clear held breath / exhale on "There.
+     Plenty of room." → Panther "Then you can start breathing again." → "Heh. You noticed.").
+   - Check the other arrivals for the same thing (long stretches of her petting Panther in the chair while "flying"); prefer exterior
+     shots there too where nothing happens in the cabin. Say which changed.
 
 ## QF50 — status (Code, 2026-12-03): done (items 1–21; item 22 waits for QF51)
 Item 22 (crystals / memory crystals) was added at 09:22, after the proof build had started at 09:06. Under the round rule it waits
