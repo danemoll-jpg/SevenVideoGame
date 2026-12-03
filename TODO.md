@@ -170,6 +170,12 @@
     - The destination-choice shot (QF48 15) frames the monitor so both the talk graphics and the star map are readable on it.
     - Check every chapter's debrief / destination talk (and the finale's records, the Biavian sensor map on the console, QF46 3) uses
       the screen, not floating graphics. Say which displays moved. Captures: one debrief per chapter.
+19. **Warping to the Veyra system (the mothership): Mars's landscape is still visible for a moment after the warp** (Dan). The world you
+    left must never show at the destination. The previous world's scenery / skybox / lighting has to be unloaded or hidden **before**
+    the first frame of the arrival (while the warp or its fade covers it), and the new world's view loaded and ready before the warp
+    ends. Say what caused it (the old scene's skybox or terrain still loaded for a frame, the warp ending before the new view is ready,
+    or the arrival camera showing the old scene). Check every journey (every world to every world, including revisits and Veyra):
+    `WARP CLEAN` logs the first 2 s after each warp; any frame showing the previous world fails. Capture the Mars → Veyra arrival.
 
 ## QF48 — in plain words (Code, 2026-12-01): 1.1.0-rc11 (build 2018, `game-2018`) PUBLISHED, Latest (every earlier release kept)
 The round took about 18 hours (05:00 to 23:00 on 2026-12-01, then about 6 h for the recording, which took four tries) and 15 builds were started, about 10 of
