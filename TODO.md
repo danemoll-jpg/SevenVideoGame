@@ -42,7 +42,7 @@ world left behind shows through the windows.
   whole-game pair.
 - Leftovers: "QF51: leftovers from QF50's checks" below.
 
-## Quick fix QF51: to do (from QF50's list: item 22 arrived after QF50's proof had started)
+## Quick fix QF51: Dan's items after rc12 (Dan, 2026-12-03/04) — to do (items 1–4)
 
 1. **Call the seven objects "crystals", and "memory crystals" at the reveal** (Kyle's idea, Dan agrees). They aren't really runes.
     - **During the game:** every player-facing use of "rune" becomes **"crystal"**: objectives ("Go to the crystal", "Touch the
