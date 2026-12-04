@@ -901,7 +901,7 @@ namespace Seven
             Complete("EUR_14");
             yield return Cutscene(false);
             // the keeper brings her to Europa's rune; the vision plays as she reaches it (no button)
-            Objective("Go to the rune");
+            Objective("Go to the crystal");
             if (Keeper != null) Keeper.TalkTo(() => EuropaLayout.DaisRune + Vector3.up * 1.6f, EuropaLayout.KeeperRuneNose);      // QF45: to its place across the rune
             ShowGuide(EuropaLayout.RuneView);
             if (Auto) StartCoroutine(AutoSwim(new[] { EuropaLayout.RuneView }, 1.5f));

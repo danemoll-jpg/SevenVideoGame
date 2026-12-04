@@ -455,7 +455,7 @@ namespace Seven
             yield return Wait(1.2f);
             yield return Shot("a44_the_archive_mechanism_the_empty_mountings");
             yield return Cutscene(false);
-            Objective("Touch the rune");
+            Objective("Touch the crystal");
             ShowGuide(L.RuneView);
             if (Auto) StartCoroutine(WalkSeven(L.RuneView, 30f));
             yield return Until(() => Flat(P7 - L.RuneView).magnitude < 1.4f || P7.x < L.RuneView.x, "reach the rune", 60f, "The glowing cuboctahedron at the heart of the archive", L.RuneView, () => Seven.Place(L.RuneView, Vector3.left));
@@ -481,7 +481,7 @@ namespace Seven
             ImageGate.ExpectPoint(L.RuneAt, "the rune still in the archive, its rings closed round it", 0f, "qf48_17");
             yield return Shot("qf48_17_the_rune_stays_the_rings_close");
             Shoot(P7 + new Vector3(-0.4f, 1.7f, 1.9f), L.RuneAt + Vector3.up * 0.2f, 44f, 0.5f);
-            yield return Say("AST_08", 1, 4);                    // Seven? / They stopped the line. / What line? / All of this. Just to mend a little bird.
+            yield return Say("AST_08", 1, 4);                    // You've gone quiet. (QF51 5) / They stopped the line. / What line? / All of this. Just to mend a little bird.
             if (AsteroidState.BirdSeen) yield return Say("AST_08", 5, 6);                       // The one you found? / I think so.
             else yield return SayIds("AST_08_05S", "AST_08_05T");                               // A bird? / A toy. Someone loved it.
             Seven.transform.rotation = Quaternion.LookRotation(Vector3.right);                 // she looks back toward the workshop passage

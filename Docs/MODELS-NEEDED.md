@@ -152,7 +152,7 @@ Prompts: claude.ai project doc `claude/7-cetacean-model-reference.md`. Spec: `Do
   swim procedurally in Unity (sine wave down the spine, up-and-down tail beat, slow fin sway). Keeper "talking" = a slow
   head/fin movement synced to the voice clip's loudness — no mouth animation.
 - Not modelled (Dan, 2026-11-19): the bubble helmet (a simple transparent sphere/shader in Unity — glass domes break in
-  generation) and Europa's rune (icosahedron, generated in code like the cube and dodecahedron).
+  generation) and Europa's crystal (icosahedron, generated in code like the cube and dodecahedron).
 
 ## Viper — Mars (2026-11-19)
 Kyle's design: `Art/Reference/kyle_viper.jpg` (labelled "pit VIPER"; **his name is Viper** — Dan, 2026-11-19). Clean A-pose reference in: `Art/Reference/viper_ref_front.png` (Dan, 2026-11-19). Mars antagonist (`Docs/CHAPTER_MARS.md`). Not scheduled.
@@ -191,7 +191,7 @@ arm (cutter / clamp). Spec `Docs/CHAPTER_ASTEROID.md`. Pipeline: Dan generates a
 Mixamo → `Art/Mixamo/machinist/machinist_body_mixamo.fbx`. ~4 m tall. No face: the visor slit glows with his voice; small,
 precise head adjustments. Clips: reuse `tunneler_walk` / `tunneler_idle` / `tunneler_swipe` / YBot (slowed, deliberate).
 Code-built (hard-surface, scripted): the maintenance machine, the security machines, the mechanical bird, the arc blades
-(two curved crescent blades of light on short hilts), the cuboctahedron rune, the service-station clamps, the cradle.
+(two curved crescent blades of light on short hilts), the cuboctahedron crystal, the service-station clamps, the cradle.
 - **Reference in (Dan, 2026-11-20): `Art/Reference/machinist_ref_front.png`** — faithful to Kyle's sketch (dome helmet + slit
   visor, flared collar, two exhaust stacks, chest core, gauge belt, the front plate with the crescent and glyphs, piston legs,
   the claw / cutter tool arm on his right, a mechanical hand on his left). When rigging: **the long front plate hangs between

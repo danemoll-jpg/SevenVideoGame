@@ -205,7 +205,7 @@ namespace Seven
                 case "Wait until everyone is clear": return "Wait by the transports until everyone is clear";
                 case "Return to the bike": return "Back to the bike: through the control room, south down the corridor to the dock";
                 case "Get out!": return "Get out! Ride flat out down the tunnel ahead";
-                case "Go to the rune": return "Go to the glowing rune at the temple's heart";
+                case "Go to the crystal": return "Go to the glowing crystal at the temple's heart";
                 case "Return to the saucer": return "Follow the light up to the saucer";
             }
             if (s.StartsWith("Place the demolition devices")) return s.Replace("Place the demolition devices", "Place the demolition devices in the machinery section (east)");

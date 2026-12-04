@@ -260,6 +260,8 @@ SFX = [
     ("cat_voc_mrrp_1", "One short contented mrrp sound of a cat jumping onto a cushion, close and dry.", 0.6, False, "QF46 (13): city cats (pool)"),
     ("cat_voc_yawn_1", "A sleepy cat yawning widely: a small squeaky breath in and a soft sigh out, close and dry. No meow.", 1.6, False, "QF46 (13): resting city cats (pool)"),
     ("cat_voc_purr_1", "A small cat purring softly and contentedly at close range for a moment, then fading. No meow.", 3, False, "QF46 (13): resting city cats close by (pool)"),
+    # QF51 (2): BIA_02 on exterior shots - the breath-held joke kept in the audio (her quick breath in as the saucer goes for the iris)
+    ("seven_breath_hold", "A grown woman's single quick, nervous breath in through the mouth, then she holds it - silence. Close, quiet, no words, no gasp of fear, no exhale.", 1.0, False, "QF51 (2): 7 holds her breath as the saucer slips through the mothership's iris (heard over the exterior shot)"),
 ]
 
 

@@ -29,7 +29,34 @@ namespace Seven
         public Transform[] Spectators;
         public CatatronScreen Screen;
 
-        public bool Running { get; private set; }
+        bool _running;
+        public bool Running { get => _running; private set { _running = value; AnyRunning = value; } }
+        /// <summary>QF51 (4): a story race (not the practice lap's grid) is on - the highlights' ghost racer stays off the course.</summary>
+        public static bool AnyRunning;
+        void OnDestroy() { if (_running) AnyRunning = false; }
+        // ---- QF51 (4): RACE FIELD - the story race has exactly TWO racers (7 on her bike, Duchess in her racer; CHAPTER_CATTALUS
+        // "Two racers"). Counted at the start, halfway, at the finish and after every crash: every active racer body in the scene
+        // (anything named "...Racer", any GcRacer) + every active Duchess copy outside her own racer.
+        public static int FieldChecks, FieldBad; static readonly System.Collections.Generic.List<string> _fieldAt = new System.Collections.Generic.List<string>();
+        public void FieldCheck(string when)
+        {
+            if (Practice) return;
+            var names = new System.Collections.Generic.List<string>();
+            if (Bike != null && Bike.gameObject.activeInHierarchy) names.Add("7 on her bike");
+            foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!t.gameObject.activeInHierarchy) continue;
+                if (t.name.EndsWith("Racer") && (t.parent == null || !t.parent.name.EndsWith("Racer"))) names.Add(t == DuchessRacer ? "Duchess's racer" : t.name);
+                var cf = t.GetComponent<CatFolk>();
+                if (cf != null && Duchess != null && cf != Duchess && cf.Role != null && cf.Role.StartsWith("Duchess")) names.Add("a second Duchess (" + t.name + ")");
+            }
+            foreach (var gc in FindObjectsByType<GcRacer>(FindObjectsSortMode.None)) if (gc.isActiveAndEnabled) names.Add("Grand Circuit racer " + gc.name);
+            FieldChecks++;
+            bool ok = names.Count == 2 && names.Contains("7 on her bike") && names.Contains("Duchess's racer");
+            if (!ok) { FieldBad++; if (_fieldAt.Count < 8) _fieldAt.Add(when + ": " + string.Join(", ", names)); }
+            ChapterCapture.I?.Log($"RACE FIELD (QF51 4) {when}: {names.Count} racer(s) - {string.Join(", ", names)} - {(ok ? "OK" : "WRONG (must be exactly 7 and Duchess)")}");
+        }
+        public static string FieldSummary() => $"RACE FIELD (QF51 4): {FieldChecks} counts in the story race, wrong {FieldBad} (must be 0){(_fieldAt.Count > 0 ? " - " + string.Join("; ", _fieldAt) : "")}";
         public bool Practice { get; private set; }
         public bool Finished { get; private set; }
         public float HerTime { get; private set; }
@@ -100,10 +127,11 @@ namespace Seven
             for (int i = 0; i < 4; i++) { if (StartLights != null && i < StartLights.Length) Glowing.Set(StartLights[i], 2f); yield return Wait(i < 3 ? 0.62f : 0.1f); }
             Bike.ScriptDriven = DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim;
             Running = true; _t0 = Time.time; Moment?.Invoke("start");
+            FieldCheck("at the start");                                                       // QF51 (4)
             if (Screen != null && !practice) Screen.FollowRace(Bike.transform);
             if (!practice) StartCoroutine(say("CAT_07_CALL2"));                                // And they're off!
             Glow(0);
-            float noProgress = 0f, bestDist = HerDist; int lastSec = -1; bool leadSaid = false, behindSaid = false;
+            float noProgress = 0f, bestDist = HerDist; int lastSec = -1; bool leadSaid = false, behindSaid = false; bool halfway = false;
             while (!Finished)
             {
                 Track();
@@ -114,13 +142,15 @@ namespace Seven
                 int sec = Section; if (sec != lastSec) { lastSec = sec; Moment?.Invoke("section:" + sec); }
                 if (!practice && sec == 3 && !leadSaid && !behindSaid) { if (Leading) { leadSaid = true; Moment?.Invoke("lead"); } else { behindSaid = true; Moment?.Invoke("behind"); } }
                 // the toys: a hit = a crash
-                if (HitByToy()) yield return Crash(say);
+                if (HitByToy()) { yield return Crash(say); FieldCheck($"after crash {Crashes}"); }   // QF51 (4)
+                if (!halfway && HerDist >= _startD + (K.Length - _startD) * 0.5f) { halfway = true; FieldCheck("halfway"); }
                 // no progress (stopped / turned round) for long: the restart is offered (the pause menu has it too)
                 if (HerDist > bestDist + 1f) { bestDist = HerDist; noProgress = 0f; } else noProgress += Time.deltaTime;
                 if (noProgress > 30f) { noProgress = 0f; UI.Hint("Restart the race from the pause menu", 6f); }
                 if (HerDist >= K.Length) Finish();
                 yield return null;
             }
+            FieldCheck("at the finish");                                                      // QF51 (4)
             Running = false;
             Bike.ScriptDriven = true; Bike.ScriptThrottle = -1f; Bike.ScriptSteer = 0f;
             for (float t = 0f; t < 3f && Bike.Speed > 0.5f; t += Time.deltaTime) { Track(); if (!practice) DriveDuchess(); yield return null; }

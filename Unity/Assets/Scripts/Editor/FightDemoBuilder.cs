@@ -72,6 +72,8 @@ namespace Seven.EditorTools
                         case "cattalus": BuildRound18(sevenCtl, atmo, bank); break;
                         case "finale": BuildRound19(sevenCtl, atmo, bank); break;
                         case "grandcircuit": BuildRound20(sevenCtl); break;
+                        case "audio": BuildAudioBanks(); break;                 // QF51: a new SFX / music file without a full build
+                        case "checks": QF51GlobalChecks(); break;               // QF51: the RUNE WORD build check alone
                         default: throw new Exception("unknown scene " + s);
                     }
                 }

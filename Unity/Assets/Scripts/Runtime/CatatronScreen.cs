@@ -147,7 +147,12 @@ namespace Seven
         {
             if (ScreenCam == null) return;
             _t += Time.deltaTime;
-            if (GhostRacer != null)
+            // QF51 (4): the highlights' racer (last year's race, Duchess's copy "DuchessHighlights" in it) flies the course ONLY while
+            // the screen shows the highlights, and never while a story race runs. It used to fly every frame whatever the screen
+            // showed: in the story race it was out on the course as a third racer - a second Duchess (Dan, rc12).
+            bool ghostOn = Now == Mode.Highlights && !CattalusRace.AnyRunning;
+            if (GhostRacer != null && GhostRacer.gameObject.activeSelf != ghostOn) GhostRacer.gameObject.SetActive(ghostOn);
+            if (GhostRacer != null && ghostOn)
             {
                 _ghostS += Time.deltaTime * 21f;
                 var p = CattalusCourse.AtDist(_ghostS); var q = CattalusCourse.AtDist(_ghostS + 4f);

@@ -135,7 +135,7 @@ namespace Seven
                 // QF23 (19): the closed partitions leave him very little room - his only way runs past the compartment, so he
                 // goes there within a few seconds (one short arc, not laps of the shaft)
                 yield return FlyRat(cycle == 1 ? new Vector3(172f, 0f, 132f) : new Vector3(166f, 0f, 128f), 6f, 1.3f, RatwingRig.Mode.Fly);
-                if (!spokeBack) { spokeBack = true; StartCoroutine(SayIds("BIA_09_08", "BIA_09_09")); }      // There. He's coming back. / I see him.
+                if (!spokeBack) { spokeBack = true; StartCoroutine(SayIds("BIA_09_08", "BIA_09_09")); }      // There. He's coming back. / Ready. (QF51 5)
                 // the doorway (the barrier must not close now)
                 _ratPhase = 1; StartCoroutine(SayIds("BIA_09_10"));                                             // Wait...
                 yield return FlyRat(L.OuterBarrier + new Vector3(0.4f, 0f, 0f), 2.2f, 1.3f, RatwingRig.Mode.Fly);
@@ -299,7 +299,7 @@ namespace Seven
             TwoShot((P7 + (Nela != null ? Nela.transform.position : P7)) * 0.5f, Vector3.right, 3.4f, 1.3f, 1.3f, 44f, 0.4f);
             yield return Say("BIA_11", 1, 5);                    // These are memories people chose to leave... / All their memories? / No... / And some were lost. / Yes.
             yield return Cutscene(false);
-            Objective("Touch the octahedron");
+            Objective("Touch the crystal");
             ShowGuide(L.OctaView);
             if (Auto) StartCoroutine(WalkSeven(L.OctaView, 20f));
             yield return Until(() => Flat(P7 - L.OctaView).magnitude < 1.2f, "reach the octahedron", 60f, "The octahedron at the centre of the chamber", L.OctaView, () => Seven.Place(L.OctaView, Vector3.forward));
@@ -443,11 +443,12 @@ namespace Seven
             if (m == "stagger")
             {
                 _stunsSeen++;
-                // the first times every stun, then every third (the player has it by then)
-                if ((_stunsSeen <= 3 || _stunsSeen % 3 == 0) && Time.time - _lastCall > 3f && !Dlg.Busy)
-                { _lastCall = Time.time; _stunCalls++; StartCoroutine(SayIds(new[] { "BIA_09_S1", "BIA_09_S2", "BIA_09_S3" }[(_stunCalls - 1) % 3])); }
+                // QF51 (5): each stun call plays ONCE per fight (S1, S2, S3 on the first stuns), like the other set-up lines - the old
+                // "every third stun" cycle replayed S1 / S2 later in the fight and after a retry (the count survives a retry)
+                if (_stunCalls < 3 && Time.time - _lastCall > 3f && !Dlg.Busy)
+                { _lastCall = Time.time; _stunCalls++; StartCoroutine(SayIds(new[] { "BIA_09_S1", "BIA_09_S2", "BIA_09_S3" }[_stunCalls - 1])); }
             }
-            else if (m == "blade_shock" && !_bladeLine && !Dlg.Busy) { _bladeLine = true; StartCoroutine(SayIds("BIA_09_B1", "BIA_09_B2")); }   // He doesn't like those. / Good.
+            else if (m == "blade_shock" && !_bladeLine && !Dlg.Busy) { _bladeLine = true; StartCoroutine(SayIds("BIA_09_B1", "BIA_09_B2")); }   // He doesn't like those. / That's the idea. (QF51 5)
         }
         /// <summary>QF45 (16): the call comes once the beam is lit and the marker is up (a moment after the mark is reached).</summary>
         IEnumerator StationCall(RatwingFight f, string id)

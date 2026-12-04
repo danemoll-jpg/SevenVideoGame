@@ -155,7 +155,7 @@ namespace Seven
             Build();
             _subPanel.SetActive(true);
             _subName.text = speaker.ToUpperInvariant(); // QF3: no "(thought)" — 7 and the cat both speak telepathically
-            _subText.text = text;
+            _subText.text = text; RuneWord.Seen(text, "a subtitle");   // QF51 (1)
             _subText.fontStyle = telepathic ? FontStyle.Italic : FontStyle.Normal;
             _subText.color = far ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
         }
@@ -226,7 +226,7 @@ namespace Seven
         public void SetObjective(string text)
         { if (PlaythroughRecorder.On && !string.IsNullOrEmpty(text)) PlaythroughRecorder.Mark("OBJECTIVE " + text);
             Build();
-            Objective = text;
+            Objective = text; RuneWord.Seen(text, "the objective");   // QF51 (1)
             _objective.text = text ?? "";
             LayoutObjective();
             StopCoroutine(nameof(ObjFade));
@@ -254,7 +254,7 @@ namespace Seven
         }
         IEnumerator HintRoutine(string text, float seconds)
         {
-            _hint.text = text;
+            _hint.text = text; RuneWord.Seen(text, "a hint");   // QF51 (1)
             if (_hintPanel != null) { _hintPanel.gameObject.SetActive(!string.IsNullOrEmpty(text)); ((RectTransform)_hintPanel.transform).sizeDelta = new Vector2(Mathf.Min(900f, _hint.preferredWidth) + 44f, 40f); }
             for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null;
             _hint.text = ""; if (_hintPanel != null) _hintPanel.gameObject.SetActive(false);
@@ -300,7 +300,7 @@ namespace Seven
 
         public IEnumerator Title(string text, float fadeIn, float hold, float fadeOut)
         {
-            Build();
+            Build(); RuneWord.Seen(text, "a title card");   // QF51 (1)
             _title.text = text;
             for (float t = 0f; t < fadeIn; t += Time.deltaTime) { _title.color = new Color(1f, 1f, 1f, t / fadeIn); yield return null; }
             _title.color = Color.white;
@@ -309,24 +309,32 @@ namespace Seven
             _title.color = new Color(1f, 1f, 1f, 0f);
         }
 
-        public void ShowTitle(string text, float alpha) { Build(); _title.text = text; _title.color = new Color(1f, 1f, 1f, alpha); }
+        public void ShowTitle(string text, float alpha) { Build(); if (_title.text != text) RuneWord.Seen(text, "a title card"); _title.text = text; _title.color = new Color(1f, 1f, 1f, alpha); }
 
-        // ---- QF50 (20): FIN_12's place names (Kyle's idea) - a small clean title lower-left over the montage's shots, below the subtitle
-        // panel's height and left of it; the one deliberate exception to "show, don't caption" (that montage only)
-        Text _place; Image _placePanel; string _placeHeld; public int PlaceOverSubtitleFrames, PlaceFrames;
+        // ---- QF50 (20): FIN_12's place names (Kyle's idea) - a clean title lower-left over the montage's shots; the one deliberate
+        // exception to "show, don't caption" (that montage only). QF51 (3), Dan: "too small" - now the size of a chapter title card
+        // (40, twice the old 20; larger than the subtitles' 24), white with a soft shadow on a soft dark panel, and on screen at least
+        // PlaceMinHold seconds once fully in. Still moves up above a subtitle when the two would touch.
+        public const int PlaceSize = 40; public const float PlaceMinHold = 2.5f;
+        Text _place; Image _placePanel; string _placeHeld; float _placeFullAt = -1f; public int PlaceOverSubtitleFrames, PlaceFrames;
         public void PlaceCardOverSubtitleReset() { PlaceOverSubtitleFrames = 0; PlaceFrames = 0; }
+        /// <summary>QF51 (3): the card's text height on screen in pixels (for the check runs' PLACE CARD SIZE line).</summary>
+        public float PlaceCardPixelHeight => _place == null || _place.canvas == null ? 0f : _place.fontSize * _place.canvas.scaleFactor;
         public void PlaceCard(string text, float alpha)
         {
             Build();
             if (_place == null)
             {
-                _place = MakeText(CanvasRoot, "", 20, TextAnchor.LowerLeft, Vector2.zero, new Vector2(520f, 30f));
-                var r = (RectTransform)_place.transform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0f); r.anchoredPosition = new Vector2(44f, 46f);
-                _placePanel = Panel(CanvasRoot, new Vector2(0f, 0f), new Vector2(32f, 40f), new Vector2(120f, 36f), 0f);   // readable over a bright still
+                _place = MakeText(CanvasRoot, "", PlaceSize, TextAnchor.LowerLeft, Vector2.zero, new Vector2(900f, 56f));
+                _place.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var r = (RectTransform)_place.transform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0f); r.anchoredPosition = new Vector2(48f, 44f);
+                var sh = _place.GetComponent<Shadow>(); if (sh != null) { sh.effectColor = new Color(0f, 0f, 0f, 0.75f); sh.effectDistance = new Vector2(2.5f, -2.5f); }   // soft, a little further for the bigger type
+                _placePanel = Panel(CanvasRoot, new Vector2(0f, 0f), new Vector2(30f, 34f), new Vector2(200f, 64f), 0f);   // readable over a bright still
             }
             _placePanel.transform.SetAsLastSibling(); _place.transform.SetAsLastSibling();       // above the video layer
+            if (_place.text != (text ?? "")) RuneWord.Seen(text, "a place card");   // QF51 (1)
             _place.text = text ?? ""; _place.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
-            _placePanel.color = new Color(0f, 0f, 0f, 0.5f * Mathf.Clamp01(alpha));
+            _placePanel.color = new Color(0f, 0f, 0f, 0.45f * Mathf.Clamp01(alpha));
             if (alpha <= 0.01f || string.IsNullOrEmpty(text)) return;
             PlaceFrames++;
             // never over a subtitle: while a line shows and the two would touch, the card moves up above the subtitle panel
@@ -335,22 +343,30 @@ namespace Seven
             {
                 var a = new Vector3[4]; var b = new Vector3[4]; pr.GetWorldCorners(a); ((RectTransform)_subPanel.transform).GetWorldCorners(b);
                 float aw = _place.preferredWidth * pr.lossyScale.x;
-                clash = a[0].x < b[2].x && a[0].x + aw > b[0].x && a[0].y < b[1].y && a[1].y > b[0].y;
+                float ah = _place.preferredHeight * pr.lossyScale.y;
+                clash = a[0].x < b[2].x && a[0].x + aw > b[0].x && a[0].y < b[1].y && a[0].y + ah > b[0].y;
             }
-            pr.anchoredPosition = new Vector2(44f, clash ? 220f : 46f);
-            var pp = (RectTransform)_placePanel.transform; pp.anchoredPosition = pr.anchoredPosition + new Vector2(-14f, -5f); pp.sizeDelta = new Vector2(_place.preferredWidth + 28f, 34f);
+            pr.anchoredPosition = new Vector2(48f, clash ? 226f : 44f);
+            var pp = (RectTransform)_placePanel.transform; pp.anchoredPosition = pr.anchoredPosition + new Vector2(-18f, -10f); pp.sizeDelta = new Vector2(_place.preferredWidth + 36f, _place.preferredHeight + 18f);
             if (clash) PlaceOverSubtitleFrames++;
         }
         /// <summary>QF50 (20): fade a place card in (after the cut) and keep it until <see cref="PlaceCardOut"/>.</summary>
         public IEnumerator PlaceCardIn(string text, float delay = 0.4f, float fade = 0.4f)
         {
+            _placeFullAt = -1f;
             for (float t = 0f; t < delay; t += Time.deltaTime) yield return null;
             for (float t = 0f; t < fade; t += Time.deltaTime) { PlaceCard(text, t / fade); yield return null; }
-            PlaceCard(text, 1f); _placeHeld = text;
+            PlaceCard(text, 1f); _placeHeld = text; _placeFullAt = Time.time;
         }
+        /// <summary>Seconds the last place card stayed fully on screen (QF51 3: at least <see cref="PlaceMinHold"/>).</summary>
+        public float LastPlaceHeld { get; private set; }
+        public float ShortestPlaceHeld { get; private set; } = float.MaxValue;
         public IEnumerator PlaceCardOut(float fade = 0.5f)
         {
             if (_place == null) yield break;
+            // QF51 (3): held long enough to read (the montage's shots can be shorter than that in a check run / with a skipped line)
+            while (_placeHeld != null && (_placeFullAt < 0f || Time.time - _placeFullAt < PlaceMinHold)) yield return null;
+            LastPlaceHeld = _placeFullAt >= 0f ? Time.time - _placeFullAt : 0f; ShortestPlaceHeld = Mathf.Min(ShortestPlaceHeld, LastPlaceHeld);
             string text = _place.text; _placeHeld = null; float a0 = _place.color.a;
             for (float t = 0f; t < fade; t += Time.deltaTime) { PlaceCard(text, a0 * (1f - t / fade)); yield return null; }
             PlaceCard("", 0f);

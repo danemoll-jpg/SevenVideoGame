@@ -698,6 +698,7 @@ namespace Seven
             yield return DialogueFraming.Over("the archive (its voice) over her", Say("FIN_12", 8, 8));   // All connected archives have received it.
             Complete("FIN_12");
             Log($"PLACE CARDS (QF50 20): The Moon, Venus, Mars, Europa, The Asteroid, The Biavian Mothership, Cattalus - shown {UI.PlaceFrames} frames, moved up over a subtitle in {UI.PlaceOverSubtitleFrames}");
+            Log($"PLACE CARD SIZE (QF51 3): type {ChapterUI.PlaceSize} (subtitles 24, chapter titles 40) = {UI.PlaceCardPixelHeight:0} px at {Screen.width}x{Screen.height} ({ChapterUI.PlaceSize * 1080f / 720f:0} px on a 1080p screen); shortest time fully on screen {UI.ShortestPlaceHeld:0.0} s (must be >= {ChapterUI.PlaceMinHold:0.0})");
             Log($"RECEIVED MONTAGE (QF31 4): the in-scene shots - 7 / Panther visible in {_usSeen} of {_usChecked} (must be 0)");
         }
         int _usSeen, _usChecked; bool _highShot;

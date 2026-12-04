@@ -44,11 +44,11 @@ The cat normally stays aboard to watch the saucer and act as her contact. He can
 
 These are historical associations, not a mandatory playing order. Worlds and their local adventures can be completed mostly in any order.
 
-Each civilization has a temple and a rune preserving its records. The Elarim, Biaviian and Cetaceans are good guardians who request help against threats. Tunneler threatens the Moon, a Terminator-type antagonist threatens the asteroid, and Viper threatens Mars.
+Each civilization has a temple and a crystal preserving its records. The Elarim, Biaviian and Cetaceans are good guardians who request help against threats. Tunneler threatens the Moon, a Terminator-type antagonist threatens the asteroid, and Viper threatens Mars.
 
 Ratwing and Wormmaster are established villains, but their proposed placements on Biaveh and Venus remain unapproved. Europa’s threat and Cattalus’s central conflict remain open.
 
-7 never kills. She resolves threats through nonlethal means, with choices about intervention. The exact alternatives and their effects on rune access still need design.
+7 never kills. She resolves threats through nonlethal means, with choices about intervention. The exact alternatives and their effects on crystal access still need design.
 
 A hover-bike race through Cattalus is a saved possibility, not yet an assigned mission.
 
@@ -78,9 +78,9 @@ Tunneler ultimately tries to prevent her from completing the transfer.
 
 ## The lunar chamber
 
-With the runes assembled, 7 reaches the ancient lunar chamber connected to all seven temples.
+With the crystals assembled, 7 reaches the ancient lunar chamber connected to all seven temples.
 
-The runes preserve the civilizations’ records. Her memories connect them into a fuller history. She understands both who she has been and what she must now accomplish.
+The crystals preserve the civilizations’ records. Her memories connect them into a fuller history. She understands both who she has been and what she must now accomplish.
 
 The revelation is not the completion of her task. She must choose to share the whole truth, including failures and uncomfortable parts of her own history.
 

@@ -144,7 +144,7 @@ The asteroid's last caretaker: a huge articulated machine with a slit visor and 
 
 The people of the Great Machine Age. Their workstations stand empty; stools, lockers, a small repaired bird. Nobody has found them yet.
 
-*From `asteroid>=8`:* In the memory the rune held, they stopped a great production line to mend a little bird. They were allowed to. It belonged to them.
+*From `asteroid>=8`:* In the memory the crystal held, they stopped a great production line to mend a little bird. They were allowed to. It belonged to them.
 
 ### The city in the asteroid
 

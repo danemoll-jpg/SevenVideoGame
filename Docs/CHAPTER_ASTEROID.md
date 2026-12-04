@@ -13,7 +13,7 @@ Its caretaker, the Machinist, continues his original duty: keep the city ready f
 
 Panther remains aboard the saucer for most of the mission, communicating telepathically. Their growing familiarity gives the chapter its warmth: teasing during exploration, genuine concern during danger, and quiet companionship afterward.
 
-**Chapter reward:** the machine civilization’s preserved history and its rune/key. Its geometric shape remains to be selected.
+**Chapter reward:** the machine civilization’s preserved history and its crystal/key. Its geometric shape remains to be selected.
 
 **Progression:** both this chapter and Biaveh must be completed before the Cattalus lead resolves.
 
@@ -258,11 +258,11 @@ After the final clamp engages:
 
 ## AST_08 — What the machines were for
 
-7 opens the temple archive. Its central mechanism surrounds the rune.
+7 opens the temple archive. Its central mechanism surrounds the crystal.
 
 The archive is now safe from the recycling line, but incomplete: empty mounting points show what has already been lost.
 
-She touches the rune.
+She touches the crystal.
 
 ### Vision
 
@@ -278,11 +278,11 @@ All figures remain indistinct and turned sideways or away. No approach to the ca
 
 ### Return
 
-**Close-up:** 7’s fingers lift from the rune.
+**Close-up:** 7’s fingers lift from the crystal.
 
 | ID | Speaker | Dialogue | Performance / shot |
 |---|---|---|---|
-| AST_08_01 | Panther | Seven? | Gentle check-in. |
+| AST_08_01 | Panther | You've gone quiet. | Gentle check-in. *(QF51 5: was a second "Seven?", the same words as AST_06_02)* |
 | AST_08_02 | 7 | They stopped the line. | Still looking at the mechanism. |
 | AST_08_03 | Panther | What line? | Patient. |
 | AST_08_04 | 7 | All of this. Just to mend a little bird. | A small, disbelieving laugh. |
@@ -322,7 +322,7 @@ If the player skipped the optional bird inspection, replace AST_08_05:
 
 Release the Machinist only after he accepts the preservation task. He opens protected storage for the surviving panels.
 
-7 receives the chapter’s rune/key and history record.
+7 receives the chapter’s crystal/key and history record.
 
 **Wide shot:** most factory lines slow to a stop. Essential lights remain lit. For the first time, the cavern is quiet.
 
@@ -410,7 +410,7 @@ If the asteroid is completed first, play this shared discovery after Biaveh inst
 - Optional inspections deepen the history but never block progression.
 - Panther’s concern during the lost connection and their reunion are mandatory relationship scenes.
 - Dialogue pauses, chuckles and breaths should sound incidental. Avoid placing a vocal mannerism on every line.
-- The caretaker’s exact visual design, the rune’s shape and the shared Cattalus clue need approval before becoming fixed lore.
+- The caretaker’s exact visual design, the crystal’s shape and the shared Cattalus clue need approval before becoming fixed lore.
 
 ---
 
@@ -420,7 +420,7 @@ If the asteroid is completed first, play this shared discovery after Biaveh inst
   cape; the arm cannon becomes a **heavy maintenance tool arm** (cutter / clamp). Riveted steam-age machine, narrow dome
   helmet with a slit visor, flared collar with two exhaust stacks, glowing round chest core, belt of gauges and canisters,
   the front tabard as a stiff riveted plate with glyphs and the crescent emblem, piston-jointed legs.
-- **Rune: cuboctahedron** (squares and triangles around one centre — "vector equilibrium"), generated in code like the others.
+- **Crystal: cuboctahedron** (squares and triangles around one centre — "vector equilibrium"), generated in code like the others.
 - **AST_10 reunion: keep it, but no gap / lock-up** — cut straight from the beam-up into it (no walking, no waiting), a few
   seconds, then into the chair scene.
 - **The fight + a new weapon (Dan: "earlier we discussed an energy weapon … kind of like a light saber but not quite"):**
@@ -448,7 +448,7 @@ If the asteroid is completed first, play this shared discovery after Biaveh inst
   (lure his tools into three service stations) is a positioning fight. Decision needed (asked in chat).
 - **AST_10 — the reunion at the arrival point:** the similar Europa reunion was cut (Dan, 2026-11-19: "it feels like a
   lock-up"). The script marks this one mandatory. Decision needed (asked in chat).
-- **Rune shape:** open (cube Venus, dodecahedron Moon, icosahedron Europa, tetrahedron Mars).
+- **Crystal shape:** open (cube Venus, dodecahedron Moon, icosahedron Europa, tetrahedron Mars).
 - **The Machinist's look:** Kyle's "Terminator-type" sketch (`Art/Reference/kyle_terminator_villain.jpg`) — the asteroid's
   assigned antagonist in the concept docs — fits him. Decision needed (asked in chat).
 

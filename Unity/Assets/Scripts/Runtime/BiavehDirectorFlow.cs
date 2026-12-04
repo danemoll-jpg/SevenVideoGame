@@ -642,7 +642,7 @@ namespace Seven
             TwoShot(L.PassageDoor + new Vector3(3f, 0f, 0f), Vector3.forward, 3.4f, 1.3f, 1.3f, 44f, 0.01f);
             yield return Shot("b27_the_shielded_passage_the_bike_parked");
             yield return SayIds("BIA_08_N1");                    // QF23 (16a): the relay sits inside the archive's shielding - nothing reaches through it
-            yield return Say("BIA_08", 1, 5);                    // I'll lose you beyond that door. / Only until... / Mm-hmm. / I know. I'll be careful. / I hadn't said anything.
+            yield return Say("BIA_08", 1, 5);                    // I'll lose you beyond that door. / Only until... / Hmm. (QF51 5) / I know. I'll be careful. / I hadn't said anything.
             yield return SayIds("BIA_08_06");                    // You did the pause.
             yield return Cutaway("b28_aboard_my_paws_he_lifts_one", AboardCut.Mood.Paws, "him", 1.2f, "BIA_08_06a");   // My... paws? (looks down at his front paws, lifts one)
             yield return SayIds("BIA_08_06b");                   // Pause. The silence. (a laugh she can't hold in)

@@ -1125,7 +1125,7 @@ namespace Seven
             // for it (no prompt, no button: walking up is enough, at or past the spot), the vision plays as she touches
             // it, and when it ends she is holding it. Then the pocket, then the hidden lock (Scene6Door).
             Step("take the glowing shape (the vision plays as she touches it)", 4, MoonLayout.ShapeSpot);
-            Objective("Take the shape");
+            Objective("Take the crystal");
             _shapeSize0 = RuneSizes.Measure(Shape);                                  // QF50 (9): on its table
             Cat.Follow();
             _catWatch = true; StartCoroutine(CatWatchesInChamber());

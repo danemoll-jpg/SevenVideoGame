@@ -75,7 +75,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_05_04a` | Panther | That frame across the side bay. It's an old maintenance barrier. | Thoughtful, observant |
 | `FIN_05_04b` | 7 | For sealing off that end of the chamber? | Curious, quiet |
 | `FIN_05_04c` | Panther | And whatever's in it. | Dry, quiet |
-| `FIN_05_05` | Archive | Records received. | Soft, restrained |
+| `FIN_05_05` | Archive | Memory crystals received. | Soft, restrained |
 | `FIN_05_06` | Archive | Observer recognized. |  |
 | `FIN_05_07` | 7 | Observer? | Almost to herself |
 | `FIN_05_A1` | 7 | Seven of them. | Quiet wonder |

@@ -149,7 +149,7 @@ namespace Seven
                         yield return WalkTo(D.Wormmaster.transform.position + (P - D.Wormmaster.transform.position).normalized * 5f, 1.0f, "lift him");
                         if (D.Legend.ContextText != null && D.Legend.ContextText.Contains("lift him")) { Press(GamepadButton.RightTrigger); yield return WaitR(2f); }
                         break;
-                    case true when Obj.StartsWith("Touch the cube"):
+                    case true when Obj.StartsWith("Touch the crystal"):
                         yield return WalkTo(VenusLayout.CubeAt + new Vector3(0f, -VenusLayout.CubeAt.y, -2.0f), 0.4f);
                         if (D.Legend.ContextText != null && D.Legend.ContextText.Contains("Touch")) { Press(X); yield return WaitR(1.0f); }
                         break;

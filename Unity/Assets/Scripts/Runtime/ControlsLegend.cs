@@ -206,7 +206,7 @@ namespace Seven
         {
             bool on = !string.IsNullOrEmpty(label);
             if (on == _promptOn && (!on || _promptTextX == null || _promptTextX.text == label)) return;
-            _promptOn = on;
+            _promptOn = on; if (on) RuneWord.Seen(label, "a prompt");   // QF51 (1)
             if (_promptTextX != null && _promptOn) { _promptTextX.text = label; _promptTextK.text = label; Fit(_promptX, label); Fit(_promptK, label); }
             Apply();
         }
@@ -326,13 +326,15 @@ namespace Seven
         public void Teach(params (Btn, string)[] items)
         {
             if (items == null || items.Length == 0) { _teachWant = null; return; }
-            _teachItems = items; _teachWant = KeyOf(items);
+            var tk = KeyOf(items); if (tk != _teachWant) foreach (var (_, l) in items) RuneWord.Seen(l, "a teaching prompt");   // QF51 (1)
+            _teachItems = items; _teachWant = tk;
         }
         /// <summary>Small context prompt (standing at something usable). Null label = off.</summary>
         public void Context(Btn b, string label)
         {
             if (string.IsNullOrEmpty(label)) { _ctxWant = null; return; }
-            _ctxItems = new[] { (b, label) }; _ctxWant = KeyOf(_ctxItems);
+            var ck = KeyOf(new[] { (b, label) }); if (ck != _ctxWant) RuneWord.Seen(label, "a context prompt");   // QF51 (1)
+            _ctxItems = new[] { (b, label) }; _ctxWant = ck;
         }
 
         void UpdateHints()

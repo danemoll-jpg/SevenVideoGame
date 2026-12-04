@@ -1,4 +1,4 @@
-> **Status (2026-11-19):** Europa chapter spec from Dan. Europa’s rune is an **icosahedron** (Dan). Tunneler is the threat in this chapter.
+> **Status (2026-11-19):** Europa chapter spec from Dan. Europa’s crystal is an **icosahedron** (Dan). Tunneler is the threat in this chapter.
 
 **EUROPA — BENEATH THE ICE**
 
@@ -594,9 +594,9 @@ The temple should feel built for its inhabitants: broad passages, enormous space
 
 **KEEPER:** Come. You asked about our history.
 
-The keeper brings her to Europa’s rune.
+The keeper brings her to Europa’s crystal.
 
-**DESIGN NOTE (Dan, 2026-11-19):** Europa’s rune is an **icosahedron**. (Venus = cube; Moon = dodecahedron.)
+**DESIGN NOTE (Dan, 2026-11-19):** Europa’s crystal is an **icosahedron**. (Venus = cube; Moon = dodecahedron.)
 
 ---
 

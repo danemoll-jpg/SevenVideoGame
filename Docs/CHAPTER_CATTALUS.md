@@ -1,6 +1,6 @@
 # CATTALUS — PANTHER'S HOMEWORLD (chapter script)
 
-> **Status (2026-11-21):** chapter script from Dan. Rune: **sphere** (Kyle's art `Art/Reference/kyle_7_sphere.jpg`: a smooth pale
+> **Status (2026-11-21):** chapter script from Dan. Crystal: **sphere** (Kyle's art `Art/Reference/kyle_7_sphere.jpg`: a smooth pale
 > sphere crossed by fine engraved lines, a crescent arc and bands). Last destination before the Moon finale. To be built as
 > **Round 18** with stand-ins where Dan's assets aren't in yet (they drop in later). Notes and decisions from the planning chat are
 > at the end ("Decisions and reconciliations"); Dan's script below is unchanged.
@@ -15,7 +15,7 @@ The city is playful and unmistakably feline: elaborate cardboard houses, cat-tre
 
 She learns that he volunteered for the assignment to rescue her. He was sent, as he told her—but he asked to go. Staying afterward was his own choice.
 
-On the Cat-a-tron, they recognize the final rune in a racing trophy: **a smooth sphere**. Its custodians have preserved it for generations while forgetting its original purpose.
+On the Cat-a-tron, they recognize the final crystal in a racing trophy: **a smooth sphere**. Its custodians have preserved it for generations while forgetting its original purpose.
 
 7 enters the hover-bike race. Winning earns the trophy directly. Losing earns a magnificent cardboard retreat, which the champion willingly exchanges for the trophy.
 
@@ -28,7 +28,7 @@ Back aboard the saucer, the complete set of records resolves a route to a chambe
 ### Essential continuity
 
 - Cattalus is the last destination before the Moon finale.
-- The final rune is a **sphere**.
+- The final crystal is a **sphere**.
 - Winning and losing the completed race both lead to obtaining it.
 - Panther accompanies 7 on Cattalus.
 - The saucer uses an underside beam, never a ramp.
@@ -323,7 +323,7 @@ The former champion receives the cardboard retreat and promptly climbs inside.
 | CAT_08W_08 | 7 | You have a whole saucer. | Gentle laugh. |
 | CAT_08W_09 | Panther | It came furnished. | Dry. |
 
-**Award:** championship title and trophy containing the sphere rune.
+**Award:** championship title and trophy containing the sphere crystal.
 
 ---
 
@@ -365,7 +365,7 @@ only her head showing. In the win branch she gazes at the box while the prizes a
 box stand **on** the podium's lower step, side by side, the steward on its upper step. After the line her racer coasts to a stop
 and stays there; the presentation finds it parked beside the podium.
 
-**Award:** runner-up result remains recorded. Through a voluntary trade, 7 obtains the trophy and sphere rune.
+**Award:** runner-up result remains recorded. Through a voluntary trade, 7 obtains the trophy and sphere crystal.
 
 ---
 
@@ -627,7 +627,7 @@ The Cattalus memory completes that pattern with the willing transfer of somethin
 It does not explain every mystery. It provides:
 
 - The final historical contribution.
-- A visual connection to the Moon’s first rune.
+- A visual connection to the Moon’s first crystal.
 - Recognition of a place Panther knows.
 - A transition from an inherited memory to a happy experience 7 shares with him herself.
 
@@ -724,7 +724,7 @@ Give the player time to explore, laugh, race and sit with the characters. The em
 6. **Show, don't caption:** the city jokes (CAT_02) are ambient vignettes the player walks past, looping, with no prompts or text.
 7. **Objectives come from the story:** "Find a way to the trophy" after CAT_04, "Register for the Grand Circuit" after CAT_04_13,
    "Race the Grand Circuit" after CAT_06 (practice lap optional, offered by the Steward), "Follow Panther" in CAT_09_12 → CAT_10.
-8. **Rune touch (CAT_09):** the shared rune-touch → vision → return sequence. The sphere is **hand-sized** (it rests between her
+8. **Crystal touch (CAT_09):** the shared crystal-touch → vision → return sequence. The sphere is **hand-sized** (it rests between her
    hands in the close-up; QF24 item 20's size / contact rules), lines appear across it at the touch, the cradle releases. The
    "readable insert" (the Moon dodecahedron's mark on the container) is an in-engine close-up cut into the vision, since generated
    video can't draw a specific mark reliably.

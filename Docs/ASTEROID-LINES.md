@@ -144,7 +144,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `AST_08_01` | Panther | Seven? | Gentle check-in |
+| `AST_08_01` | Panther | You've gone quiet. | Gentle check-in |
 | `AST_08_02` | 7 | They stopped the line. |  |
 | `AST_08_03` | Panther | What line? | Patient |
 | `AST_08_04` | 7 | All of this. Just to mend a little bird. | A small, disbelieving laugh |

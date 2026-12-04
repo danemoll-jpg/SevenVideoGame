@@ -19,10 +19,10 @@ Implement the chapter as playable connected spaces with placeholder assets where
 - Visions are passive scenes from the past. The player does not interact with their contents.
 - Facial animation is not required. Convey emotion through posture, framing, hand movements, pauses, and sound.
 - Eye close-ups use a steady gaze or gaze shift; do not require crying, smiling, or complex expressions.
-- The Elarim are good guardians protecting their temple and its rune.
+- The Elarim are good guardians protecting their temple and its crystal.
 - Venus represents the First Garden Age.
-- Venus’s rune is a cube. The Moon’s rune is a dodecahedron.
-- The Moon object bears an Elarim-associated marking. This suggests a connection, not Elarim ownership of the Moon’s rune.
+- Venus’s crystal is a cube. The Moon’s crystal is a dodecahedron.
+- The Moon object bears an Elarim-associated marking. This suggests a connection, not Elarim ownership of the Moon’s crystal.
 - Do not reveal 7’s immortality or explain her full mission here.
 - Later worlds should remain playable in varying orders.
 
@@ -768,7 +768,7 @@ SCENE VEN_C10 — RECEIVE THE RECORD
 Trigger: Immediately after VEN_C09.
 Result: Award Venus record once; set VEN_S07_RECORD_RECEIVED.
 
-*(QF43 20: like every other rune, she takes the cube she touched: after the vision the cage opens and she lifts the cube out. On
+*(QF43 20: like every other crystal, she takes the cube she touched: after the vision the cage opens and she lifts the cube out. On
 revisits the cage stands empty and open, a soft glow where the cube sat.)*
 
 VEN_C10_01 | Guardian

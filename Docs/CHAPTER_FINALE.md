@@ -137,7 +137,7 @@ The worker studies the map.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| FIN_03_07 | Scree Worker | This passage is older than the mine. There are marks on the walls like those. | Indicates the runes. |
+| FIN_03_07 | Scree Worker | This passage is older than the mine. There are marks on the walls like those. | Indicates the crystals. |
 | FIN_03_08 | 7 | Can you get us through? | Open, respectful. |
 | FIN_03_09 | Scree Worker | I can open the service route. The inner door has never answered us. | Returns to the terminal. |
 | FIN_03_10 | 7 | Thank you. | Sincere. |
@@ -200,14 +200,14 @@ Build these from basic geometry and existing materials. The chamber’s impact c
 
 ### The seven pedestals (QF46 19, proposed, Dan to confirm)
 
-Each pedestal is a small, dust-covered twin of the holder its rune was found in (the Moon's socket, the Venus cage, the Europa
+Each pedestal is a small, dust-covered twin of the holder its crystal was found in (the Moon's socket, the Venus cage, the Europa
 setting, the Mars mount, the asteroid's archive mechanism, the Biavian cradle, the Cattalus trophy's open cradle). Each has a faint
 engraving of its world's mark and, round its base, one to seven small marks. All are dull, except the Moon's single mark by the
 entrance, which is already lit. The camera moves slowly round the ring, then onto each pedestal as it is named. 7 brushes the dust
 off the Venus one, and the cage shows.
 
 **There is no puzzle (Dan).** The placement plays as before: the Moon's first, then round the ring. Each pedestal's marks light as
-its rune goes in, 1 → 7. Because the player picks the order of the worlds, this isn't always the order she found them in, so A9 says
+its crystal goes in, 1 → 7. Because the player picks the order of the worlds, this isn't always the order she found them in, so A9 says
 what really plays. FIN_05_P1 ("One for every place we've been.") is cut, because A6 says it.
 
 | ID | Speaker | Dialogue | Performance / camera |
@@ -217,12 +217,12 @@ what really plays. FIN_05_P1 ("One for every place we've been.") is cut, because
 | FIN_05_A3 | 7 | Too narrow. Pedestals, maybe. For whatever this place used to show. | Thoughtful, quiet. |
 | FIN_05_A4 | 7 | Wait. I’ve seen this. On Venus. The cube sat in one just like it. | Surprised, realization; brushes the dust off, the cage shows. |
 | FIN_05_A5 | Panther | And that one’s the Europa setting. And the cradle from the trophy. | Quiet, realization. |
-| FIN_05_A6 | 7 | They’re the same places we found them. Every one. | Quiet wonder; takes out the runes. |
+| FIN_05_A6 | 7 | They’re the same places we found them. Every one. | Quiet wonder; takes out the crystals. |
 | FIN_05_A7 | Panther | Then they’re meant to come home. | Soft, warm. |
 | FIN_05_A8 | 7 | Not all at once, though. Look: the marks. They go in order. | Thoughtful, quiet; the marks round the bases. |
 | FIN_05_A9 | Panther | Starting with ours, I’d guess. | Soft, warm; looks at the Moon's, already lit. |
 
-### Rune placement
+### Crystal placement
 
 The player places the seven pieces.
 
@@ -247,7 +247,7 @@ The central platform responds to 7.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| FIN_05_05 | Archive | Records received. | Soft, restrained. |
+| FIN_05_05 | Archive | Memory crystals received. | Soft, restrained. *(QF51 1: was "Records received.")* |
 | FIN_05_06 | Archive | Observer recognized. | The central surface illuminates. |
 | FIN_05_07 | 7 | Observer? | Almost to herself. |
 
@@ -345,7 +345,7 @@ same place**: the side bay across the chamber from the door.
 
 - **The frame:** two heavy old portals, at the mouth and at the back, with worn rails along the floor and the ceiling and a shutter
   drawn up into each. The bay's back is an old masonry wall.
-- **The curtain:** long, thin rune-etched rods hang on fine chains from the mouth. They sway and chime when air moves: when the door
+- **The curtain:** long, thin crystal-etched rods hang on fine chains from the mouth. They sway and chime when air moves: when the door
   opens, when she passes near, and when Panther speaks about the bay.
 - **Tunnler breaks in through it** (his drill comes through the back wall, then the curtain). Rods and chain scatter. A few are left
   swinging and chiming through the fight.
@@ -698,7 +698,7 @@ Fade to credits with the quiet purr and meadow ambience continuing briefly.
 - Tunnler.
 - Existing Scree worker models.
 - Saucer.
-- Seven rune assets.
+- Seven crystal assets.
 - Existing lunar city, prison/service materials and industrial mechanisms.
 - Existing vision footage and destination environments.
 - Full-color meadow sequence.
@@ -706,7 +706,7 @@ Fade to credits with the quiet purr and meadow ambience continuing briefly.
 ### Build from simple geometry or existing pieces
 
 - Circular archive chamber.
-- Seven rune sockets.
+- Seven crystal sockets.
 - Central interaction platform.
 - Projected map and memory surfaces.
 - Maintenance containment barrier.
@@ -732,7 +732,7 @@ Fade to credits with the quiet purr and meadow ambience continuing briefly.
 ## Pacing and implementation
 
 - Give the return journey some warmth before the revelation.
-- Keep the rune placement sequence short.
+- Keep the crystal placement sequence short.
 - Let the player choose to share the history.
 - Establish the containment barrier before it is needed.
 - Make Panther’s interception a story event, not a failed player skill check.
@@ -815,6 +815,6 @@ start of FIN_11 **silence** → FIN_11 resuming the archive to FIN_13's white **
 credits `credits_theme`.
 
 ### Models
-None new. 7, Panther (small, combat size, the giant only in the colour video), Tunneler, the Scree, the saucer, the seven runes,
+None new. 7, Panther (small, combat size, the giant only in the colour video), Tunneler, the Scree, the saucer, the seven crystals,
 the lunar city / prison / mining pieces, all destination sets. The chamber, sockets, platform, barrier, projections and light are
 built in code (Kyle's misty monochrome, no plain boxes).

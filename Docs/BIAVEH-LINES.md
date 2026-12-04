@@ -142,7 +142,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_08_N1` | Nela | The relay beyond this door sits inside the archive's shielding. Nothing reaches through it. Not our sensors, not our thoughts. Not even yours. | Calm |
 | `BIA_08_01` | Panther | I’ll lose you beyond that door. |  |
 | `BIA_08_02` | 7 | Only until I reach the other side. |  |
-| `BIA_08_03` | Panther | Mm-hmm. |  |
+| `BIA_08_03` | Panther | Hmm. | pointed, not satisfied |
 | `BIA_08_04` | 7 | I know. I’ll be careful. | Softens |
 | `BIA_08_05` | Panther | I hadn’t said anything. | Gentle protest |
 | `BIA_08_06` | 7 | You did the pause. | Small laugh |
@@ -178,12 +178,12 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_09_C1` | Panther | Close the partition! | Sharp |
 | `BIA_09_C2` | Panther | Now the partition. The station's lit! | Sharp |
 | `BIA_09_B1` | Panther | He doesn't like those. | Dry, pleased |
-| `BIA_09_B2` | 7 | Good. | Breathless |
+| `BIA_09_B2` | 7 | That's the idea. | Breathless |
 | `BIA_09_05` | Panther | Don’t follow him. Watch the opening on your right. | Low, intent |
 | `BIA_09_06` | 7 | I thought following him was the plan. |  |
 | `BIA_09_07` | Panther | It was an early draft. | Dry |
 | `BIA_09_08` | Panther | There. He’s coming back. |  |
-| `BIA_09_09` | 7 | I see him. |  |
+| `BIA_09_09` | 7 | Ready. |  |
 | `BIA_09_10` | Panther | Wait… |  |
 | `BIA_09_11` | Panther | Now. | Sharp and precise |
 | `BIA_09_11a` | Ratwing | Fine. But this whole ship remembers everything. You'll never live this down. And neither will I. |  |

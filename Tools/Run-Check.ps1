@@ -1,9 +1,9 @@
 # Check-run launcher (CLAUDE.md testing rules): muted, minimized without activation (never steals focus), Below Normal.
-# Usage: powershell -File Tools/Run-Check.ps1 -Out <dir> -Args "<extra switches>" [-Exe <path>] [-TimeoutSec 900]
-param([Parameter(Mandatory=$true)][string]$Out, [string]$Args = "", [string]$Exe = "$PSScriptRoot\..\Unity\Builds\Seven\SevenDemo.exe", [int]$TimeoutSec = 900)
+# Usage: powershell -File Tools/Run-Check.ps1 -Out <dir> -Args "<extra switches>" [-Exe <path>] [-TimeoutSec 900] [-Width 1920 -Height 1080]
+param([Parameter(Mandatory=$true)][string]$Out, [string]$Args = "", [string]$Exe = "$PSScriptRoot\..\Unity\Builds\Seven\SevenDemo.exe", [int]$TimeoutSec = 900, [int]$Width = 1280, [int]$Height = 720)
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Exe = (Resolve-Path $Exe).Path
-$cmd = "`"$Exe`" -mute -capture `"$Out`" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile `"$Out\Player.log`" $Args"
+$cmd = "`"$Exe`" -mute -capture `"$Out`" -screen-fullscreen 0 -screen-width $Width -screen-height $Height -logFile `"$Out\Player.log`" $Args"
 $si = ([wmiclass]"Win32_ProcessStartup").CreateInstance(); $si.ShowWindow = 7; $si.PriorityClass = 16384
 $r = ([wmiclass]"Win32_Process").Create($cmd, (Split-Path $Exe), $si)
 if ($r.ReturnValue -ne 0) { Write-Output "start failed: $($r.ReturnValue)"; exit 1 }

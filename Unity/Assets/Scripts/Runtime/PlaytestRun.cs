@@ -537,7 +537,7 @@ namespace Seven
             {
                 if (p.z > -29.6f) { _phaseName = "into the chamber"; yield return Go(new Vector3(16.5f, L, -30.6f), 0.4f); yield break; }
                 // QF7: "Take the shape" from the start - walking up to it is enough (the vision plays as she touches it)
-                if (obj.StartsWith("Take the shape"))
+                if (obj.StartsWith("Take the crystal"))
                 {
                     _phaseName = "take the shape (walk up to it)";
                     if (_wanderer && Once("chamberwander")) { yield return Wander(5f, 2.5f); yield break; }

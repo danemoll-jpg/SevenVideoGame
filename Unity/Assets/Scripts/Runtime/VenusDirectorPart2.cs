@@ -854,7 +854,7 @@ namespace Seven
             _coverage = false;
             if (Guardian != null) Guardian.Face(VenusLayout.CubeAt);
             Complete("VEN_C08");
-            Objective("Touch the cube");                                          // from "You came with a question."
+            Objective("Touch the crystal");                                          // from "You came with a question."
             yield return Cutscene(false);
         }
         string _talkPrompt;
@@ -863,12 +863,12 @@ namespace Seven
         bool _cubeHit;
         IEnumerator C09C10()
         {
-            Objective("Touch the cube");
+            Objective("Touch the crystal");
             if (P7.z < VenusLayout.CubeRoomZ) Seven.Place(VenusLayout.CubeView, Vector3.forward);
             if (Guardian != null) { Guardian.Stop(); Guardian.transform.position = VenusLayout.CubeView + new Vector3(1.8f, 0f, 2f); Guardian.Face(P7); }
             _cubeHit = false;
             if (Auto) { yield return AutoWalkPath(new[] { CubeTouchSpot }); _cubeHit = true; }
-            _talkPrompt = "Touch the record";
+            _talkPrompt = "Touch the crystal";
             yield return Until(() => _cubeHit, "touch the record (C09)", 90f, "Walk up to the cube in its protected structure and X", CubeTouchSpot, () => _cubeHit = true);
             _talkPrompt = null;
             yield return Cutscene(true);
@@ -1132,8 +1132,8 @@ namespace Seven
             if (_boardPrompt) { Legend.Context(ControlsLegend.Btn.Interact, "Board the saucer"); return true; }
             if (_talkPrompt != null && Seven.Current == ChapterSeven.Mode.Free)
             {
-                bool near = _talkPrompt == "Touch the record" ? Flat(CubeTouchSpot - P7).magnitude < 1.4f : Guardian != null && Flat(Guardian.transform.position - P7).magnitude < 4f;
-                if (near) { Legend.Context(ControlsLegend.Btn.Interact, _talkPrompt); if (!Auto && Input.Interact.WasPressedThisFrame()) { if (_talkPrompt == "Touch the record") _cubeHit = true; else _talkHit = true; } return true; }
+                bool near = _talkPrompt == "Touch the crystal" ? Flat(CubeTouchSpot - P7).magnitude < 1.4f : Guardian != null && Flat(Guardian.transform.position - P7).magnitude < 4f;
+                if (near) { Legend.Context(ControlsLegend.Btn.Interact, _talkPrompt); if (!Auto && Input.Interact.WasPressedThisFrame()) { if (_talkPrompt == "Touch the crystal") _cubeHit = true; else _talkHit = true; } return true; }
             }
             return false;
         }

@@ -332,7 +332,7 @@ namespace Seven
             Complete("MAR_08");
             yield return Cutscene(false);
             // they approach Mars's rune - the tetrahedron; the vision plays as she reaches it (no button)
-            Objective("Go to the rune");
+            Objective("Go to the crystal");
             ShowGuide(L.RuneView);
             if (Auto) StartCoroutine(WalkSeven(L.RuneView, 10f));
             yield return Until(() => Flat(P7 - L.RuneView).magnitude < 1.4f || P7.z > L.RuneView.z, "reach the rune", 60f, "The glowing tetrahedron at the temple's heart", L.RuneView, () => Seven.Place(L.RuneView, Vector3.forward));

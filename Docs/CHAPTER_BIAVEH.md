@@ -1,7 +1,7 @@
 # THE BIAVIAN MOTHERSHIP (VEYRA) — THE CONNECTED MIND AGE (chapter script; file kept as "Biaveh")
 
 > **Status (2026-11-21):** chapter script from Dan. **Setting corrected (Dan, 2026-11-21): the mothership is stationed among the rings of Veyra, a planet outside our solar system — not the Biavian homeworld; BIA_01 / BIA_02 revised.** **Not to be built until Dan's assets exist** (Dan, 2026-11-21: "don't build
-> without them"). Villain: **Ratwing** (Dan approved, 2026-11-21). Rune: **octahedron**. Notes from the chat at the end.
+> without them"). Villain: **Ratwing** (Dan approved, 2026-11-21). Crystal: **octahedron**. Notes from the chat at the end.
 
 ## Story and continuity
 
@@ -318,7 +318,7 @@ The third relay lies beyond a shielded passage that blocks external communicatio
 | BIA_08_N1 | Guide | The relay beyond this door sits inside the archive's shielding. Nothing reaches through it. Not our sensors, not our thoughts. Not even yours. | Calm. *(QF23, Dan's proposed line)* |
 | BIA_08_01 | Panther | I’ll lose you beyond that door. | His attention shifts from Ratwing’s marker to hers. |
 | BIA_08_02 | 7 | Only until I reach the other side. | Checks the route. |
-| BIA_08_03 | Panther | Mm-hmm. | A pause. |
+| BIA_08_03 | Panther | Hmm. | A pause; pointed, not satisfied. *(QF51 5: was a second "Mm-hmm.", the same words as BIA_07_12)* |
 | BIA_08_04 | 7 | I know. I’ll be careful. | Softens. |
 | BIA_08_05 | Panther | I hadn’t said anything. | Gentle protest. |
 | BIA_08_06 | 7 | You did the pause. | Small laugh. |
@@ -374,7 +374,7 @@ Ratwing has begun forcing the archive entrance. He cannot remove its records or 
 | BIA_09_C1 | Panther | Close the partition! | Sharp. *(QF23, Dan's proposed line)* |
 | BIA_09_C2 | Panther | Now the partition. The station's lit! | Sharp. *(QF23, Dan's proposed line)* |
 | BIA_09_B1 | Panther | He doesn't like those. | Dry, pleased. *(QF23, Dan's proposed line)* |
-| BIA_09_B2 | 7 | Good. | Breathless. *(QF23, Dan's proposed line)* |
+| BIA_09_B2 | 7 | That's the idea. | Breathless. *(QF51 5: was "Good.", the same words as BIA_08_11)* |
 
 ### Nonlethal encounter
 
@@ -406,7 +406,7 @@ The barriers must never close on his body or wings. Mistimed attempts reset the 
 | BIA_09_06 | 7 | I thought following him was the plan. | Crouches behind cover. |
 | BIA_09_07 | Panther | It was an early draft. | Dry, without losing focus. |
 | BIA_09_08 | Panther | There. He’s coming back. | Watches the approach. |
-| BIA_09_09 | 7 | I see him. | Hand over the control. |
+| BIA_09_09 | 7 | Ready. | Hand over the control. *(QF51 5: was "I see him.", the same words as BIA_05_02)* |
 | BIA_09_10 | Panther | Wait… | Tail still; eyes fixed. |
 | BIA_09_11 | Panther | Now. | Sharp and precise. |
 
@@ -591,7 +591,7 @@ If Biaveh is completed first, the equivalent combined-record discovery happens a
 ## Implementation essentials
 
 - **Mothership:** egg-shaped, 26 miles across its widest point. Show its full silhouette on arrival and departure.
-- **Rune:** octahedron, eight triangular faces.
+- **Crystal:** octahedron, eight triangular faces.
 - **Ratwing:** independent antagonist pursuing control of the archive; no Tunnler alliance.
 - **Panther:** remains aboard the saucer, but his attention to Ratwing’s movements materially enables the capture.
 - **Ratwing encounter:** early introduction, mid-chapter interference, final nonlethal containment.

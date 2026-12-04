@@ -227,18 +227,43 @@ namespace Seven
             yield return ShotV("ba04_three_orbs_round_the_white_mothership", _egg, "the white mothership and its orbs");
             Win(true); CutPilot("two");
             yield return SayB("BIA_01", 7, 8);                   // And those three things moving around it? / Let's wait to be invited...
-            // BIA_02: one orb adjusts its course and holds near their approach; Nela's voice
+            // QF51 (2), Dan: "she sits petting Panther the whole time, and we never show her actually flying" - the vanish effect ends
+            // with BIA_01's talk (the hull back round them in the cabin), and from BIA_02 on the WHOLE approach is shown from outside
+            // the saucer: the orb guiding them, the hull, the seam, the iris, the slip through, the reverse shot, the route of lights to
+            // the berth. BIA_02's lines are voice-over (7 and Panther from inside, Nela over the comms). No cabin shot until they dock
+            // (BIA_03 starts outside). QF48 (12)'s close-up of her holding her breath is gone; the joke stays in the audio.
+            CutPilot("wide");
+            yield return HullAway(false, "BIA_01");
+            yield return ShotV("ba05b_the_hull_back_after_the_arrival_talk");
+            if (DemoBoot.CaptureDir != null) Cap?.Log("BIA_02 (QF51 2): from here to the berth exterior shots only - cabin shots 0 (the lines are voice-over)");
+            var vo = DialogueFraming.VoiceOver; DialogueFraming.VoiceOver = "BIA_02's approach on exterior shots (QF51 2: 7 and Panther inside, Nela over the comms)";
+            // one orb adjusts its course and holds near their approach
             _orbHold = true; Win(false);
             if (_orbs != null && _orbs[0] != null) for (float t = 0f; t < 2f; t += Time.deltaTime) { ExteriorTick(); _orbs[0].position = Vector3.Lerp(_orbs[0].position, p0 + toEgg * 120f + side * 70f + n * 10f, Time.deltaTime * 2f); Cut(p0 - toEgg * 40f - side * 30f + n * 14f, p0 + toEgg * 110f + side * 60f, 46f); yield return null; }
             yield return ShotV("ba05_an_orb_holds_position_near_their_approach", (_orbs != null && _orbs.Length > 0 ? _orbs[0] : _egg), "the orb near their approach");
-            Win(true); CutPilot("two");
-            yield return SayB("BIA_02", 1, 5);                   // Welcome to Veyra. I am Nela... / Oh-hello. / Forgive me... / A little... / A considerable improvement...
-            // QF24 (4): the vanish effect ends here, before the door - the hull comes back round them while they are still
-            // in the cabin; from the door on, everything is shown from outside the saucer
-            CutPilot("wide");
-            yield return HullAway(false, "BIA_01");
-            yield return ShotV("ba05b_the_hull_back_before_the_door");
-            // QF23 (4): EXTERIOR - the orb moves aside; the saucer flies right up to the door (a closed, seamless circle of white
+            // Nela's welcome while the orb swings in ahead of them and leads; the saucer follows it toward the white egg (two angles:
+            // behind and above the saucer with the orb and the egg ahead, then beside them, the orb leading)
+            {
+                bool welcomeDone = false;
+                StartCoroutine(Then(SayB("BIA_02", 1, 5), () => welcomeDone = true));   // Welcome to Veyra. I am Nela... / Oh-hello. / Forgive me... / A little... / A considerable improvement...
+                Vector3 sp = p0, orbFrom = _orbs != null && _orbs[0] != null ? _orbs[0].position : p0 + toEgg * 120f;
+                bool shotA = false, shotB = false;
+                for (float t = 0f; !welcomeDone || t < 3f; t += Time.deltaTime)
+                {
+                    ExteriorTick();
+                    sp = p0 + toEgg * (t * 7f) + n * Mathf.Sin(t * 0.9f) * 0.3f; if (saucer != null) saucer.position = sp;
+                    var lead = sp + toEgg * 46f + side * 9f + n * 3f;
+                    if (_orbs != null && _orbs[0] != null) _orbs[0].position = Vector3.Lerp(orbFrom, lead, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 4f)));
+                    var orbP = _orbs != null && _orbs[0] != null ? _orbs[0].position : lead;
+                    if (t < 8f) Cut(sp - toEgg * 26f - side * 9f + n * 8f, Vector3.Lerp(sp, orbP, 0.55f) + toEgg * 10f, 48f);    // behind: the orb and the egg ahead
+                    else Cut(sp + side * 28f + toEgg * 16f + n * 4f, Vector3.Lerp(sp, orbP, 0.5f), 46f);                         // beside: the orb leading them
+                    if (!shotA && t > 2.4f) { shotA = true; yield return ShotV("bq51_02a_the_orb_leads_them_in", saucer, "the saucer following the orb"); }
+                    if (!shotB && t > 9.5f) { shotB = true; yield return ShotV("bq51_02b_beside_them_the_orb_leading", saucer, "the saucer following the orb"); }
+                    if (t > 40f) break;                                   // watchdog
+                    yield return null;
+                }
+            }
+            // EXTERIOR (QF23 4): the orb moves aside; the saucer flies right up to the door (a closed, seamless circle of white
             // hull, the fine spiral seam) and HOVERS in front of it while they talk about it
             Approach(true); _ap.Set(0f); Win(false);
             var hover = _irisAt - Vector3.forward * 30f;
@@ -278,11 +303,23 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) Cap?.Log($"BIA_02 (QF23 4): the iris snaps open - {IrisInfo()}");
             for (float t = 0f; t < 0.45f; t += Time.deltaTime) { ExteriorTick(); _ap.Set(Mathf.SmoothStep(0f, 1f, t / 0.45f)); Cut(front, _irisAt, 40f); if (t > 0.2f && t < 0.24f) yield return ShotV("ba07_front_the_leaves_spiral_open", _iris, "the iris door"); yield return null; }
             _ap.Set(1f);
-            // QF48 (12): as they go for it - close on 7: her shoulders up, her breath held (from the window side: the cabin behind her)
-            var breath = BreathHold.On(Seven.gameObject); breath.Level = 1f;
-            { var hd = SevenHead; Cut(hd + PilotFwd * 0.95f + PilotRight * 0.32f + Up * 0.02f, hd - Up * 0.1f, 36f); }
-            ImageGate.Expect(Seven.transform, "7 holding her breath", 0f, "qf48_12a");
-            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { ExteriorTick(); if (t > 1.0f && t < 1.04f) yield return ShotV("qf48_12a_she_holds_her_breath"); yield return null; }
+            // QF51 (2): the held breath is HEARD (her quick breath in from inside the saucer) over the saucer edging up to the open
+            // iris - low behind it, the opening just wider than the hull ahead
+            AudioKit.Play("seven_breath_hold", null, 0.9f);
+            if (DemoBoot.CaptureDir != null) Cap?.Log("BIA_02 (QF51 2): her breath held - heard (seven_breath_hold) over the exterior shot, no cabin close-up");
+            {
+                var edge = hover + Vector3.forward * 6f;
+                for (float t = 0f; t < 1.4f; t += Time.deltaTime)
+                {
+                    ExteriorTick();
+                    if (saucer != null) saucer.position = Vector3.Lerp(hover, edge, Mathf.SmoothStep(0f, 1f, t / 1.4f));
+                    var sp = saucer != null ? saucer.position : edge;
+                    Cut(sp - Vector3.forward * 16f + Vector3.up * 2.4f + Vector3.right * 5f, _irisAt, 46f);
+                    if (t > 0.9f && t < 0.94f) yield return ShotV("bq51_02c_edging_up_to_the_open_iris_breath_held", saucer, "the saucer at the open iris");
+                    yield return null;
+                }
+                hover = edge;
+            }
             // the saucer slips through in that instant
             for (float t = 0f; t < 0.9f; t += Time.deltaTime)
             {
@@ -301,12 +338,10 @@ namespace Seven
             yield return Wait(0.5f);
             yield return ShotV("ba08b_shut_the_planet_gone", _iris, "the iris door");
             if (_seamR != null) Glowing.Set(_seamR, 0f);
-            // QF48 (12): through - close on her again: her shoulders drop with the long breath out, and "There. Plenty of room."
-            { var hd = SevenHead; Cut(hd + PilotFwd * 0.95f + PilotRight * 0.32f + Up * 0.02f, hd - Up * 0.1f, 36f); }
-            yield return Wait(0.35f);
-            ImageGate.Expect(Seven.transform, "7 letting her breath out", 0f, "qf48_12b");
-            breath.Level = 0f; StartCoroutine(LaterB("qf48_12b_she_lets_it_out", 0.7f));
+            // through: the long breath out and "There. Plenty of room." over the saucer inside, the shut iris behind it
+            if (saucer != null) Cut(saucer.position + Vector3.forward * 20f + Vector3.up * 3.5f - Vector3.right * 9f, saucer.position - Vector3.forward * 4f, 46f);
             yield return SayB("BIA_02", 11, 11);                 // (a long breath out) There. Plenty of room.
+            DialogueFraming.VoiceOver = vo;
             yield return InsideTheMothership(saucer);
             if (mainCam != null && _far0 > 0f) mainCam.farClipPlane = _far0;
             BiavehState.CompleteScene("BIA_01"); BiavehState.CompleteScene("BIA_02");
