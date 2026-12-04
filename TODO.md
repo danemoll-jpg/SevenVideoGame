@@ -32,6 +32,20 @@ Docs/RACING_MODE.md with every change. Items are off in Time Trial.
 6. **Boost pads on every track** (Dan). Glowing chevron pads in the track's style: about 3–6 per lap, on straights, at corner exits
    and inside shortcuts, a few placed so the racing line has to choose between a pad and the ideal line. A short, strong burst; the
    speed effects (FOV, streaks) kick in. The AI uses them.
+7. **Racer select screen: show the character on their vehicle, with a quote** (Dan). When a racer is highlighted:
+   - The **character and the vehicle they ride**, together in 3D (the rider in / on it in their ride pose), slowly turning on a lit
+     turntable in their world's style, with the stat bars (speed, acceleration, handling, weight) beside them. Each split-screen
+     player sees their own pick.
+   - **A short quote** appears (and is spoken in their voice, once per highlight, not repeated while scrolling fast). Proposed (use
+     unless Dan changes them):
+     - **7:** "Try to keep up. Panther's timing me."
+     - **Duchess:** "I race for the box, darling. The trophy is just packaging."
+     - **Tunneler:** "Out of my way. I dig through what I can't drive around."
+     - **Nela:** "I know every route in the shell. Do you?"
+     - **Viper:** "First place is just another border. I own this one."
+     - **A Scree:** "No shifts today. Today, we race."
+     - **Ratwing:** "Everything has a price. Second place is yours."
+   - Voice each with the character's voice (ScreeWorker / ScreeWorker2 for the Scree). Captures of each racer highlighted.
 - **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
   catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
 
