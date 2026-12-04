@@ -62,6 +62,14 @@ world left behind shows through the windows.
      Plenty of room." → Panther "Then you can start breathing again." → "Heh. You noticed.").
    - Check the other arrivals for the same thing (long stretches of her petting Panther in the chair while "flying"); prefer exterior
      shots there too where nothing happens in the cabin. Say which changed.
+3. **FIN_12's place names (QF50 20) are too small** (Dan). Make them clearly readable: roughly twice the size (about the size of a chapter
+   title card, larger than subtitles), still clean and centred low (or lower-left), white with a soft shadow, held a little longer
+   (~2.5 s visible). Still moved up when a subtitle shows. Capture each at the size it plays on a 1080p screen.
+4. **Cattalus story race: a third racer, apparently a duplicate of Duchess, appears** (Dan). The story race has **two racers: 7 on her
+   bike and Duchess on her hover racer** (CHAPTER_CATTALUS: "Two racers"). Find where the third comes from and say so (likely the
+   Grand Circuit mode's racer list or the QF46 12 "everyone stops after the finish" changes spawning an extra AI / a ghost, or Duchess
+   spawned twice on a scene reload or checkpoint retry). Remove it from the story race; the Grand Circuit mode keeps its own field.
+   Add `RACE FIELD`: the story race logs exactly 2 racers at the start, mid-race and at the finish, including after a crash / retry.
 
 ## QF50 — status (Code, 2026-12-03): done (items 1–21; item 22 waits for QF51)
 Item 22 (crystals / memory crystals) was added at 09:22, after the proof build had started at 09:06. Under the round rule it waits
