@@ -34,7 +34,7 @@ QF46 / QF48 take 15+ hours.
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
   console's pages. **Never** text describing what the player is supposed to be seeing. **One deliberate exception (QF50 20, Kyle / Dan):**
-  FIN_12's "Received" montage names each world in a small lower-left card (`ChapterUI.PlaceCard`), that montage only. When a spec describes something to
+  FIN_12's "Received" montage names each world in a lower-left card at chapter-title size (`ChapterUI.PlaceCard`, QF51 3), that montage only. When a spec describes something to
   show, build it (even simply) — never caption it. Display / window views are built from the real levels (baked at build
   time), so they always match.
 - **Objectives come from the story — she can't just know.** Every objective follows from something she was told or saw
@@ -645,6 +645,25 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF51 (2026-12-04): 1.1.0-rc13 (build 2020, `game-2020`) PUBLISHED, Latest - Dan's items after rc12 (crystals, BIA_02 outside, FIN_12's
+place names, the Cattalus race's third racer, repeated lines). Status and "QF52: leftovers from QF51's checks" in `TODO.md`. Playthrough
+`Builds/Playthrough/rc13/`.**
+- **Words:** the seven objects are **crystals** to the player ("memory crystals" from FIN_05_05 on); "rune" is only the code's name.
+  `RuneWord` watches every on-screen text path (`ChapterUI` objective / hint / subtitle / titles / place card, `ControlsLegend` prompts);
+  build check `RUNE WORD (QF51 1)` (FightDemoBuilderQF51Checks.cs) fails on "rune" in a data file's shown field or an on-screen text call.
+- **Checks:** RUNE WORD, RACE FIELD (the story race has exactly 7 and Duchess), PLACE CARD SIZE, `BIA_02 (QF51 2)`.
+- **Rules learned:**
+  - **A prop that one system moves every frame is on screen for every other system too.** The Cat-a-tron's highlights racer flew the real
+    course in every LateUpdate (QF28 4), so it raced in the story race as a second Duchess. Anything placed in a level for a screen to film
+    must be switched off when that screen isn't showing it.
+  - **A line that opens a repeating moment repeats with it** (Ratwing's partition call opened every phase-mark wait; the stun calls cycled).
+    Set-up lines play once per fight; later moments get the next line or none.
+  - A new held framing near a big body (an orb, the egg) can sit inside or against it: look at the capture (`bq51_02b` was 45 % white).
+  - `BuildScenesFromCommandLine -onlyscenes audio` rebuilds the SFX / music banks (a new sound without a full build); `checks` runs QF51's
+    global check. A player-only build after a full build of the same version takes ~3 min.
+  - `-astplay -astcp n` waits at the star map at the end (it doesn't quit): give it `-stopafter`.
+  - The Bash tool turns a double backslash into a single one even inside a quoted heredoc: write scripts with regexes (or escaped
+    quotes) to a file with the Write tool and run that.
 **QF50 (2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED, Latest - Dan's rc11 review, first half (items 1-21; item 22 =
 QF51 item 1). Status, why each repeat got through, "QF51: leftovers from QF50's checks" in `TODO.md`. Playthrough `Builds/Playthrough/rc12/`.**
 - **Shared code:** `RuneSizes.R` = the one rune size (7.5 cm vertex radius) everywhere; `HoloDisplay` films onto the console's monitor

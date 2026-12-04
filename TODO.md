@@ -42,7 +42,58 @@ world left behind shows through the windows.
   whole-game pair.
 - Leftovers: "QF51: leftovers from QF50's checks" below.
 
-## Quick fix QF51: Dan's items after rc12 (Dan, 2026-12-03/04) — to do (items 1–5)
+## QF51 — status (Code, 2026-12-04): done (items 1–5)
+
+### What changed, item by item
+1. **Crystals.** Every player-facing name for the seven objects now says "crystal". 11 player-facing strings changed (5 of them said
+   "rune"; the others named the shape or "the record" in an objective or prompt, made consistent):
+   - objectives: Chapter 1 "Take the shape" -> "Take the crystal"; Venus "Touch the cube" (x2) -> "Touch the crystal"; Europa / Mars
+     "Go to the rune" -> "Go to the crystal" (+ Europa's hint "Go to the glowing crystal at the temple's heart"); the asteroid "Touch
+     the rune" and the mothership "Touch the octahedron" -> "Touch the crystal";
+   - Venus's prompt "Touch the record" -> "Touch the crystal"; the Field Guide's "the memory the crystal held";
+   - **FIN_05_05** "Records received." -> **"Memory crystals received."** (re-voiced, the Archive voice), then QF50's "Observer recognized."
+   No dialogue line said "rune"; nobody says "memory" before the reveal. The chapter specs, STORY.md, FIELD-GUIDE.md and MODELS-NEEDED.md
+   say crystal (47 places). "Rune" stays the code's internal name (`RuneTake`, `RuneSizes`, check names).
+   New check **`RUNE WORD (QF51 1)`**: at build time over every data file's shown fields (2787) + every on-screen text call in the runtime
+   code (394), FAILS the build on one; in every check run over every text actually shown (objective, hint, subtitle, title / place card,
+   prompts): whole-game runs 0 of ~1770.
+2. **BIA_02 on exterior shots.** The hull comes back with the end of BIA_01's arrival talk; from BIA_02 on, nothing is shown in the
+   cabin until they dock. Nela's welcome (02_01-05) plays over the orb swinging in ahead of the saucer and leading it toward the egg (one
+   shot behind and above the saucer, drifting out); the door talk over the hover at the closed door (as before); then the iris, the
+   saucer edging up to the opening while **her held breath is heard** (new sound `seven_breath_hold`), the slip through, the reverse
+   shot as the iris shuts, **"There. Plenty of room."** over the saucer inside with the shut iris behind it, Panther's "Then you can
+   start breathing again." / "Heh. You noticed." over the route of lights to the berth. QF48 12's close-up of her holding her breath is
+   gone. Logged `BIA_02 (QF51 2)`. The other arrivals were checked: EUR_01, MAR_01, AST_01 and VEN end with the arrival talk itself;
+   CAT_01 and FIN_01 already go outside after it (the player steers in). **Only BIA_02 changed.**
+3. **FIN_12's place names** are now chapter-title size (40 on the 720 reference = **60 px on a 1080p screen**, was 30; the subtitles are
+   24 / 36 px), lower-left on a soft dark panel, white with a softer, longer shadow, each **at least 2.5 s fully on screen**
+   (`ChapterUI.PlaceMinHold`), still moved up over a subtitle (0 times needed). Logged `PLACE CARD SIZE (QF51 3)`. Captured at
+   1920x1080 in `Builds/QF51/fin/` (f52_*).
+4. **The third racer was the Cat-a-tron's "highlights" racer.** QF28 4 gave the screen's highlights reel (last year's race) its own
+   racer flying the real course, with a copy of Duchess in it (`DuchessHighlights`), so the screen could film it. `CatatronScreen.LateUpdate`
+   moved that GhostRacer round the course **every frame, whatever the screen showed** - so during the story race it was out on the
+   course as a third racer, a second Duchess. (Not the Grand Circuit mode, not QF46 12's stop, not a double spawn.) Now it flies only
+   while the screen shows the highlights and never while a story race runs (`CattalusRace.AnyRunning`); otherwise it is switched off.
+   New check **`RACE FIELD (QF51 4)`**: the racers on the course at the start, halfway, at the finish and after every crash (any active
+   "...Racer", any Grand Circuit racer, any Duchess copy outside her own racer): exactly 7 and Duchess - 3 / 3 in both whole-game runs.
+5. **Repeated voice lines.** Every pair had its OWN recording (no wrong files); each was the same words said twice:
+   | pair | was | now |
+   |---|---|---|
+   | AST_08_01 = AST_06_02 | Panther "Seven?" (gentle check-in after the Machinist; the first is his alarm on the moving platform) | **"You've gone quiet."** |
+   | BIA_08_03 = BIA_07_12 | Panther "Mm-hmm." (a pointed pause; the first is quiet satisfaction) | **"Hmm."** (pointed) - 7 still answers "I know. I'll be careful." / "I hadn't said anything." |
+   | BIA_09_B2 = BIA_08_11 | 7 "Good." (after "He doesn't like those."; the first is her breath out after the silence) | **"That's the idea."** |
+   | BIA_09_09 = BIA_05_02 | 7 "I see him." (hand over the control; the first spots him under the bridge) | **"Ready."** (then Panther's "Wait..." / "Now.") |
+   | BIA_09_S1 / S2 again | the stun calls cycled S1-S2-S3 on every third stun, so they came back later and after a retry | each **once per fight** |
+   | BIA_09_C1 again (found by run B) | "Close the partition!" opened every phase-mark wait | C1 at the first wait, C2 at the next, each once per fight |
+   New lines voiced with the named voices (Cat / Seven, Eleven v3 with the delivery tags); "Ready." trimmed of 1.6 s of trailing silence;
+   the voice levels re-measured (`make_voice_levels.py`). `VOICE REPEAT (QF25 3)` 0 in both whole-game runs of the final build.
+
+### Found by the proof (fixed, then the proof was repeated once)
+- A second angle of Nela's welcome ("beside them") put the camera against the orb: a frame of black and white (gate: 45 % white). Now one
+  shot behind the saucer that drifts out (passes).
+- Run B: BIA_09_C1 played twice (see 5).
+
+## Quick fix QF51: Dan's items after rc12 (Dan, 2026-12-03/04) — done (status above; items 1–5)
 
 1. **Call the seven objects "crystals", and "memory crystals" at the reveal** (Kyle's idea, Dan agrees). They aren't really runes.
     - **During the game:** every player-facing use of "rune" becomes **"crystal"**: objectives ("Go to the crystal", "Touch the

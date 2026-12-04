@@ -75,6 +75,9 @@ namespace Seven
                         var c = transform.position + Quaternion.AngleAxis(deg, Vector3.up) * sd * 3.4f + Vector3.up * 1.3f;
                         if (RideProbe.Overlap(c, 0.3f, null, null, true) || !ChapterCamera.ClearLine(c, mid) || !ChapterCamera.ClearLine(c, transform.position + Vector3.up * 0.2f) || !ChapterCamera.ClearLine(c, transform.position + Vector3.up * 1.5f)) continue;      // QF48: her feet and head too (rc11 gate: the finale table in front of her)
                         if (BossFight.Active != null) { var f = c - BossFight.Active.transform.position; f.y = 0f; if (f.magnitude < 4f) continue; }
+                        // QF51: never through his attack's white telegraph marker (no collider, so ClearLine can't see it: the rc13 gate's
+                        // dodge_back_tunneler was 24 % white, the sweep's marker between the camera and her)
+                        if (Markers.Crosses(c, mid) || Markers.Crosses(c, transform.position + Vector3.up * 0.2f) || Markers.Crosses(c, transform.position + Vector3.up * 1.5f)) continue;
                         _dShots.Add(key); ImageGate.ExpectSide("qf45_14_dodge_" + key, transform, "7 in the dodge"); StartCoroutine(ChapterCapture.I.ShotFrom("qf45_14_dodge_" + key, c, mid, 46f)); break;
                     }
                 }

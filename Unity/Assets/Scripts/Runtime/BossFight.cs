@@ -1039,6 +1039,20 @@ namespace Seven
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", _dot);
             return m;
         }
+        /// <summary>QF51: does the line a -> b pass through a telegraph marker that is on now (they have no colliders: the check runs'
+        /// clear-line tests can't see them)?</summary>
+        public static bool Crosses(Vector3 a, Vector3 b)
+        {
+            if (_root == null) return false;
+            var d = b - a; float len = d.magnitude; if (len < 1e-3f) return false; var ray = new Ray(a, d / len);
+            foreach (var r in _root.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                var bb = r.bounds; bb.Expand(0.15f);
+                if (bb.IntersectRay(ray, out float hit) && hit <= len) return true;
+            }
+            return false;
+        }
         public static void Init()
         {
             if (_root != null) return;
