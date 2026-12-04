@@ -55,6 +55,22 @@ namespace Seven
                 foreach (var h in g.Humans) { if (h.Place == r.Place + 1 && Mathf.Abs(h.Distance - r.Distance) < 25f) { Say(r, "pass"); break; } }
             }
         }
+        // ---- QF53 (7): the racer select's quotes (event "select"), in each racer's own voice, on their own source (never cut by a race line)
+        static AudioSource _q;
+        static string KeyOf(int racer) { var st = GcStats.Of(racer); return st == GcStats.Seven ? "seven" : st.Racer.ToLowerInvariant(); }
+        static Line QuoteLine(int racer) { Load(); var k = KeyOf(racer); foreach (var l in _bank.lines) if (l.speaker == k && l.@event == "select") return l; return null; }
+        public static string Quote(int racer) => QuoteLine(racer)?.text ?? "";
+        public static int QuotesSpoken;
+        public static void SayQuote(int racer)
+        {
+            var l = QuoteLine(racer); if (l == null) return;
+            var clip = Resources.Load<AudioClip>("GcVoice/" + l.id);
+            if (_q == null) { var go = new GameObject("GcQuoteVoice"); Object.DontDestroyOnLoad(go); _q = go.AddComponent<AudioSource>(); _q.spatialBlend = 0f; _q.ignoreListenerPause = false; }
+            _q.Stop(); if (clip != null) { _q.clip = clip; AudioKit.Track(_q, AudioKit.Bus.Voice, 1f); _q.Play(); }
+            QuotesSpoken++;
+            GcGame.Log($"GC QUOTE (QF53 7): {GcStats.Of(racer).Racer} - {l.id} '{l.text}' ({(clip != null ? $"{clip.length:0.0} s" : "NO AUDIO")})");
+        }
+        public static void StopQuote() { if (_q != null) _q.Stop(); }
         static bool Near(GcGame g, GcRacer r) { if (r.Human) return true; foreach (var h in g.Humans) if (Mathf.Abs(h.Distance - r.Distance) < 40f) return true; return false; }
     }
 }

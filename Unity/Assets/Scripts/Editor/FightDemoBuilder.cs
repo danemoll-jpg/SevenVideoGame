@@ -1113,6 +1113,16 @@ namespace Seven.EditorTools
 
         // ------------------------------------------------------------------------------------- player
         [MenuItem("Seven/Build Windows Player")]
+        /// <summary>QF53 (11) / CLAUDE.md "Install artwork": Art/Launcher/Install (made by Tools/make_install_art.py) goes into the build's
+        /// Artwork folder; installed by the launcher with the game, then copied into the main Seven folder by <see cref="Seven.InstallArtwork"/>.</summary>
+        static void CopyInstallArtwork()
+        {
+            var src = Path.Combine(Path.GetDirectoryName(Application.dataPath), "..", "Art", "Launcher", "Install"); var dst = Path.Combine(Path.GetDirectoryName(ExePath), "Artwork");
+            if (!Directory.Exists(src)) { Log("INSTALL ARTWORK (QF53 11): Art/Launcher/Install missing - run python Tools/make_install_art.py"); return; }
+            Directory.CreateDirectory(dst); int n = 0;
+            foreach (var f in Directory.GetFiles(src)) { File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true); n++; }
+            Log($"INSTALL ARTWORK (QF53 11): {n} files -> {dst}");
+        }
         public static bool BuildPlayer()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ExePath));
@@ -1126,6 +1136,7 @@ namespace Seven.EditorTools
             Log($"player build {report.summary.result}: {ExePath} ({report.summary.totalSize / 1e6:0.0} MB, {report.summary.totalErrors} errors)");
             if (report.summary.result == BuildResult.Succeeded)
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(ExePath), "version.txt"), Seven.LauncherBridge.Version);   // checked by Tools/Prepare-*.py
+            if (report.summary.result == BuildResult.Succeeded) CopyInstallArtwork();
             return report.summary.result == BuildResult.Succeeded;
         }
     }

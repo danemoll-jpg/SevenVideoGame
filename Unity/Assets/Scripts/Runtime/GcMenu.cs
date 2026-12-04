@@ -17,13 +17,13 @@ namespace Seven
     public class GcMenu : MonoBehaviour
     {
         public GcGame Game;
-        public enum Page { Off, Title, Join, Racer, Track, Results, Pause, Records }
+        public enum Page { Off, Title, Join, Racer, Track, Results, Pause, Records, Controls }
         public Page Current = Page.Off;
         Camera _cam; GameObject _canvas; Font _font; Text _title, _hint, _sub; readonly List<Text> _rows = new List<Text>(); readonly List<Image> _bars = new List<Image>();
         readonly List<(string label, System.Action act, System.Action<int> adjust)> _items = new List<(string, System.Action, System.Action<int>)>();
         int _sel; float _stickReady; float _flyS; string _showTrack = "cattalus";
         public int Players = 1; public readonly Gamepad[] Pads = new Gamepad[2]; public readonly int[] Pick = { 0, 1 }; readonly bool[] _locked = new bool[2];
-        GameObject _racerPanel; readonly Text[] _racerText = new Text[2];
+        GameObject _racerPanel; readonly Text[] _racerText = new Text[2], _quoteText = new Text[2]; readonly GcShowroom[] _rooms = new GcShowroom[2]; readonly float[] _quoteAt = new float[2]; readonly int[] _quoteFor = { -1, -1 }, _spoken = { -1, -1 };
         public string PageName => Current.ToString();
         public bool Busy => Current != Page.Off;
 
@@ -48,6 +48,7 @@ namespace Seven
         // ------------------------------------------------------------------------------------------ the pages
         public void Show(Page p)
         {
+            if (p != Page.Racer) Rooms(false);
             Current = p; _sel = 0; _items.Clear();
             switch (p)
             {
@@ -56,6 +57,7 @@ namespace Seven
                     _items.Add(("Time trial", () => { GcGame.NextMode = GcGame.Mode.TimeTrial; GcSave.LastMode = 1; Players = 1; Pads[1] = null; Show(Page.Racer); }, null));
                     _items.Add((SplitLabel, () => { GcGame.SideBySide = !GcGame.SideBySide; Relabel(2, SplitLabel); }, d => { GcGame.SideBySide = !GcGame.SideBySide; Relabel(2, SplitLabel); }));
                     _items.Add(("Best times", () => Show(Page.Records), null));
+                    _items.Add(("Controls", () => Show(Page.Controls), null));   // QF53 (8)
                     _items.Add(("Back to the main menu", () => { GcSave.Save(); SceneManager.LoadScene(DemoMenu.SceneName); }, null));
                     break;
                 case Page.Join:
@@ -63,7 +65,7 @@ namespace Seven
                     _items.Add(("Back", () => Show(Page.Title), null));
                     break;
                 case Page.Racer:
-                    _locked[0] = _locked[1] = false;
+                    _locked[0] = _locked[1] = false; _spoken[0] = _spoken[1] = -1; _quoteFor[0] = _quoteFor[1] = -1;
                     _items.Add(("Ready", () => { if (AllLocked()) Show(Page.Track); else { for (int i = 0; i < Players; i++) _locked[i] = true; Show(Page.Track); } }, null));
                     _items.Add(("Back", () => Show(GcGame.NextMode == GcGame.Mode.Race ? Page.Join : Page.Title), null));
                     break;
@@ -84,6 +86,9 @@ namespace Seven
                 case Page.Records:
                     _items.Add(("Back", () => Show(Page.Title), null));
                     break;
+                case Page.Controls:
+                    _items.Add(("Back", () => Show(Page.Title), null));
+                    break;
             }
             if (p == Page.Track) { _flyS = 0f; }
             Draw();
@@ -93,7 +98,17 @@ namespace Seven
         static string TrackLabel(int k) { var id = GcTrack.Ids[k]; float b = GcSave.Best(id, GcGame.NextMode == GcGame.Mode.TimeTrial); return GcTrack.Names[k] + (b > 0f ? "    best " + GcGame.Fmt(b) : ""); }
         bool AllLocked() { for (int i = 0; i < Players; i++) if (!_locked[i]) return false; return true; }
         void Relabel(int i, string s) { if (i < _items.Count) { var it = _items[i]; _items[i] = (s, it.act, it.adjust); } Draw(); }
-        public void Close() { Current = Page.Off; if (_canvas != null) Destroy(_canvas); if (_cam != null) _cam.gameObject.SetActive(false); }
+        public void Close() { Rooms(false); Current = Page.Off; if (_canvas != null) Destroy(_canvas); if (_cam != null) _cam.gameObject.SetActive(false); }
+        /// <summary>QF53 (7): the turntable sets exist only while the racer page is open.</summary>
+        void Rooms(bool on)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                if (on && i < Players && _rooms[i] == null) _rooms[i] = GcShowroom.Make(Game, i, Players > 1 ? 560 : 640, Players > 1 ? 300 : 380);
+                if ((!on || i >= Players) && _rooms[i] != null) { Destroy(_rooms[i].gameObject); _rooms[i] = null; }
+            }
+            if (!on) GcVoice.StopQuote();
+        }
 
         void StartRace(int track)
         {
@@ -127,18 +142,19 @@ namespace Seven
             var dim = Img(_canvas.transform, Vector2.zero, new Vector2(4000, 4000), new Color(0f, 0f, 0f, Current == Page.Pause || Current == Page.Results ? 0.6f : 0.48f));
             var white = new Color(0.95f, 0.95f, 0.95f);
             Img(_canvas.transform, new Vector2(0, 290), new Vector2(620, 58), new Color(0f, 0f, 0f, 0.5f));   // the title on its own soft dark panel
-            _title = Txt(_canvas.transform, Current == Page.Title ? "GRAND CIRCUIT" : Current == Page.Join ? "PLAYERS" : Current == Page.Racer ? "CHOOSE YOUR RACER" : Current == Page.Track ? "CHOOSE THE TRACK" : Current == Page.Results ? "RESULTS" : Current == Page.Records ? "BEST TIMES" : "PAUSED", new Vector2(0, 290), 40, white);
+            _title = Txt(_canvas.transform, Current == Page.Title ? "GRAND CIRCUIT" : Current == Page.Join ? "PLAYERS" : Current == Page.Racer ? "CHOOSE YOUR RACER" : Current == Page.Track ? "CHOOSE THE TRACK" : Current == Page.Results ? "RESULTS" : Current == Page.Records ? "BEST TIMES" : Current == Page.Controls ? "CONTROLS" : "PAUSED", new Vector2(0, 290), 40, white);
             _title.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
             if (Current == Page.Title) { Img(_canvas.transform, new Vector2(0, 248), new Vector2(460, 30), new Color(0f, 0f, 0f, 0.5f)); _sub = Txt(_canvas.transform, "an anti-grav race through the worlds", new Vector2(0, 248), 20, new Color(0.85f, 0.85f, 0.85f)); }
             if (Current == Page.Join) JoinPanel();
             if (Current == Page.Racer) RacerPanel();
             if (Current == Page.Results) ResultsPanel();
             if (Current == Page.Records) RecordsPanel();
+            if (Current == Page.Controls || Current == Page.Pause) ControlsPanel(Current == Page.Pause);
             _rows.Clear(); _bars.Clear();
-            float top = Current == Page.Title ? 120f : Current == Page.Track ? 80f : -170f; if (Current == Page.Results) top = -200f; if (Current == Page.Records) top = -250f;
+            float top = Current == Page.Title ? 140f : Current == Page.Track ? 80f : -170f; if (Current == Page.Results) top = -200f; if (Current == Page.Records || Current == Page.Controls) top = -250f; if (Current == Page.Pause) top = 200f;
             for (int i = 0; i < _items.Count; i++)
             {
-                float y = top - i * 50f; if (Current == Page.Racer || Current == Page.Join || Current == Page.Results) y = top - i * 46f; if (Current == Page.Track) y = top + 60f - i * 46f;
+                float y = top - i * 50f; if (Current == Page.Racer || Current == Page.Join || Current == Page.Results) y = top - (Current == Page.Racer ? 10f : 0f) - i * 46f; if (Current == Page.Track) y = top + 60f - i * 46f;
                 var bar = Img(_canvas.transform, new Vector2(0, y), new Vector2(560, 42), new Color(0f, 0f, 0f, 0.45f)); _bars.Add(bar);
                 var t = Txt(bar.transform, _items[i].label, Vector2.zero, 26, white); _rows.Add(t);
             }
@@ -165,14 +181,23 @@ namespace Seven
                 _racerText[i] = Txt(p.transform, "", Vector2.zero, 26, Color.white); ((RectTransform)_racerText[i].transform).sizeDelta = new Vector2(360, 220);
             }
         }
+        /// <summary>QF53 (7): per player - the racer on their vehicle on its turntable (3D, its own camera), the stat bars beside it, the
+        /// racer's quote under it (spoken once per highlight).</summary>
         void RacerPanel()
         {
+            Rooms(true);
             for (int i = 0; i < Players; i++)
             {
-                float x = Players == 1 ? 0f : (i == 0 ? -250f : 250f);
-                var p = Img(_canvas.transform, new Vector2(x, 70), new Vector2(Players == 1 ? 560 : 460, 300), new Color(0f, 0f, 0f, 0.5f));
-                _racerText[i] = Txt(p.transform, "", new Vector2(0, 0), 22, Color.white); ((RectTransform)_racerText[i].transform).sizeDelta = new Vector2(440, 290);
+                bool one = Players == 1; float x = one ? 0f : (i == 0 ? -320f : 320f);
+                var view = new GameObject("RacerView", typeof(RectTransform)); view.transform.SetParent(_canvas.transform, false); var vrt = (RectTransform)view.transform;
+                vrt.anchoredPosition = one ? new Vector2(-150f, 70f) : new Vector2(x, 112f); vrt.sizeDelta = one ? new Vector2(640f, 380f) : new Vector2(560f, 300f);
+                var raw = view.AddComponent<RawImage>(); raw.texture = _rooms[i] != null ? _rooms[i].Rt : null; raw.raycastTarget = false;
+                view.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.5f);
+                var p = Img(_canvas.transform, one ? new Vector2(340f, 70f) : new Vector2(x, -82f), one ? new Vector2(320f, 380f) : new Vector2(560f, 86f), new Color(0f, 0f, 0f, 0.55f));
+                _racerText[i] = Txt(p.transform, "", new Vector2(0, 0), one ? 21 : 16, Color.white); ((RectTransform)_racerText[i].transform).sizeDelta = one ? new Vector2(300, 370) : new Vector2(550, 84);
                 _racerText[i].alignment = TextAnchor.MiddleCenter;
+                var q = Img(_canvas.transform, one ? new Vector2(0f, -128f) : new Vector2(x, -128f), one ? new Vector2(980f, 40f) : new Vector2(560f, 40f), new Color(0f, 0f, 0f, 0.55f));
+                _quoteText[i] = Txt(q.transform, "", Vector2.zero, one ? 21 : 16, new Color(0.95f, 0.95f, 0.95f)); _quoteText[i].fontStyle = FontStyle.Italic;
             }
         }
         /// <summary>Round 21 (one of each racer per race): is this racer locked in by the other player?</summary>
@@ -186,8 +211,13 @@ namespace Seven
             {
                 if (_racerText[i] == null) continue; var s = GcStats.Of(Pick[i]);
                 bool taken = TakenByOther(i, Pick[i]);
-                _racerText[i].text = (Players > 1 ? $"PLAYER {i + 1}\n" : "") + $"<   {s.Racer.ToUpperInvariant()}   >\n{s.Vehicle}\n\n" +
-                    $"Top speed  {Bar((s.Top - 44f) / 10f)}\nAcceleration  {Bar((s.Accel - 8f) / 10f)}\nHandling  {Bar((s.Handling - 0.6f) / 0.5f)}\nWeight  {Bar((s.Weight - 0.4f) / 1.4f)}\n\n" + (_locked[i] ? "LOCKED IN" : taken ? $"TAKEN BY PLAYER {2 - i}" : "A to lock in");
+                if (_rooms[i] != null) _rooms[i].Show(Pick[i]);
+                if (_quoteFor[i] != Pick[i]) { _quoteFor[i] = Pick[i]; _quoteAt[i] = Time.unscaledTime + 0.7f; }   // spoken once it rests on a racer (not while scrolling fast)
+                if (_quoteText[i] != null) _quoteText[i].text = "\u201C" + GcVoice.Quote(Pick[i]) + "\u201D   - " + s.Racer;
+                bool one = Players == 1; string st = $"Top speed  {Bar((s.Top - 44f) / 10f)}\nAcceleration  {Bar((s.Accel - 8f) / 10f)}\nHandling  {Bar((s.Handling - 0.6f) / 0.5f)}\nWeight  {Bar((s.Weight - 0.4f) / 1.4f)}";
+                string lk = _locked[i] ? "LOCKED IN" : taken ? $"TAKEN BY PLAYER {2 - i}" : "A to lock in";
+                _racerText[i].text = one ? $"<   {s.Racer.ToUpperInvariant()}   >\n{s.Vehicle}\n\n{st}\n\n{lk}"
+                                         : $"PLAYER {i + 1}   <  {s.Racer.ToUpperInvariant()}  >   {s.Vehicle}\n{st.Replace("\nHandling", "    Handling").Replace("\nWeight", "    Weight")}   ·   {lk}";
                 _racerText[i].color = taken && !_locked[i] ? new Color(0.5f, 0.5f, 0.5f) : Color.white;   // Round 21: a racer the other player has is greyed out
             }
         }
@@ -198,6 +228,13 @@ namespace Seven
             var p = Img(_canvas.transform, new Vector2(0, 40), new Vector2(760, 420), new Color(0f, 0f, 0f, 0.55f));   // Round 22: seven rows
             var t = Txt(p.transform, string.Join("\n", lines) + (Game.Track != null ? $"\n\n{Game.Track.Name}   ·   best race {GcGame.Fmt(GcSave.Best(Game.Track.Id, GcGame.NextMode == GcGame.Mode.TimeTrial))}   ·   best lap {GcGame.Fmt(GcSave.BestLap(Game.Track.Id))}" : ""), Vector2.zero, 22, Color.white);
             ((RectTransform)t.transform).sizeDelta = new Vector2(740, 410);
+        }
+        /// <summary>QF53 (8): the race controls (the title's Controls page and the pause page) - controller buttons only.</summary>
+        void ControlsPanel(bool pause)
+        {
+            var lines = "Accelerate   right trigger\nBrake   left trigger\nSteer   left stick\nAir-brakes (tight turns)   LB / RB\nUse a pickup   X\nBack on the track   View\nChange the camera   Y\nLook behind   right stick (click)\nPause   Start";
+            var p = Img(_canvas.transform, pause ? new Vector2(0, -90) : new Vector2(0, 40), new Vector2(560, 290), new Color(0f, 0f, 0f, 0.55f));
+            var t = Txt(p.transform, lines, Vector2.zero, 21, Color.white); ((RectTransform)t.transform).sizeDelta = new Vector2(540, 280);
         }
         void RecordsPanel()
         {
@@ -234,7 +271,7 @@ namespace Seven
             if (Current == Page.Off) return;
             FlyCam();
             if (Current == Page.Join) { JoinInput(); }
-            if (Current == Page.Racer) { RacerInput(); if (Current != Page.Racer) return; }   // (the last lock-in opened the track page: not also a press there)
+            if (Current == Page.Racer) { RacerInput(); if (Current != Page.Racer) return; QuoteTick(); }   // (the last lock-in opened the track page: not also a press there)
             int dir = 0; bool ok = false, back = false; int lr = 0;
             foreach (var p in Gamepad.all)
             {
@@ -293,6 +330,14 @@ namespace Seven
                 }
             }
         }
+        void QuoteTick()
+        {
+            for (int i = 0; i < Players; i++)
+                if (_quoteFor[i] >= 0 && _spoken[i] != _quoteFor[i] && Time.unscaledTime >= _quoteAt[i] && Pick[i] == _quoteFor[i]) { _spoken[i] = _quoteFor[i]; GcVoice.SayQuote(_quoteFor[i]); }
+        }
+        /// <summary>Test hook (QF53 7): highlight a racer for a player (as a left / right press would).</summary>
+        public void Highlight(int player, int racer) { Pick[player] = Mathf.Clamp(racer, 0, GcStats.All.Length - 1); AudioKit.Play("menu_move", null, 0.4f); Refresh(); }
+        public GcShowroom Room(int player) => _rooms[player];
         /// <summary>Test hook: a player's racer choice.</summary>
         public void Choose(int player, int racer) { if (TakenByOther(player, racer)) racer = NextFree(player, racer, 1); Pick[player] = racer; _locked[player] = true; Refresh(); }
         /// <summary>Test hook (Round 21): highlight a row (the track page's tracks are rows 0..6).</summary>

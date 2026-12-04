@@ -15,7 +15,7 @@ namespace Seven
     /// atmospheres; this builds the chosen track's ribbon at load, runs the setup screens (<see cref="GcMenu"/>), the race (grid,
     /// lights, 3 laps, pickups, positions, the finish) and the time trial (best times + a ghost), with 1-2 players in split screen.
     /// </summary>
-    public class GcGame : MonoBehaviour
+    public partial class GcGame : MonoBehaviour
     {
         public const string SceneName = "GrandCircuit";
         // ---- set by the builder
@@ -59,6 +59,7 @@ namespace Seven
         }
         void Start()
         {
+            ReadTuning();
             GcSave.Load();
             if (CamTemplate != null) CamTemplate.gameObject.SetActive(false);
             MusicSystem.EndSilence();
@@ -106,6 +107,7 @@ namespace Seven
                 }
             }
             BuildPresses();
+            BuildBoostPads();
             Log($"GC TRACK (R20): {Track.Name} - {Track.Length:0} m a lap, closing error {Track.CloseError:0.0} m spread over the flat parts, {_pads.Count} pickup pads, {(Track.Branch != null ? $"the shortcut {Track.Branch.Length:0} m (s {Track.Branch.JoinFrom:0} -> {Track.Branch.JoinTo:0}, saves {Track.Ahead(Track.Branch.JoinFrom, Track.Branch.JoinTo) - Track.Branch.Length:0} m)" : "no shortcut")}");
         }
 
@@ -173,7 +175,7 @@ namespace Seven
                 else c.rect = new Rect(0f, i == 0 ? 0.5f : 0f, 1f, 0.5f);
                 if (i > 0) { var al = cam.GetComponent<AudioListener>(); if (al != null) Destroy(al); }
                 else if (cam.GetComponent<AudioListener>() == null) cam.AddComponent<AudioListener>();
-                var gc = cam.AddComponent<GcCam>(); gc.Target = Humans.Count > i ? Humans[i] : Racers[0]; gc.Split = players > 1 && !SideBySide; gc.Snap();
+                var gc = cam.AddComponent<GcCam>(); gc.Target = Humans.Count > i ? Humans[i] : Racers[0]; gc.Split = players > 1 && !SideBySide; if (Humans.Count > i) { gc.Player = i; gc.Mode = GcSave.Cam(i); } gc.Snap();   // QF53 (9): each player's saved view
                 Cams.Add(gc);
                 var hud = GcHud.Make(c, this, gc.Target, players); Huds.Add(hud);
             }
@@ -187,6 +189,8 @@ namespace Seven
             BuildTrack(NextTrack);
             bool trial = NextMode == Mode.TimeTrial;
             SpawnField(NextRacers, NextPads, trial ? 1 : GcStats.All.Length);
+            { var pp = _trackRoot.Find("PickupPads"); if (pp != null) pp.gameObject.SetActive(!trial); }   // QF53: no pickups in Time Trial
+            QF53RaceStart();
             MakeViews(Humans.Count);
             if (trial) { _ghost = GcGhost.Load(this, NextTrack); _rec = new GcGhostRecorder(); }
             Laps = LapsOverride > 0 ? LapsOverride : trial ? GcSave.TrialLaps : 3;
@@ -213,13 +217,15 @@ namespace Seven
                     if (r.Finished) { r.In = Coast(r, dt); continue; }                 // QF46 (12): over the line = stop
                     if (r.AI != null && (!r.Human)) r.In = r.AI.Drive(r, Racers, dt);
                     else r.In = humanControls != null ? humanControls(r, Humans.IndexOf(r)) : GcPads.Read(Humans.IndexOf(r), Humans.Count);
+                    if (r.Human && r.In.Reset) r.ResetToTrack("the reset button");                       // QF53 (8)
+                    if (r.CometT > 0f && r.CometAI != null) { var cc = r.CometAI.Drive(r, Racers, dt); cc.Throttle = 1f; cc.Brake = 0f; cc.Use = false; cc.Reset = false; r.In = cc; }   // QF53 (2): the Comet's autopilot
                 }
                 // rubber band (AI only, mild): relative to the best human
                 var bestHuman = Humans.Count > 0 ? Humans.Max(h => h.Distance) : float.NaN;
                 foreach (var r in Racers) if (!r.Human) r.TopScale = r.AI.Pace * (float.IsNaN(bestHuman) ? 1f : 1f + Mathf.Clamp((bestHuman - r.Distance) / 400f, -0.05f, 0.05f));
                 foreach (var r in Racers) r.Step(dt, Racers);
-                foreach (var r in Racers) { if (r.In.Use && r.Item != GcPickup.None) { var hit = r.UseItem(Racers); FxUse(r, hit); } }
-                Pads(dt); Presses(dt);
+                foreach (var r in Racers) { if (r.In.Use && r.Item != GcPickup.None && !trial) { var hit = r.UseItem(Racers); FxUse(r, hit); } }
+                Pads(dt); Presses(dt); BoostPadsTick(dt); ShotsTick(dt);
                 Positions(); GcVoice.Tick(this);
                 foreach (var r in Racers) { var sh = r.transform.Find("Shield"); if (sh != null) sh.gameObject.SetActive(r.ShieldT > 0f); }
                 _rec?.Add(Humans.Count > 0 ? Humans[0] : null, Time.time - RaceT0);
@@ -242,6 +248,7 @@ namespace Seven
             foreach (var r in Racers.Where(r => !r.Finished)) { float frac = Mathf.Max(0.05f, r.Distance / (Laps * Track.Length)); r.FinishTime = (Time.time - RaceT0) / frac; }
             var standing = Racers.OrderBy(r => r.Finished ? 0 : 1).ThenBy(r => r.FinishTime).ToList();
             for (int i = 0; i < standing.Count; i++) standing[i].Place = i + 1;
+            QF53RaceEnd(standing);
             // saving
             foreach (var h in Humans) { GcSave.Record(Track.Id, h.Label, h.FinishTime, h.BestLap, trial); }
             if (trial && Humans.Count > 0 && _rec != null) { if (GcSave.IsBestTrial(Track.Id, Humans[0].FinishTime)) _rec.Save(Track.Id, Humans[0].Stats.Racer); }
@@ -319,7 +326,7 @@ namespace Seven
         {
             foreach (var r in Racers)
             {
-                if (r.Air || r.RespawnT > 0f || r.On != Track) continue;
+                if (r.Air || r.RespawnT > 0f || r.On != Track || Trial) continue;   // QF53: no pickups in Time Trial
                 _padCool.TryGetValue(r, out var cool); if (cool > 0f) { _padCool[r] = cool - dt; continue; }
                 foreach (var p in _pads)
                 {
@@ -333,6 +340,7 @@ namespace Seven
         /// <summary>Weighted by position: those behind get more Boost / Push; the leader mostly a Shield.</summary>
         GcPickup Roll(GcRacer r)
         {
+            if (!Old) return RollQF53(r);
             float back = Racers.Count > 1 ? (r.Place - 1f) / (Racers.Count - 1f) : 0.5f;
             float wB = 0.25f + 0.55f * back, wP = 0.3f + 0.15f * back, wS = 0.45f - 0.35f * back;
             float u = Random.value * (wB + wP + wS);
@@ -351,7 +359,7 @@ namespace Seven
         /// line) coming down on a fixed, readable rhythm - a white warning plate lights on the road under it as it starts down (0.6 s), it
         /// stays down 0.9 s, rises. A racer under a block that is down is pushed back out and slowed (never wrecked; a shield takes it).
         /// The other half is always open, so a racer reading it is never caught.</summary>
-        public class Press { public float S, Side, Period, Phase, Last; public Transform Block, Warn; public Renderer WarnR; public int Hits; }
+        public class Press { public float S, Side, Period, Phase, Last; public Transform Block, Warn; public Renderer WarnR; public int Hits, Threads; public bool PreWarned; }
         public readonly List<Press> PressList = new List<Press>();
         public const float PressCycle = 2.6f, PressWarn = 0.6f, PressDown = 0.9f;
         /// <summary>0 = up, 0..1 = coming down (the warning), 1 = down.</summary>
@@ -405,21 +413,32 @@ namespace Seven
             foreach (var p in PressList)
             {
                 float st = PressState(p, t); PlacePress(p, st);
+                if (!Old)
+                {
+                    // QF53 (5): the timing reads clearly - the warning plate blinks for the 0.6 s before it starts down, with a tone near a player
+                    float u = Mathf.Repeat(t + p.Phase, p.Period); bool pre = u > p.Period - 0.6f;
+                    if (pre) p.WarnR.enabled = Mathf.Repeat(t * 8f, 1f) < 0.5f;
+                    if (pre && !p.PreWarned && Humans.Any(h => h.On == Track && Track.Ahead(h.S, p.S) < 90f)) AudioKit.Play("signal_pulse", p.Block.position, 0.45f, 0.05f);
+                    p.PreWarned = pre;
+                    PressGateBoost(p, st);
+                }
                 // the slam you hear as it lands (the rhythm is audible as well as visible), near a player
                 if (st >= 0.999f && p.Last < 0.999f && Humans.Any(h => Vector3.Distance(h.transform.position, p.Block.position) < 70f)) AudioKit.Play("machinist_step_3", p.Block.position, 0.55f, 0.08f);
                 p.Last = st;
                 if (st < 0.95f) continue;
                 foreach (var r in Racers)
                 {
-                    if (r.Air || r.RespawnT > 0f || r.On != Track) continue;
+                    if (r.Air || r.RespawnT > 0f || r.On != Track || r.CometT > 0f) continue;
                     float ds = Track.Ahead(p.S - 2.2f, r.S); if (ds > 4.4f) continue;
                     if (r.X * p.Side < 0.6f) continue;   // its half of the road only
                     r.S = Track.Wrap(p.S - 2.6f);         // pushed back out from under it (non-lethal)
                     if (r.ShieldT > 0f) { r.ShieldT = 0f; OnEvent(r, "shielded"); continue; }
-                    r.V = Mathf.Min(r.V, 14f); r.SlowT = Mathf.Max(r.SlowT, 1.2f); p.Hits++; r.PressHits++;
+                    if (Old) { r.V = Mathf.Min(r.V, 14f); r.SlowT = Mathf.Max(r.SlowT, 1.2f); } else { r.V = Mathf.Min(r.V, 22f); r.SlowT = Mathf.Max(r.SlowT, 0.8f); }   // QF53 (5): a gentle bump back
+                    p.Hits++; r.PressHits++; PressCaughtThisRace++;
                     OnEvent(r, "press");
                 }
             }
+            PressesAfter();
         }
         /// <summary>For the AI: is a press ahead within lookAhead that will be down (or coming down) when this racer gets there?</summary>
         public bool PressAhead(GcRacer me, float lookAhead, out float pressS, out float side)
@@ -435,18 +454,18 @@ namespace Seven
             return false;
         }
 
-        public void PushRing(GcRacer from)
+        public void PushRing(GcRacer from, bool inPlace = false)
         {
             var go = new GameObject("PushWave"); go.transform.SetParent(transform, false);
             var lr = go.AddComponent<LineRenderer>(); lr.loop = true; lr.positionCount = 24; lr.useWorldSpace = true; lr.sharedMaterial = Wave; lr.widthMultiplier = 0.25f; lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            StartCoroutine(WaveRun(lr, from));
+            StartCoroutine(WaveRun(lr, from, inPlace));
         }
-        IEnumerator WaveRun(LineRenderer lr, GcRacer from)
+        IEnumerator WaveRun(LineRenderer lr, GcRacer from, bool inPlace)
         {
             float t = 0f; var p0 = from.transform.position; var q = from.transform.rotation;
             while (t < 0.7f && lr != null)
             {
-                t += Time.deltaTime; float rad = 1f + t * 5f; var c = p0 + q * Vector3.forward * (4f + t * 50f) + q * Vector3.up * 1f;
+                t += Time.deltaTime; float rad = 1f + t * (inPlace ? 9f : 5f); var c = inPlace && from != null ? from.transform.position + from.transform.up * 1f : p0 + q * Vector3.forward * (4f + t * 50f) + q * Vector3.up * 1f;
                 for (int i = 0; i < 24; i++) { float a = i / 24f * Mathf.PI * 2f; lr.SetPosition(i, c + q * new Vector3(Mathf.Cos(a) * rad, Mathf.Sin(a) * rad * 0.6f, 0f)); }
                 lr.widthMultiplier = 0.3f * (1f - t / 0.7f);
                 yield return null;
@@ -472,7 +491,17 @@ namespace Seven
                 case "shielded": AudioKit.Play("fight_block", r.transform.position, 0.5f); break;
                 case "bump": if (near) AudioKit.Play("fight_block", r.transform.position, 0.3f, 0.1f); break;
                 case "press": AudioKit.Play(PressSfx, r.transform.position, near ? 0.8f : 0.4f, 0.05f); break;
+                // QF53: the new pickups, the gate boost, the reset
+                case "use:comet": AudioKit.Play("vision_whoosh", r.transform.position, near ? 0.8f : 0.4f); AudioKit.Play("bike_liftoff", r.transform.position, near ? 0.6f : 0.3f); StartCoroutine(CometFx(r)); break;
+                case "comet_end": if (near) AudioKit.Play("liftoff", r.transform.position, 0.45f); break;
+                case "use:seeker": AudioKit.Play("tk_gather", r.transform.position, near ? 0.7f : 0.4f); break;
+                case "use:slick": AudioKit.Play("vessel_slosh", r.transform.position, near ? 0.6f : 0.3f, 0.05f); break;
+                case "use:bolt": AudioKit.Play("blade_zap", r.transform.position, near ? 0.7f : 0.35f, 0.05f); break;
+                case "slid": if (near) AudioKit.Play("stone_scrape", r.transform.position, 0.5f, 0.08f); break;
+                case "gateboost": AudioKit.Play("bike_whoosh", r.transform.position, near ? 0.8f : 0.4f); if (near) AudioKit.Play("energy_point", r.transform.position, 0.5f); break;
             }
+            if (e.StartsWith("reset:") && near) AudioKit.Play("vision_shimmer", r.transform.position, 0.45f);
+            QF53Event(r, e);
             if (e.StartsWith("fall:")) Log($"GC FALL (R20): {r.Label} slot {r.Slot} {e.Substring(5)} at s {r.S:0} (lap {r.Lap}) - back on at the last gate");
             Moment?.Invoke(e + "|" + r.Slot);
             GcVoice.On(this, r, e);

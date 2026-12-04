@@ -575,7 +575,7 @@ namespace Seven
                 }
                 if (i % 8 < 3) Quad(sv, st, Pt(i, -0.12f, 0.015f), Pt(i, 0.12f, 0.015f), Pt(j, -0.12f, 0.015f), Pt(j, 0.12f, 0.015f));
                 // boost pads: chevrons across the middle, every 4 m in a boost piece
-                if ((Flag[i] & F.Boost) != 0 && i % 4 == 0)
+                if ((Flag[i] & F.Boost) != 0 && i % 4 == 0 && GcGame.Old)   // QF53 (6): discrete pads now (GcGame.BuildBoostPads)
                 {
                     int i2 = Closed ? (i + 2) % n : Mathf.Min(i + 2, n - 1);   // Round 21: a boost straight that runs into the line wraps (it indexed past the end)
                     Quad(pv, pt, Pt(i, -2.4f, 0.03f), Pt(i, -1.1f, 0.03f), Pt(i2, -1.4f, 0.03f), Pt(i2, -0.1f, 0.03f));

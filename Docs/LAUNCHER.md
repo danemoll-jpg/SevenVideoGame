@@ -28,8 +28,9 @@ the game again.
    Windows SmartScreen may warn on the first start because the exe is not code-signed by Microsoft: *More info* → *Run anyway*.
 
 Folder contents: `SevenLauncher.exe` (start this), `versions/<build>/` (the installed game — don't start
-`SevenDemo.exe` there directly if you want updates), `state.json` (which version is selected), `Seven-Icon.png`,
-`Seven.ico` and `Seven-Poster.png` (art for shortcuts), `Launcher-Licenses/`.
+`SevenDemo.exe` there directly if you want updates), `state.json` (which version is selected), the artwork for Steam and
+shortcuts (`Seven-Cover.png`, `Steam-Grid-Portrait.png`, `Steam-Grid-Landscape.png`, `Steam-Hero.png`, `Steam-Logo.png`,
+`Seven-Icon.png`, `Seven.ico`, and `ARTWORK.txt` saying which goes where - kept up to date with every update), `Launcher-Licenses/`.
 
 ## Install on Steam Deck (Proton)
 
@@ -43,7 +44,8 @@ Folder contents: `SevenLauncher.exe` (start this), `versions/<build>/` (the inst
      **Proton Experimental** (or the newest Proton).
    - **Launch options:** leave empty. (The launcher starts the game itself; optional for the game window:
      `-screen-fullscreen 1`.)
-   - Library art: right-click → *Manage → Set custom artwork* → `Seven-Poster.png`.
+   - Library art: right-click → *Manage → Set custom artwork* → `Steam-Grid-Portrait.png` (grid), `Steam-Grid-Landscape.png`
+     (horizontal), `Steam-Hero.png` (header) and `Steam-Logo.png` (logo) - see `ARTWORK.txt` in the folder.
 4. Return to **Gaming Mode** and start it like any game. The launcher's menu works with the Deck's D-pad and A / B.
    Updates install the same way as on Windows (Proton keeps everything inside the `Seven` folder and its Proton prefix).
 

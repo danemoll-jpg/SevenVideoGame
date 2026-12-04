@@ -15,7 +15,7 @@ namespace Seven
     /// driven by the bot THROUGH those pads, frame time measured; -gcmenu = every page captured; -gctrial = a time trial, then a
     /// second with its ghost. Captures go through the image gate; every on-screen string is checked for keyboard keys.
     /// </summary>
-    public class GcCaptureRun : MonoBehaviour
+    public partial class GcCaptureRun : MonoBehaviour
     {
         public GcGame Game; ChapterCapture C; int _n;
         readonly Gamepad[] _pads = new Gamepad[2]; readonly GcAI[] _bots = new GcAI[2];
@@ -38,6 +38,12 @@ namespace Seven
             if (GcBoot.Split) yield return SplitRun();
             if (GcBoot.Trial) yield return TrialRun();
             if (GcBoot.Players) yield return PlayersRun();
+            if (GcBoot.QF53) yield return QF53Run();                 // QF53: several AI races per track + the numbers
+            if (GcBoot.Shortcuts) yield return ShortcutRun();
+            if (GcBoot.ResetTest) yield return ResetRun();
+            if (GcBoot.CamTest) yield return CamRun();
+            if (GcBoot.SelectClip) yield return SelectClipRun();
+            if (GcBoot.Record) yield return RecordRun();
             Log(ImageGate.Summary(DemoBoot.CaptureDir));
             Log(GlyphSummary());
             C.Finish("GC TEST (R20) done");
@@ -220,7 +226,7 @@ namespace Seven
         static int Get(Dictionary<GcRacer, int> d, GcRacer r) { d.TryGetValue(r, out var n); return n; }
 
         // ------------------------------------------------------------------------------------------ virtual pads
-        uint _held0, _held1; readonly GcControls[] _want = new GcControls[2]; readonly bool[] _pressA = new bool[2], _pressX = new bool[2]; readonly int[] _dpad = new int[2];
+        uint _held0, _held1; readonly GcControls[] _want = new GcControls[2]; readonly bool[] _pressA = new bool[2], _pressX = new bool[2], _pressView = new bool[2], _pressY = new bool[2], _holdR3 = new bool[2]; readonly int[] _dpad = new int[2];
         void MakePads()
         {
             for (int i = 0; i < 2; i++) if (_pads[i] == null) _pads[i] = InputSystem.AddDevice<Gamepad>("GcTestPad" + (i + 1));
@@ -235,6 +241,8 @@ namespace Seven
                 if (w.AirL) bits |= 1u << (int)GamepadButton.LeftShoulder; if (w.AirR) bits |= 1u << (int)GamepadButton.RightShoulder;
                 if (_pressA[i]) { bits |= 1u << (int)GamepadButton.South; _pressA[i] = false; }
                 if (_pressX[i] || w.Use) { bits |= 1u << (int)GamepadButton.West; _pressX[i] = false; }
+                if (_pressView[i]) { bits |= 1u << (int)GamepadButton.Select; _pressView[i] = false; }   // QF53 (8): the reset button
+                if (_pressY[i]) { bits |= 1u << (int)GamepadButton.North; _pressY[i] = false; } if (_holdR3[i]) bits |= 1u << (int)GamepadButton.RightStick;   // QF53 (9)
                 if (_dpad[i] != 0) { bits |= 1u << (int)(_dpad[i] < 0 ? GamepadButton.DpadLeft : GamepadButton.DpadRight); _dpad[i] = 0; }
                 InputSystem.QueueStateEvent(p, new GamepadState { leftStick = new Vector2(w.Steer, 0f), rightTrigger = w.Throttle, leftTrigger = w.Brake, buttons = bits });
             }
@@ -268,7 +276,7 @@ namespace Seven
             yield return Press(1); yield return Wait(0.6f);
             Log($"GC SPLIT (R20): racers chosen P1 {GcStats.Of(m.Pick[0]).Racer}, P2 {GcStats.Of(m.Pick[1]).Racer} (page {m.PageName})");
             if (m.PageName != "Track") { m.Choose(0, 0); m.Choose(1, 1); m.Show(GcMenu.Page.Track); }
-            m.Select(GcTrack.IndexOf("venus")); yield return Wait(1.2f);   // Round 21: the split race on a Stage 2 track (the biggest set)
+            m.Select(GcTrack.IndexOf(GcBoot.SplitTrack)); yield return Wait(1.2f);   // Round 21: the split race on a Stage 2 track (the biggest set); QF53: -gcsplittrack
             yield return MenuShot("gc_menu_track_select");
             // the bot drives both human slots through the pads
             _bots[0] = GcAI.Human(77); _bots[1] = GcAI.Human(78);   // Round 21: the human-like driver
@@ -277,7 +285,10 @@ namespace Seven
             while (!Game.Running) yield return null;
             var cams = Game.Cams.Select(c => c.GetComponent<Camera>()).ToArray();
             Log($"GC SPLIT (R20): {cams.Length} player views, {(GcGame.SideBySide ? "side by side" : "top / bottom")} - viewports {string.Join(", ", cams.Select(c => c.rect.ToString()))}; the humans {string.Join(", ", Game.Humans.Select(h => h.Label + " pad " + h.PadIndex))}");
-            yield return Wait(4f); yield return Shot("gc_split_race_start", Subj(Game.Humans[0]), "player 1 in the split screen", cams);
+            if (GcBoot.SplitTrack == "lunar") { for (float gt = 0f; gt < 1.5f; gt += Time.deltaTime) yield return null; } else yield return Wait(4f);   // QF53 (1): the Lunar start right after GO
+            yield return Shot("gc_split_race_start", Subj(Game.Humans[0]), "player 1 in the split screen", cams);
+            // QF53 (1): the start from the racers' own cameras at speed, both halves (every 1.5 s through the first ~25 s)
+            if (GcBoot.SplitTrack == "lunar") for (int k = 0; k < 14; k++) { for (float gt = 0f; gt < 0.7f; gt += Time.deltaTime) yield return null; var h0 = Game.Humans[0]; yield return Shot($"gc_split_lunar_start_{k:00}_s{h0.S:0}", Subj(h0), "player 1 at speed after the start", cams); }
             float t0 = Time.time; bool loop = false, jump = false, item = false, mid = false;
             while (!Game.Over && Time.time - t0 < 400f)
             {
@@ -292,7 +303,8 @@ namespace Seven
             while (Game.Results == null) yield return null;
             var ms = Game.FrameMs.OrderBy(x => x).ToList();
             if (ms.Count > 0) Log($"GC SPLIT FRAME TIME (R20): {ms.Count} race frames on {Game.Track.Name}, mean {ms.Average():0.0} ms ({1000f / ms.Average():0} fps), p95 {ms[(int)(ms.Count * 0.95f)]:0.0} ms, frames over 16.7 ms {ms.Count(x => x > 16.7f) * 100f / ms.Count:0.0} % (2 player views + {Game.Racers.Count - Game.Humans.Count} AI, the check run's window minimized at 1280x720)");
-            foreach (var h in Game.Humans) Log($"GC SPLIT (R20): player {Game.Humans.IndexOf(h) + 1} ({h.Label}) place {h.Place}, {GcGame.Fmt(h.FinishTime)}, falls {h.Falls}, fall-throughs {h.FallThroughs}, pickups used {h.PadsTaken}, shortcut taken {(h.OnShortcut ? "yes" : "-")}");
+            foreach (var h in Game.Humans) Log($"GC SPLIT (R20): player {Game.Humans.IndexOf(h) + 1} ({h.Label}) place {h.Place}, {GcGame.Fmt(h.FinishTime)}, falls {h.Falls}, fall-throughs {h.FallThroughs}, pickups taken {h.PadsTaken}, shortcuts {h.Shortcuts}, boost pads {h.PadBoosts}, gate boosts {h.GateBoosts}, resets {h.Resets}, laps {string.Join(" / ", h.LapTimes.Select(GcGame.Fmt))}");
+            Log(GcGame.PickStatsLine());
             yield return Wait(1.5f);
             yield return MenuShot("gc_menu_results");
             StopCoroutine(drive); _want[0] = _want[1] = default;

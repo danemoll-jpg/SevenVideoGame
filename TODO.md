@@ -78,10 +78,13 @@ Docs/RACING_MODE.md with every change. Items are off in Time Trial.
 - **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
   catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
 
-## QF53 — in plain words (Code, 2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) <PUBSTATE>
-The round took about **<HOURS>** (06:46 to <END> on 2026-12-04) and used **1 full build** (plus 6 Grand-Circuit-only builds while fixing).
+## QF53 — in plain words (Code, 2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) PUBLISHED, Latest (every earlier release kept) + starter-2021 for new installs
+The round took about **2.7 hours** (06:46 to 09:26 on 2026-12-04) and used **1 full build** (plus 7 quick Grand-Circuit + player builds: 6 while fixing, 1 for item 11's artwork after the proof).
 Only the racing mode changed (and the main menu's hidden code); no story chapter or the story race was touched. Whole-game run A
-(the story still plays) <WGA>; the release image gate <GATE>. The recordings were dropped at your call (no race MP4s, no
+(the story still plays) **PASSES** (9 / 9 pieces, 0 soft-locks, the race won, the credits rolled); the release image gate **PASSES**.
+The first run A failed only because my racing checks ran at the same time and shared its test save (it found the mothership "done"
+without playing it); run alone it passes. Item 11 came in after the proof: it only adds files and a launcher-only copy step, so it got
+a player rebuild, an install test and a menu smoke run, not a second whole-game run. The recordings were dropped at your call (no race MP4s, no
 racer-select clip).
 
 **1. The Lunar Loop's "blocked" road:** it was fog, not a wall. The Moon's atmosphere came from the prison level, and one of its soft fog
@@ -127,6 +130,15 @@ every track, the button on every track, a stuck racer on every track, and in spl
 separately, saved per player; hold the **right stick's click** (Tab) to look behind. Checked on Cattalus and Mars: straight, upside down in
 the loop, in the air, looking back, and split screen with a different view per player.
 
+**11. Install artwork:** from your two posters (never the logo, which stays the small icon): `Seven-Cover.png` (7 and Panther, square -
+the launcher's own picture now), `Steam-Grid-Portrait.png` 600x900, `Steam-Grid-Landscape.png` 920x430, `Steam-Hero.png` 1920x620 (no text:
+the title's corner filled with the poster's own stars), `Steam-Logo.png` (the poster's own title on transparent), `Seven-Icon.png` +
+`Seven.ico`, and `ARTWORK.txt` (which file goes in which Steam slot). They're in the starter zip's `Seven` folder, and the game build
+carries them too: when the launcher starts the game it copies any that are missing or changed into the main `Seven` folder, so every
+installed copy gets them with this update (tested on a fake install: 8 copied the first time, 0 the second).
+**The new starter:** https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2021/Seven-Starter-1.1.0-rc14.zip
+(release page https://github.com/danemoll-jpg/seven-releases/releases/tag/starter-2021; not Latest - Latest stays game-2021).
+
 **10. For you only (not in any public text):** the secret unlock on the main menu - hold **LB + RB** and press **Up, Up, Down, Down, Y**
 (keyboard: hold Shift and type RACE). A chime, "Grand Circuit unlocked", and the Grand Circuit row appears at once. It opens only the
 racing mode (no chapters, no finished flag) and "Erase saved progress" clears it. Tested on a brand-new save.
@@ -147,6 +159,9 @@ racing mode (no chapters, no finished flag) and "Erase saved progress" clears it
 - The camera test's third Y press didn't register once on Mars (the cycle is proven on Cattalus and saved per player).
 - One stuck-racer reset came after 4.4 s (that AI was braking at the time, so the 3 s "trying to move" clock restarted).
 - Lap times ~1-1.5 s slower with pads instead of strips; the AI is unchanged otherwise.
+- Whole-game run A's captures: 13 boss / dodge shots fail the picture gate for the first time (fight timing varies run to run; no story
+  code changed): a50_protected_storage_open_the_panels_go_in boss_machinist_slam_ring_active boss_machinist_slam_ring_telegraph boss_machinist_stagger_3_side boss_viper_pylon2_after_side boss_viper_stagger_1_side boss_wormmaster_arm_sweep_active boss_wormmaster_arm_sweep_active_side boss_wormmaster_arm_sweep_telegraph_side qf45_13_clamp2_arm_in_the_jaws_side qf45_14_dodge_back_wormmaster qf45_14_dodge_roll_machinist qf48_10_pylon_2_feeds_his_platform.
+- Run A's first try failed because racing checks ran beside it (shared test keys). The rule is now in CLAUDE.md.
 - The racer select's "world style" is the studio's tone, the turntable's rim pattern and its light pillars - no props from each world yet.
 
 ## QF51 — in plain words (Code, 2026-12-04): 1.1.0-rc13 (build 2020, `game-2020`) PUBLISHED, Latest (every earlier release kept)

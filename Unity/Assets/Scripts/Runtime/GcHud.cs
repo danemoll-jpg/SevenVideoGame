@@ -8,7 +8,7 @@ namespace Seven
     /// Monochrome, every text on a soft dark panel with a shadow (ChapterUI's rule). Controller buttons only.</summary>
     public class GcHud : MonoBehaviour
     {
-        public GcGame Game; public GcRacer R; Text _pos, _lap, _time, _speed, _item, _center, _note, _subs; Image _itemBox; int _players;
+        public GcGame Game; public GcRacer R; Text _pos, _lap, _time, _speed, _item, _center, _note, _subs, _warn; Image _itemBox, _icon, _fade; int _players; float _fadeT;
         float _noteUntil; Font _font;
         public static GcHud Make(Camera cam, GcGame game, GcRacer r, int players)
         {
@@ -36,8 +36,15 @@ namespace Seven
             _lap = T("Lap", new Vector2(1f, 1f), new Vector2(-18f, -14f), 28, TextAnchor.MiddleRight, new Vector2(220f, 44f));
             _time = T("Time", new Vector2(1f, 1f), new Vector2(-18f, -64f), 22, TextAnchor.MiddleRight, new Vector2(220f, 34f));
             _speed = T("Speed", new Vector2(1f, 0f), new Vector2(-18f, 16f), 30, TextAnchor.MiddleRight, new Vector2(200f, 46f));
-            _item = T("Item", new Vector2(0f, 0f), new Vector2(18f, 16f), 24, TextAnchor.MiddleLeft, new Vector2(250f, 46f));
+            _item = T("Item", new Vector2(0f, 0f), new Vector2(18f, 16f), 24, TextAnchor.MiddleLeft, new Vector2(270f, 64f));
             _itemBox = _item.transform.parent.GetComponent<Image>();
+            ((RectTransform)_item.transform).offsetMin = new Vector2(76f, 2f);
+            // QF53 (3): the held pickup's own icon, left of its name
+            { var ig = new GameObject("Icon", typeof(RectTransform)); ig.transform.SetParent(_item.transform.parent, false); var irt = (RectTransform)ig.transform; irt.anchorMin = irt.anchorMax = new Vector2(0f, 0.5f); irt.pivot = new Vector2(0f, 0.5f); irt.anchoredPosition = new Vector2(10f, 0f); irt.sizeDelta = new Vector2(52f, 52f); _icon = ig.AddComponent<Image>(); _icon.raycastTarget = false; _icon.preserveAspect = true; }
+            // QF53 (3): the Seeker's warning for the leader (top centre, under the note)
+            _warn = T("SeekerWarning", new Vector2(0.5f, 1f), new Vector2(0f, -62f), 26, TextAnchor.MiddleCenter, new Vector2(340f, 44f));
+            // QF53 (8): a short fade while a racer is put back on the track
+            { var fg = new GameObject("ResetFade", typeof(RectTransform)); fg.transform.SetParent(transform, false); fg.transform.SetAsFirstSibling(); var frt = (RectTransform)fg.transform; frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero; _fade = fg.AddComponent<Image>(); _fade.color = new Color(0f, 0f, 0f, 0f); _fade.raycastTarget = false; }
             _center = T("Center", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), 72, TextAnchor.MiddleCenter, new Vector2(520f, 110f));
             _subs = T("Subtitle", new Vector2(0.5f, 0f), new Vector2(0f, 76f), 22, TextAnchor.MiddleCenter, new Vector2(640f, 38f));
             _note = T("Note", new Vector2(0.5f, 1f), new Vector2(0f, -16f), 22, TextAnchor.MiddleCenter, new Vector2(460f, 38f));
@@ -47,6 +54,14 @@ namespace Seven
             if (e == "lap" && r.Lap > 1 && r.Lap <= Game.Laps) Note(r.Lap == Game.Laps ? "Final lap" : $"Lap {r.Lap}   {GcGame.Fmt(r.LastLap)}", 2.5f);
             else if (e == "shortcut") Note("Shortcut", 1.6f);
             else if (e == "pushed") Note("Pushed!", 1.2f);
+            else if (e == "use:comet") Note("Comet!", 1.6f);
+            else if (e == "comet_end") Note("Back in control", 1.2f);
+            else if (e == "slid") Note("Slick!", 1.2f);
+            else if (e == "bolt_hit") Note("Hit by a bolt", 1.2f);
+            else if (e == "seeker_hit") Note("The Seeker got you", 1.6f);
+            else if (e == "gateboost") Note("Gate boost!", 1.4f);
+            else if (e.StartsWith("reset:")) { Note("Back on the track", 1.4f); _fadeT = 0.45f; }
+            else if (e == "respawn") _fadeT = 0.35f;
             else if (e == "shielded") Note("Shield held", 1.2f);
             else if (e.StartsWith("fall:")) Note("Back on the track", 1.6f);
         }
@@ -63,8 +78,14 @@ namespace Seven
             _time.text = GcGame.Fmt(t) + (R.BestLap > 0f ? $"   best {GcGame.Fmt(R.BestLap)}" : "");
             _speed.text = $"{Mathf.RoundToInt(R.V * 3.6f)} km/h";
             bool has = R.Item != GcPickup.None;
-            _item.text = has ? $"{R.Item.ToString().ToUpperInvariant()}   X" : "";
-            _itemBox.enabled = has;
+            _item.text = has ? $"{GcIcons.Name(R.Item)}   X" : "";
+            _itemBox.enabled = has; _icon.enabled = has; if (has) _icon.sprite = GcIcons.Get(R.Item);
+            // QF53 (3): the Seeker coming for the leader - its name blinking, the distance
+            float sk = Game.SeekerFor(R); bool warn = sk >= 0f && sk < 400f;
+            _warn.transform.parent.gameObject.SetActive(warn && (sk < 90f ? Mathf.Repeat(Time.time * 6f, 1f) < 0.6f : Mathf.Repeat(Time.time * 2.5f, 1f) < 0.7f));
+            if (warn) _warn.text = $"SEEKER   {Mathf.RoundToInt(sk)} m";
+            // QF53 (8): the reset fade (in and out over ~0.4 s)
+            if (_fadeT > 0f) _fadeT = Mathf.Max(0f, _fadeT - Time.deltaTime); _fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(_fadeT / 0.2f) * 0.85f);
             string c = Game.Countdown > 0 ? Game.Countdown.ToString() : Game.Countdown == 0 ? "GO" : R.Finished && !trial ? $"{Ord(R.Place)} place" : R.Finished ? GcGame.Fmt(R.FinishTime) : R.RespawnT > 0f ? "" : "";
             _center.text = c; _center.transform.parent.gameObject.SetActive(c.Length > 0);
             bool sub = Time.time < GcVoice.SubtitleUntil && GcVoice.LastSubtitle != null; _subs.text = sub ? GcVoice.LastSubtitle : ""; _subs.transform.parent.gameObject.SetActive(sub);

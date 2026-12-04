@@ -25,7 +25,8 @@ namespace Seven
         public float Pace => HumanLike ? 1f : Mathf.Lerp(0.95f, 1f, Mathf.InverseLerp(0.8f, 0.95f, Skill));
         readonly System.Random _rnd; bool _takeShortcut; int _shortcutLap = -1; float _itemHeld, _wobbleT, _wobble;
         readonly Queue<float> _lag = new Queue<float>(); float _noise, _noiseT; public int PressDodges;
-        public GcAI(int seed, float skill) { _rnd = new System.Random(seed); Skill = skill; }
+        public GcAI(int seed, float skill) { _rnd = new System.Random(seed); Skill = skill; _seed = seed; }
+        readonly int _seed; public int Threads; float _threadS = -1f, _threadSide; public float Guts => HumanLike ? 0.3f : Mathf.Lerp(0.25f, 0.6f, Mathf.InverseLerp(0.86f, 0.96f, Skill));
         public static GcAI Human(int seed) { var a = new GcAI(seed, 0.85f) { HumanLike = true, ShortcutChance = 0.35f }; return a; }
 
         public GcControls Drive(GcRacer me, List<GcRacer> all, float dt)
@@ -57,10 +58,25 @@ namespace Seven
             // Round 21: the foundry's presses - ride the open half; if both are a risk, ease off to arrive after it rises
             float ease = 1f;
             var g = GcGame.I;
-            if (g != null && g.PressList.Count > 0 && g.PressAhead(me, Mathf.Clamp(v * 1.6f, 25f, 70f), out var ps, out var pside))
+            // QF53 (5): a skilled driver sometimes threads a press as it closes (the gate boost) when the timing works
+            // (once decided it commits until it is through - a decision that flipped frame to frame put it under the block)
+            if (_threadS >= 0f && (me.On != me.Main || me.Main.Ahead(me.S, _threadS) > 80f || (me.Main.Ahead(me.S, _threadS) > 4f && g != null && !g.ThreadStillOk(me, _threadS)))) _threadS = -1f;   // through it, or the timing went bad: drop the pass
+            if (g != null && !GcGame.Old && g.PressList.Count > 0 && Skill >= 0.88f && _threadS < 0f && g.PressThread(me, Mathf.Clamp(v * 1.6f, 25f, 70f), _seed + me.Lap * 7, Guts, out var tps, out var tside))
+            { _threadS = tps; _threadSide = tside; Threads++; }
+            if (_threadS >= 0f) { lineX = _threadSide * Mathf.Min(3.2f, hw - 2f); }
+            else if (_threadS < 0f && g != null && g.PressList.Count > 0 && g.PressAhead(me, Mathf.Clamp(v * 1.6f, 25f, 70f), out var ps, out var pside))
             {
                 lineX = -pside * Mathf.Min(3.2f, hw - 2f); PressDodges++;
                 if (Mathf.Abs(me.X - lineX) > 2.5f && me.On.Ahead(me.S, ps) < 18f) ease = 0.35f;
+            }
+            // QF53 (6): over a boost pad when it is near the line anyway (some pads sit off the ideal line - a choice); QF53 (4) weave the
+            // shortcut's posts
+            if (g != null && !GcGame.Old)
+            {
+                float px = g.PadAhead(me, Mathf.Clamp(v * 1.2f, 25f, 55f));
+                if (!float.IsNaN(px) && Mathf.Abs(px - lineX) < (HumanLike ? 2.5f : 4.6f)) lineX = px;
+                float post = g.PostAhead(me, Mathf.Clamp(v * 0.7f, 12f, 30f));
+                if (!float.IsNaN(post)) lineX = post > 0f ? post - 3.1f : post + 3.1f;
             }
             // a little human wobble at lower skill
             _wobbleT -= dt; if (_wobbleT <= 0f) { _wobbleT = 0.6f + (float)_rnd.NextDouble(); _wobble = ((float)_rnd.NextDouble() - 0.5f) * (1f - Skill) * 3f; }
@@ -97,7 +113,13 @@ namespace Seven
                 foreach (var o in all) { if (o == me) continue; float d = o.Distance - me.Distance; if (d > 0f && d < da) { da = d; ahead = o; } if (d < 0f && -d < db) { db = -d; behind = o; } }
                 if (me.Item == GcPickup.Boost && (straight || _itemHeld > 4f)) c.Use = true;
                 if (me.Item == GcPickup.Push && (da < 35f || _itemHeld > 8f)) c.Use = true;
-                if (me.Item == GcPickup.Shield && (db < 12f || _itemHeld > 7f)) c.Use = true;
+                bool incoming = g != null && g.Incoming(me);
+                if (me.Item == GcPickup.Shield && (db < 12f || incoming || _itemHeld > (GcGame.Old ? 7f : 12f))) c.Use = true;
+                // QF53 (3): the Slick on a straight just ahead of a chaser, the Bolt when someone is close in front, the Seeker / Comet at once
+                if (me.Item == GcPickup.Slick && ((straight && behind != null && behind.On == me.On && db > 5f && db < 45f) || _itemHeld > 9f)) c.Use = true;
+                if (me.Item == GcPickup.Bolt && ((ahead != null && ahead.On == me.On && da < 60f && !ahead.Untouchable) || _itemHeld > 9f)) c.Use = true;
+                if (me.Item == GcPickup.Seeker && _itemHeld > 0.6f) c.Use = true;
+                if (me.Item == GcPickup.Comet && _itemHeld > 0.4f && !me.Air) c.Use = true;
                 if (c.Use) _itemHeld = 0f;
             }
             return c;

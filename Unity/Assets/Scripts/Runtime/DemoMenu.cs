@@ -131,6 +131,7 @@ namespace Seven
             if (DemoBoot.MenuPick != null && DemoBoot.CaptureDir != null) { ChapterList.UnlockAllForTest(); Build(); gameObject.AddComponent<MenuPilot>(); return; }   // QF12: a run that starts in the real menu (QF14: every chapter open, test keys)
             if (DemoBoot.PlayerSim && DemoBoot.WholeGameFrom <= 0 && !DemoBoot.Chapter1 && !DemoBoot.VenusPlay && !DemoBoot.VenusPlay2 && !DemoBoot.EuropaPlay && !(DemoBoot.MarsPlay && DemoBoot.MenuPick == null) && !DemoBoot.AstPlay && !DemoBoot.BiaPlay && !DemoBoot.CatPlay && !DemoBoot.FinPlay) { Build(); return; }     // QF6 playtest: the driver uses the menu (QF10: the Venus run goes straight in)
             if (DemoBoot.CaptureDir != null && DemoBoot.MenuPages) { StartCoroutine(Pages()); return; }
+            if (GcUnlockCode.Testing) { Build(); gameObject.AddComponent<GcUnlockTest>(); return; }     // QF53 (10)
             if (GcBoot.Any) { SceneManager.LoadScene(GcGame.SceneName); return; }                  // Round 20 check runs
             if (DemoBoot.CaptureDir != null && DemoBoot.MenuShot && DemoBoot.MenuVenusConfirm)
             {
@@ -176,6 +177,8 @@ namespace Seven
             Build();
         }
 
+        /// <summary>QF53 (10) test: the main page built again (after the test wiped its own save).</summary>
+        public void Reopen() => OpenMain();
         void OpenMain(string selectKey = null)
         {
             _page = Page.Main; _chapter = -1; _confirm = null; _sel = 0; Build();
@@ -295,7 +298,10 @@ namespace Seven
 
         void Update()
         {
-            if (_labels == null || _capturing || (DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim && DemoBoot.MenuPick == null)) return;
+            if (_labels == null || _capturing || (DemoBoot.CaptureDir != null && !DemoBoot.PlayerSim && DemoBoot.MenuPick == null && !GcUnlockCode.Testing)) return;
+            ToastTick();
+            if (_page == Page.Main && _confirm == null && GcUnlockCode.Tick()) { Unlocked(); return; }   // QF53 (10)
+            if (GcUnlockCode.Holding) return;                                                            // (the code's presses never move the menu)
             int d = 0, lr = 0;
             var kb = Keyboard.current; var gp = Gamepad.current;
             if (kb != null && (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame)) d = -1;
@@ -328,6 +334,22 @@ namespace Seven
             AudioKit.Play("menu_confirm", null, 0.7f);
             Choose();
         }
+
+        // ---- QF53 (10): the code's result - a chime, a short toast, the Grand Circuit row on the menu at once (selected)
+        Text _toast; float _toastUntil;
+        void Unlocked()
+        {
+            bool was = GcSave.Unlocked; GcSave.Unlock();
+            AudioKit.Play("cat_gate_chime", null, 0.8f); AudioKit.Play("energy_point", null, 0.5f);
+            OpenMain(GcKey);
+            var t = Text(_canvasGo.transform, "Grand Circuit unlocked", new Vector2(0, -270), 24, Color.white);
+            var bg = new GameObject("ToastPanel", typeof(RectTransform)); bg.transform.SetParent(_canvasGo.transform, false); bg.transform.SetSiblingIndex(t.transform.GetSiblingIndex());
+            var brt = (RectTransform)bg.transform; brt.anchoredPosition = new Vector2(0, -270); brt.sizeDelta = new Vector2(360, 40); var im = bg.AddComponent<Image>(); im.color = new Color(0f, 0f, 0f, 0.7f); im.raycastTarget = false;
+            t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
+            _toast = t; _toastUntil = Time.unscaledTime + 2.8f;
+            ChapterCapture.I?.Log($"GC UNLOCK CODE (QF53 10): entered on the main menu ({GcUnlockCode.How}) - the Grand Circuit {(was ? "was already open" : "is now open")}; story progress untouched (any chapter progress {SaveGame.AnyProgress}, finished {SaveGame.EverFinished}); the Grand Circuit row shown {System.Array.Exists(Items, x => x.key == GcKey)}");
+        }
+        void ToastTick() { if (_toast != null && Time.unscaledTime > _toastUntil) { var bg = _toast.transform.parent.Find("ToastPanel"); if (bg != null) Destroy(bg.gameObject); Destroy(_toast.gameObject); _toast = null; } }
 
         /// <summary>Back from a page: to the main menu, on the row that opened it.</summary>
         void Back()

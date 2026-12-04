@@ -2,8 +2,8 @@
 the extracted copy with the launcher's own code (LauncherChecks.exe: signature with the pinned key, then 'status' opens the extracted
 install and finds its game), and stage it as a publisher draft for Publish-LauncherRelease.py. Never signs, uploads or reads keys.
   python Tools/Package-LauncherStarter.py --release Builds/LauncherRelease-800 --out Builds/LauncherStarter-800
-ZIP layout: Seven/ = SevenLauncher.exe, Seven-Cover.png (shown in the launcher), Seven-Icon.png / Seven.ico / Seven-Poster.png (for a
-Steam shortcut), README-LAUNCHER.md (Docs/LAUNCHER.md), state.json, game-manifest.json, versions/<build>/ (the game), Launcher-Licenses/.
+ZIP layout: Seven/ = SevenLauncher.exe, Seven-Cover.png (shown in the launcher), the Steam artwork (QF53: Steam-Grid-Portrait / -Landscape,
+Steam-Hero, Steam-Logo, Seven-Icon.png / Seven.ico, ARTWORK.txt - from the posters, Tools/make_install_art.py), README-LAUNCHER.md (Docs/LAUNCHER.md), state.json, game-manifest.json, versions/<build>/ (the game), Launcher-Licenses/.
 The starter release (tag starter-<build>) never becomes Latest: Latest is always a game-<build> release, whose update-catalog.json every
 installed launcher reads. Publish the game release first."""
 import argparse,importlib.util,json,pathlib,shutil,subprocess,zipfile
@@ -44,8 +44,12 @@ def main():
     notes=a.notes or f'New players: download {zip_name}, extract the Seven folder, start SevenLauncher.exe (Steam Deck: add it as a non-Steam game with Proton). It installs later updates by itself.'
     g=f"versions/{build}"
     copy_exact(a.game,starter/g,gm['files'])
-    shutil.copy2(a.launcher,starter/r.LAUNCHER_EXE);shutil.copy2(ART/'Seven-Cover.png',starter/'Seven-Cover.png')
-    for name in ('Seven-Icon.png','Seven.ico','Seven-Poster.png'):shutil.copy2(ART/name,starter/name)
+    shutil.copy2(a.launcher,starter/r.LAUNCHER_EXE)
+    # QF53 (11) / CLAUDE.md "Install artwork": the poster artwork for Steam + the launcher's cover (Tools/make_install_art.py)
+    need=['Seven-Cover.png','Steam-Grid-Portrait.png','Steam-Grid-Landscape.png','Steam-Hero.png','Steam-Logo.png','Seven-Icon.png','Seven.ico','ARTWORK.txt']
+    for name in need:
+        if not (ART/'Install'/name).exists():raise ValueError(f'Art/Launcher/Install/{name} missing - run python Tools/make_install_art.py')
+        shutil.copy2(ART/'Install'/name,starter/name)
     shutil.copy2(a.readme,starter/'README-LAUNCHER.md')
     shutil.copy2(a.game_manifest,starter/'game-manifest.json')
     licenses=starter/'Launcher-Licenses';licenses.mkdir()

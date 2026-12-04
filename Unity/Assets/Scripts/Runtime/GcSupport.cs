@@ -12,7 +12,7 @@ namespace Seven
     /// Test runs keep their own save keys (never the player's).</summary>
     public static class GcBoot
     {
-        static bool _read; static bool _unlocked, _proof, _split, _menu, _trial, _side, _quick, _players, _playersAll, _music; static float _speed = 1f; static string _only;
+        static bool _read; static bool _camtest, _qf53, _cuts, _resets, _select, _rec; static string _splitTrack, _recTrack; static int _races = 3; static bool _unlocked, _proof, _split, _menu, _trial, _side, _quick, _players, _playersAll, _music; static float _speed = 1f; static string _only;
         static void Read()
         {
             if (_read) return; _read = true;
@@ -29,6 +29,17 @@ namespace Seven
                 if (a[i] == "-gcplayers") _players = true;
                 if (a[i] == "-gcplayersall") { _players = true; _playersAll = true; }
                 if (a[i] == "-gcmusictest") _music = true;
+                // QF53 check runs: -gcqf53 (several AI races per track + the numbers), -gcshortcuts (each shortcut timed against the main line),
+                // -gcresettest (off every edge on purpose + the button + a stuck racer, split screen too), -gcselectclip (the racer select
+                // scrolling, for a recording), -gcrecord <track> (one race from the player's seat, for a recording), -gcsplittrack <id>
+                if (a[i] == "-gcqf53") _qf53 = true;
+                if (a[i] == "-gcraces" && i + 1 < a.Length) int.TryParse(a[i + 1], out _races);
+                if (a[i] == "-gcshortcuts") _cuts = true;
+                if (a[i] == "-gcresettest") _resets = true;
+                if (a[i] == "-gccamtest") _camtest = true;
+                if (a[i] == "-gcselectclip") _select = true;
+                if (a[i] == "-gcrecord" && i + 1 < a.Length) { _rec = true; _recTrack = a[i + 1]; }
+                if (a[i] == "-gcsplittrack" && i + 1 < a.Length) _splitTrack = a[i + 1];
                 if (a[i] == "-gconly" && i + 1 < a.Length) _only = a[i + 1];
                 if (a[i] == "-testspeed" && i + 1 < a.Length) float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _speed);
             }
@@ -48,7 +59,16 @@ namespace Seven
         public static string[] Only { get { Read(); return string.IsNullOrEmpty(_only) ? null : _only.Split(','); } }
         /// <summary>QF36: -gcmusictest = every Grand Circuit song: its intro, the hand-over into the loop body and the body's wrap (seeks near each seam).</summary>
         public static bool MusicTest { get { Read(); return _music && DemoBoot.CaptureDir != null; } }
-        public static bool Any => Proof || Split || MenuShots || Trial || Players || MusicTest;
+        public static bool QF53 { get { Read(); return _qf53 && DemoBoot.CaptureDir != null; } }
+        public static int Races { get { Read(); return Mathf.Clamp(_races, 1, 10); } }
+        public static bool Shortcuts { get { Read(); return _cuts && DemoBoot.CaptureDir != null; } }
+        public static bool CamTest { get { Read(); return _camtest && DemoBoot.CaptureDir != null; } }
+        public static bool ResetTest { get { Read(); return _resets && DemoBoot.CaptureDir != null; } }
+        public static bool SelectClip { get { Read(); return _select && DemoBoot.CaptureDir != null; } }
+        public static bool Record { get { Read(); return _rec && DemoBoot.CaptureDir != null; } }
+        public static string RecordTrack { get { Read(); return _recTrack; } }
+        public static string SplitTrack { get { Read(); return string.IsNullOrEmpty(_splitTrack) ? "venus" : _splitTrack; } }
+        public static bool Any => Proof || Split || MenuShots || Trial || Players || MusicTest || QF53 || Shortcuts || ResetTest || CamTest || SelectClip || Record;
         public static float Speed => DemoBoot.TestSpeed;
     }
 
@@ -87,6 +107,9 @@ namespace Seven
             PlayerPrefs.SetInt(K("last_racer"), LastRacer); PlayerPrefs.SetInt(K("last_track"), LastTrack); PlayerPrefs.SetInt(K("last_mode"), LastMode); PlayerPrefs.SetInt(K("side"), GcGame.SideBySide ? 1 : 0);
             PlayerPrefs.Save();
         }
+        /// <summary>QF53 (9): each player's race camera (0 far chase, 1 close chase, 2 cockpit), saved per player.</summary>
+        public static int Cam(int player) => Mathf.Clamp(PlayerPrefs.GetInt(K($"cam_p{player}"), 0), 0, 2);
+        public static void SetCam(int player, int mode) { PlayerPrefs.SetInt(K($"cam_p{player}"), mode); PlayerPrefs.Save(); }
         public static float Best(string track, bool trial) => PlayerPrefs.GetFloat(K($"best_{(trial ? "trial" : "race")}_{track}"), -1f);
         public static float BestLap(string track) => PlayerPrefs.GetFloat(K($"lap_{track}"), -1f);
         public static float BestBy(string track, string racer) => PlayerPrefs.GetFloat(K($"best_{track}_{racer}"), -1f);
@@ -110,7 +133,7 @@ namespace Seven
                 foreach (var s in GcStats.All) PlayerPrefs.DeleteKey(K($"best_{t}_{s.Racer}"));
                 try { File.Delete(GhostPath(t)); } catch { }
             }
-            foreach (var k in new[] { "last_racer", "last_track", "last_mode", "side", "roster" }) PlayerPrefs.DeleteKey(K(k));
+            foreach (var k in new[] { "last_racer", "last_track", "last_mode", "side", "roster", "cam_p0", "cam_p1" }) PlayerPrefs.DeleteKey(K(k));
             PlayerPrefs.Save();
         }
     }
@@ -132,6 +155,8 @@ namespace Seven
                 c.Throttle = Mathf.Max(pad.rightTrigger.ReadValue(), pad.buttonSouth.isPressed ? 1f : 0f);
                 c.Brake = Mathf.Max(pad.leftTrigger.ReadValue(), pad.buttonEast.isPressed ? 1f : 0f);
                 c.AirL = pad.leftShoulder.isPressed; c.AirR = pad.rightShoulder.isPressed; c.Use = pad.buttonWest.wasPressedThisFrame;
+                c.Reset = pad.selectButton.wasPressedThisFrame;   // QF53 (8): View / Back = back on the track
+                c.CamNext = pad.buttonNorth.wasPressedThisFrame; c.LookBack = pad.rightStickButton.isPressed;   // QF53 (9)
             }
             if (player == 0 && Keyboard.current != null)
             {
@@ -142,6 +167,8 @@ namespace Seven
                 if (k.downArrowKey.isPressed || k.sKey.isPressed) c.Brake = 1f;
                 if (k.qKey.isPressed) c.AirL = true; if (k.eKey.isPressed) c.AirR = true;
                 if (k.spaceKey.wasPressedThisFrame || k.leftCtrlKey.wasPressedThisFrame) c.Use = true;
+                if (k.rKey.wasPressedThisFrame) c.Reset = true;
+                if (k.cKey.wasPressedThisFrame) c.CamNext = true; if (k.tabKey.isPressed) c.LookBack = true;
             }
             return c;
         }

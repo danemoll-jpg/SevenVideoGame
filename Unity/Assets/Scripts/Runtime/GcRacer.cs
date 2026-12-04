@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Seven
 {
     /// <summary>Round 20: one racer's controls for a frame (a pad, the keyboard, the AI or the test bot fill it).</summary>
-    public struct GcControls { public float Steer, Throttle, Brake; public bool AirL, AirR, Use; }
+    public struct GcControls { public float Steer, Throttle, Brake; public bool AirL, AirR, Use, Reset, CamNext, LookBack; }
 
     /// <summary>Per-vehicle numbers (Docs/RACING_MODE.md "Racers and vehicles").</summary>
     [System.Serializable]
@@ -52,6 +52,14 @@ namespace Seven
         public bool Started; public float LapStart, BestLap = -1f, LastLap = -1f; public List<float> LapTimes = new List<float>();
         public float LastGateS; public int Falls, WallHits, Bumps, PushesHit, Shielded, Boosts, PadsTaken, Landings, FallThroughs, Respawns, PressHits;
         public GcPickup Item = GcPickup.None; public float ShieldT, SlowT, BoostT, StunLat, RespawnT;
+        // ---- QF53 (Docs/RACING_MODE.md "Pickups" + "Reset"): the Comet's autopilot, the ghosting after a reset, a slide on a Slick, the
+        // stall / stagger wobble of a Seeker / Bolt hit (all non-lethal: a slide, a wobble, a short speed cut - never a crash)
+        public float CometT, GhostT, SlideT, WobbleT, WobbleDur = 1f, ResetCool; public bool WobbleSpin; public GcAI CometAI;
+        public int Comets, SeekersFired, SlicksDropped, BoltsFired, SlicksHit, BoltsHit, SeekersHit, GateBoosts, PadBoosts, Resets, AutoResets, PostHits, Shortcuts;
+        public const float CometTime = 7f, CometTop = 1.26f, ResetCooldown = 4f;
+        float _progCheckT, _progAt; float _lastGroundS; GcTrack _lastGroundOn; float _fellAt = -1f; string _fallWhy; public float LastResetTook; public float TestStuck;
+        /// <summary>QF53 (8) test: off the side of a jump on purpose (a hard shove sideways in the air).</summary>
+        public void TestMissJump() { if (Air) _airVel += Quaternion.LookRotation(Vector3.ProjectOnPlane(_airVel, Vector3.up).normalized + Vector3.forward * 1e-4f, Vector3.up) * Vector3.right * 28f; }
         public const float MinAssistSpeed = 26f;
         public float AirTime; public bool OnShortcut => On != null && On != Main;
         public float LeanVis; Vector3 _lastWorld; public Vector3 WorldVel { get; private set; }
@@ -78,11 +86,13 @@ namespace Seven
             if (Finished && AI == null && !Human) return;
             if (RespawnT > 0f) { RespawnT -= dt; if (RespawnT <= 0f) Respawn(); Place3D(); return; }
             ShieldT = Mathf.Max(0f, ShieldT - dt); SlowT = Mathf.Max(0f, SlowT - dt); BoostT = Mathf.Max(0f, BoostT - dt);
+            GhostT = Mathf.Max(0f, GhostT - dt); SlideT = Mathf.Max(0f, SlideT - dt); WobbleT = Mathf.Max(0f, WobbleT - dt); ResetCool = Mathf.Max(0f, ResetCool - dt);
+            if (CometT > 0f) { CometT -= dt; if (CometT <= 0f) { CometT = 0f; BoostT = Mathf.Max(BoostT, 1.2f); Event?.Invoke(this, "comet_end"); } }
             if (Air) { StepAir(dt); Place3D(); return; }
             On.Frame(S, out _, out _, out float hw);
             var fl = On.Flags(S);
             // speed: throttle toward the top speed (boost lifts it), brake, drag; air-brakes bleed a little
-            float top = Stats.Top * TopScale * (SlowT > 0f ? 0.72f : 1f) + (BoostT > 0f ? 16f : 0f);
+            float top = CometT > 0f ? Stats.Top * CometTop : Stats.Top * TopScale * (SlowT > 0f ? 0.72f : 1f) + (BoostT > 0f ? 16f : 0f);
             float acc = Stats.Accel * (V < top * 0.5f ? 1.25f : 1f);
             if (In.Throttle > 0.05f && V < top) V = Mathf.Min(top, V + acc * In.Throttle * dt);
             else if (V > top) V = Mathf.MoveTowards(V, top, 9f * dt);
@@ -90,10 +100,11 @@ namespace Seven
             V -= (0.012f * V + (In.Throttle < 0.05f ? 3f : 0f)) * dt;
             if (In.AirL || In.AirR) V -= 3.5f * dt;
             if ((fl & GcTrack.F.Assist) != 0 && V < MinAssistSpeed) V = Mathf.MoveTowards(V, MinAssistSpeed, 40f * dt);   // nobody falls off a loop
-            if ((fl & GcTrack.F.Boost) != 0 && Mathf.Abs(X) < 2.6f) { if (BoostT < 0.6f) { Event?.Invoke(this, "boostpad"); } BoostT = Mathf.Max(BoostT, 1.1f); }
+            if (GcGame.Old && (fl & GcTrack.F.Boost) != 0 && Mathf.Abs(X) < 2.6f) { if (BoostT < 0.6f) { Event?.Invoke(this, "boostpad"); } BoostT = Mathf.Max(BoostT, 1.1f); }
+            if (TestStuck > 0f) { TestStuck -= dt; V = 0f; }   // QF53 (8) test: pinned against scenery
             V = Mathf.Max(0f, V);
             // steering: the heading relative to the track; the track's own bend turns it the other way
-            float steer = Mathf.Clamp(In.Steer, -1f, 1f);
+            float steer = Mathf.Clamp(In.Steer, -1f, 1f) * (SlideT > 0f ? 0.25f : 1f);   // QF53: on a Slick the stick barely bites
             float rate = 62f * Stats.Handling * (1f - 0.35f * Mathf.Clamp01(V / 60f));
             float turn = steer * rate;
             if (In.AirL) turn -= 48f * Stats.Handling; if (In.AirR) turn += 48f * Stats.Handling;
@@ -101,7 +112,8 @@ namespace Seven
             float ds = V * Mathf.Cos(Psi * Mathf.Deg2Rad) * dt;
             Psi += turn * dt - curv * ds;
             // grip: the heading relaxes back toward the travel direction a little when not steering (anti-grav slide feel)
-            if (Mathf.Abs(steer) < 0.1f && !In.AirL && !In.AirR) Psi = Mathf.MoveTowards(Psi, 0f, 6f * Stats.Grip * dt);
+            if (Mathf.Abs(steer) < 0.1f && !In.AirL && !In.AirR && SlideT <= 0f) Psi = Mathf.MoveTowards(Psi, 0f, 6f * Stats.Grip * dt);
+            if (SlideT > 0f) Psi += Mathf.Sin(Time.time * 9f + Slot) * 70f * dt;   // QF53: the slide - the tail swings, grip comes back as it ends
             Psi = Mathf.Clamp(Psi, -80f, 80f);
             X += V * Mathf.Sin(Psi * Mathf.Deg2Rad) * dt + StunLat * dt; StunLat = Mathf.MoveTowards(StunLat, 0f, 14f * dt);
             Advance(ds);
@@ -116,12 +128,14 @@ namespace Seven
                 if ((fl & GcTrack.F.Walls) != 0 || (fl & (GcTrack.F.Loop | GcTrack.F.Cork)) != 0)
                 {
                     float sg = Mathf.Sign(X); X = sg * lim;
-                    if (Psi * sg > 0f) { float hit = Mathf.Sin(Mathf.Abs(Psi) * Mathf.Deg2Rad); V *= 1f - Mathf.Clamp01(hit * 0.9f) * 0.5f; Psi = -Psi * 0.25f; WallHits++; Event?.Invoke(this, "wall"); }
+                    if (Psi * sg > 0f) { float hit = Mathf.Sin(Mathf.Abs(Psi) * Mathf.Deg2Rad); if (CometT <= 0f) V *= 1f - Mathf.Clamp01(hit * 0.9f) * 0.5f; Psi = -Psi * 0.25f; WallHits++; Event?.Invoke(this, "wall"); }
                     else V -= 2f * dt;
                 }
                 else if (Mathf.Abs(X) > hw + 0.4f) { FallOff("off the edge"); Place3D(); return; }
             }
             Bump(all);
+            _lastGroundS = S; _lastGroundOn = On;
+            NoProgressCheck(dt);
             Place3D();
         }
 
@@ -136,7 +150,7 @@ namespace Seven
                 if (b != null && ds > 0f)
                 {
                     float a0 = Main.Ahead(b.JoinFrom, before), a1 = Main.Ahead(b.JoinFrom, S);
-                    if (a1 < a0 && X * b.ForkSide > 3.5f) { On = b; S = a1; X = X - b.ForkSide * (Main.HalfW[Main.Idx(b.JoinFrom)] - 5f); X = Mathf.Clamp(X, -3f, 3f); Event?.Invoke(this, "shortcut"); }
+                    if (a1 < a0 && X * b.ForkSide > 3.5f) { On = b; S = a1; X = X - b.ForkSide * (Main.HalfW[Main.Idx(b.JoinFrom)] - 5f); X = Mathf.Clamp(X, -3f, 3f); Shortcuts++; Event?.Invoke(this, "shortcut"); }
                 }
                 if (On == Main && S >= Main.Length) S -= Main.Length;
                 if (On == Main && S < 0f) S += Main.Length;
@@ -211,19 +225,31 @@ namespace Seven
                 return;
             }
             if (overRoad) _wasAbove = loc.y > Hover;
+            // QF53 (8): a racer that has missed the landing is seen at once (under the landing surface, or well wide of it and below it)
+            //  - before, it fell for up to 6 s (or 44 m under the track's lowest point) before anything happened
+            if (!GcGame.Old && _airVel.y < 0f && ((Mathf.Abs(loc.z) < 3f && loc.y < -5f && Mathf.Abs(loc.x) < hw + 8f) || (Mathf.Abs(loc.x) > hw + 6f && loc.y < -3f))) { FallOff("missed the landing"); return; }
             _airPos = next; _airRot = Quaternion.Slerp(_airRot, Quaternion.LookRotation(_airVel.sqrMagnitude > 1f ? _airVel.normalized : _airRot * Vector3.forward, Vector3.up), dt * 2f);
-            if (_airT > 6f || _airPos.y < LowestY - 40f) FallOff("missed the landing");
+            if (_airT > (GcGame.Old ? 6f : 4f) || _airPos.y < LowestY - (GcGame.Old ? 40f : 12f)) FallOff("missed the landing");
         }
         public static float LowestY = -60f;
 
         void FallOff(string why)
         {
-            Falls++; Air = false; RespawnT = 1.4f; V = 0f;
+            Falls++; Air = false; RespawnT = GcGame.Old ? 1.4f : 0.7f; V = 0f; _fellAt = Time.time; _fallWhy = why;
             Event?.Invoke(this, "fall:" + why);
         }
         void Respawn()
         {
-            On = Main; S = LastGateS; X = 0f; Psi = 0f; V = 18f; Air = false; Respawns++; ShieldT = Mathf.Max(ShieldT, 1.5f);
+            if (GcGame.Old) { On = Main; S = LastGateS; X = 0f; Psi = 0f; V = 18f; Air = false; Respawns++; ShieldT = Mathf.Max(ShieldT, 1.5f); Event?.Invoke(this, "respawn"); return; }
+            // QF53 (8): back on the line just before the kicker it fell from (not the last of the eight gates, up to 1/8 lap behind), at a
+            // speed the jump assist carries over the gap, ghosted for a moment
+            float from = (_lastGroundOn ?? Main) == Main ? _lastGroundS : Main.Branch != null ? Main.Branch.JoinTo : LastGateS;
+            int gi = Main.Idx(from); for (int k = 0; k < 200 && (Main.Flag[gi] & GcTrack.F.Gap) != 0; k++) gi = (gi - 1 + Main.Count) % Main.Count;
+            float back = Mathf.Max(0.5f, gi * GcTrack.Step - 45f);   // never back across the line (it would undo a lap)
+            On = Main; S = back; X = 0f; Psi = 0f; V = 34f; Air = false; Respawns++; GhostT = 1.2f; ShieldT = Mathf.Max(ShieldT, 0.6f);
+            Advance(0f); _progAt = Distance; _progCheckT = 0f;
+            float took = _fellAt > 0f ? Time.time - _fellAt : 0f; LastResetTook = took;
+            GcGame.Log($"GC RESET (QF53 8): {Label} {(Human ? "(player) " : "")}fell - {_fallWhy}; back on the line at s {S:0} (before the kicker), {took:0.0} s after leaving the track");
             Event?.Invoke(this, "respawn");
         }
 
@@ -231,7 +257,7 @@ namespace Seven
         {
             foreach (var o in all)
             {
-                if (o == this || o.Air || Air || o.RespawnT > 0f || o.On != On) continue;
+                if (o == this || o.Air || Air || o.RespawnT > 0f || o.On != On || CometT > 0f || o.CometT > 0f || GhostT > 0f || o.GhostT > 0f) continue;   // QF53: a comet / a ghosted racer passes through
                 float ds = On.Closed ? Mathf.DeltaAngle(0f, 0f) + (o.S - S) : o.S - S;
                 if (On.Closed) { float L = On.Length; if (ds > L * 0.5f) ds -= L; if (ds < -L * 0.5f) ds += L; }
                 float dx = o.X - X;
@@ -248,6 +274,42 @@ namespace Seven
             }
         }
 
+        // ------------------------------------------------------------------------------------------ QF53 (8): reset to the track
+        /// <summary>Not moving along the track while trying to (throttle on) for 3 s = stuck: put back on the line.</summary>
+        void NoProgressCheck(float dt)
+        {
+            if (GcGame.Old || Finished || GcGame.I == null || !GcGame.I.Running) { _progCheckT = 0f; _progAt = Distance; return; }
+            if (In.Throttle < 0.3f || CometT > 0f) { _progCheckT = 0f; _progAt = Distance; return; }
+            // rolling: 3 s since it last made 6 m of headway
+            if (Distance - _progAt >= 6f) { _progAt = Distance; _progCheckT = 0f; return; }
+            _progCheckT += dt;
+            if (_progCheckT >= 3f) { ResetToTrack("no progress for 3 s", true); _progCheckT = 0f; _progAt = Distance; }
+        }
+        /// <summary>The reset button (and the automatic reset): back on the racing line a little BEHIND where it is (never ahead, never back
+        /// across the line), facing forward at a moderate speed, ghosted ~1.2 s so nobody hits it; a 4 s cooldown for the button.</summary>
+        public bool ResetToTrack(string cause, bool auto = false)
+        {
+            if (Finished || RespawnT > 0f) return false;
+            if (!auto && ResetCool > 0f) return false;
+            float t0 = Time.time;
+            var on = Air ? (_lastGroundOn ?? On) : On; float s = Air ? _lastGroundS : S;
+            if (on == Main)
+            {
+                if (Air) { int gi = Main.Idx(s); for (int k = 0; k < 200 && (Main.Flag[gi] & GcTrack.F.Gap) != 0; k++) gi = (gi - 1 + Main.Count) % Main.Count; s = gi * GcTrack.Step - 45f; }
+                else s -= 12f;
+                if (s < 0.5f) s = Mathf.Min(Air ? _lastGroundS : S, 0.5f);   // never back across the line (it would undo a lap)
+                s = Main.Wrap(s);
+            }
+            else s = Mathf.Max(1f, s - 12f);
+            TestStuck = 0f; On = on; S = s; X = 0f; Psi = 0f; V = 26f; Air = false; SlideT = 0f; WobbleT = 0f; StunLat = 0f; GhostT = 1.2f; ResetCool = ResetCooldown;
+            Resets++; if (auto) AutoResets++;
+            Advance(0f); _progAt = Distance; _progCheckT = 0f; LastResetTook = 0f;
+            GcGame.Log($"GC RESET (QF53 8): {Label} {(Human ? "(player) " : "")}{cause} - back on the line at s {S:0}{(On != Main ? " (the shortcut)" : "")}, facing forward at {V * 3.6f:0} km/h, ghosted 1.2 s");
+            Event?.Invoke(this, "reset:" + cause);
+            Place3D();
+            return true;
+        }
+
         // ------------------------------------------------------------------------------------------ pickups
         public void Give(GcPickup p) { if (Item != GcPickup.None) return; Item = p; PadsTaken++; Event?.Invoke(this, "pickup:" + p); }
         public GcRacer UseItem(List<GcRacer> all)
@@ -257,6 +319,13 @@ namespace Seven
             {
                 case GcPickup.Boost: BoostT = 2.2f; V += 8f; Boosts++; Event?.Invoke(this, "use:boost"); return null;
                 case GcPickup.Shield: ShieldT = 5f; Event?.Invoke(this, "use:shield"); return null;
+                case GcPickup.Comet:
+                    // QF53 (2): never in the final ~15 % of the last lap - held that long, it is a plain boost
+                    if (GcGame.I != null && Lap >= GcGame.I.Laps && Progress > Main.Length * 0.85f) { BoostT = 2.2f; V += 8f; Boosts++; Event?.Invoke(this, "use:boost"); return null; }
+                    CometT = CometTime; Comets++; CometAI = new GcAI(4000 + Slot, 1f) { ShortcutChance = 0f }; SlideT = 0f; WobbleT = 0f; Event?.Invoke(this, "use:comet"); return null;
+                case GcPickup.Seeker: SeekersFired++; Event?.Invoke(this, "use:seeker"); GcGame.I?.FireSeeker(this); return null;
+                case GcPickup.Slick: SlicksDropped++; Event?.Invoke(this, "use:slick"); GcGame.I?.DropSlick(this); return null;
+                case GcPickup.Bolt: BoltsFired++; Event?.Invoke(this, "use:bolt"); return GcGame.I?.FireBolt(this);
                 case GcPickup.Push:
                 {
                     // the telekinesis wave: the nearest racer ahead within 45 m (same line) is nudged off its line and slowed
@@ -269,8 +338,26 @@ namespace Seven
             }
             return null;
         }
+        /// <summary>QF53: is it safe from hits right now (a comet phases through; a reset racer is ghosted)?</summary>
+        public bool Untouchable => CometT > 0f || GhostT > 0f || RespawnT > 0f || Finished;
+        /// <summary>QF53 (3): a Slick under it - grip goes, it slides ~1 s (a Shield takes it once).</summary>
+        public bool TakeSlick()
+        {
+            if (Untouchable || Air) return false;
+            if (ShieldT > 0f) { ShieldT = 0f; Shielded++; Event?.Invoke(this, "shielded"); return true; }
+            SlicksHit++; SlideT = 1.0f; V *= 0.9f; Event?.Invoke(this, "slid"); return true;
+        }
+        /// <summary>QF53 (3): a Bolt (a ~1 s stagger) or the Seeker (a ~1.5 s spin-out stall) - a wobble and a speed cut, never a crash.</summary>
+        public void TakeStrike(bool seeker)
+        {
+            if (Untouchable) return;
+            if (ShieldT > 0f) { ShieldT = 0f; Shielded++; Event?.Invoke(this, "shielded"); return; }
+            if (seeker) { SeekersHit++; WobbleT = WobbleDur = 1.5f; WobbleSpin = true; SlowT = Mathf.Max(SlowT, 1.5f); V *= 0.55f; BoostT = 0f; Event?.Invoke(this, "seeker_hit"); }
+            else { BoltsHit++; WobbleT = WobbleDur = 1.0f; WobbleSpin = false; SlowT = Mathf.Max(SlowT, 1.0f); V *= 0.8f; StunLat += (X > 0f ? -1f : 1f) * 5f; Event?.Invoke(this, "bolt_hit"); }
+        }
         public void TakePush(GcRacer from)
         {
+            if (Untouchable) return;
             if (ShieldT > 0f) { Shielded++; Event?.Invoke(this, "shielded"); return; }
             PushesHit++; SlowT = 1.3f; V *= 0.88f; StunLat += (X > 0f ? -1f : 1f) * 9f; if (!Air) Psi += (X > 0f ? -1f : 1f) * 8f;
             Event?.Invoke(this, "pushed");
@@ -291,9 +378,17 @@ namespace Seven
             }
             float dt = Mathf.Max(1e-4f, Time.deltaTime); WorldVel = (WorldPos - _lastWorld) / dt; _lastWorld = WorldPos;
             transform.SetPositionAndRotation(WorldPos, WorldRot);
+            // QF53: the stall / stagger / slide shown on the vehicle only (the racer's own frame - and the camera on it - stays steady)
+            if (Visual != null)
+            {
+                float yaw = 0f;
+                if (WobbleT > 0f) { float k = 1f - WobbleT / Mathf.Max(0.01f, WobbleDur); yaw = WobbleSpin ? 360f * Mathf.SmoothStep(0f, 1f, k) : Mathf.Sin(k * Mathf.PI * 4f) * 22f * (1f - k); }
+                if (SlideT > 0f) yaw += Mathf.Sin(Time.time * 9f + Slot) * 18f * SlideT;
+                Visual.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            }
         }
         public void Snap() => Place3D();
     }
 
-    public enum GcPickup { None, Push, Shield, Boost }
+    public enum GcPickup { None, Push, Shield, Boost, Comet, Seeker, Slick, Bolt }   // QF53: Comet / Seeker / Slick / Bolt added
 }

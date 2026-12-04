@@ -658,11 +658,14 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
-**QF53 (2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) - the Grand Circuit tuning (Dan's items 1-10; racing mode + the main menu's
+**QF53 (2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) PUBLISHED, Latest + `starter-2021` - the Grand Circuit tuning (Dan's items 1-11; racing mode + the main menu's
 hidden code only). Status, numbers and "QF54: leftovers from QF53's checks" in `TODO.md`; the mode's rules in `Docs/RACING_MODE.md`.**
 - **Code:** `GcGameQF53.cs` (pickups by place / gap, Seeker / Bolt / Slick, boost pads, shortcut signs + posts, the press gate boost),
   `GcRacer` (Comet, wobble / slide, `ResetToTrack` + the automatic resets), `GcCam` (far / close / cockpit, look back, streaks), `GcShowroom`
   (racer select turntable), `GcIcons`, `GcUnlockCode` (developer-only: never in public text), `GcCaptureRunQF53.cs`.
+- **Install artwork (item 11):** `python Tools/make_install_art.py` -> `Art/Launcher/Install/` (from the posters); Build everything copies it
+  to the build's `Artwork` folder; `InstallArtwork` (game, launcher starts only) copies it into the main Seven folder; the starter packager
+  puts it in the zip. Starter rc14: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2021/Seven-Starter-1.1.0-rc14.zip`.
 - **Switches:** `-gcqf53 [-gcraces n]`, `-gcshortcuts`, `-gcresettest`, `-gccamtest`, `-gcsplit -gcsplittrack lunar`, `-gcunlocktest`;
   `-noqf53` = rc13's rules (before numbers); `-gcpad t,kick` / `-gccutpad t,kick` tune pads without a build.
 - **Rules learned:**

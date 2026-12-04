@@ -122,6 +122,7 @@ namespace Seven.EditorTools
                 }
                 Log($"GRAND CIRCUIT (R21): {tt.Name} {tt.Length:0} m (closing error {tt.CloseError:0.0} m spread over the flat parts, shortcut {(tt.Branch != null ? tt.Branch.Length.ToString("0") + " m" : "none")}, height {tt.P.Min(p => p.y):0}..{tt.P.Max(p => p.y):0} m)");
             }
+            for (int i = 0; i < tracks.Length; i++) if (atmos[i] != null && tracks[i].Id == "lunar") GcGlowsClear(atmos[i], tracks[i]);   // QF53 (1): the Lunar Loop (the other worlds' glows are their intended distant haze lights)
             g.Sets = sets; g.Atmos = atmos; g.Lowest = tracks.Select(tt => tt.P.Min(p => p.y) - 4f).ToArray();
             for (int i = 1; i < sets.Length; i++) { if (sets[i] != null) sets[i].SetActive(false); if (atmos[i] != null) atmos[i].SetActive(false); }
 
@@ -218,6 +219,38 @@ namespace Seven.EditorTools
             holder.localScale = Vector3.one * 0.78f;
             GcGround(holder, "Tunneler's drill rig");
             return craft.gameObject;
+        }
+
+        /// <summary>QF53 (1) (Dan: on the Lunar Loop, near the start, the road looked blocked but wasn't): the atmospheres' soft glow
+        /// sources were placed for the story levels, and every set sits round the same origin - the Moon's glow at (0, -10, 220), 18 m
+        /// round, sat in the start tunnel 12 m under the road: a bright fog blob across the straight that read as a wall. On the Lunar Loop any glow
+        /// whose lit radius (x 1.2 + 20 m) reaches the road is moved sideways out into the cavern beside the circuit (the same
+        /// size and strength: the fog budget is unchanged), where it lights the haze as intended.</summary>
+        static void GcGlowsClear(GameObject atmo, T t)
+        {
+            var a = atmo.GetComponent<Seven.Atmosphere>(); if (a == null) return;
+            var pts = new List<Vector3>(); for (int i = 0; i < t.Count; i += 2) pts.Add(t.P[i]); if (t.Branch != null) for (int i = 0; i < t.Branch.Count; i += 2) pts.Add(t.Branch.P[i]);
+            float Near(Vector3 p) { float b = float.MaxValue; foreach (var q in pts) b = Mathf.Min(b, (q - p).sqrMagnitude); return Mathf.Sqrt(b); }
+            var mn = new Vector3(pts.Min(p => p.x), pts.Min(p => p.y), pts.Min(p => p.z)); var mx = new Vector3(pts.Max(p => p.x), pts.Max(p => p.y), pts.Max(p => p.z)); var c = (mn + mx) * 0.5f; float half = (mx - mn).magnitude * 0.5f;
+            var placed = new List<Vector3>(); int moved = 0, kept = 0;
+            foreach (Transform g in atmo.transform)
+            {
+                if (!g.name.StartsWith("Glow")) continue;
+                float r = a.GlowRadius * g.localScale.x, need = r * 1.2f + 20f; float d0 = Near(g.position);
+                if (d0 >= need) { kept++; placed.Add(g.position); continue; }
+                Vector3 best = g.position; float bestScore = -1f;
+                for (int k = 0; k < 240; k++)
+                {
+                    float ang = k * 13.7f * Mathf.Deg2Rad, rad = half * (0.5f + 0.12f * (k % 16));
+                    var cand = new Vector3(c.x + Mathf.Cos(ang) * rad, (mn.y + mx.y) * 0.5f + (k % 3) * 10f, c.z + Mathf.Sin(ang) * rad);
+                    float d = Near(cand); if (d < need || placed.Any(q => (q - cand).magnitude < r * 3f)) continue;
+                    float score = 1000f - Mathf.Abs(d - need - 30f); if (score > bestScore) { bestScore = score; best = cand; }
+                }
+                if (bestScore < 0f) { best = g.position + Vector3.down * (need - d0 + 20f); }
+                Log($"GC GLOW CLEAR (QF53 1) {t.Name}: {atmo.name}/{g.name} (radius {r:0} m) was {d0:0} m from the road at ({g.position.x:0}, {g.position.y:0}, {g.position.z:0}) - moved to ({best.x:0}, {best.y:0}, {best.z:0}), {Near(best):0} m clear");
+                g.position = best; placed.Add(best); moved++;
+            }
+            Log($"GC GLOW CLEAR (QF53 1) {t.Name}: {moved} glow source(s) moved off the road, {kept} already clear (each now at least 1.2x its radius + 20 m from every road sample: lighting the haze beside the circuit, never on the road)");
         }
 
         // ------------------------------------------------------------------------------------------------ helpers along a track

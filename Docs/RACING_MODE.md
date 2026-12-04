@@ -25,17 +25,87 @@ card, "Grand Circuit unlocked", then the main menu shows **Grand Circuit**).
 - Vehicles **hover and stick to the track surface** (gravity follows the track's "down"), so loops, corkscrews, banked walls and
   half-pipes work; off the track (a jump), normal gravity until it lands on track again.
 - Steer, accelerate, brake, **air-brakes** (LB / RB, Wipeout-style sharp turns), boost (from pads and pickups).
-- Bumping other racers pushes, never wrecks; hitting a wall scrapes speed; falling off the course → back on at the last checkpoint
-  (a short penalty).
+- Bumping other racers pushes, never wrecks; hitting a wall scrapes speed; falling off the course → back on just before the jump
+  (QF53: see Reset).
 - Each vehicle has stats: top speed, acceleration, handling, weight (who wins a bump).
 
-## Pickups (non-lethal: 7 never kills)
-Glowing pads on the track give one at random (weighted by position: more help for those behind):
-- **Push** (telekinesis wave): nudges the racer ahead off their line and slows them briefly.
-- **Shield**: blocks the next push or bump for a few seconds.
-- **Boost**: a burst of speed.
-- **Phase** (optional, Stage 2): pass through other racers briefly.
-No damage, no destruction, no knock-outs.
+## Pickups (non-lethal: 7 never kills) — QF53
+Glowing pickup pads (three across the road) give one at random, **weighted by place and by the gap to the leader** (Mario Kart style).
+**Off in Time Trial** (the pads are hidden and give nothing). Each pickup has its own white icon in the HUD (`GcIcons`), its own effect
+and sound. No damage, no destruction, no knock-outs: a slide, a wobble or a short stall at most.
+- **Boost**: a burst of speed (2.2 s).
+- **Shield**: 5 s; blocks the next push, bump, Bolt, Seeker or Slick once.
+- **Push** (telekinesis wave): kept as the **short-range side shove** (the racer ahead within 45 m is nudged off its line, slowed ~1.3 s).
+- **Bolt** (new): fired forward, homes onto **the racer directly ahead** (within 90 m on the same stretch: the main line or the
+  shortcut), a ~1 s stagger (a wobble, speed x0.8). No one in range: it flies out and fizzles.
+- **Slick** (new): dropped 6 m behind; a racer over it loses grip and slides ~1 s (the stick barely bites, the tail swings, speed x0.9).
+  It lasts 20 s or until someone hits it; its dropper is safe from it for 1.5 s.
+- **Seeker** (new, rare, the back half only, one on the track at a time): a bright telekinesis orb that races along the track at 105 m/s
+  to **whoever leads** and spins them out ~1.5 s (speed x0.55, a full spin of the vehicle). The leader's HUD shows **SEEKER** + its
+  distance (blinking faster under 90 m) and hears a rising warning tone from 220 m.
+- **Comet** (new, the back only: 5th to 7th of 7, never in the last 15 % of the final lap - held that long it is a plain Boost): 7 s of
+  autopilot along the racing line at 1.26x the vehicle's top speed (one Comet on the track at a time), passing through other racers (phase: no bumps, no hits, no presses,
+  no wall scrapes) with a glowing aura and trail, then control returns with a 1.2 s boost.
+
+| Place (of 7) | Weights |
+|---|---|
+| 1st | Shield 45, Slick 40, Boost 15 |
+| 2nd-3rd | Shield 25, Slick 25, Boost 25, Push 15, Bolt 10 |
+| 4th | Boost 30, Bolt 30, Push 20, Slick 10, Shield 10 |
+| 5th-7th | Comet 26, Boost 27, Bolt 22, Seeker 10, Push 10, Shield 5 |
+More than 150 m behind the leader (5th-7th): + up to 15 Comet and 5 Seeker (full at 450 m). A Seeker / Comet that may not be given
+becomes a Boost. Code: `GcGameQF53.RollQF53`.
+
+The AI uses them sensibly: Boost on a straight, Shield when someone is close behind or a Bolt / Seeker is coming, Slick on a straight
+just ahead of a chaser (5-45 m), Bolt when someone is within 60 m ahead, Push within 35 m, Seeker / Comet at once (`GcAI.Drive`).
+
+## Boost pads, shortcuts, the presses — QF53
+- **Boost pads** (`GcGame.BuildBoostPads`): discrete glowing chevron pads (3.4 x 7 m), **3-6 a lap**: one at the start of each boost
+  stretch of the track definition (straights, corner exits, the kickers before the jumps), a second on a straight over 200 m. They sit
+  centre / left / right in turn, so some are off the ideal line (a choice). A pad = a short, strong burst (+7 m/s at once, +16 m/s top
+  for 1 s) with the speed effects (FOV kick, white speed streaks, the trail flares). The AI takes a pad when it is near its line.
+  (rc13 had continuous boost strips along whole straights instead.)
+- **Shortcuts** (one per track except the Lunar Loop): signposted (lit arrows on two signs 70 m and 35 m before the fork, a chevron
+  arch over the mouth, the gap in the barrier), **narrow** (half-width 5 m vs 8), **two posts to weave between** (a post hit = a hard
+  scrape, speed x0.62, never a crash) and **two boost pads inside** (+10 m/s, +16 m/s top for 1.6 s). Measured gain: see TODO.md (QF53).
+  Tuning without a build: `-gccutpad <time>,<kick>`, `-gcpad <time>,<kick>`.
+- **The Asteroid Foundry's presses** (item 5): passing under a press in the last part of its closing (the block more than half-way
+  down, state 0.45-0.95) on its half of the road = an **automatic gate boost** (+6 m/s, a 1.5 s boost, a flash on the block's edge, a
+  whoosh); open = neutral; caught as it shuts = a gentle bump back (to 22 m/s, 0.8 s slower). The warning plate blinks for the 0.6 s
+  before each press starts down, with a tone near a player. Skilled AI threads a closing press some of the time (its "guts").
+
+## Reset — QF53 (8)
+- **The reset button** (View on the controller; R on the keyboard; on the Controls page and the pause page): back on the racing line
+  12 m behind where it is (never ahead, never back across the line), facing forward at 94 km/h, ghosted 1.2 s (no bumps either way);
+  a 4 s cooldown.
+- **Automatic:** a racer that has missed a landing is seen at once (under the landing surface or well wide of it) and is back 0.7 s
+  later just before the kicker it fell from at a speed the jump assist carries; a racer that makes no progress for 3 s while on the
+  throttle (stuck against scenery) is reset the same way. The AI too. Every reset logs `GC RESET (QF53 8)` with its cause.
+- **Why it took so long before (rc13):** a racer that missed a landing fell for up to 6 s (or until 44 m under the track's lowest
+  point), waited 1.4 s, and came back at the last of the eight lap gates - up to 1/8 of a lap (~200 m) behind - at 65 km/h.
+- The track is walled everywhere else; the jumps' gaps are the only edges.
+
+## Race cameras — QF53 (9)
+Y (C on the keyboard) cycles each player's view, saved per player: **far chase** (the old chase, a little higher and further back),
+**close chase** (low and tight, kept clear of the vehicle's tail), **cockpit** (from just in front of the rider's eyes: the nose and
+the hands below the view, the head behind the lens). The right stick's click (Tab) held = a look behind. Every view keeps the FOV,
+streaks and shake and rides the track's frame through loops, corkscrews and jumps. The AI and the ghost are unaffected.
+
+## Racer select — QF53 (7)
+The highlighted racer **on their vehicle** (made exactly as in a race), slowly turning on a lit turntable in their world's style
+(`GcShowroom`: its own camera far from the tracks, one per player in split screen), the stat bars beside it, and **a quote**, shown at
+once and spoken in the racer's voice once it rests on them for 0.7 s (never repeated while scrolling):
+- 7: "Try to keep up. Panther's timing me." · Duchess: "I race for the box, darling. The trophy is just packaging." · Tunneler: "Out of
+  my way. I dig through what I can't drive around." · Nela: "I know every route in the shell. Do you?" · Viper: "First place is just
+  another border. I own this one." · a Scree: "No shifts today. Today, we race." · Ratwing: "Everything has a price. Second place is yours."
+Lines: `gc_lines.json` event `select` (GC_*_SELECT), voiced by `Tools/Voice/generate_gc_voices.py` (the Scree = "screeworker").
+
+## The Lunar Loop's start — QF53 (1)
+The road "looked blocked" on the start straight: the Moon atmosphere's fog glows were placed for the story's prison level and every
+set sits round the same origin, so a glow 18 m round sat in the start tunnel 12 m under the road - a bright fog blob across the
+straight. The builder now moves any of the Lunar Loop's glows whose lit radius (x 1.2 + 20 m) reaches the road sideways out into
+the cavern beside the circuit, same size and strength (`GcGlowsClear`, log `GC GLOW CLEAR (QF53 1)`). The other worlds' big glows are
+their intended distant haze lights and stay.
 
 ## Modes
 - **Single race** (1–2 players + AI, choose racer and track, 3 laps).
@@ -71,6 +141,16 @@ Reuse `cattalus_race.mp3` for Stage 1; Dan may make new racing tracks per world 
 
 ## Saving
 Unlock flag, best times per track / racer, ghosts, the last racer and settings.
+
+## Developer notes (not for players) — QF53 (10)
+A hidden unlock code on the main menu opens the Grand Circuit without the story (for showing it on a fresh save): controller - hold
+LB + RB and press Up, Up, Down, Down, Y; keyboard - hold Shift and type RACE. A chime and a toast ("Grand Circuit unlocked"), the row
+appears at once. It saves only the racing mode's unlock (`GcSave.Unlock` - no chapter, no finished flag, no credits); "Erase saved
+progress" clears it. Code `GcUnlockCode`; check `-gcunlocktest`. Never mention it in menus, help, release notes or other public text.
+
+## Testing (QF53 check-run switches)
+`-gcqf53 [-gcraces n]` (several AI races per track, the numbers), `-gcshortcuts`, `-gcresettest`, `-gccamtest`, `-gcsplit -gcsplittrack
+lunar`, `-gcunlocktest`; add `-noqf53` for rc13's rules (the "before" numbers).
 
 ## Build checks
 - Every track: the AI completes 3 laps on every vehicle with 0 falls-through; loops / corkscrews traversed at the minimum speed
