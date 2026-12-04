@@ -1,7 +1,7 @@
 """QF48 (24): joins each recorded chapter's picture and sound into one MP4 and writes README.txt with each file's length and a
 timestamp for every QF48 item, found in marks.txt (what happened when, written by PlaythroughRecorder.cs while it recorded).
 
-Usage (repo root):  python Tools/Video/finish_playthrough.py Builds/Playthrough/rc12 [--keep] [--items=qf50|qf48]
+Usage (repo root):  python Tools/Video/finish_playthrough.py Builds/Playthrough/rc12 [--keep] [--items=qf51|qf50|qf48]
 """
 import glob, os, re, subprocess, sys
 
@@ -57,7 +57,20 @@ ITEMS_QF50 = [
     ("20", r"PLACE CARD \(QF50 20\)", "08_", "FIN_12 \"Received\": each world's name in a small card, lower left"),
     ("21", r"LINE FIN_05_06", "08_", "the Archive calls her \"Observer\""),
 ]
-ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50}
+# QF51: Dan's items after rc12, for the rc13 recording (order Europa first, the mothership before the asteroid)
+ITEMS_QF51 = [
+    ("1", r"OBJECTIVE Touch the crystal", "02_", "the objectives call them crystals (\"Touch the crystal\"; also 01_ \"Take the crystal\", 03_ / 04_ \"Go to the crystal\")"),
+    ("1", r"LINE FIN_05_05", "08_", "the reveal: the Archive says \"Memory crystals received.\", then \"Observer recognized.\""),
+    ("2", r"BIA_02 \(QF51 2\): from here", "05_", "BIA_02: from Nela's welcome to the berth, only exterior shots (the orb leading them, the door, the iris, inside)"),
+    ("2", r"BIA_02 \(QF51 2\): her breath", "05_", "the held breath is heard over the saucer edging up to the open iris; \"There. Plenty of room.\" after the shut"),
+    ("3", r"PLACE CARD \(QF50 20\)", "08_", "FIN_12 \"Received\": each world's name, now title-card size, at least 2.5 s each"),
+    ("4", r"RACE FIELD \(QF51 4\) at the start", "07_", "the story race: only 7 and Duchess on the course (no ghost racer)"),
+    ("5", r"LINE BIA_08_03", "05_", "Panther's \"Hmm.\" (was a second \"Mm-hmm.\")"),
+    ("5", r"LINE BIA_09_S1", "05_", "the Ratwing fight: each stun call once (S1, S2, S3), never again later or after a retry"),
+    ("5", r"LINE BIA_09_09", "05_", "7's \"Ready.\" at the control (was a second \"I see him.\")"),
+    ("5", r"LINE AST_08_01", "06_", "Panther's \"You've gone quiet.\" (was a second \"Seven?\")"),
+]
+ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51}
 
 
 def seconds(f):

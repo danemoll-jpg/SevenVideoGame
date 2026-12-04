@@ -255,13 +255,16 @@ namespace Seven
                     var lead = sp + toEgg * 46f + side * 9f + n * 3f;
                     if (_orbs != null && _orbs[0] != null) _orbs[0].position = Vector3.Lerp(orbFrom, lead, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 4f)));
                     var orbP = _orbs != null && _orbs[0] != null ? _orbs[0].position : lead;
-                    if (t < 8f) Cut(sp - toEgg * 26f - side * 9f + n * 8f, Vector3.Lerp(sp, orbP, 0.55f) + toEgg * 10f, 48f);    // behind: the orb and the egg ahead
-                    else Cut(sp + side * 28f + toEgg * 16f + n * 4f, Vector3.Lerp(sp, orbP, 0.5f), 46f);                         // beside: the orb leading them
+                    // behind and above the saucer, the orb and the egg ahead; one continuous shot drifting slowly out to the side and up
+                    // (a second angle "beside them" put the camera against the orb: a frame of black and white, the proof's gate failed it)
+                    float dr = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 18f));
+                    Cut(sp - toEgg * Mathf.Lerp(26f, 30f, dr) - side * Mathf.Lerp(9f, 15f, dr) + n * Mathf.Lerp(8f, 12f, dr), Vector3.Lerp(sp, orbP, 0.55f) + toEgg * 10f, 48f);
                     if (!shotA && t > 2.4f) { shotA = true; yield return ShotV("bq51_02a_the_orb_leads_them_in", saucer, "the saucer following the orb"); }
-                    if (!shotB && t > 9.5f) { shotB = true; yield return ShotV("bq51_02b_beside_them_the_orb_leading", saucer, "the saucer following the orb"); }
+                    if (!shotB && (t > 9.5f || welcomeDone && t > 2.8f)) { shotB = true; yield return ShotV("bq51_02b_the_orb_still_leading", saucer, "the saucer following the orb"); }
                     if (t > 40f) break;                                   // watchdog
                     yield return null;
                 }
+                if (!shotB) yield return ShotV("bq51_02b_the_orb_still_leading", saucer, "the saucer following the orb");   // the end of the drift
             }
             // EXTERIOR (QF23 4): the orb moves aside; the saucer flies right up to the door (a closed, seamless circle of white
             // hull, the fine spiral seam) and HOVERS in front of it while they talk about it

@@ -437,7 +437,7 @@ namespace Seven
         }
 
         // ------------------------------------------------------------------------------------------ QF23 (19, 21): the fight's voice
-        int _stunCalls, _partCalls, _beams, _stunsSeen; bool _bladeLine; float _lastCall = -9f;
+        int _stunCalls, _partCalls, _beams, _stunsSeen; bool _bladeLine, _c1Said, _c2Said; float _lastCall = -9f;
         void FightMoment(string m)
         {
             if (m == "stagger")
@@ -466,7 +466,15 @@ namespace Seven
             while (f != null && !f.Over && !f.Dazed)
             {
                 bool w = f.WaitingOnObjective && !f.Paused;
-                if (w) { if (since < 0f) { since = Time.time; called = 0; _beams++; } f.StationBeam(true); if (f.BeamFoot.HasValue) ShowGuide(f.BeamFoot.Value); if ((called == 0 || (called == 1 && Time.time - since > 12f)) && !Dlg.Busy) { _partCalls++; StartCoroutine(StationCall(f, called == 0 ? "BIA_09_C1" : "BIA_09_C2")); if (called == 0) StartCoroutine(Shot("b36a_the_beam_over_the_station_close_the_partition")); called++; } }
+                if (w) { if (since < 0f) { since = Time.time; called = 0; _beams++; } f.StationBeam(true); if (f.BeamFoot.HasValue) ShowGuide(f.BeamFoot.Value); if ((called == 0 || (called == 1 && Time.time - since > 12f)) && !Dlg.Busy)
+                    {
+                        // QF51 (5): each call ONCE per fight (C1 at the first wait, C2 at the next wait or as the reminder) - C1 used to
+                        // open every wait, so a fight that waited at two phase marks played "Close the partition!" twice (whole-game run B)
+                        string id = !_c1Said ? "BIA_09_C1" : !_c2Said ? "BIA_09_C2" : null;
+                        if (id != null) { _partCalls++; if (id == "BIA_09_C1") _c1Said = true; else _c2Said = true; StartCoroutine(StationCall(f, id)); }
+                        if (called == 0 && _beams == 1) StartCoroutine(Shot("b36a_the_beam_over_the_station_close_the_partition"));
+                        called++;
+                    } }
                 else if (since >= 0f) { since = -1f; f.StationBeam(false); HideGuide(); }
                 yield return null;
             }
