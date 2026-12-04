@@ -42,7 +42,7 @@ world left behind shows through the windows.
   whole-game pair.
 - Leftovers: "QF51: leftovers from QF50's checks" below.
 
-## Quick fix QF51: Dan's items after rc12 (Dan, 2026-12-03/04) — to do (items 1–4)
+## Quick fix QF51: Dan's items after rc12 (Dan, 2026-12-03/04) — to do (items 1–5)
 
 1. **Call the seven objects "crystals", and "memory crystals" at the reveal** (Kyle's idea, Dan agrees). They aren't really runes.
     - **During the game:** every player-facing use of "rune" becomes **"crystal"**: objectives ("Go to the crystal", "Touch the
@@ -70,6 +70,14 @@ world left behind shows through the windows.
    Grand Circuit mode's racer list or the QF46 12 "everyone stops after the finish" changes spawning an extra AI / a ghost, or Duchess
    spawned twice on a scene reload or checkpoint retry). Remove it from the story race; the Grand Circuit mode keeps its own field.
    Add `RACE FIELD`: the story race logs exactly 2 racers at the start, mid-race and at the finish, including after a crash / retry.
+5. **Repeated voice lines** (from QF50's leftovers; Dan: if lines really repeat, fix it). `VOICE REPEAT` found: AST_08_01 uses the same
+   recording as AST_06_02; BIA_08_03 = BIA_07_12; BIA_09_B2 = BIA_08_11; BIA_09_09 = BIA_05_02; BIA_09_S1 / S2 play again on a retry.
+   - For each pair, check whether it's the **same words** said twice (a scripted callback, fine to keep if the script means it) or
+     a **wrong file** (one line pointing at another line's recording, or a copied take). Wrong files: point each line at its own
+     recording, re-voicing with the named voice where its own take is missing. Same words said twice by mistake: give the later one a
+     different line that fits (proposed, say which) or cut it if it adds nothing.
+   - A retry of the Ratwing fight doesn't replay BIA_09_S1 / S2 (they play once per fight, like the other set-up lines).
+   - List what each pair was and what changed. `VOICE REPEAT` 0 after.
 
 ## QF50 — status (Code, 2026-12-03): done (items 1–21; item 22 waits for QF51)
 Item 22 (crystals / memory crystals) was added at 09:22, after the proof build had started at 09:06. Under the round rule it waits
