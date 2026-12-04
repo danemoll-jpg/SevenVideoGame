@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–10)
+## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
 Docs/RACING_MODE.md with every change. Items are off in Time Trial.
 
@@ -71,8 +71,83 @@ Docs/RACING_MODE.md with every change. Items are off in Time Trial.
       cleared by "Erase saved progress". It works on a brand-new save and through the Steam Deck's controls (Proton).
     - Nothing in the menus, help or docs that players see mentions it; write it in Docs/RACING_MODE.md (developer notes) and in the
       release summary for Dan only (the summary in TODO.md, not the public release notes).
+11. **Install artwork in the main folder** (Dan; now a standing rule in CLAUDE.md, "Install artwork"). Make the Steam / launcher artwork
+    from the illustrated poster (not the logo) and put it in the main `Seven` folder of the starter zip and of every installed copy
+    (the launcher copies it in on update). Then **publish a new starter release** (`starter-<this build>`, never Latest) so new
+    installs (Dan's Steam Deck) get it, and tell Dan its exact download URL so the GameHub card can point at it.
 - **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
   catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
+
+## QF53 — in plain words (Code, 2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) <PUBSTATE>
+The round took about **<HOURS>** (06:46 to <END> on 2026-12-04) and used **1 full build** (plus 6 Grand-Circuit-only builds while fixing).
+Only the racing mode changed (and the main menu's hidden code); no story chapter or the story race was touched. Whole-game run A
+(the story still plays) <WGA>; the release image gate <GATE>. The recordings were dropped at your call (no race MP4s, no
+racer-select clip).
+
+**1. The Lunar Loop's "blocked" road:** it was fog, not a wall. The Moon's atmosphere came from the prison level, and one of its soft fog
+lights (180 m round) sat 12 m under the start straight inside the tunnel: a bright glowing patch across the road. All seven of the
+Lunar Loop's fog lights that reached the road now sit out in the cavern beside the circuit (same size and brightness). The start,
+captured at racing speed from a chase camera and from both split-screen halves, now shows the tunnel open all the way.
+
+**2 + 3. Pickups:** they now depend on your place and how far you are behind. The leader gets Shield / Slick / Boost; the middle gets
+Boost, Bolt and Push; the back (5th-7th) gets the strong ones - the **Comet** (7 s on autopilot at speed through everyone, then a small
+boost; one on the track at a time, never in the last 15 % of the final lap), the **Seeker** (rare: an orb that races to the leader and
+spins them out ~1.5 s; the leader sees "SEEKER" + its distance and hears a warning), the **Bolt** (homes onto the racer right in front,
+~1 s stagger). The **Slick** is dropped behind (a ~1 s slide). **Push stays** as the short side shove (the Bolt is the new "hit the one in
+front"). The Shield blocks any of them once. Each has its own white icon in the HUD. None of them crash or knock anyone out. Off in Time Trial.
+Over 28 AI races (4 per track), what each place got: 1st Shield 44 % / Slick 40 % / Boost 15 %; 4th Boost 30 % / Push 27 % / Bolt 23 %;
+7th Boost 41 % / Bolt 19 % / Comet 16 % / Seeker 7 %. A race now has ~3 Comets, ~2 Seekers, 6 Slicks, 7 Bolts.
+**Catching up:** of the racers in the last two places after lap 1, **26 of 56 finished 2+ places higher (46 %); with rc13's rules 14 of 56
+(25 %)**. A Comet gains 3.1 places on average.
+
+**4. Shortcuts** (one per track; the Lunar Loop has none): signposted (lit arrows 70 m and 35 m before, a chevron arch over the mouth),
+narrow, two posts to weave between (a post costs speed, never a crash), and two strong boost pads inside. A perfect driver at full
+speed saves **before -> after: Cattalus 0.88 -> 1.04 s, Venus 0.88 -> 1.20 s, Mars 1.04 -> 1.20 s, Europa 1.00 -> 1.20 s, Asteroid
+0.52 -> 1.16 s, Mothership 1.00 -> 1.20 s.**
+
+**5. The Asteroid's presses:** go under one in the last part of its closing and you get an automatic boost (a flash on the block, a
+whoosh, ~1.5 s); open = nothing; caught as it shuts = a gentle bump back. The warning plate now blinks for 0.6 s before each one starts
+down, with a tone when you're near. Skilled AI sometimes threads one: 3-6 gate boosts a race.
+
+**6. Boost pads:** 4-6 chevron pads a lap on every track (on straights, corner exits, the jump kickers; centre / left / right in turn, so
+some are off the best line) + 2 in each shortcut; a short, strong burst with the speed effects (wider view, white speed streaks). They
+replace rc13's long boost strips, so laps are about 1-1.5 s slower on average (e.g. Cattalus mean 31.8 -> 33.4 s) - say if you want them stronger.
+
+**7. Racer select:** the highlighted racer sits on their vehicle, turning slowly on a lit turntable (each world its own tone, rim lights and
+light pillars), with the stat bars beside it and their quote under it, spoken in their voice once you rest on them (not while scrolling).
+Each split-screen player sees their own. All seven quotes are voiced (the Scree in "screeworker").
+
+**8. Reset:** **View** (R on the keyboard) puts you back on the line ~7 m behind, facing forward at ~100 km/h, ghosted for 1.2 s (4 s
+cooldown); it's on the new Controls page and the pause page. Automatic: missing a jump's landing puts you back just before the kicker
+**0.7 s** after leaving the track (rc13: you kept falling up to 6 s, waited 1.4 s, and came back at the last of eight gates - up to 1/8 lap
+behind - at 65 km/h: that was the long recovery). A racer stuck for 3 s is put back the same way; the AI too. Tested on every jump of
+every track, the button on every track, a stuck racer on every track, and in split screen.
+
+**9. Camera angles:** **Y** (C on the keyboard) cycles far chase (higher and further back than before) / close chase / cockpit, each player
+separately, saved per player; hold the **right stick's click** (Tab) to look behind. Checked on Cattalus and Mars: straight, upside down in
+the loop, in the air, looking back, and split screen with a different view per player.
+
+**10. For you only (not in any public text):** the secret unlock on the main menu - hold **LB + RB** and press **Up, Up, Down, Down, Y**
+(keyboard: hold Shift and type RACE). A chime, "Grand Circuit unlocked", and the Grand Circuit row appears at once. It opens only the
+racing mode (no chapters, no finished flag) and "Erase saved progress" clears it. Tested on a brand-new save.
+
+## QF53 — status (Code, 2026-12-04)
+- Code: `GcGameQF53.cs` (pickups by place, Seeker / Bolt / Slick, boost pads, shortcut signs + posts, the press gate boost, the numbers),
+  `GcRacer` (Comet, slide / stall wobble, reset rules), `GcAI` (new pickups, pads, posts, press threading), `GcHud` + `GcIcons`,
+  `GcCam` (three views, look back, speed streaks), `GcShowroom` + `GcMenu` (racer select, Controls page), `GcVoice` (quotes),
+  `GcUnlockCode` (item 10), `GcCaptureRunQF53.cs` (the checks), `FightDemoBuilderGrandCircuit.GcGlowsClear` (item 1). Docs/RACING_MODE.md.
+- Checks (Builds/QF53/, git-ignored): `final_races` (28 AI races + shortcut timing), `final_before` (the same with `-noqf53`, rc13's rules),
+  `final_resets`, `final_cams`, `final_split` (Lunar Loop, both halves at the start: 128 fps mean), `final_unlock`; every capture gated:
+  races 56 / 57 pass (the one: a foggy Seeker check shot), resets 16 / 16, cameras 24 / 24, split 23 / 23.
+
+## QF54: leftovers from QF53's checks
+- The Asteroid's presses still catch AI racers 1-5 times a race (rc13's rules: 0-15) - a gentle bump each (in 4 Asteroid races: 19 gate boosts, 12 catches).
+- A check shot of the Seeker in Cattalus's haze fails the gate's edge measure (5.7 % < 6 %); a check-run framing, not a race view.
+- The cockpit view shows the vehicle's nose fairings at the bottom; the rider's hands sit mostly below the frame (lower the eye if wanted).
+- The camera test's third Y press didn't register once on Mars (the cycle is proven on Cattalus and saved per player).
+- One stuck-racer reset came after 4.4 s (that AI was braking at the time, so the 3 s "trying to move" clock restarted).
+- Lap times ~1-1.5 s slower with pads instead of strips; the AI is unchanged otherwise.
+- The racer select's "world style" is the studio's tone, the turntable's rim pattern and its light pillars - no props from each world yet.
 
 ## QF51 — in plain words (Code, 2026-12-04): 1.1.0-rc13 (build 2020, `game-2020`) PUBLISHED, Latest (every earlier release kept)
 The round took about **4 hours** (00:28 to 04:33 on 2026-12-04, to the publish) and used **2 full builds** (plus 5 quick player-only

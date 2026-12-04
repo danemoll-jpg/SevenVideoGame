@@ -31,6 +31,19 @@ QF46 / QF48 take 15+ hours.
   **reported**, not chased: one line each under "QF<next>: leftovers from QF<n>'s checks" in TODO.md, for Dan to triage.
 - Say in the plain-words summary how long the round took and how many full builds it used.
 
+## Install artwork — STANDING RULE (Dan, 2026-12-04; every release from now on)
+Whoever installs the game (the starter zip, and every launcher update) gets the real artwork **in the main `Seven` folder**, next to
+`SevenLauncher.exe`, so it can be used for Steam (non-Steam game on the Steam Deck / PC) without hunting for it. Made from Dan's
+illustrated promo art (`Art/Promo/poster_tall.png` / `poster_wide.png`, 7 and Panther), never the plain "7 / THE OBSERVER" logo
+(the logo is only the small app icon):
+- `Seven-Cover.png` (the launcher's own picture): the poster cropped square on 7 and Panther.
+- `Steam-Grid-Portrait.png` 600x900 (library grid), `Steam-Grid-Landscape.png` 920x430 (horizontal capsule),
+  `Steam-Hero.png` 1920x620 (library header, no text), `Steam-Logo.png` (the title on transparent, for over the hero),
+  `Seven-Icon.png` + `Seven.ico` (the app icon).
+- A short `ARTWORK.txt` in the same folder saying which file goes in which Steam slot.
+The launcher copies these into the install folder on every update if they're missing or changed. A release isn't done until the
+starter zip and the installed folder both contain them (check it in the release step).
+
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
   console's pages. **Never** text describing what the player is supposed to be seeing. **One deliberate exception (QF50 20, Kyle / Dan):**
@@ -645,6 +658,22 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF53 (2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) - the Grand Circuit tuning (Dan's items 1-10; racing mode + the main menu's
+hidden code only). Status, numbers and "QF54: leftovers from QF53's checks" in `TODO.md`; the mode's rules in `Docs/RACING_MODE.md`.**
+- **Code:** `GcGameQF53.cs` (pickups by place / gap, Seeker / Bolt / Slick, boost pads, shortcut signs + posts, the press gate boost),
+  `GcRacer` (Comet, wobble / slide, `ResetToTrack` + the automatic resets), `GcCam` (far / close / cockpit, look back, streaks), `GcShowroom`
+  (racer select turntable), `GcIcons`, `GcUnlockCode` (developer-only: never in public text), `GcCaptureRunQF53.cs`.
+- **Switches:** `-gcqf53 [-gcraces n]`, `-gcshortcuts`, `-gcresettest`, `-gccamtest`, `-gcsplit -gcsplittrack lunar`, `-gcunlocktest`;
+  `-noqf53` = rc13's rules (before numbers); `-gcpad t,kick` / `-gccutpad t,kick` tune pads without a build.
+- **Rules learned:**
+  - **Every set of the Grand Circuit sits round the same origin as the story level its atmosphere came from:** a story level's fog glow
+    can land on a racing road (the Lunar Loop's "wall" was a 180 m glow under the start tunnel). Check new atmospheres for that.
+  - **Races with no player camera run many times faster than real time** (a 2-lap race in seconds): waits in check runs must be game
+    time, not real time, or the captures land far from where intended.
+  - A one-lap test race can end while the test waits for a feature: give tests enough laps, and stop waiting when the race is over.
+  - **Never run any other check run while a whole-game run is going:** every test process shares the `seven_test_*` keys in the
+    registry, and one holding an old copy wrote it back mid-run (run A found the mothership "done" without playing it and waited in
+    Cattalus).
 **QF51 (2026-12-04): 1.1.0-rc13 (build 2020, `game-2020`) PUBLISHED, Latest - Dan's items after rc12 (crystals, BIA_02 outside, FIN_12's
 place names, the Cattalus race's third racer, repeated lines). Status and "QF52: leftovers from QF51's checks" in `TODO.md`. Playthrough
 `Builds/Playthrough/rc13/`.**
