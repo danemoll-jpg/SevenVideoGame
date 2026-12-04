@@ -46,6 +46,16 @@ Docs/RACING_MODE.md with every change. Items are off in Time Trial.
      - **A Scree:** "No shifts today. Today, we race."
      - **Ratwing:** "Everything has a price. Second place is yours."
    - Voice each with the character's voice (ScreeWorker / ScreeWorker2 for the Scree). Captures of each racer highlighted.
+8. **Reset: a button, and an automatic reset when a racer leaves the track** (Dan: once he left the track and it took a long time to
+   recover).
+   - **Reset button** (e.g. Back / View on the controller, R on the keyboard; shown in the controls screen and the pause menu): puts the
+     racer back on the track at the last checkpoint / the nearest point on the racing line behind them, facing forward, at a moderate
+     speed, with ~1 s of ghosting so nobody hits them. A short cooldown so it can't be used to skip ahead.
+   - **Automatic reset:** if a racer is off the drivable surface (outside the track bounds, below it, stuck against scenery, upside
+     down / wrong way for more than ~2 s, or not progressing along the track for ~3 s), fade briefly and put them back the same way.
+     Falling off still resets as now, but faster.
+   - Same for the AI racers (no AI stuck off track). Log `RESET` with the cause; test by driving off every edge of every track on
+     purpose, in split screen too. Say why recovery took so long before.
 - **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
   catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
 
