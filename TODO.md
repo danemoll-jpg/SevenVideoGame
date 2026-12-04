@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–9)
+## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–10)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
 Docs/RACING_MODE.md with every change. Items are off in Time Trial.
 
@@ -63,6 +63,14 @@ Docs/RACING_MODE.md with every change. Items are off in Time Trial.
    - Plus a **look-back** button (hold to see behind, e.g. click the right stick / Tab).
    - Each angle keeps the speed effects (FOV, streaks, shake), never goes inside scenery or the vehicle, and works through loops,
      corkscrews and jumps (no flipping or clipping). The AI and replays are unaffected. Captures of each angle on two tracks.
+10. **A secret way to unlock the Grand Circuit without playing the story** (Dan: to show Kyle the race mode on the Steam Deck, which
+    has a fresh save; it's a surprise for him). Add a hidden **unlock code on the main menu**:
+    - Controller: hold **LB + RB** and press **Up, Up, Down, Down, Y** (keyboard: hold **Shift** and type **RACE**). A short chime and a
+      toast: "Grand Circuit unlocked", and the Grand Circuit entry appears on the main menu straight away.
+    - It only unlocks the racing mode (no story chapters, no finished-game flag, no credits); it's saved like the normal unlock and
+      cleared by "Erase saved progress". It works on a brand-new save and through the Steam Deck's controls (Proton).
+    - Nothing in the menus, help or docs that players see mentions it; write it in Docs/RACING_MODE.md (developer notes) and in the
+      release summary for Dan only (the summary in TODO.md, not the public release notes).
 - **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
   catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
 
