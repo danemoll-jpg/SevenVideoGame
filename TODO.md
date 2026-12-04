@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–8)
+## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–9)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
 Docs/RACING_MODE.md with every change. Items are off in Time Trial.
 
@@ -56,6 +56,13 @@ Docs/RACING_MODE.md with every change. Items are off in Time Trial.
      Falling off still resets as now, but faster.
    - Same for the AI racers (no AI stuck off track). Log `RESET` with the cause; test by driving off every edge of every track on
      purpose, in split screen too. Say why recovery took so long before.
+9. **More camera angles in the races** (Dan). A button cycles through (e.g. Y on the controller, C on the keyboard; shown in the controls
+   screen), each split-screen player separately, the choice saved per player:
+   - **Far chase** (the current one, a bit higher and further back), **close chase** (low and tight behind the vehicle), and
+     **cockpit / first person** (from the rider's eyes, the vehicle's nose and the rider's hands visible, no rider head in the way).
+   - Plus a **look-back** button (hold to see behind, e.g. click the right stick / Tab).
+   - Each angle keeps the speed effects (FOV, streaks, shake), never goes inside scenery or the vehicle, and works through loops,
+     corkscrews and jumps (no flipping or clipping). The AI and replays are unaffected. Captures of each angle on two tracks.
 - **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
   catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
 
