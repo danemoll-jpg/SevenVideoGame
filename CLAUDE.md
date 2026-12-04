@@ -664,7 +664,7 @@ place names, the Cattalus race's third racer, repeated lines). Status and "QF52:
   - `-astplay -astcp n` waits at the star map at the end (it doesn't quit): give it `-stopafter`.
   - The Bash tool turns a double backslash into a single one even inside a quoted heredoc: write scripts with regexes (or escaped
     quotes) to a file with the Write tool and run that.
-**QF50 (2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED, Latest - Dan's rc11 review, first half (items 1-21; item 22 =
+**QF50 (2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED - Dan's rc11 review, first half (items 1-21; item 22 =
 QF51 item 1). Status, why each repeat got through, "QF51: leftovers from QF50's checks" in `TODO.md`. Playthrough `Builds/Playthrough/rc12/`.**
 - **Shared code:** `RuneSizes.R` = the one rune size (7.5 cm vertex radius) everywhere; `HoloDisplay` films onto the console's monitor
   (`ShipConsole.ScreenFeed`); `ViewPick` (pick a held framing by rendering each candidate small and measuring it like the gate);

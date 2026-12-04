@@ -1,6 +1,33 @@
 # Active Development Plan — 7: The Observer
 
-## QF50 — in plain words (Code, 2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED, Latest (every earlier release kept)
+## QF51 — in plain words (Code, 2026-12-04): 1.1.0-rc13 (build 2020, `game-2020`) PUBLISHED, Latest (every earlier release kept)
+The round took about **4 hours** (00:28 to 04:33 on 2026-12-04, to the publish) and used **2 full builds** (plus 5 quick player-only
+builds while fixing). The first proof found two real problems (one new shot of the mothership approach that showed nothing, and one
+fight line still repeating), so they were fixed and the proof was run once more. The playthrough recording on rc13 is in
+`Builds/Playthrough/rc13/` (not committed; its README says where to look for each item).
+
+**Crystals:** the game calls the seven objects crystals everywhere the player reads it ("Take the crystal", "Touch the crystal", "Go to
+the crystal"). At the reveal the Archive says "Memory crystals received." A new check makes sure no on-screen text says "rune".
+
+**Arriving at the mothership:** after the first talk in her chair, the whole approach is shown from outside: the orb swinging in to lead
+them, the door, the iris opening, the saucer slipping through, the iris shutting behind them, and the lights to the berth. The talk
+plays over it. You hear her hold her breath and let it out ("There. Plenty of room."). The other arrivals already did this.
+
+**The ending's place names** are twice as big (the size of a chapter title) and each stays at least 2.5 seconds.
+
+**The Cattalus race** has only 7 and Duchess. The third racer was the big screen's "last year's highlights" racer, with a copy of
+Duchess in it: it flew round the real course all the time, even during the race. Now it only flies while the screen shows the highlights.
+
+**Repeated lines:** none were the wrong recording; each was the same words said twice. Four were re-written and voiced: Panther's "You've
+gone quiet." (asteroid), Panther's "Hmm.", 7's "That's the idea." and 7's "Ready." (mothership). Panther's calls in the Ratwing fight play
+once each now, also after a retry.
+
+**Proof:** whole-game runs A (Mars first, the race won) and B (Europa first, the race lost) from a new save, both PASS twice (first and
+repeat proof): 9 / 9 pieces, 0 soft-locks, 4 / 4 destination choices with the map in view, the credits rolled; repeated lines 0, "rune"
+on screen 0 (of about 1770 texts), the race field 2 racers in every count. No shot fails that never failed before. Release gate: PASS
+(the first gate run caught a test camera looking through the Tunneler's attack marker; the test was fixed, see the status).
+
+## QF50 — in plain words (Code, 2026-12-03): 1.1.0-rc12 (build 2019, `game-2019`) PUBLISHED (Latest until rc13)
 The round took about 12.5 hours (04:13 to 16:45 on 2026-12-03) and used **7 full builds**, plus a few player-only builds to test
 camera fixes. Two proofs: the first found two runes still oversized and three bad aboard shots, and the repeat found the shots still
 wrong. Those shots then got a proper fix (below), then the final build and the release gate. The playthrough recording on rc12 is in
@@ -92,6 +119,22 @@ world left behind shows through the windows.
 - A second angle of Nela's welcome ("beside them") put the camera against the orb: a frame of black and white (gate: 45 % white). Now one
   shot behind the saucer that drifts out (passes).
 - Run B: BIA_09_C1 played twice (see 5).
+- The release gate's first run (on the repeat proof's build): `qf45_14_dodge_back_tunneler` 24 % white. A test capture: the dodge
+  camera's clear-line test can't see the boss's white telegraph markers (no colliders), and FIN_05_05's new take shifted the fight's
+  timing so the sweep's marker sat between that camera and her. The test now rejects camera spots whose view crosses a live marker
+  (`Markers.Crosses`); test code only (a player-only build), then the gate again: PASS.
+
+## QF52: leftovers from QF51's checks
+- `RACE FIELD (QF51 4)` "after a crash" was never measured: no story race in the runs crashed (run B's sloppy rider lost cleanly).
+- `ba08b_shut_the_planet_gone` (BIA_02's reverse shot after the iris shuts): the iris leaves float in white haze with no hull round them
+  (they read as a pinwheel in a void). Unchanged by QF51, passes the gate. `ba06_the_saucer_hovers_at_the_closed_door` is still in the
+  gate's baseline (range 0.24).
+- `-astplay -astcp n` waits at the star map at the end and never quits (a fast-loop run sat there ~6 min): give it `-stopafter`.
+- Whole-game runs still can't run side by side (both use the same test PlayerPrefs keys); A and B ran one after the other (~28 min each).
+- Check-run captures are always 1280x720 (the gate's render texture), even in a 1920x1080 window: FIN_12's cards were measured from the
+  canvas scale (60 px at 1080p), and seen at full size in the rc13 recording.
+- The whole-game gate counts (214 / 211 failing shots of ~1625) are the same shots as rc12's runs (`compare_wholegame.py`: 0 new).
+- "QF51: leftovers from QF50's checks" (below) is untouched apart from its VOICE REPEAT line (item 5).
 
 ## Quick fix QF51: Dan's items after rc12 (Dan, 2026-12-03/04) — done (status above; items 1–5)
 
