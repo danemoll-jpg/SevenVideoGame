@@ -1,5 +1,40 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — Dan may add items — wait for the prompt
+Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
+Docs/RACING_MODE.md with every change. Items are off in Time Trial.
+
+1. **Lunar Loop: a spot near the start where the road looks blocked but isn't** (Dan). Find what's covering the road visually (a prop,
+   a wall / tunnel piece, a decal, a light shaft, a collider-less mesh) and clean it up: the drivable road must look open and clear,
+   and anything that looks solid must be solid (or removed). Capture the start from the racer camera at speed, both split-screen halves.
+2. **Catch-up help for racers far behind** (Dan: in last place you only get shields and pushes, which are useless). Re-weight pickups
+   by position (and gap to the leader), Mario Kart style: the leaders mostly get defence (Shield, Slick), the middle a mix, and the
+   back mostly the strong catch-up items below. New, for the back only:
+   - **Comet** (the "Bullet Bill"): ~6–8 s of autopilot at high speed along the racing line, passing through other racers (phase)
+     with a glowing trail, then control returns with a small boost. Only from about 5th place back and not in the final ~15 % of the
+     last lap.
+3. **More pickups** (Dan): add, all non-lethal (a stall / wobble / slide, never a crash or knock-out):
+   - **Seeker** (the "blue shell"): a bright telekinesis orb that races ahead along the track to **the leader** and stalls them for
+     ~1.5 s (a spin-out wobble, speed cut). A warning sound / icon for the leader as it approaches. Rare; back half only.
+   - **Slick** (the "oil spill"): dropped behind you; racers driving over it lose grip and slide for ~1 s. Lasts ~20 s or until hit.
+   - **Bolt** (for the target right in front): fired forward, it homes onto **the racer directly ahead** (within range / line of
+     sight) and staggers them ~1 s. (The current Push can become this, or Push stays as the short-range side shove: say which.)
+   - Keep Boost and Shield (Shield also blocks Bolt / Seeker / Slick once). Each pickup gets its own icon in the HUD, a clear effect
+     and sound; the AI racers use them too, sensibly (Slick on a straight just ahead of a chaser, Bolt when someone is close in front).
+4. **Shortcuts that are worth it** (Dan: there seem to be shortcuts, but not much of an advantage). For each track, measure every
+   shortcut against the main line (time saved for a good line at full speed). Make each one a real choice: **about 1–2 s faster**
+   with a risk (a narrow entry, a jump, a hazard), signposted (lit arrows / a gap in the barrier), with a boost pad inside. Report the
+   measured gain per shortcut before / after.
+5. **The asteroid track's closing gates (crushers) should reward a gutsy pass** (Dan). Make threading a gate as it closes worth it: a
+   racer who passes through in the last part of its closing cycle gets an **automatic boost** (a flash, a whoosh, ~1.5 s of speed);
+   going through while it's open is neutral; being caught as it shuts bumps you back gently (no crash). The gate timing reads clearly
+   (lights / a warning tone before it closes).
+6. **Boost pads on every track** (Dan). Glowing chevron pads in the track's style: about 3–6 per lap, on straights, at corner exits
+   and inside shortcuts, a few placed so the racing line has to choose between a pad and the ideal line. A short, strong burst; the
+   speed effects (FOV, streaks) kick in. The AI uses them.
+- **Proof:** a few full races per track with the AI (and a split-screen run), reporting pickup counts by position, how often the back
+  catches up, shortcut gains, gate boosts and lap times before / after. No change to the story chapters.
+
 ## QF51 — in plain words (Code, 2026-12-04): 1.1.0-rc13 (build 2020, `game-2020`) PUBLISHED, Latest (every earlier release kept)
 The round took about **4 hours** (00:28 to 04:33 on 2026-12-04, to the publish) and used **2 full builds** (plus 5 quick player-only
 builds while fixing). The first proof found two real problems (one new shot of the mothership approach that showed nothing, and one
