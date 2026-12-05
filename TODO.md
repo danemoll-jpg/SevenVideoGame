@@ -1,6 +1,18 @@
 # Active Development Plan — 7: The Observer
 
-## Trailer T2b: two line changes to the "In a world…" trailer (Dan, 2026-12-05) — to do
+## Trailer T2b — status (Code, 2026-12-05): done
+- Re-cut: `Art/Promo/trailer_in_a_world.mp4` (**126.8 s**, was 122.6), `trailer_in_a_world_30s.mp4` (**35.5 s**, was 31.4),
+  `trailer_in_a_world_vertical.mp4` (126.8 s) + the three EDLs. Only the button and the sting changed.
+- **The button:** "...will discover—" → a new clip of Panther growing from small to full size right in front of the camera (recorded on
+  build 2024 with a new trailer-only camera, ClipRecorder `<name>@trcat`: fixed, low, framed for his full size; `-Only t2bvenus` in
+  `Tools/Run-TrailerT2Captures.ps1`) → Panther "Surprise." (new, his voice, `cat_p4`) → the announcer, thrown then recovering, "...that the
+  cat... is a lot bigger than expected." (`vo_a15`, over 7's double take and the wide shot of her beside the grown Panther) → BRAAAM into
+  the crystals (the 30 s cut: BRAAAM into the title). The vertical cut centres that shot on him.
+- **The sting:** "That's it? I didn't even get a close-up." (`cat_p5`) over his close-up.
+- All three new takes transcribed locally: they say their lines. The new announcer line is ~4 s (vs "...that." 1.2 s), so each cut is ~4 s
+  longer; to bring the 30 s cut back to ~31 s, the villain run (four 1.2 s shots) or the saucer shot under "...will discover—" could go.
+
+## Trailer T2b: two line changes to the "In a world…" trailer (Dan, 2026-12-05) — the brief
 Re-cut `trailer_in_a_world.mp4` (and the 30 s and vertical cuts) with only these changes; everything else as it is (Dan: "exactly what I
 was going for, almost perfect"):
 1. **The button (beat 8):** ANNOUNCER: "This season… one woman… one cat… will discover—" → cut to Panther **growing from small to full

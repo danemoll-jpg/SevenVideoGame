@@ -28,6 +28,9 @@ $runs = [ordered]@{
   "p2asteroid" = "-astcp 2 $c -stopafter 500 -memclips `"a13_junction2_aligned=t2_ast_junction@tr:5;a34_she_hauls_herself_up=t2_ast_climb2@tr:6`"";
   "p2race"     = "-catcp 3 $c -stopafter 200 -memclips `"c22d_duchess_mid_race_side=t2_duchess_side@tr:5;c22e_duchess_mid_race_chase=t2_duchess_chase@tr:5`"";
   "p2raceplay" = "-catplay -catcp 3 $c -stopafter 120 -memclips `"@t12.5=t2_duchess_grid@tr:7;@t30.5=t2_duchess_side@tr:6`"";  # her shots are second-angle captures (no clip trigger): game-time keys
+  # T2b (Dan): Panther growing from small to full size right in front of the camera (VEN_B01; "@trcat" = ClipRecorder's fixed low camera
+  # in front of him, framed for his full size), recorded from "I'd have to lie on the floor." on (needs build 2024+): -Only t2bvenus
+  "t2bvenus"   = "-chapter2 $c -stopafter 170 -memclips `"VEN_B01_10=t2_cat_grows@trcat:10`"";
   "p2cattalus" = "-catcp 1 $c -stopafter 200 -memclips `"c03_a_cat_waits_at_the_public_gate=t2_cat_gate@tr:5;c05_juniper_approaches=t2_juniper@tr:5`"";
 }
 $sel = if ($Only) { $Only.Split(",") } else { @($runs.Keys | Where-Object { -not $_.StartsWith("p2") }) }

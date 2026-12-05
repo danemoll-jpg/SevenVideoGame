@@ -32,11 +32,16 @@ VO = [
     ("a12", SERIOUS, "And a deeply... suspicious... cat race."),
     ("a13", "[deep, building, huge epic movie-trailer voice]", "This season... one woman... one cat... will discover..."),
     ("a14", "[deep voice, a beat, thrown, flatly deflated]", "...that."),
+    # T2b (Dan): the button's new end - thrown, then recovering
+    ("a15", "[deep voice, thrown for a beat, then clearing his throat and recovering into the serious trailer voice]", "...that the cat... is a lot bigger than expected."),
 ]
 CAT = [
     ("p1", "[dry, mildly offended, correcting]", "Excuse me. The cat."),
     ("p2", "[dry, unimpressed, aside]", "Do they rehearse these?"),
     ("p3", "[dry, wry, a little pleased with himself]", "Was that the trailer? I had notes."),
+    # T2b (Dan): replace "I contain multitudes." (the game's VEN_B01_13) and p3
+    ("p4", "[dry, pleased with himself]", "Surprise."),
+    ("p5", "[dry, mildly put out, a little wounded pride]", "That's it? I didn't even get a close-up."),
 ]
 SFX = [
     ("drone", "a low ominous cinematic drone, dark sub bass rumble, faint airy shimmer, very slowly building", 22.0),

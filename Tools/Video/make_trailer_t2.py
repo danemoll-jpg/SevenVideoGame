@@ -37,7 +37,7 @@ GAME_LINES = {   # the game's own lines used (id -> what is said), for the EDL
     "VEN_C06_07": "Wormmaster: Come and do it yourself.", "BIA_05_03": "Ratwing: They've found someone to run their errands.",
     "AST_07_14": "Machinist: Maintenance interruption.", "FIN_08_05": "Tunneler: You don't understand what you're interfering with.",
     "CAT_08L_07": "Duchess: Does yours have the little shelf inside?", "s10_14_7": "7: But it didn't feel like seeing somewhere new.",
-    "s10_16_7": "7: Remembering.", "VEN_B01_13": "Panther: I contain multitudes.",
+    "s10_16_7": "7: Remembering.",
 }
 
 
@@ -147,6 +147,20 @@ def resolve(edit):
     return out
 
 
+# T2b: Panther's growth (t2_cat_grows, ClipRecorder "@trcat": a fixed low camera in front of him, framed for his full size)
+GROW_AT, GROW_D = 5.0, 3.4          # the clip from just before he starts to grow; "Surprise." once he is full size
+SURPRISE_AT = 2.6
+STING_D = 3.2
+
+
+def button_t2b():
+    return [
+        dict(C("t2_cat_grows", GROW_AT, GROW_D, a=[("sfx_stop", -0.15, -6), ("sfx_whoosh", 0.55, -12), ("cat_p4", SURPRISE_AT, 0)]), cx=0.42),
+        C("t2_first_contact", 5.0, 1.3, a=[("vo_a15", 0.15, 0)]),      # thrown...
+        C("t2_multitudes", 0.3, 2.7),                                    # ...recovering: 7 beside the full-sized Panther
+    ]
+
+
 def full_edit():
     return resolve([
         # 1. black, a low drone. "In a world..." BRAAAM "...where one woman wakes in a prison on the Moon..."
@@ -200,25 +214,26 @@ def full_edit():
         # 7. the heart: the music drops away; the crystal, the vision's light; "...it didn't feel like seeing somewhere new." "Remembering."
         C("t2_rune_touch", 3.0, 2.6, fin=0.25, a=[("sfx_chime", 0.3, -10), ("sfx_drone", 0.0, -14, 2.0, 8.0, 1.0, 1.5)]),
         C("t2_galley", 0.0, 5.3, a=[("line:s10_14_7", 0.2, 0), ("line:s10_16_7", 2.9, 0)]),
-        # 8. the button: "This season... one woman... one cat... will discover-" "I contain multitudes." "...that." BRAAAM
+        # 8. the button (T2b, Dan): "This season... one woman... one cat... will discover-" -> Panther grows from small to full size right
+        #    in front of the camera -> "Surprise." -> "...that the cat... is a lot bigger than expected." BRAAAM
         C("t2_cat_still", 1.6, 2.3, a=[("sfx_riser", -1.8, -6), ("vo_a13", 0.0, 0), ("sfx_perc", 0.0, -8, 2.0, 4.4, 0.3, 0.1)]),
         C("t2_saucer_lift", 1.5, 2.1),
-        C("t2_multitudes", 2.6, 2.3, a=[("sfx_stop", -0.15, -6), ("line:VEN_B01_13", 0.05, 0)]),
-        C("t2_first_contact", 5.0, 1.2, a=[("vo_a14", 0.25, 0)]),
-        # 8b. the seven crystals, lighting one at a time (T1's effect)
-        R(3.0),
+        *button_t2b(),
+        # 8b. the seven crystals, lighting one at a time (T1's effect), on the BRAAAM
+        R(3.0, a=[("sfx_braam1", 0.0, -2)]),
         # 9. the titles, then the sting
         K(3.8, [(0.15, 1.8, "FROM DAN MOLL STUDIOS", 72, 0.5), (1.95, 3.75, "BASED ON THE ART OF KYLE G ANDERSON", 60, 0.5)],
           a=[("music:main_theme", 0.0, -7, 0.0, 8.6, 0.6, 1.5)]),
         T(4.6, "COMING TO PC AND STEAM DECK", 2.2, a=[("sfx_title", 0.0, -1), ("t1:vo_11", 0.8, 0)]),
         B(0.4),
-        C("t2_first_contact", 3.8, 2.9, fin=0.15, a=[("cat_p3", 0.2, 0)]),
+        C("t2_first_contact", 3.8, STING_D, fin=0.15, a=[("cat_p5", 0.2, 0)]),    # T2b: "That's it? I didn't even get a close-up."
     ])
 
 
 def edit_30():
     """Beats 1, 3, 5, 8, 9 (the 30 s slot): "In a world..." -> "...with the help of a cat." / "Excuse me. The cat." -> the villains'
-    school of speeches / "Do they rehearse these?" -> "...will discover-" / "I contain multitudes." / "...that." -> the title."""
+    school of speeches / "Do they rehearse these?" -> "...will discover-" / Panther grows: "Surprise." / "...that the cat is a lot bigger than
+    expected." -> the title (T2b)."""
     return resolve([
         B(1.7, [("sfx_drone", 0.0, -5, 0, 8.0, 1.0, 1.5), ("vo_a01", 0.3, 0)]),
         C("t2_first_contact", 9.0, 4.75, push=0.05, a=[("sfx_braam1", 0.0, -2), ("vo_a02", 0.2, 0)]),
@@ -229,9 +244,8 @@ def edit_30():
         C("t2_first_contact", 4.6, 1.55, a=[("cat_p2", 0.05, 0)]),
         C("t2_cat_still", 1.6, 2.3, a=[("sfx_riser_short", -1.0, -7), ("vo_a13", 0.0, 0)]),
         C("t2_saucer_lift", 1.5, 2.1),
-        C("t2_multitudes", 2.6, 2.25, a=[("sfx_stop", -0.15, -6), ("line:VEN_B01_13", 0.05, 0)]),
-        C("t2_first_contact", 5.0, 1.0, a=[("vo_a14", 0.15, 0)]),
-        T(3.3, "COMING TO PC AND STEAM DECK", 1.4, a=[("sfx_title", 0.0, -1), ("t1:vo_11", 0.6, 0), ("music:main_theme", 0.0, -8, 0.0, 3.3, 0.1, 1.0)]),
+        *button_t2b(),
+        T(3.3, "COMING TO PC AND STEAM DECK", 1.4, a=[("sfx_braam1", 0.0, -4), ("sfx_title", 0.0, -1), ("t1:vo_11", 0.6, 0), ("music:main_theme", 0.0, -8, 0.0, 3.3, 0.1, 1.0)]),
     ])
 
 
@@ -240,7 +254,17 @@ def build(edit, out, size, poster):
     parts, cues, t = [], [], 0.0
     for i, s in enumerate(edit):
         f = os.path.join(mt.TMP, f"{os.path.basename(out)}_{i:02d}.mp4"); k = s["k"]; d = s["d"]
-        if k == "clip": mt.seg_clip(f, s["name"], s["start"], d, s["fin"], s["fout"], s["push"], size)
+        if k == "clip" and s.get("cx") is not None and size[0] < size[1]:
+            # T2b: a shot whose subject is off centre: the phone crop is centred on it (cx = 0..1 across the 16:9 frame), not the middle
+            keep = mt.finish
+            def finish_cx(dur, fin, fout, sz, cx=s["cx"]):
+                vf = keep(dur, fin, fout, sz)
+                vf[0] = f"scale=-2:{sz[1]},crop={sz[0]}:{sz[1]}:x='max(0,min(iw-{sz[0]},iw*{cx}-{sz[0] // 2}))':y=0"
+                return vf
+            mt.finish = finish_cx
+            try: mt.seg_clip(f, s["name"], s["start"], d, s["fin"], s["fout"], s["push"], size)
+            finally: mt.finish = keep
+        elif k == "clip": mt.seg_clip(f, s["name"], s["start"], d, s["fin"], s["fout"], s["push"], size)
         elif k == "black": mt.seg_cards(f, d, [], size); EDL[-1] = "black"
         elif k == "cards": mt.seg_cards(f, d, s["cards"], size)
         elif k == "runes": mt.seg_runes(f, d, size); EDL[-1] = "the seven crystals (poster_wide.png), lighting one at a time (T1's effect)"

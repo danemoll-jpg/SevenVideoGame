@@ -133,6 +133,9 @@ namespace Seven
             Recording = true;
             // T1 (the trailer): "<name>@tr" = the scene's own camera (what the player sees in that moment), 1920x1080 at 30 fps, no screen
             // text and no guide light, into <capture dir>/trailer/<name>/ (Tools/Video/make_trailer.py cuts them)
+            // T2b: "<name>@trcat" = a trailer clip from a fixed low camera right in front of Panther, framed for his full-grown size (Venus's
+            // size change: he grows into the frame); test-only, the player's camera is untouched
+            bool catCam = name.EndsWith("@trcat"); if (catCam) name = name.Substring(0, name.Length - 3);
             bool trailer = name.EndsWith("@tr"); int W = 1920, H = trailer ? 1080 : 1044; float fps = trailer ? 30f : 25f;
             if (trailer) name = name.Substring(0, name.Length - 3);
             var dir = Path.Combine(DemoBoot.CaptureDir, trailer ? "trailer" : "memclips", name); Directory.CreateDirectory(dir);
@@ -151,13 +154,28 @@ namespace Seven
                 // no side of the place gives a clear two-shot (a tight nook): the scene's own camera, which frames them there, records it
                 if (_noClearSide) { Object.Destroy(mgo); mgo = null; mc = null; cap.Log($"MEMORY CLIP (QF34 2): {name} - no clear two-shot side here; the scene's own camera records it"); }
             }
+            if (catCam && cat != null && cam != null && BoundsOf(cat, out var cb0))
+            {
+                float grow = Object.FindAnyObjectByType<VenusDirector>() != null ? Mathf.Max(1f, VenusDirector.PantherScale / Mathf.Max(0.01f, cat.localScale.x)) : 1f;
+                float hEnd = cb0.size.y * grow, lenEnd = Mathf.Max(cb0.size.x, cb0.size.z) * grow;
+                var side = cam.transform.position - cat.position; side.y = 0f; if (side.sqrMagnitude < 1e-4f) side = cat.forward; side.Normalize();
+                side = Quaternion.AngleAxis(-25f, Vector3.up) * side;                   // a little to his side: a three-quarter view of his face
+                mgo = new GameObject("TrailerCatCamera"); mc = mgo.AddComponent<Camera>(); mc.CopyFrom(cam); mc.fieldOfView = 40f; mc.rect = new Rect(0, 0, 1, 1);
+                var ud = mgo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); ud.renderPostProcessing = true; ud.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+                mc.depth = cam.depth - 1f;
+                float fit = Mathf.Max(hEnd, lenEnd * 0.6f) * 0.5f / Mathf.Tan(mc.fieldOfView * 0.5f * Mathf.Deg2Rad) / 0.85f;   // his full size in ~85 % of the frame
+                var gy = cat.position.y; var look = new Vector3(cat.position.x, gy + hEnd * 0.5f, cat.position.z);
+                mgo.transform.position = new Vector3(cat.position.x, gy, cat.position.z) + side * (fit + lenEnd * 0.3f) + Vector3.up * hEnd * 0.35f;
+                mgo.transform.LookAt(look);
+                cap.Log($"TRAILER CLIP (T2b): {name} - Panther's camera: {Vector3.Distance(mgo.transform.position, cat.position):0.0} m in front of him, framed for x{grow:0.0} his size now ({hEnd:0.00} m tall)");
+            }
             var rec = mc != null ? mc : cam;
             var was = rec.targetTexture; rec.targetTexture = hdr;
             var canv = TextOff();
             float t0 = Time.time, next = 0f; int n = 0, catSeen = 0, bothSeen = 0; bool gated = false; var vis = new System.Text.StringBuilder();
             while (Time.time - t0 < secs)
             {
-                if (mc != null && seven != null && cat != null) TwoShot(mc, seven, cat, (Time.time - t0) / secs, false);
+                if (mc != null && !catCam && seven != null && cat != null) TwoShot(mc, seven, cat, (Time.time - t0) / secs, false);
                 yield return new WaitForEndOfFrame();
                 if (Time.time - t0 + 1e-4f < next) continue;
                 next += 1f / fps;
