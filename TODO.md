@@ -185,6 +185,12 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     item 3). Bring them back: the start line, overtakes, being hit (now by Push / Bolt / Seeker / Slick too: add short new lines for those
     if needed, proposed, voiced with each racer's voice), falling to last, and the win; not too frequent (a cooldown per racer, never
     over another line). Log `GC LINES` per race (how many played, which events) and check on the Deck-like path.
+34. **Grand Circuit: bounce off the walls** (Dan). Hitting a track wall or barrier should **deflect** the racer back onto the track
+    (Wipeout / Mario Kart style), not stop it dead, grind along it or send it off the course: the velocity reflects off the wall's normal
+    with a modest speed loss (glancing hits keep most of the speed, head-on hits lose more), a short spark / scrape sound and a small
+    camera nudge, the vehicle's heading eased back toward the track direction so it carries on. No getting stuck against walls, no
+    climbing them, no flipping. The AI the same. Works with the auto-reset (QF53 8) as a backup only. Report wall hits per race and the
+    average speed kept.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
