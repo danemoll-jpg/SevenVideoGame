@@ -1,5 +1,54 @@
 # Active Development Plan — 7: The Observer
 
+## Trailer T2: the funny "In a world…" trailer (Dan, 2026-12-05) — to do
+A second trailer, **funny** and teasing, in the classic movie-trailer style: the deep "In a world…" announcer, big **bass drops**
+(BRAAAM hits) on the cuts, real game footage and real voice clips that set up the story **without spoiling it**. Make it the same
+way as T1 (real footage captured from the game with `-trailerfps`, an EDL, `Trailer_Announcer` for the announcer), on the latest
+release. Proposed script (use unless Dan changes it); ~75–90 s.
+
+**No spoilers:** nothing from the finale's chamber, Panther's sacrifice, the memories, heaven, the credits, Kyle's quote, the
+"memory crystals" / "Observer" reveal lines, Duchess's trade or the race result. Villains are shown, never shown beaten or contained.
+
+1. **Black. A low drone.** ANNOUNCER (deadly serious): "In a world…" — **BRAAAM** — "…where one woman wakes in a prison on the Moon…"
+   (the cell, 7 opening her eyes)
+2. ANNOUNCER: "…with no memory… no ship… no way out…" → **Panther (game clip):** "Go on! Before somebody sees you!" (7 startled, looking
+   round for who said it) → 7: "You're in my head." → Panther: "Only conversationally."
+3. ANNOUNCER: "…one hero will rise." **BRAAAM** (7 vaulting, the escape) → ANNOUNCER: "…with the help of a cat." (a beat of silence,
+   Panther sitting very still, blinking) → **Panther (new, trailer-only, to the announcer):** "Excuse me. *The* cat."
+4. **The setup, quick cuts with the music building:** the saucer lifting off, the warp, Venus's gardens, under Europa's ice with the
+   whales, Mars's two kingdoms and the bridge, the asteroid city, the mothership's iris opening, Cattalus's cardboard city. ANNOUNCER:
+   "Seven worlds. Seven mysteries. One very small ship." → 7 (game clip): "All that ship, and they couldn't spare a bigger entrance."
+5. **The villains** (each a hard cut with a bass hit, their best "dramatic villain" line): ANNOUNCER: "And villains… who all went to
+   the same school of dramatic speeches." **BRAAAM**
+   - Tunneler: "You were supposed to remain where you were put." → 7: "I didn't like the accommodation." → Panther: "I visited. One star."
+   - Viper: "Do you know what you've opened?"
+   - The Wormmaster: "Come and do it yourself."
+   - Ratwing: "They've found someone to run their errands."
+   - The Machinist: "Maintenance interruption."
+   - Tunneler: "You don't understand what you're interfering with."
+   - **Panther (new, trailer-only):** "Do they rehearse these?"
+6. **The action, fast, every cut on a bass hit:** ANNOUNCER: "Explosions." **BRAAAM** (the Europa base escape at full speed, the blast
+   behind her) — "Collapsing bridges." **BRAAAM** (Venus's bridge collapse) — "Daring climbs." (the airlock / asteroid climbs) —
+   "Boss fights." (the new side-dash + arc-blade combo against the Machinist / Viper, no ending shown) — "And a deeply suspicious
+   cat race." **BRAAAM** (the Cattalus race start, Duchess on her racer) → Duchess (game clip): "Does yours have the little shelf
+   inside?"
+7. **The heart, the music drops away:** a quiet beat: 7 touching a crystal, the vision's light; the meadow tree in the distance (no
+   meadow scene); 7 (game clip, softly): "It felt like remembering." (or her nearest real line about the visions that spoils nothing).
+8. **The button:** ANNOUNCER (back to full drama): "This season… one woman… one cat… will discover—" → **Panther (game clip):** "I contain
+   multitudes." → ANNOUNCER (a beat, thrown): "…that." **BRAAAM**
+9. **Title:** "From Dan Moll Studios" → "Based on the art of Kyle G Anderson" (as T1) → **"7: The Observer"** (the logo, a final hit) →
+   "Coming to PC and Steam Deck". **Post-title sting:** Panther (new, trailer-only): "Was that the trailer? I had notes."
+
+**Sound:** a classic trailer bed: low drone → rising strings / percussion → silence for the quiet beat → full hits for the button; the
+bass drops / BRAAAM hits, risers and whooshes made with ElevenLabs Sound Effects (not taken from any film); the game's music under it
+where it fits (main_theme for the title). Voice lines from the game's own files; the three new Panther lines with Panther's voice; the
+announcer with `Trailer_Announcer` (deep, over-the-top serious, the comedy coming from how seriously he takes it). Subtitles off; no
+HUD, objectives or prompts in any shot; monochrome as in the game.
+
+**Outputs:** `Art/Promo/trailer_in_a_world.mp4` (16:9, 1920×1080, ~75–90 s), `trailer_in_a_world_30s.mp4` (beats 1, 3, 5, 8, 9), and
+`trailer_in_a_world_vertical.mp4` (9:16 for phones), plus the EDL. H.264 / AAC (these stay MP4). Not part of a release; commit the EDL
+and the files (LFS for the video). Tell Dan where they are.
+
 ## QF57 — in plain words (Code, 2026-12-05): 1.1.0-rc16 (build 2023, `game-2023`, Latest) + starter-2023 for new installs
 
 **Round time: about 1 h 35 min** (≈09:05 → 10:40), **1 full build** (a voice-and-text round: no code changed but the version).
