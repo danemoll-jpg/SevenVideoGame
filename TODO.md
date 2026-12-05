@@ -36,6 +36,9 @@ release. Proposed script (use unless Dan changes it); ~75–90 s.
    meadow scene); 7 (game clip, softly): "It felt like remembering." (or her nearest real line about the visions that spoils nothing).
 8. **The button:** ANNOUNCER (back to full drama): "This season… one woman… one cat… will discover—" → **Panther (game clip):** "I contain
    multitudes." → ANNOUNCER (a beat, thrown): "…that." **BRAAAM**
+8b. **The seven crystals light up one at a time** (Dan: keep T1's effect): right before the title, the row of seven crystals from the
+   poster (`poster_wide.png`) on black, each one lighting in turn on a beat (a soft chime + a bass pulse each, building), all seven lit
+   on the last hit, then straight into the title. Reuse T1's version of the effect (its EDL: "the seven runes, lighting in turn").
 9. **Title:** "From Dan Moll Studios" → "Based on the art of Kyle G Anderson" (as T1) → **"7: The Observer"** (the logo, a final hit) →
    "Coming to PC and Steam Deck". **Post-title sting:** Panther (new, trailer-only): "Was that the trailer? I had notes."
 
