@@ -61,6 +61,17 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
 17. **The grey subtitle box must always fit the caption** (Dan). Size the background to the text every time: even padding round the
     words, one or two lines, never wider or taller than needed and never cutting off text; the same for the speaker name. Check every
     line in the game (`CAPTION FIT`: box vs text bounds) at 1280×800 (the Deck) and 1920×1080.
+18. **Mars: Viper's entry into the gatehouse "jail" is awkward** (Dan; QF50 17 made her telekinesis carry the dazed Viper into the old
+    gatehouse and drop the portcullis). Make it read cleanly as one short, well-shot beat (proposed, use unless Dan changes it):
+    - **Make it natural:** instead of floating his whole body a long way, he's knocked back near the gatehouse by the last stagger (the
+      fight's final phase pushes toward it), and her telekinesis gives **one strong shove** that sends him skidding / tumbling the last
+      few metres inside: a quick, physical move with his body and tail tumbling naturally (no stiff float, no pose pop, no sliding
+      upright).
+    - **Shots:** a wide with both in frame for the shove (her hand raised, the glow on him), cut to the gatehouse as he lands inside,
+      then the portcullis slams (a low shot from inside the bay looking out through the bars), then him getting up, testing the bars
+      once and sitting back. About 6–8 s in all; no walking in or out of frame by anyone during it.
+    - Nothing clips (his tail through the walls / bars, the portcullis through him). Say what was awkward in the old version.
+      Before / after captures.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
