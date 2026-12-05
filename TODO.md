@@ -72,6 +72,11 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
       once and sitting back. About 6–8 s in all; no walking in or out of frame by anyone during it.
     - Nothing clips (his tail through the walls / bars, the portcullis through him). Say what was awkward in the old version.
       Before / after captures.
+19. **Mars debrief, MAR_12_01 "They were both so certain." isn't coming entirely from 7** (Dan: it should be completely 7's). Check the
+    line's audio file, subtitle speaker name and the camera / mouth movement: it must be **7's voice**, captioned **7**, with 7 on
+    screen speaking (not Panther's voice, Panther's caption, a split / mixed take, or Panther's mouth moving). Re-voice with 7 if the
+    take is wrong or contains another voice. Then check every line in the game for the same mismatch: `SPEAKER MATCH` compares each
+    line's scripted speaker with the voice file it plays, the caption name and who is framed / animating; list any found.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
