@@ -453,7 +453,8 @@ namespace Seven
             if (Cat != null) Cat.Place(Cat.transform.position, Flat(Cat.transform.position - P7));
             var bird = FlyerPast();
             StartCoroutine(CatTracksFlyers(12f, bird));
-            yield return Wait(1.4f);
+            yield return Wait(1.9f);
+            if (bird != null) { var cm = Cam.GetComponent<Camera>(); var vp = cm != null ? cm.WorldToViewportPoint(bird.position) : Vector3.zero; Log($"VENUS BIRD (QF55 5): at the shot the bird is {Vector3.Distance(bird.position, Cat.transform.position):0.0} m from Panther, on screen at ({vp.x:0.00}, {vp.y:0.00}) depth {vp.z:0.0} m, {bird.lossyScale.x:0.00} scale"); }
             yield return Shot("v05a_c01_bird_flutters_past");
             yield return DialogueFraming.Over("Panther watching the bird (QF55 5)", Say("VEN_C01", 5, 5));   // Hm. (held on him and the bird)
             ChapterCamera.AutoFollowOff = af0;
@@ -548,16 +549,16 @@ namespace Seven
             if (src == null && Flyers != null && Flyers.Length > 0) src = Flyers[0].GetComponent<VenusFlyer>();
             if (src == null) return null;
             var b = Instantiate(src.gameObject, src.transform.parent).GetComponent<VenusFlyer>(); b.name = "QF55_BirdPast";
-            { var rr = b.GetComponentInChildren<Renderer>(); float sz = rr != null ? Mathf.Max(rr.bounds.size.x, rr.bounds.size.z) : 1f; b.transform.localScale *= Mathf.Clamp(0.55f / Mathf.Max(0.01f, sz), 0.05f, 40f); }   // ~55 cm wingspan, measured
+            { var rr = b.GetComponentInChildren<Renderer>(); float sz = rr != null ? Mathf.Max(rr.bounds.size.x, rr.bounds.size.z) : 1f; b.transform.localScale *= Mathf.Clamp(0.8f / Mathf.Max(0.01f, sz), 0.05f, 40f); }   // ~80 cm wingspan, measured
             if (b.Flap <= 0f) b.Flap = 5f;
             var c = Cat.transform.position; var ax = Flat(c - P7); if (ax.sqrMagnitude < 0.04f) ax = Seven.transform.right; ax.Normalize();
             var side = Vector3.Cross(Vector3.up, ax); var face = c + Vector3.up * 0.35f + ax * 1.1f;
             b.Radius = 5f; b.Height = 2.6f; b.Speed = 0.35f;
-            { var pa = face - side * 5f + Vector3.up * 0.9f; var pc = face + side * 5f + Vector3.up * 1.5f; var pm = face + Vector3.up * 0.25f; b.FlyPast(pa, 2f * pm - 0.5f * (pa + pc), pc, 3.0f); }   // the curve's middle passes just over his face
+            { var pa = face - side * 5f + Vector3.up * 0.9f; var pc = face + side * 5f + Vector3.up * 1.5f; var pm = face + Vector3.up * 0.25f; b.FlyPast(pa, 2f * pm - 0.5f * (pa + pc), pc, 4.0f); }   // the curve's middle passes just over his face
             // the shot: low, in front of Panther looking back at him (7 behind him), the bird crossing the frame between us and his face
             var head = c + Vector3.up * 0.3f;
             var camP = c + ax * 3.6f + side * 0.6f + Vector3.up * 0.55f; camP.y = Mathf.Max(camP.y, Ground.Height(camP.x, camP.z) + 0.35f);
-            Shoot(camP, head + Vector3.up * 0.25f, 42f, 0.01f);
+            Shoot(camP, Vector3.Lerp(head, face + Vector3.up * 0.25f, 0.5f), 46f, 0.01f);   // between his head and the bird's crossing point
             ImageGate.Expect(b.transform, "a small Venus bird fluttering past Panther", 0f, "v05a_");
             Log($"VENUS BIRD (QF55 5): a bird flutters past Panther's face ({Vector3.Distance(face, c):0.0} m in front of him), his head / ears / tail follow it, then 'Hm.' and her line");
             return b.transform;
