@@ -114,6 +114,19 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     - The mark is **big and bright enough to read** on the screen (not a few pixels on a rotating trophy): the ad's camera pushes in
       on the cradle as the line plays.
     - Same treatment wherever a symbol match is the point (the Venus markings in VEN_C04, the container in the Cattalus vision).
+25. **Cattalus: the joke that the box is the better prize isn't obvious** (Dan). It's the cat joke: on Cattalus everyone secretly wants
+    the **box**, not the trophy. Make it land, early and visibly (proposed, use unless Dan changes it):
+    - **At the big screen (CAT_04):** when the Announcer reveals the runner-up prize, the crowd in the square goes **noticeably more
+      excited for the box than for the trophy** (a louder "ooh", cats crowding toward the screen, tails up), and the camera shows it.
+      Then:
+      - **CAT_04_10** Panther's eyes follow the rotating box (as now).
+      - **CAT_04_11 7:** "Panther. The sphere." (as now) → **CAT_04_12 Panther:** "Yes. Of course." (as now)
+      - **CAT_04_12b 7:** "You were looking at the box."
+      - **CAT_04_12c Panther:** "Everyone was looking at the box. On Cattalus, second place gets the good prize."
+      - **CAT_04_13 7:** "Heh. Come on." (as now)
+    - **At the presentation:** the crowd reacts the same way (polite applause for the trophy, a big happy "ooh" for the Deluxe
+      Retreat), so Duchess wanting the box (the trade, or her delight in the win branch) reads as the payoff.
+    - Voice with 7 / Panther; update CHAPTER_CATTALUS.md / CATTALUS-LINES.md. The crowd sounds stay within QF46 13's meow limits.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
