@@ -41,6 +41,8 @@ illustrated promo art (`Art/Promo/poster_tall.png` / `poster_wide.png`, 7 and Pa
   `Steam-Hero.png` 1920x620 (library header, no text), `Steam-Logo.png` (the title on transparent, for over the hero),
   `Seven-Icon.png` + `Seven.ico` (the app icon).
 - A short `ARTWORK.txt` in the same folder saying which file goes in which Steam slot.
+Every release also publishes a matching **starter** (`starter-<build>`, never Latest) for new installs and points the GameHub card
+(C:\Users\danmo\game-hub) at it and pushes (Dan, 2026-12-05). Existing installs never need it: the launcher updates them.
 The launcher copies these into the install folder on every update if they're missing or changed. A release isn't done until the
 starter zip and the installed folder both contain them (check it in the release step).
 
