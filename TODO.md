@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF55: Dan's Steam Deck playthrough, part 1 (rc14) (Dan, 2026-12-05) — Dan may add items — wait for the prompt
+## Quick fix QF55: Dan's Steam Deck playthrough (rc14) (Dan, 2026-12-05) — to do (items 1–35)
 Dan is playing the published build on his Steam Deck (Proton). Proposed lines and designs ship unless Dan changes them.
 
 1. **Remove the Scree sound** (Dan). Find the sound the Scree make (a vocal / chitter / grunt loop or one-shot on the Scree guards and
@@ -178,7 +178,12 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     scrolling doesn't stack them), stopping the previous racer's line when you move on; one line at a time. Make sure it's audible on the
     Steam Deck (check the voice files load there and play at dialogue loudness over the menu music, which ducks under it). If Dan
     didn't hear them because they waited too long ("once you rest on them"), that delay is the fix. Update RACING_MODE.md.
-33. **Grand Circuit: the characters no longer speak during the races** (Dan; regression). `gc_lines.json` has in-race lines (`start`,
+33. **Grand Circuit: the characters don't speak during the races on the Steam Deck** (Dan: **a Steam Deck issue; on the PC he
+    hears them**; the story's voices do play on the Deck). So the race voice lines are loaded / played differently from the story's
+    (e.g. `GcVoice` loading MP3s from a path or StreamingAssets at runtime, a decoder Proton lacks, or an audio source / mixer
+    setting): make them load and play exactly the way the story's voice lines do (imported AudioClips, the same format and mixer
+    group), so they work on the Deck. The rest of this item as written (bring back every event, cooldowns, one line at a time).
+    Original note: `gc_lines.json` has in-race lines (`start`,
     `pass`, `pushed`, `last`, `win`, `pass_duchess`), and they used to play. Find what stopped them and say so: likely QF53's changes
     (the new pickups replacing the `pushed` event, the one-line-at-a-time / ducking rules, `GcVoice` being reworked for the select
     quotes, split-screen audio, or the reset / Comet code) or the Steam Deck (voice files not loading under Proton, as with the videos in
@@ -191,6 +196,30 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     camera nudge, the vehicle's heading eased back toward the track direction so it carries on. No getting stuck against walls, no
     climbing them, no flipping. The AI the same. Works with the auto-reset (QF53 8) as a backup only. Report wall hits per race and the
     average speed kept.
+35. **Grand Circuit: more voice lines, with the racers trash-talking each other** (Dan). Add a new event set to `gc_lines.json`, voiced
+    with each racer's voice, played by the same rules as item 33 (one at a time, a cooldown per racer, not too often, never over another
+    line; in split screen they still play). Light, cheeky, never cruel; nothing from the finale (no spoilers). Proposed (use unless Dan
+    changes them), by event:
+    - **Overtaking a specific rival** (`pass_<name>`):
+      - 7 → Tunneler: "Should've dug a shortcut." · Tunneler → 7: "You were meant to stay in your cell." · 7 → Viper: "Both ways,
+        Viper. That includes past you." · Viper → 7: "Borders, little one. I'm drawing one in front of you." · Duchess → Ratwing:
+        "Mind the paint, darling." · Ratwing → Duchess: "Everything's for sale. Including that lead." · Scree → Tunneler: "We know
+        every inch of your tunnels. You don't." · Tunneler → Scree: "Back to work." · Nela → Viper: "I know this shell better than
+        you know your own tail." · Viper → Nela: "Charming city. Shame about the driver."
+    - **Being passed** (`passed`): 7: "Oh, you did not." · Duchess: "How terribly rude." · Tunneler: "Grrr. Enjoy it while it
+      lasts." · Nela: "Lovely line. I'll be taking it back." · Viper: "Hmph. Temporary." · Scree: "Hey! I was using that!" · Ratwing:
+      "That one's going on your bill."
+    - **Hitting someone with a pickup** (`hit_other`): 7: "Sorry! Mostly." · Duchess: "Oops. My paw slipped." · Tunneler: "Out of
+      my way." · Nela: "One way, remember?" · Viper: "Hold still." · Scree: "That's for the night shifts." · Ratwing: "Paid in full."
+    - **Getting hit** (`got_hit`, covering Push / Bolt / Seeker / Slick): 7: "Hey! Rude!" · Duchess: "My fur!" · Tunneler: "You'll
+      pay for that." · Nela: "Not nice." · Viper: "You'll regret that." · Scree: "Ow! Watch it!" · Ratwing: "Now it's personal."
+    - **Taking the lead** (`lead`): 7: "Try to keep up, everyone!" · Duchess: "As it should be." · Tunneler: "Mine. Like
+      everything." · Nela: "Follow the light, friends." · Viper: "And the gap grows." · Scree: "Look at us go!" · Ratwing: "First
+      place. Name your price."
+    - **Final lap** (`final_lap`, the leader or the racer just behind): one each, e.g. 7: "Last lap. Let's go!" · Tunneler: "Last
+      lap. Last chance for you." · Duchess: "One more lap, then a nap."
+    - Keep the existing events (`start`, `pass`, `last`, `win`, `select`). Voice with `Tools/Voice/generate_gc_voices.py` (the Scree =
+      `screeworker`); list the new lines in RACING_MODE.md. Check a race plays a good spread of them (log per event / racer).
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
