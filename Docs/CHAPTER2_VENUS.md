@@ -221,8 +221,10 @@ VEN_B01_11 | Panther, telepathic — perfectly composed
 VEN_B01_12 | 7 — breathless, followed by a disbelieving laugh  
 “You can do that?”
 
-VEN_B01_13 | Panther, telepathic  
-“Apparently.”
+VEN_B01_13 | Panther, telepathic — perfectly composed  
+“I contain multitudes.”
+
+*(QF55 6, Dan: was “Apparently.”)*
 
 She looks him over, taking in his enormous paws.
 
@@ -283,16 +285,18 @@ At a long open bend:
 VEN_B02_01 | 7  
 “Are you seeing this?”
 
-VEN_B02_02 | Cat, telepathic  
-“I’m seeing the inside of your ship.”
+VEN_B02_02 | Cat, telepathic — warm  
+“Not from in here. Describe it for me?”
+
+*(QF55 7, Dan: was “I’m seeing the inside of your ship.” - read as attitude)*
 
 VEN_B02_03 | 7  
 “The gardens go all the way down.”
 
 A short pause.
 
-VEN_B02_04 | Cat, telepathic  
-“Tell me when you get back.”
+VEN_B02_04 | Cat, telepathic — warm  
+“Then I want the full tour when you get back.”
 
 (This establishes that the cat does not see through her eyes; her descriptions become part of their companionship.)
 
@@ -417,6 +421,8 @@ Pause on the view. *(QF43 6: “It’s beautiful.” cut; “Land somewhere with
 VEN_C01_05 | Cat, telepathic — his head tracking the flying creatures, tail twitching  
 “Hm.”
 
+*(QF55 5: a small flying creature flutters close past the window; the camera shows it, Panther's head follows it, ears forward, tail-tip twitching - then her line)*
+
 VEN_C01_06 | 7  
 “Don’t even think about it.”
 
@@ -528,7 +534,9 @@ VEN_C04_06 | Guardian
 Tremor interrupts before contact with the cube. Attendant arrives.
 
 VEN_C04_07 | Attendant  
-“The lower channel has collapsed.”
+“The creatures have tunnelled under the lower channel. It’s collapsed!”
+
+*(QF55 9, Dan: the cause said)*
 
 VEN_C04_08 | Guardian  
 “Move everyone off that terrace.”

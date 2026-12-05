@@ -184,6 +184,8 @@ The advertisement reveals the runner-up prize: an elaborate empty cardboard retr
 | CAT_04_10 | — | — | Panther’s eyes follow the rotating box. |
 | CAT_04_11 | 7 | Panther. The sphere. | Gently recalls his attention. |
 | CAT_04_12 | Panther | Yes. Of course. | Clears his throat. |
+| CAT_04_12b | 7 | You were looking at the box. | Teasing. *(QF55 25, Dan: the box joke lands)* |
+| CAT_04_12c | Panther | Everyone was looking at the box. On Cattalus, second place gets the good prize. | Dry, unashamed. |
 | CAT_04_13 | 7 | Heh. Come on. | Heads toward registration. |
 
 ---

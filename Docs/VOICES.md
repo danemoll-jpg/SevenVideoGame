@@ -69,7 +69,9 @@ Preview text:
 They sent someone down at last. Look around you. Everything beneath this garden answers to me. The ground moves when I ask it to. Do you really think you can stop it?
 ```
 
-## The Keeper (Cetacean) — voice name `Keeper`
+## The Keeper (Cetacean) — voice name `KeeperBoom` (QF55 16; was `Keeper`)
+**QF55 (16, Dan): booming, not whispering.** Designed by Code with `python Tools/Voice/design_voice.py KeeperBoom low "..."` (the lowest of three previews, ~82 Hz): "An ancient, colossal whale-like being with a booming, deep, resonant voice: a big full chest voice, low, slow and powerful, every word round and projected, carrying great weight and warmth, like a voice filling a vast underwater cathedral. Full-voiced and strong, never whispering, never breathy or hushed. Gender-ambiguous, leaning low. Dignified and kind." Settings stability 0.5 / style 0.35 / speed 0.88; in the game a little underwater reverb (`VoiceLevel`, two damped combs) under the whale EQ, at full dialogue loudness. Every Keeper line re-voiced (19 in Europa + FIN_12_03b). The old description below is history.
+
 **Status: created and saved by Dan in ElevenLabs (2026-11-19)** — Code uses it by name (`Keeper`) through the API.
 Europa's guardian (`Docs/CHAPTER_EUROPA.md`). Convention from the spec: Cetaceans are heard as an understandable voice
 **layered over their own calls** — the reason (translation, telepathy…) is still undecided, so don't explain it. In Unity:
@@ -91,7 +93,7 @@ You followed the old approach. Then someone still remembers the route. Our young
 ## Scree worker — voice name `ScreeWorker` (Europa)
 **Status: created and saved by Dan in ElevenLabs (2026-11-21)** - every Scree worker line re-voiced with it
 (`Tools/Voice/generate_europa_voices.py`; replaces the premade take). One freed worker in Europa (Tunneler's base). Tired,
-wary, slowly finding courage. Speaks aloud. In Unity: Dan's existing Scree noise is layered under each line (EuropaDirector).
+wary, slowly finding courage. Speaks aloud. In Unity: (QF55 1: Dan's Scree noise is no longer layered under the lines.)
 Description:
 ```
 A small, weary humanoid creature with a quiet, slightly hoarse mid-pitched voice, worn down by hard labor. Cautious and hesitant at first, speaking in short sentences, with a growing note of hope. Gender-neutral, a faint raspy texture, no accent, close to the microphone, studio-quality recording, no background noise.
@@ -186,7 +188,10 @@ picks premade voices) and lists which in the status. Voices match the looks.
   Barker's ElevenLabs voice ID in its voice tools / config, or Dan's saved ElevenLabs voice named Barker). Stadium PA treatment
   (slight echo) in the square; the plain voice when heard through the screen close up. Don't design a new announcer voice.
 
-## The Moon finale (Round 19) — voice names `Archive`, `ScreeWorker2`, `RestVoice`
+## The Moon finale (Round 19) — voice names `Archive`, `ScreeElder` (QF55 30; was `ScreeWorker2`), `RestVoice`
+
+**QF55 (30, Dan): the elder Scree sounded too much like Tunneler.** New voice `ScreeElder` (Voice Design, `Tools/Voice/design_voice.py ScreeElder high`, the highest of three previews, ~320 Hz vs Tunneler's deep bass): "An old, small, wiry humanoid worker with a thin, dry, slightly reedy voice, mid-to-high pitched for an old being, a gentle tremor and breathy edges, warm and kind underneath, slow and careful with small pauses, like a respected grandparent who has seen too much. Not deep, not gravelly, no growl. Gender-neutral." FIN_03_C5, FIN_07_04, FIN_11_05c, FIN_12_02 re-voiced; the network comms filter stays. QF55 (1): no Scree noise is layered under any Scree line any more.
+
 **Status: all three created and saved by Dan in ElevenLabs (2026-11-22).**
 Everyone else reuses an existing voice: 7, Panther, Tunneler, the Scree worker (`ScreeWorker`), the Venus Guardian (the "Elarim
 Voice"), the Machinist, Nela (the "Biavian Guide").

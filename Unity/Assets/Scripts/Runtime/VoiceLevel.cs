@@ -38,6 +38,7 @@ namespace Seven
 
         // ---------------------------------------------------------------- on the audio thread
         volatile float _gain = 1f; volatile bool _whale; int _rate = 48000;
+        float[,,] _cb; int[,] _ci; float[,] _clp;   // QF55 (16): the Keeper's comb reverb (audio thread)
         struct Biquad { public float B0, B1, B2, A1, A2; }
         Biquad[] _eq; float[,,] _z;
         void Awake()
@@ -74,6 +75,19 @@ namespace Seven
                         var b = _eq[k]; float y = b.B0 * x + _z[ch, k, 0];
                         _z[ch, k, 0] = b.B1 * x - b.A1 * y + _z[ch, k, 1]; _z[ch, k, 1] = b.B2 * x - b.A2 * y; x = y;
                     }
+                }
+                if (whale)
+                {
+                    // QF55 (16, Dan): a little underwater reverb under the booming Keeper - two short damped combs (43 / 67 ms), ~18 % wet
+                    int ch = i % channels; if (_cb == null || _cb.GetLength(0) < channels) { _cb = new float[channels, 2, 4096]; _ci = new int[channels, 2]; _clp = new float[channels, 2]; }
+                    float wet = 0f;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        int len = Mathf.Min(4095, (int)(_rate * (k == 0 ? 0.043f : 0.067f))); int idx = _ci[ch, k];
+                        float d = _cb[ch, k, idx]; _clp[ch, k] += 0.35f * (d - _clp[ch, k]);
+                        _cb[ch, k, idx] = x + _clp[ch, k] * 0.55f; _ci[ch, k] = (idx + 1) % len; wet += _clp[ch, k];
+                    }
+                    x = x * 0.92f + wet * 0.18f;
                 }
                 x *= g; float m = x < 0f ? -x : x;
                 if (m > 0.8f) { float over = (m - 0.8f) / 0.2f; m = 0.8f + 0.18f * over / (1f + over); x = x < 0f ? -m : m; }      // rounded off, never clipped

@@ -287,7 +287,9 @@ namespace Seven
             for (float t = 0f; t < 2.4f; t += Time.deltaTime) { if (pose != null) pose.LookAt = L.ScreenAt + new Vector3(Mathf.Sin(t * 1.4f) * 6f, -2f, 0f); yield return null; }
             yield return Shot("c15_panthers_eyes_follow_the_rotating_box");
             HerFaceCloseUp();
-            yield return Say("CAT_04", 11, 13);                   // Panther. The sphere. / Yes. Of course. / Heh. Come on.
+            yield return Say("CAT_04", 11, 12);                   // Panther. The sphere. / Yes. Of course.
+            yield return SayIds("CAT_04_12b", "CAT_04_12c");      // QF55 (25): You were looking at the box. / Everyone was looking at the box. On Cattalus, second place gets the good prize.
+            yield return Say("CAT_04", 13, 13);                   // Heh. Come on.
             if (pose != null) pose.LookAt = null;
             yield return SayIds("CAT_04_P1");                    // Registration is at the steward's desk, under the screen.
             if (Screen != null) Screen.Show(CatatronScreen.Mode.Ads);           // QF41: the commercials resume (ducked under every line)

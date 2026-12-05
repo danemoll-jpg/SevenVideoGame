@@ -154,7 +154,9 @@ The guide helps them sit until the echo fades.
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
 | BIA_03_06 | 7 | What was that? | Watches the empty passage. |
-| BIA_03_07 | Guide | A memory from the archive. The damaged relays are carrying it into our shared connection. | Stays beside the resident. |
+| BIA_03_07 | Guide | A memory, leaking from the archive. The relays don't only carry our voices. They hold the city in its shape: the bridges in line, the doors where they belong. With them broken, what the archive remembers spills into what's really here. | Stays beside the resident. *(QF55 23, Dan: said once, plainly)* |
+| BIA_03_07b | 7 | So some of what I see isn't really there. | Working it out. |
+| BIA_03_07c | Guide | And some of what is there has drifted. Fix the relays, and the city settles back into itself. | Calm. |
 | BIA_03_08 | 7 | The intruder did this? | Kneels nearby. |
 | BIA_03_09 | Guide | Yes. Ratwing. He cuts one district off, then moves through it before we can warn the next. | Looks toward a sealed gate. |
 | BIA_03_10 | Panther | Ratwing? | Suddenly attentive. |
@@ -188,7 +190,7 @@ The guide offers to share an impression of the route.
 |---|---|---|---|
 | BIA_04_09 | Guide | May I share the way with you? | Open hand; does not touch her. |
 | BIA_04_10 | 7 | Would you see my thoughts? | Slight hesitation. |
-| BIA_04_11 | Guide | Only what you choose to share. This can go one way. | Patient reassurance. |
+| BIA_04_11 | Guide | No. I'll only send. Nothing of yours comes back to me. | Patient. *(QF55 22, Dan: said plainly)* |
 | BIA_04_12 | 7 | All right. Just the route. | Her shoulders relax. |
 | BIA_04_N1 | Guide | I've linked your ship to our inner sensors. Your companion will be able to follow him. | Calm; after the route lights up. *(QF23, Dan's proposed line)* |
 | BIA_04_N2 | Panther | Delighted. | Far too pleased. *(QF23, Dan's proposed line)* |
@@ -275,7 +277,7 @@ At the second relay, an old garden overlays the current one. A remembered doorwa
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| BIA_07_N1 | Guide | Careful. This garden is remembering itself. The damaged relay is leaking an old memory of it into the present. Some of what you see isn't really there. | Calm warning. *(QF23, Dan's proposed line)* |
+| BIA_07_N1 | Guide | Careful. This garden is remembering itself. Its relay is leaking the old garden into the new one. | Calm warning. *(QF55 23: now a reminder - BIA_03_07 explains it)* |
 | BIA_07_N2 | Panther | The old layout and the new one don't agree. Look for what's real. | Dry. *(QF23, Dan's proposed line)* |
 | BIA_07_N3 | Guide | The second relay is behind the garden wall. Its old door was sealed when the garden was rebuilt. | Precise. *(QF23, new - Dan to review)* |
 | BIA_07_01 | 7 | There used to be a door here. | Studies the wall. |

@@ -818,7 +818,7 @@ namespace Seven
             Markers.Hide(); Markers.Beam(From, 0f, 0f, false); Markers.Tell(Centre, 0f); _comboNext = null;
             SetState(St.Staggered, Def.stunTime > 0f ? Def.stunTime : Def.staggerTime);
             CameraKick.Nudge(Flat(Centre - Her).normalized * 0.05f);
-            AudioKit.Play("scree_grunt", Centre, 1f, 0.05f, AudioKit.Bus.Sfx, 40f); AudioKit.Play("signal_pulse", Centre, 0.7f, 0.05f, AudioKit.Bus.Sfx, 40f);
+            AudioKit.Play("fight_hit", Centre, 0.9f, 0.05f, AudioKit.Bus.Sfx, 40f); AudioKit.Play("signal_pulse", Centre, 0.7f, 0.05f, AudioKit.Bus.Sfx, 40f);
             UI?.BossStunned();
 
             Raise("stagger");

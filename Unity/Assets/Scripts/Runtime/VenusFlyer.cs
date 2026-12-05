@@ -11,9 +11,23 @@ namespace Seven
         /// <summary>Round 13 (0i): small birds flap (wing beats, then a glide); 0 = the old gliders.</summary>
         public float Flap;
         Vector3 _scale0; bool _init;
+        /// <summary>QF55 (5): a scripted fly-past (a quadratic curve a -> b -> c over PathDur s), then it circles Centre low.</summary>
+        public Vector3 PathA, PathB, PathC; public float PathDur, PathT = -1f;
+        public void FlyPast(Vector3 a, Vector3 b, Vector3 c, float secs) { PathA = a; PathB = b; PathC = c; PathDur = secs; PathT = 0f; transform.position = a; }
         void Update()
         {
             if (!_init) { _init = true; _scale0 = transform.localScale; }
+            if (PathT >= 0f && PathT < 1f)
+            {
+                PathT = Mathf.Min(1f, PathT + Time.deltaTime / Mathf.Max(0.1f, PathDur)); float u = PathT;
+                var q = (1 - u) * (1 - u) * PathA + 2f * (1 - u) * u * PathB + u * u * PathC;
+                float beat0 = Mathf.Sin(Time.time * Mathf.Max(Flap, 4f) * 6.283f);
+                transform.localScale = new Vector3(_scale0.x * (0.55f + 0.45f * Mathf.Abs(beat0)), _scale0.y + _scale0.x * 0.35f * beat0, _scale0.z);
+                var fw = q - transform.position; if (fw.sqrMagnitude > 1e-5f) transform.rotation = Quaternion.LookRotation(fw);
+                transform.position = q;
+                if (PathT >= 1f) { Centre = PathC - new Vector3(Mathf.Cos(Phase + Time.time * Speed) * Radius, Height, Mathf.Sin(Phase + Time.time * Speed) * Radius * 0.6f); }
+                return;
+            }
             if (Flap > 0f)
             {
                 float cyc = Mathf.Repeat(Time.time * 0.35f + Phase, 1f);

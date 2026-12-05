@@ -140,7 +140,7 @@ namespace Seven
                 if (DemoBoot.CaptureDir != null) StartCoroutine(KeeperFacing(l));       // QF45 (2)
             }
             else if (Keeper != null) Keeper.Voice = null;
-            if (l.Speaker == "scree") AudioKit.Play("scree_grunt", P7 + Seven.transform.forward * 2f, 0.45f, 0.12f, AudioKit.Bus.Sfx, 20f);
+            // QF55 (1, Dan): no Scree noise layered under their lines any more
             if (l.Speaker == "tunneler") StartCoroutine(TunnelerTalks(l));
         }
         AudioSource _voiceSrc;

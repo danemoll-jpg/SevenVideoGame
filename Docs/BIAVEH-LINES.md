@@ -48,7 +48,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_03_04` | Panther | Remember where we parked. |  |
 | `BIA_03_05` | 7 | It's the only saucer in the bay. I think I'll manage. | Quietly amused |
 | `BIA_03_06` | 7 | What was that? |  |
-| `BIA_03_07` | Nela | A memory from the archive. The damaged relays are carrying it into our shared connection. |  |
+| `BIA_03_07` | Nela | A memory, leaking from the archive. The relays don't only carry our voices. They hold the city in its shape: the bridges in line, the doors where they belong. With them broken, what the archive remembers spills into what's really here. |  |
+| `BIA_03_07b` | 7 | So some of what I see isn't really there. |  |
+| `BIA_03_07c` | Nela | And some of what is there has drifted. Fix the relays, and the city settles back into itself. | Calm |
 | `BIA_03_08` | 7 | The intruder did this? |  |
 | `BIA_03_09` | Nela | Yes. Ratwing. He cuts one district off, then moves through it before we can warn the next. |  |
 | `BIA_03_10` | Panther | Ratwing? | Suddenly attentive |
@@ -71,7 +73,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_04_08` | Panther | I appreciate a well-defined problem. |  |
 | `BIA_04_09` | Nela | May I share the way with you? |  |
 | `BIA_04_10` | 7 | Would you see my thoughts? | Slight hesitation |
-| `BIA_04_11` | Nela | Only what you choose to share. This can go one way. | Patient reassurance |
+| `BIA_04_11` | Nela | No. I'll only send. Nothing of yours comes back to me. | Patient |
 | `BIA_04_12` | 7 | All right. Just the route. |  |
 | `BIA_04_N1` | Nela | I've linked your ship to our inner sensors. Your companion will be able to follow him. | Calm |
 | `BIA_04_N2` | Panther | Delighted. | Far too pleased |
@@ -117,7 +119,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `BIA_07_N1` | Nela | Careful. This garden is remembering itself. The damaged relay is leaking an old memory of it into the present. Some of what you see isn't really there. | Calm warning |
+| `BIA_07_N1` | Nela | Careful. This garden is remembering itself. Its relay is leaking the old garden into the new one. | Calm warning |
 | `BIA_07_N2` | Panther | The old layout and the new one don't agree. Look for what's real. | Dry |
 | `BIA_07_N3` | Nela | The second relay is behind the garden wall. Its old door was sealed when the garden was rebuilt. | Precise |
 | `BIA_07_01` | 7 | There used to be a door here. |  |

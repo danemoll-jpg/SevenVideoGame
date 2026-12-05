@@ -78,6 +78,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_04_09` | Announcer | And for our runner-up: the Deluxe Retreat! Premium corrugation! Packing paper included! | Absurd grandeur |
 | `CAT_04_11` | 7 | Panther. The sphere. |  |
 | `CAT_04_12` | Panther | Yes. Of course. |  |
+| `CAT_04_12b` | 7 | You were looking at the box. | Teasing |
+| `CAT_04_12c` | Panther | Everyone was looking at the box. On Cattalus, second place gets the good prize. | Dry, unashamed |
 | `CAT_04_13` | 7 | Heh. Come on. |  |
 | `CAT_04_P2` | Panther | Seven. The screen. |  |
 | `CAT_04_P1` | Panther | Registration is at the steward's desk, under the screen. |  |

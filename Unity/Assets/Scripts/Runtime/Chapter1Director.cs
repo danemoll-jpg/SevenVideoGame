@@ -933,9 +933,10 @@ namespace Seven
         IEnumerator Scene5Ruins()
         {
             Step("ancient hall entrance", 3, MoonLayout.HallEntry);
-            // QF40 (6): the guide light's first appearance - it is his: he leads her, as he does all game
+            // QF40 (6): the guide light's first appearance. QF55 (2, Dan): it is NOT his - a small mystery (she is the Observer):
+            // he questions it, she trusts where it goes, he agrees to follow it
             _guideOn = true;
-            yield return Dlg.PlayIds("s04_G1_cat");                 // Follow the light. I'll show you the way.
+            yield return Dlg.PlayIds("s04_G1_cat", "s04_G2_7", "s04_G3_cat");   // What is that light? / I don't know... / Then I suppose we follow it.
             Objective("Follow the old passage");
             // Round 9: up the cracked wall, along the shaft lip over the dark drop, down into the ruins, across the broken
             // terraces, telekinesis on the fallen slab, down the stair to the hall door. The cat shows the way.
@@ -1961,7 +1962,7 @@ namespace Seven
             if (what == "dazed") StartTeach("fight_takedown", () => s.IsOut || !s.Dazed, (ControlsLegend.Btn.Takedown, "Takedown"));   // later dazes: the context prompt (ChapterSevenFight)
             if (what == "taken_down" && Auto) StartCoroutine(ShotLater("qf9_takedown", 0.45f));
             var sp = s.transform.position + Vector3.up;
-            if (what == "windup" || what == "dazed") AudioKit.Play("scree_grunt", sp, 0.7f, 0.12f, AudioKit.Bus.Sfx, 16f);
+            // QF55 (1, Dan): the Scree make no creature sound (the chitter / grunt is gone everywhere; steps, tools and their spoken lines stay)
             if (what == "defended") AudioKit.Play("fight_block", sp, 0.9f, 0.08f, AudioKit.Bus.Sfx, 16f);
             if (what == "taken_down") StartCoroutine(PlayLater("body_fall", sp, 0.55f));
         }

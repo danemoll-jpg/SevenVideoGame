@@ -447,7 +447,12 @@ namespace Seven
             Cue("landscape insert");                                          // the pause on the view
             yield return Wait(1.6f);
             yield return Shot("v04_c01_landscape_insert");
-            StartCoroutine(CatTracksFlyers(10f));
+            // QF55 (5, Dan): her "Don't even think about it." needs its reason on screen - a small Venus bird flutters close past
+            // Panther; the camera shows it, his head follows it, ears forward, the tail tip twitching; then "Hm." and her line
+            var bird = FlyerPast();
+            StartCoroutine(CatTracksFlyers(12f, bird));
+            yield return Wait(1.4f);
+            yield return Shot("v05a_c01_bird_flutters_past");
             yield return Say("VEN_C01", 5, 8);                                // Hm. / Don't even think about it. / I was admiring the wildlife. / Mm-hmm.
             yield return Shot("v05_c01_cat_tracks_flyers");
             Log("after C01: " + ChapterCat.SpeedReport());
@@ -509,18 +514,48 @@ namespace Seven
             Log("beam (Round 13, no ramp): back aboard by the tractor beam");
         }
 
-        IEnumerator CatTracksFlyers(float seconds)
+        IEnumerator CatTracksFlyers(float seconds, Transform bird = null)
         {
-            if (Cat == null || Flyers == null || Flyers.Length == 0) yield break;
+            if (Cat == null || ((Flyers == null || Flyers.Length == 0) && bird == null)) yield break;
+            var ov = Cat.GetComponentInChildren<CatPoseOverlay>();
+            if (ov != null && bird != null)
+            {
+                // QF55 (5): through his pose overlay - head on the bird, ears toward it, the tail tip twitching
+                for (float t = 0f; t < seconds && bird != null; t += Time.deltaTime) { ov.LookAt = bird.position; ov.EarToward = bird.position; ov.TailTwitch = 1f; yield return null; }
+                ov.LookAt = null; ov.EarToward = null; ov.TailTwitch = 0f; yield break;
+            }
             Transform head = null;
             foreach (var t in Cat.GetComponentsInChildren<Transform>()) if (t.name == "head") { head = t; break; }
             if (head == null) yield break;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
-                var f = Flyers[0]; var d = (f.position - head.position).normalized;
+                var f = bird != null ? bird : Flyers[0]; var d = (f.position - head.position).normalized;
                 head.rotation = Quaternion.Slerp(head.rotation, Quaternion.LookRotation(d), 0.35f);
                 yield return new WaitForEndOfFrame();
             }
+        }
+
+        /// <summary>QF55 (5): one of the garden's small flapping birds, copied, flutters past ~1 m in front of Panther's face (side to side
+        /// across the shot), then circles low nearby while they talk. The shot: low beside 7, Panther in the foreground, the bird crossing.</summary>
+        Transform FlyerPast()
+        {
+            if (Cat == null) return null;
+            VenusFlyer src = null; foreach (var f in FindObjectsByType<VenusFlyer>(FindObjectsSortMode.None)) if (f.Flap > 0f) { src = f; break; }
+            if (src == null && Flyers != null && Flyers.Length > 0) src = Flyers[0].GetComponent<VenusFlyer>();
+            if (src == null) return null;
+            var b = Instantiate(src.gameObject, src.transform.parent).GetComponent<VenusFlyer>(); b.name = "QF55_BirdPast";
+            float s = Mathf.Clamp(0.35f / Mathf.Max(0.05f, b.transform.lossyScale.x), 0.4f, 4f); b.transform.localScale *= s;   // ~35 cm across
+            if (b.Flap <= 0f) b.Flap = 5f;
+            var c = Cat.transform.position; var ax = Flat(c - P7); if (ax.sqrMagnitude < 0.04f) ax = Seven.transform.right; ax.Normalize();
+            var side = Vector3.Cross(Vector3.up, ax); var face = c + Vector3.up * 0.35f + ax * 1.1f;
+            b.Radius = 5f; b.Height = 2.6f; b.Speed = 0.35f;
+            b.FlyPast(face - side * 6f + Vector3.up * 1.8f, face + Vector3.up * 0.35f, face + side * 6f + Vector3.up * 2.6f, 3.0f);
+            // the shot: low, behind and beside 7, Panther in the foreground right, the bird's path across the middle
+            var camP = P7 - ax * 1.6f + side * 1.3f + Vector3.up * 0.9f; camP.y = Mathf.Max(camP.y, Ground.Height(camP.x, camP.z) + 0.6f);
+            Shoot(camP, face + Vector3.up * 0.3f, 50f, 0.01f);
+            ImageGate.Expect(b.transform, "a small Venus bird fluttering past Panther", 0f, "v05a_");
+            Log($"VENUS BIRD (QF55 5): a bird flutters past Panther's face ({Vector3.Distance(face, c):0.0} m in front of him), his head / ears / tail follow it, then 'Hm.' and her line");
+            return b.transform;
         }
 
         IEnumerator WalkSeven(Vector3 to, float timeout, float speed = 0.8f)

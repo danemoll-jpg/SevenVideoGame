@@ -117,9 +117,14 @@ namespace Seven
             }
         }
 
+        /// <summary>QF55 (4, Dan): the warp is quicker - choosing the destination to the arrival ~4.6 s (was ~9.9 s: fades 0.4 + 0.35 +
+        /// 0.45, outside 4.6, window 3.0, fold 1.1). Same look, compressed: outside 1.9 s (the saucer accelerates harder, the rings unfold
+        /// 2.4x faster), the window 1.3 s, the fold 0.6 s, short fades. QF44 1's straight-into-the-arrival and QF50 19's clean hand-off stay.</summary>
+        const float OutsideT = 1.9f, WindowT = 1.3f, FoldT = 0.6f, Unfold = 2.4f;
+        float _t0;
         IEnumerator Play(string to, bool holdOpen)
         {
-            Running = true; Journeys++;
+            Running = true; Journeys++; _t0 = Time.unscaledTime;
             var cap = ChapterCapture.I;
             var meshes = Collected(out var names);
             if (cap != null) cap.Log($"travel (QF16 2): the sacred-geometry passage to '{to}' - shapes: {names}");
@@ -138,25 +143,26 @@ namespace Seven
             var mat = Stage != null ? Stage.Glow : null;
             if (Stage != null && Stage.Saucer != null)
             {
-                if (ui != null) yield return ui.Fade(1f, 0.4f);
+                if (ui != null) yield return ui.Fade(1f, 0.25f);
                 var root = Stage.Saucer; var holder = root.parent != null ? root.parent.gameObject : root.gameObject; holder.SetActive(true);
                 var p0 = root.position; var fwd = Vector3.forward;
                 var outer = new GameObject("PassageOuter").transform;
                 Rings(outer, p0 + fwd * 40f, fwd, 9, 8, 16f, 20f, 2.2f, meshes, mat);
-                if (ui != null) StartCoroutine(ui.Fade(0f, 0.5f));
+                if (ui != null) StartCoroutine(ui.Fade(0f, 0.3f));
                 bool shot = false;
-                for (float t = 0f; t < 4.6f && !_skip; t += Time.deltaTime)
+                for (float t = 0f; t < OutsideT && !_skip; t += Time.deltaTime)
                 {
-                    if (SkipPressed() && t > 0.5f) _skip = true;
-                    root.position = p0 + fwd * (t * t * 4.5f + t * 6f);
+                    if (SkipPressed() && t > 0.4f) _skip = true;
+                    float tt = t * (4.6f / OutsideT);                               // the old 4.6 s path, flown in 1.9 s
+                    root.position = p0 + fwd * (tt * tt * 4.5f + tt * 6f);
                     _cam.transform.position = root.position - fwd * 24f + Vector3.up * 5.5f + Vector3.right * 3f;
                     _cam.transform.rotation = Quaternion.LookRotation(root.position + fwd * 30f - _cam.transform.position);
                     _cam.fieldOfView = 52f;
-                    Animate(t, 2.2f);
-                    if (!shot && t > 2.4f && cap != null) { shot = true; yield return cap.Shot("qf16_02_passage_a_outside_behind_the_saucer"); }
+                    Animate(t * Unfold, 2.2f);
+                    if (!shot && t > 1.1f && cap != null) { shot = true; yield return cap.Shot("qf16_02_passage_a_outside_behind_the_saucer"); }
                     yield return null;
                 }
-                if (ui != null) yield return ui.Fade(1f, 0.35f);
+                if (ui != null) yield return ui.Fade(1f, 0.2f);
                 root.position = p0; holder.SetActive(false);
                 Destroy(outer.gameObject); _shapes.Clear();
             }
@@ -164,14 +170,15 @@ namespace Seven
             var inner = new GameObject("PassageInner").transform; inner.SetParent(transform, false);
             Rings(inner, new Vector3(0f, 1.2f, 70f), Vector3.forward, 7, 9, 22f, 22f, 2.6f, meshes, mat);
             _cam.transform.position = new Vector3(0f, 1.6f, 4.0f); _cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.08f, 1f)); _cam.fieldOfView = 60f;
-            if (ui != null) StartCoroutine(ui.Fade(0f, 0.4f));
+            if (ui != null) StartCoroutine(ui.Fade(0f, 0.25f));
             bool shot2 = false;
-            for (float t = 0f; t < (holdOpen ? 2.4f : 3.0f) && !_skip; t += Time.deltaTime)
+            float k = holdOpen ? 1f : 3.0f / WindowT;
+            for (float t = 0f; t < (holdOpen ? 2.4f : WindowT) && !_skip; t += Time.deltaTime)
             {
                 if (SkipPressed() && t > 0.3f) _skip = true;
-                inner.position = Vector3.back * t * 16f;
-                Animate(t, 2.6f);
-                if (!shot2 && t > 1.6f && cap != null) { shot2 = true; yield return cap.Shot("qf16_02_passage_b_through_the_window"); }
+                inner.position = Vector3.back * t * k * 16f;
+                Animate(t * k, 2.6f);
+                if (!shot2 && t > (holdOpen ? 1.6f : 0.8f) && cap != null) { shot2 = true; yield return cap.Shot("qf16_02_passage_b_through_the_window"); }
                 yield return null;
             }
             if (!holdOpen) yield return Fold(to);
@@ -184,9 +191,9 @@ namespace Seven
             AudioKit.Play("console_select", null, 0.7f);                    // the chime
             var sizes = new Dictionary<Transform, Vector3>();
             foreach (var s in _shapes) if (s.t != null) sizes[s.t] = s.t.localScale;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f)
+            for (float t = 0f; t < 1f; t += Time.deltaTime / FoldT)
             {
-                foreach (var s in _shapes) if (s.t != null && sizes.TryGetValue(s.t, out var sc)) { s.t.localScale = sc * (1f - Mathf.SmoothStep(0f, 1f, t)); s.t.Rotate(Vector3.up, s.spin * 4f * Time.deltaTime, Space.World); }
+                foreach (var s in _shapes) if (s.t != null && sizes.TryGetValue(s.t, out var sc)) { s.t.localScale = sc * (1f - Mathf.SmoothStep(0f, 1f, t)); s.t.Rotate(Vector3.up, s.spin * 6f * Time.deltaTime, Space.World); }
                 yield return null;
             }
             // QF50 (19): the window shows the destination BEFORE the fold opens onto it. Here Travelling went false for every journey,
@@ -204,11 +211,12 @@ namespace Seven
             // was restored here in full view and only then did the callers fade (0.8-1 s of the console between the warp and the
             // arrival). Every caller fades to black next (or loads the arrival scene), so the cut now goes warp -> black -> arrival.
             var ui = FindAnyObjectByType<ChapterUI>();
-            if (ui != null && _cam != null) yield return ui.Fade(1f, 0.45f);
+            if (ui != null && _cam != null) yield return ui.Fade(1f, 0.3f);
             if (cap != null) cap.Log($"WARP -> ARRIVAL (QF44 1): faded to black on the destination before restoring the camera (fade {(ui != null ? ui.FadeAlpha : -1f):0.00}) - no console view between the warp and the arrival");
             if (_cam != null) { _cam.transform.SetPositionAndRotation(_camPos0, _camRot0); _cam.fieldOfView = _fov0; }
             var dirc = FindAnyObjectByType<SaucerDirector>();
             if (dirc != null && dirc.Cam != null) dirc.Cam.Hold = _hold0;
+            { var wl = $"WARP TIME (QF55 4): {Time.unscaledTime - _t0:0.0} s real time from setting course to the arrival's black (was ~9.9 s; target 4-5 s){(_skip ? " - skipped" : "")}"; Debug.Log("[Seven] " + wl); if (cap != null) cap.Log(wl); }
             if (cap != null) cap.Log($"travel (QF16 2): arrived - the saucer is at '{SaucerLocation.Saved}' ({(_skip ? "skipped" : "played in full")})");
             Running = false;
         }

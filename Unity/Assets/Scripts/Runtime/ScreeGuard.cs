@@ -39,7 +39,7 @@ namespace Seven
         {
             base.Awake();
             _rig = GetComponent<ScreeRig>();
-            if (GetComponent<ScreeVoice>() == null) gameObject.AddComponent<ScreeVoice>();     // QF10: every Scree has a voice
+            // QF55 (1, Dan): the Scree's chirping insect call (ScreeVoice, scree_chirp) is removed everywhere - no ScreeVoice is added
             Play(PostClip, 0f, 1f, true, Random.value);
         }
 

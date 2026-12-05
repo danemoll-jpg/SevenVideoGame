@@ -19,7 +19,7 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 - `VEN_B01_10` **7** (spoken): I’d have to lie on the floor.
 - `VEN_B01_11` **Panther** (telepathic): There. Saved you the trouble.
 - `VEN_B01_12` **7** (spoken): You can do that?
-- `VEN_B01_13` **Panther** (telepathic): Apparently.
+- `VEN_B01_13` **Panther** (telepathic): I contain multitudes.
 - `VEN_B01_14` **7** (spoken): Hang on. We crawled through a prison drain.
 - `VEN_B01_15` **Panther** (telepathic): An excellent time to be small.
 - `VEN_B01_16` **7** (spoken): Mm. Fair point.
@@ -31,9 +31,9 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 ## VEN_B02 — FIRST RIDE: LET VENUS BE BEAUTIFUL (R11, in-gameplay)
 
 - `VEN_B02_01` **7** (in-gameplay): Are you seeing this?
-- `VEN_B02_02` **Panther** (telepathic): I’m seeing the inside of your ship.
+- `VEN_B02_02` **Panther** (telepathic): Not from in here. Describe it for me?
 - `VEN_B02_03` **7** (in-gameplay): The gardens go all the way down.
-- `VEN_B02_04` **Panther** (telepathic): Tell me when you get back.
+- `VEN_B02_04` **Panther** (telepathic): Then I want the full tour when you get back.
 
 ## VEN_B03 — THE DAMAGED ROUTE: DISCOVERING THE TROUBLE (R11, in-gameplay)
 
@@ -112,7 +112,7 @@ Camera: Wide chamber.; Over 7’s shoulder toward cube.; Matching inserts of rel
 - `VEN_C04_04` **Guardian** (spoken): This holds our record. Yours belongs to the Moon.
 - `VEN_C04_05` **7** (spoken): Then why did it show me something that felt like a memory? — *cue: brief eye close-up*
 - `VEN_C04_06` **Guardian** (spoken): Let us see what ours shows you.
-- `VEN_C04_07` **Attendant** (spoken): The lower channel has collapsed. — *cue: falling dust insert*
+- `VEN_C04_07` **Attendant** (spoken): The creatures have tunnelled under the lower channel. It’s collapsed! — *cue: falling dust insert*
 - `VEN_C04_08` **Guardian** (spoken): Move everyone off that terrace.
 - `VEN_C04_09` **7** (spoken): What’s causing it?
 - `VEN_C04_10` **Guardian** (spoken): Someone beneath the gardens. He is forcing the burrowing creatures through our foundations.

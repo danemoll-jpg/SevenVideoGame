@@ -126,7 +126,13 @@ This preserves the mystery without deciding how much 7 remembers.
 
 (QF40 6: the guide light appears ahead.)
 
-**CAT [s04_G1]:** Follow the light. I’ll show you the way.
+(QF55 2, Dan: the light is a small mystery - it fits 7 being the Observer. Panther doesn't make it; he questions it.)
+
+**CAT [s04_G1]:** What is that light?
+
+**7 [s04_G2]:** I don’t know. But it’s going where we need to go.
+
+**CAT [s04_G3]:** Then I suppose we follow it.
 
 ## 5  Encountering the Scree
 

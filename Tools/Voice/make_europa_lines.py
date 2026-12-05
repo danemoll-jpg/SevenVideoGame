@@ -16,7 +16,7 @@ ROOT = os.getcwd()
 SRC = os.path.join(ROOT, "Docs", "CHAPTER_EUROPA.md")
 OUT = os.path.join(ROOT, "Unity", "Assets", "Resources", "Europa", "europa_dialogue.json")
 DOC = os.path.join(ROOT, "Docs", "EUROPA-LINES.md")
-SPK = {"7": ("seven", "7", "Seven"), "PANTHER": ("cat", "Panther", "Cat"), "KEEPER": ("keeper", "Keeper", "Keeper"),
+SPK = {"7": ("seven", "7", "Seven"), "PANTHER": ("cat", "Panther", "Cat"), "KEEPER": ("keeper", "Keeper", "KeeperBoom"),
        "TUNNELER": ("tunneler", "Tunneler", "Tunneler"), "SCREE WORKER": ("scree", "Scree worker", "scree")}
 TITLES = {}
 # QF13 (18): the bike talk aboard (EUR_16_01..03) is cut from the spec; the reunion line "Good." keeps its id EUR_16_04

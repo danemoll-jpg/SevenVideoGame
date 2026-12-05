@@ -20,7 +20,7 @@ OUT = os.path.join(ROOT, "Unity", "Assets", "Resources", "EuropaVoice")
 SET = {
     "seven": ("eleven_v3", {"stability": 0.5, "similarity_boost": 0.8, "use_speaker_boost": True}),
     "cat": ("eleven_multilingual_v2", {"stability": 0.62, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True, "speed": 0.92}),
-    "keeper": ("eleven_multilingual_v2", {"stability": 0.7, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True, "speed": 0.85}),
+    "keeper": ("eleven_multilingual_v2", {"stability": 0.5, "similarity_boost": 0.85, "style": 0.35, "use_speaker_boost": True, "speed": 0.88}),
     "tunneler": ("eleven_multilingual_v2", {"stability": 0.55, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True}),
     "scree": ("eleven_multilingual_v2", {"stability": 0.45, "similarity_boost": 0.75, "style": 0.3, "use_speaker_boost": True, "speed": 0.9}),
 }

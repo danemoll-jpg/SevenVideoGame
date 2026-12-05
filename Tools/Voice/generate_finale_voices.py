@@ -27,7 +27,7 @@ V2 = {
     "rest": {"stability": 0.75, "similarity_boost": 0.85, "style": 0.15, "use_speaker_boost": True, "speed": 0.82},
     "worker": {"stability": 0.6, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True, "speed": 0.95},
     "worker2": {"stability": 0.7, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True, "speed": 0.88},
-    "keeper": {"stability": 0.7, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True, "speed": 0.85},
+    "keeper": {"stability": 0.5, "similarity_boost": 0.85, "style": 0.35, "use_speaker_boost": True, "speed": 0.88},   # QF55 (16): KeeperBoom, booming
     "caretaker": {"stability": 0.6, "similarity_boost": 0.8, "style": 0.2, "use_speaker_boost": True, "speed": 0.95},
     "tunneler": {"stability": 0.6, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True, "speed": 0.95},
 }

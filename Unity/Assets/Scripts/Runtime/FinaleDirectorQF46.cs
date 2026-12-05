@@ -203,7 +203,7 @@ namespace Seven
                 g.transform.position = L.Ring[i] + (lever ? Vector3.zero : away * 0.95f); g.transform.rotation = Quaternion.LookRotation(-away);
                 var sp = g.GetComponent<ScreePose>(); if (sp != null) sp.Snap(!lever, lever ? AlarmLeverT : null);
             }
-            AudioKit.Play("scree_chirp", L.CaughtAt + Vector3.up, 0.7f); AudioKit.Play("scree_step_1", L.Ring[2], 0.8f);
+            AudioKit.Play("scree_step_1", L.Ring[2], 0.8f);
             Shoot(L.CaughtAt + new Vector3(-3.6f, 3.3f, 4.4f), L.CaughtAt + new Vector3(0.3f, 0.9f, -0.6f), 50f, 0.01f);
             for (float t = 0f; t < 1.4f; t += Time.deltaTime) { for (int i = 0; i < ring.Length; i++) if (i != 1 && ring[i] != null) ring[i].StepTo(L.Ring[i]); yield return null; }
             for (int i = 0; i < ring.Length; i++) if (ring[i] != null) { ring[i].Stand(); ring[i].transform.rotation = Quaternion.LookRotation(Flat(L.CaughtAt - ring[i].transform.position)); }

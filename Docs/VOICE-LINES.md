@@ -8,7 +8,7 @@ alternative, ids `s06b_aNN_*`); both live in `s06b_city_reveal/` and sit between
 Delivery = performance note for 7's lines from `Tools/Voice/seven_delivery.json` (sent to Eleven v3 as audio tags,
 never shown in subtitles); cat lines have none.
 
-113 lines.
+115 lines.
 
 | id | scene | speaker | text | delivery | pause |
 |---|---|---|---|---|---|
@@ -50,7 +50,9 @@ never shown in subtitles); cat lines have none.
 | `s04_04_cat` | 4 | CAT | Convenient. I'd prefer a way out that wasn't designed by the people keeping you in. |  | 0.45 |
 | `s04_05_7` | 4 | 7 | Let's see where it goes. | curious | 0.45 |
 | `s04_T1_tunneler` | 4 | TUNNELER | The prisoner is not to leave the lower level. Find her. |  | 0.45 |
-| `s04_G1_cat` | 4 | CAT | Follow the light. I'll show you the way. |  | 0.45 |
+| `s04_G1_cat` | 4 | CAT | What is that light? |  | 0.45 |
+| `s04_G2_7` | 4 | 7 | I don't know. But it's going where we need to go. | quietly curious, intrigued | 0.45 |
+| `s04_G3_cat` | 4 | CAT | Then I suppose we follow it. |  | 0.45 |
 | `s05_01_cat` | 5 | CAT | Can we get past? |  | 0.45 |
 | `s05_02_7` | 5 | 7 | Yes. Without hurting them. | calm, firm | 0.45 |
 | `s05_03_cat` | 5 | CAT | I was rather hoping you'd say that. |  | 0.45 |
