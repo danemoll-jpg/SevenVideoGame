@@ -106,6 +106,14 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
       grainier grey, a faint edge flicker), so the player can tell an echo from a real thing; when a relay is restored, the echoes in
       that district fade and anything that drifted (the bridge segments) settles back into place on screen.
     - Voice with Nela / 7; update CHAPTER_BIAVEH.md / BIAVEH-LINES.md. Fits with QF46 4's "why the relays" lines (keep them consistent).
+24. **Cattalus, CAT_04 at the big screen: it isn't obvious that the mark on the trophy's cradle is the same symbol** (Dan). Make the match
+    unmistakable on "The setting. That mark…":
+    - A **close-up of the cradle's mark** on the screen (held ~1.5 s), then a quick **match cut / side-by-side** to the same mark on
+      the Moon's dodecahedron (the insert of 7 glancing at it in her holder, or the mark glowing on it), the two lines of the symbol
+      lining up; a soft shared chime on both.
+    - The mark is **big and bright enough to read** on the screen (not a few pixels on a rotating trophy): the ad's camera pushes in
+      on the cradle as the line plays.
+    - Same treatment wherever a symbol match is the point (the Venus markings in VEN_C04, the container in the Cattalus vision).
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
