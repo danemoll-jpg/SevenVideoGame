@@ -1,5 +1,26 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF57: Panther's tone, the warmer lines (Dan, 2026-12-05) — to do (item 1)
+
+1. **Replace Panther's lines that read as attitude toward 7 with the warmer versions** (QF55 7's list; Dan: all of them). Voice each with
+   Panther (the existing take's delivery, warmer), update the lines docs / DIALOGUE.md, subtitles match (`LINE TEXT MATCH`):
+   - s02_03_cat: "I'd rather you stood back. Just in case."
+   - s03_08_cat: "You were in a prison. That was reason enough for me."
+   - s10_05_cat: "Eat something. It's getting cold."
+   - AST_05_08: "Only three. I counted for you."
+   - AST_10_02: "You're late. I was starting to worry."
+   - AST_10_04: "I decided on one. You'll have to hear it later."
+   - CAT_06_05: "If you'll let me help."
+   - CAT_07_06: "Excellent. Keep that up."
+   - EUR_02_05: "Good. I'm glad one of us knew that."
+   - EUR_05R_02: "Of course you noticed that. You notice everything."
+   - EUR_05O_02: "Are you all right? That looked educational."
+   - VEN_C13_E2: "Of course you do. I'd expect nothing less."
+   - BIA_12_01: "There are chairs, you know. I'm happy here, though."
+   Check the lines around each still make sense with the new wording (adjust 7's reply if one now doesn't fit, and say which).
+   Also confirm VEN_B02_02 / 04 (changed in QF55: "Not from in here. Describe it for me?" / "Then I want the full tour when you get
+   back.") play the new takes in rc15 (Dan heard the old "I'm seeing the inside of your ship." - probably on rc14 before the update).
+
 ## QF55 — in plain words (Code, 2026-12-05): 1.1.0-rc15 (build 2022, `game-2022`) + starter-2022 for new installs
 
 **Round time: about 4 h 25 min** (02:57 → 07:22), **2 full builds** (plus six quick player-only rebuilds, ~4 min each, in the fast loop).
