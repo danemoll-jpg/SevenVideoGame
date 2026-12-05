@@ -107,7 +107,7 @@ namespace Seven
                 if (on && i < Players && _rooms[i] == null) _rooms[i] = GcShowroom.Make(Game, i, Players > 1 ? 560 : 640, Players > 1 ? 300 : 380);
                 if ((!on || i >= Players) && _rooms[i] != null) { Destroy(_rooms[i].gameObject); _rooms[i] = null; }
             }
-            if (!on) GcVoice.StopQuote();
+            if (!on) GcVoice.StopQuote(); else GcVoice.PreloadQuotes();
         }
 
         void StartRace(int track)
@@ -212,8 +212,8 @@ namespace Seven
                 if (_racerText[i] == null) continue; var s = GcStats.Of(Pick[i]);
                 bool taken = TakenByOther(i, Pick[i]);
                 if (_rooms[i] != null) _rooms[i].Show(Pick[i]);
-                if (_quoteFor[i] != Pick[i]) { _quoteFor[i] = Pick[i]; _quoteAt[i] = Time.unscaledTime + 0.7f; }   // spoken once it rests on a racer (not while scrolling fast)
-                if (_quoteText[i] != null) _quoteText[i].text = "\u201C" + GcVoice.Quote(Pick[i]) + "\u201D   - " + s.Racer;
+                if (_quoteFor[i] != Pick[i]) { _quoteFor[i] = Pick[i]; _quoteAt[i] = Time.unscaledTime + 0.3f; GcVoice.StopQuote(); }   // QF55 (32): spoken ~0.3 s after landing on a racer (fast scrolling doesn't stack them); moving on stops the last one
+                if (_quoteText[i] != null) { _quoteText[i].text = ""; _quoteText[i].transform.parent.gameObject.SetActive(false); }   // QF55 (32, Dan): the quote is spoken, never written
                 bool one = Players == 1; string st = $"Top speed  {Bar((s.Top - 44f) / 10f)}\nAcceleration  {Bar((s.Accel - 8f) / 10f)}\nHandling  {Bar((s.Handling - 0.6f) / 0.5f)}\nWeight  {Bar((s.Weight - 0.4f) / 1.4f)}";
                 string lk = _locked[i] ? "LOCKED IN" : taken ? $"TAKEN BY PLAYER {2 - i}" : "A to lock in";
                 _racerText[i].text = one ? $"<   {s.Racer.ToUpperInvariant()}   >\n{s.Vehicle}\n\n{st}\n\n{lk}"

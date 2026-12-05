@@ -136,7 +136,7 @@ namespace Seven
                 if (s.T != null) s.T.position = s.Pos;
                 if (hit && s.Target != null)
                 {
-                    bool was = s.Target.ShieldT > 0f; s.Target.TakeStrike(s.Seeker);
+                    bool was = s.Target.ShieldT > 0f; s.Target.HitBy = s.From; s.Target.TakeStrike(s.Seeker);
                     AudioKit.Play(s.Seeker ? "vision_whoosh" : "fight_hit", s.Target.transform.position, Humans.Contains(s.Target) ? 0.8f : 0.45f, 0.05f); PushRing(s.Target, true);
                     Log($"GC {(s.Seeker ? "SEEKER" : "BOLT")} (QF53 3): {s.From?.Label} -> {s.Target.Label} (place {s.Target.Place}) {(was ? "blocked by its Shield" : s.Seeker ? "spun out ~1.5 s" : "staggered ~1 s")}");
                     done = true;
@@ -151,7 +151,7 @@ namespace Seven
                     if (r.On != k.On || r.Air || (r == k.Owner && k.Safe > 0f)) continue;
                     float ds = k.On.Closed ? Ahead2(k.On, k.S, r.S) : r.S - k.S;
                     if (Mathf.Abs(ds) > 2.3f || Mathf.Abs(r.X - k.X) > 2.1f) continue;
-                    if (r.TakeSlick()) { gone = true; AudioKit.Play("water_slosh", r.transform.position, Humans.Contains(r) ? 0.7f : 0.35f, 0.05f); break; }
+                    r.HitBy = k.Owner; if (r.TakeSlick()) { gone = true; AudioKit.Play("water_slosh", r.transform.position, Humans.Contains(r) ? 0.7f : 0.35f, 0.05f); break; }
                 }
                 if (gone) { if (k.T != null) Destroy(k.T.gameObject); _slicks.RemoveAt(i); }
             }
@@ -285,7 +285,7 @@ namespace Seven
                 {
                     if (Mathf.Abs(r.S - post.S) > 1.4f || Mathf.Abs(r.X - post.X) > PostR || r.Untouchable) continue;
                     if (_padUsed.TryGetValue((r, null), out var pt) && Time.time - pt < 0.8f) continue; _padUsed[(r, null)] = Time.time;
-                    r.V *= 0.62f; r.X = post.X + (r.X >= post.X ? PostR : -PostR); r.StunLat += (r.X >= post.X ? 4f : -4f); r.WallHits++; r.PostHits++;
+                    r.V *= 0.62f; r.X = post.X + (r.X >= post.X ? PostR : -PostR); r.StunLat += (r.X >= post.X ? 4f : -4f); r.WallHits++; r.WallKeptSum += 0.62f; r.PostHits++;
                     OnEvent(r, "wall");
                 }
             }
@@ -393,6 +393,10 @@ namespace Seven
                        $"boost pads taken {Racers.Sum(r => r.PadBoosts)}; gate boosts {Racers.Sum(r => r.GateBoosts)} (caught by a press {Racers.Sum(r => r.PressHits)}); shortcuts {Racers.Sum(r => r.Shortcuts)}; resets {Racers.Sum(r => r.Resets)} (automatic {Racers.Sum(r => r.AutoResets)}), falls {Racers.Sum(r => r.Falls)}; " +
                        $"lap times best {Fmt(laps.Count > 0 ? laps.Min() : -1f)}, mean {Fmt(laps.Count > 0 ? laps.Average() : -1f)}; winner {standing[0].Label} {Fmt(standing[0].FinishTime)}, spread {standing[standing.Count - 1].FinishTime - standing[0].FinishTime:0.0} s";
             Log(s); RaceSummaries.Add(s);
+            { var gl = GcVoice.Summary(this); Log(gl); RaceSummaries.Add(gl); }
+            { int wh = Racers.Sum(r => r.WallHits); float kept = wh > 0 ? Racers.Sum(r => r.WallKeptSum) / wh : 1f; var hum = Humans.Count > 0 ? Humans[0] : null;
+              var wl = $"GC WALLS (QF55 34) {Track.Name}: {wh} wall / post hits in the race ({(hum != null ? $"{hum.Label} {hum.WallHits}" : "no player")}), average speed kept {kept * 100f:0} %{(Old ? " (-noqf53 = the rc13 / rc14 scrape)" : "")}";
+              Log(wl); RaceSummaries.Add(wl); }
         }
         public static string PickStatsLine()
         {

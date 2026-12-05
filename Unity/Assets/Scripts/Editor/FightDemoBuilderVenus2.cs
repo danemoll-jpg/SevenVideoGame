@@ -341,7 +341,7 @@ namespace Seven.EditorTools
                 d.LocationsDisplay = disp;
             }
             d.Wormmaster = wm; d.ChamberWorms = worms.ToArray(); d.UnderLights = under.ToArray(); d.RepairedChannel = wet; d.DamagedChannel = dry; d.ReturnWorkers = returning.ToArray(); d.RecordCopy = rec;
-            d.Vision2 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_02_venus.mp4");
+            d.Vision2 = LoadVideoWebm("Assets/Video/vision_02_venus.mp4");
             if (d.Vision2 == null) Log("WARNING: Assets/Video/vision_02_venus.mp4 missing - C09 uses the still fallback");
             AddProbe(new Vector3(121f, -24f, 88f), new Vector3(40f, 16f, 50f), Vector3.zero);
             Log($"Venus part 2 built: way down (root gate, pit, tunnel, root chamber, deep tunnel), control chamber (dais, {devs.Count} devices, {worms.Count} creatures, barrier, console), Wormmaster {(wm != null ? "rigged" : "MISSING")}, repaired channel, {returning.Count} returning workers, record copy");

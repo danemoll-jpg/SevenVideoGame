@@ -143,7 +143,7 @@ namespace Seven.EditorTools
             if (File.Exists(one))
             {
                 File.Copy(one, Path.Combine(ProjectRoot, "Assets/Video/heaven_color_game.mp4"), true); AssetDatabase.ImportAsset("Assets/Video/heaven_color_game.mp4", ImportAssetOptions.ForceSynchronousImport);
-                var c1 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/heaven_color_game.mp4");
+                var c1 = LoadVideoWebm("Assets/Video/heaven_color_game.mp4");
                 if (c1 != null) { Log($"HEAVEN (QF33): Dan's edited heaven clip in ({c1.length:0.0} s, {c1.width}x{c1.height}, colour) - one clip, lines timed to its picture"); return new[] { c1 }; }
             }
             var list = new List<UnityEngine.Video.VideoClip>(); var missing = new List<string>();
@@ -152,7 +152,7 @@ namespace Seven.EditorTools
                 var f = $"heaven_0{i}.mp4"; var src = Path.Combine(RepoRoot, "Art", "Video", "color", f);
                 if (!File.Exists(src)) { missing.Add(f); continue; }
                 File.Copy(src, Path.Combine(ProjectRoot, "Assets/Video/" + f), true); AssetDatabase.ImportAsset("Assets/Video/" + f, ImportAssetOptions.ForceSynchronousImport);
-                var c = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/" + f); if (c != null) list.Add(c);
+                var c = LoadVideoWebm("Assets/Video/" + f); if (c != null) list.Add(c);
             }
             Log($"HEAVEN (QF31 A7): {list.Count} of Dan's 6 heaven clips in{(missing.Count > 0 ? " - missing " + string.Join(", ", missing) + ": the stand-in (the colour master from 17.6 s) plays" : "")}");
             return list.Count == 6 ? list.ToArray() : new UnityEngine.Video.VideoClip[0];
@@ -169,7 +169,7 @@ namespace Seven.EditorTools
             var ff = FindFfmpeg(); var dst = Path.Combine(ProjectRoot, "Assets/Video/panther_memories_gray.mp4");
             if (ff != null) RunFfmpeg(ff, $"-y -loglevel error -i \"{src}\" -an -vf \"format=gray,format=yuv420p\" -c:v libx264 -preset veryfast -crf 20 \"{dst}\""); else File.Copy(src, dst, true);
             AssetDatabase.ImportAsset("Assets/Video/panther_memories_gray.mp4", ImportAssetOptions.ForceSynchronousImport);
-            var c = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/panther_memories_gray.mp4");
+            var c = LoadVideoWebm("Assets/Video/panther_memories_gray.mp4");
             Log($"MEMORIES (QF31 A3): Dan's edit in ({(c != null ? c.length.ToString("0.0") : "?")} s, grayscale) - it plays over her");
             return c;
         }
@@ -184,7 +184,7 @@ namespace Seven.EditorTools
                 foreach (var f in Directory.GetFiles(src, "*.mp4").OrderBy(x => x))
                 {
                     var n = Path.GetFileName(f); File.Copy(f, Path.Combine(dir, n), true); AssetDatabase.ImportAsset("Assets/Video/memory_clips/" + n, ImportAssetOptions.ForceSynchronousImport);
-                    var c = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/memory_clips/" + n); if (c != null) list.Add(c);
+                    var c = LoadVideoWebm("Assets/Video/memory_clips/" + n); if (c != null) list.Add(c);
                 }
             }
             Log($"MEMORIES (QF31 A3): {list.Count} of Code's raw in-game memory clips in ({string.Join(", ", list.Select(c => c.name))})");

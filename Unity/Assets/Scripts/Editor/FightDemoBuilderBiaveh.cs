@@ -529,7 +529,7 @@ namespace Seven.EditorTools
             dir.ArchiveDoor = archDoor; dir.RoutingLamp = routingLamp; dir.Octa = octa; dir.RecordOcta = recordOcta; dir.CityLights = cityLights.ToArray();
             dir.DebrisMeshes = BiavianDebrisMeshes(); dir.DebrisMat = m.pale;   // QF23 (18): Biavian debris, not the asteroid's gears
             dir.InsetCam = insetCam; dir.InsetCat = insetCat; dir.InsetPose = insetPose;
-            dir.Vision6 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_06_mothership.mp4");
+            dir.Vision6 = LoadVideoWebm("Assets/Video/vision_06_mothership.mp4");
             AddProbe(new Vector3(0f, 10f, 0f), new Vector3(50f, 24f, 50f), Vector3.zero);
             AddProbe(new Vector3(140f, 10f, 0f), new Vector3(140f, 40f, 60f), Vector3.zero);
             AddProbe(new Vector3(260f, 6f, 66f), new Vector3(60f, 20f, 60f), Vector3.zero);

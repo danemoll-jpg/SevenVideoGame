@@ -25,7 +25,7 @@ namespace Seven.EditorTools
                 var dst = "Assets/Video/catatron/" + f + ".mp4";
                 File.Copy(src, Path.Combine(ProjectRoot, dst), true);
                 AssetDatabase.ImportAsset(dst, ImportAssetOptions.ForceSynchronousImport);
-                var vc = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(dst);
+                var vc = LoadVideoWebm(dst);
                 var ac = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Catatron/" + f + ".ogg");
                 if (vc == null) { Log($"QF41: WARNING {dst} did not import"); continue; }
                 clips.Add(vc); audio.Add(ac); names.Add(f.Substring(3));

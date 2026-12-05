@@ -105,6 +105,8 @@ namespace Seven
             V = Mathf.Max(0f, V);
             // steering: the heading relative to the track; the track's own bend turns it the other way
             float steer = Mathf.Clamp(In.Steer, -1f, 1f) * (SlideT > 0f ? 0.25f : 1f);   // QF53: on a Slick the stick barely bites
+            WallCool = Mathf.Max(0f, WallCool - dt);
+            if (BounceT > 0f) { BounceT -= dt; if (steer * Mathf.Sign(X) > 0f) steer *= 0.3f; }   // QF55 (34): just off a wall, steering back into it barely bites
             float rate = 62f * Stats.Handling * (1f - 0.35f * Mathf.Clamp01(V / 60f));
             float turn = steer * rate;
             if (In.AirL) turn -= 48f * Stats.Handling; if (In.AirR) turn += 48f * Stats.Handling;
@@ -113,6 +115,7 @@ namespace Seven
             Psi += turn * dt - curv * ds;
             // grip: the heading relaxes back toward the travel direction a little when not steering (anti-grav slide feel)
             if (Mathf.Abs(steer) < 0.1f && !In.AirL && !In.AirR && SlideT <= 0f) Psi = Mathf.MoveTowards(Psi, 0f, 6f * Stats.Grip * dt);
+            if (BounceT > 0f && !GcGame.Old) Psi = Mathf.MoveTowards(Psi, 0f, 70f * dt);   // QF55 (34): the nose eases back along the track after a bounce
             if (SlideT > 0f) Psi += Mathf.Sin(Time.time * 9f + Slot) * 70f * dt;   // QF53: the slide - the tail swings, grip comes back as it ends
             Psi = Mathf.Clamp(Psi, -80f, 80f);
             X += V * Mathf.Sin(Psi * Mathf.Deg2Rad) * dt + StunLat * dt; StunLat = Mathf.MoveTowards(StunLat, 0f, 14f * dt);
@@ -128,8 +131,22 @@ namespace Seven
                 if ((fl & GcTrack.F.Walls) != 0 || (fl & (GcTrack.F.Loop | GcTrack.F.Cork)) != 0)
                 {
                     float sg = Mathf.Sign(X); X = sg * lim;
-                    if (Psi * sg > 0f) { float hit = Mathf.Sin(Mathf.Abs(Psi) * Mathf.Deg2Rad); if (CometT <= 0f) V *= 1f - Mathf.Clamp01(hit * 0.9f) * 0.5f; Psi = -Psi * 0.25f; WallHits++; Event?.Invoke(this, "wall"); }
-                    else V -= 2f * dt;
+                    if (GcGame.Old) { if (Psi * sg > 0f) { float hit0 = Mathf.Sin(Mathf.Abs(Psi) * Mathf.Deg2Rad); float k0 = CometT <= 0f ? 1f - Mathf.Clamp01(hit0 * 0.9f) * 0.5f : 1f; V *= k0; WallKeptSum += k0; Psi = -Psi * 0.25f; WallHits++; Event?.Invoke(this, "wall"); } else V -= 2f * dt; }
+                    else if (Psi * sg > 0f || StunLat * sg > 0f)
+                    {
+                        // QF55 (34, Dan): the wall DEFLECTS - the heading reflects off it, a push back toward the middle, a modest speed
+                        // loss by the angle (a glancing touch keeps ~96 %, a head-on hit ~70 %), the nose eased back along the track. One
+                        // bounce per contact (0.3 s), so pressing into the wall never grinds the speed away frame after frame.
+                        float ang = Mathf.Abs(Psi), hit = Mathf.Sin(ang * Mathf.Deg2Rad);
+                        if (WallCool <= 0f)
+                        {
+                            float keep = Mathf.Lerp(0.96f, 0.70f, Mathf.Clamp01((ang - 6f) / 54f));
+                            if (CometT <= 0f) V *= keep; else keep = 1f;
+                            WallHits++; WallKeptSum += keep; WallCool = 0.3f; Event?.Invoke(this, "wall");
+                        }
+                        Psi = -Psi * 0.55f; StunLat = -sg * Mathf.Lerp(3f, 10f, hit); BounceT = 0.4f;
+                    }
+                    else V -= 1f * dt;
                 }
                 else if (Mathf.Abs(X) > hw + 0.4f) { FallOff("off the edge"); Place3D(); return; }
             }
@@ -339,6 +356,10 @@ namespace Seven
             return null;
         }
         /// <summary>QF53: is it safe from hits right now (a comet phases through; a reset racer is ghosted)?</summary>
+        /// <summary>QF55 (33/35): who hit it last (a Push, Bolt, Seeker or Slick) - GcVoice's hit_other / got_hit.</summary>
+        public GcRacer HitBy;
+        /// <summary>QF55 (34): wall bounces - the cooldown per contact, the bounce's ease-back, the speed kept (for the average).</summary>
+        public float WallCool, BounceT, WallKeptSum;
         public bool Untouchable => CometT > 0f || GhostT > 0f || RespawnT > 0f || Finished;
         /// <summary>QF53 (3): a Slick under it - grip goes, it slides ~1 s (a Shield takes it once).</summary>
         public bool TakeSlick()
@@ -357,6 +378,7 @@ namespace Seven
         }
         public void TakePush(GcRacer from)
         {
+            HitBy = from;
             if (Untouchable) return;
             if (ShieldT > 0f) { Shielded++; Event?.Invoke(this, "shielded"); return; }
             PushesHit++; SlowT = 1.3f; V *= 0.88f; StunLat += (X > 0f ? -1f : 1f) * 9f; if (!Air) Psi += (X > 0f ? -1f : 1f) * 8f;

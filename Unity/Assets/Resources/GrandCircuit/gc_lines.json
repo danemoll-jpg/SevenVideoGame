@@ -1,301 +1,661 @@
 {
-  "note": "Round 20 + Round 22 (Grand Circuit; Round 22 = Nela, Viper; QF37 = a Scree, Ratwing (they replace the Machinist and Juniper)): proposed short taunts / cheers in the racers' existing voices (Code, for Dan). Event = when it may play (one line at a time, never more than one every 8 s). QF53 (7): event 'select' = the racer select's quote (spoken once per highlight).",
-  "lines": [
-    {
-      "id": "GC_7_START",
-      "speaker": "seven",
-      "voice": "seven",
-      "event": "start",
-      "direction": "eager",
-      "text": "Let's fly."
-    },
-    {
-      "id": "GC_7_PASS",
-      "speaker": "seven",
-      "voice": "seven",
-      "event": "pass",
-      "direction": "playful",
-      "text": "Excuse me!"
-    },
-    {
-      "id": "GC_7_PUSHED",
-      "speaker": "seven",
-      "voice": "seven",
-      "event": "pushed",
-      "direction": "laughing",
-      "text": "Hey! That was my line."
-    },
-    {
-      "id": "GC_7_LAST",
-      "speaker": "seven",
-      "voice": "seven",
-      "event": "last",
-      "direction": "focused",
-      "text": "Last lap. Here we go."
-    },
-    {
-      "id": "GC_7_WIN",
-      "speaker": "seven",
-      "voice": "seven",
-      "event": "win",
-      "direction": "delighted",
-      "text": "Not bad for a bike."
-    },
-    {
-      "id": "GC_D_START",
-      "speaker": "duchess",
-      "voice": "Duchess",
-      "event": "start",
-      "direction": "",
-      "text": "Do try to keep up, darling."
-    },
-    {
-      "id": "GC_D_PASS",
-      "speaker": "duchess",
-      "voice": "Duchess",
-      "event": "pass",
-      "direction": "",
-      "text": "Pardon my tail."
-    },
-    {
-      "id": "GC_D_PUSHED",
-      "speaker": "duchess",
-      "voice": "Duchess",
-      "event": "pushed",
-      "direction": "",
-      "text": "How very rude!"
-    },
-    {
-      "id": "GC_D_LAST",
-      "speaker": "duchess",
-      "voice": "Duchess",
-      "event": "last",
-      "direction": "",
-      "text": "One more lap. Effortless."
-    },
-    {
-      "id": "GC_D_WIN",
-      "speaker": "duchess",
-      "voice": "Duchess",
-      "event": "win",
-      "direction": "",
-      "text": "Naturally."
-    },
-    {
-      "id": "GC_T_START",
-      "speaker": "tunneler",
-      "voice": "Tunneler",
-      "event": "start",
-      "direction": "",
-      "text": "I dig in straight lines. Stay out of them."
-    },
-    {
-      "id": "GC_T_PASS",
-      "speaker": "tunneler",
-      "voice": "Tunneler",
-      "event": "pass",
-      "direction": "",
-      "text": "Make room."
-    },
-    {
-      "id": "GC_T_PUSHED",
-      "speaker": "tunneler",
-      "voice": "Tunneler",
-      "event": "pushed",
-      "direction": "",
-      "text": "That tickled."
-    },
-    {
-      "id": "GC_T_LAST",
-      "speaker": "tunneler",
-      "voice": "Tunneler",
-      "event": "last",
-      "direction": "",
-      "text": "Last lap. Steady."
-    },
-    {
-      "id": "GC_T_WIN",
-      "speaker": "tunneler",
-      "voice": "Tunneler",
-      "event": "win",
-      "direction": "",
-      "text": "Steady wins."
-    },
-    {
-      "id": "GC_N_START",
-      "speaker": "nela",
-      "voice": "nela",
-      "event": "start",
-      "direction": "",
-      "text": "Let's see how the stars move today."
-    },
-    {
-      "id": "GC_N_PASS",
-      "speaker": "nela",
-      "voice": "nela",
-      "event": "pass",
-      "direction": "",
-      "text": "Forgive me. The way was open."
-    },
-    {
-      "id": "GC_N_PUSHED",
-      "speaker": "nela",
-      "voice": "nela",
-      "event": "pushed",
-      "direction": "",
-      "text": "Gently, please."
-    },
-    {
-      "id": "GC_N_LAST",
-      "speaker": "nela",
-      "voice": "nela",
-      "event": "last",
-      "direction": "",
-      "text": "Once more around."
-    },
-    {
-      "id": "GC_N_WIN",
-      "speaker": "nela",
-      "voice": "nela",
-      "event": "win",
-      "direction": "",
-      "text": "Thank you. That was beautiful."
-    },
-    {
-      "id": "GC_V_START",
-      "speaker": "viper",
-      "voice": "Viper",
-      "event": "start",
-      "direction": "",
-      "text": "Try to keep up, little observer."
-    },
-    {
-      "id": "GC_V_PASS",
-      "speaker": "viper",
-      "voice": "Viper",
-      "event": "pass",
-      "direction": "",
-      "text": "Out of my way."
-    },
-    {
-      "id": "GC_V_PUSHED",
-      "speaker": "viper",
-      "voice": "Viper",
-      "event": "pushed",
-      "direction": "",
-      "text": "You will regret that."
-    },
-    {
-      "id": "GC_V_LAST",
-      "speaker": "viper",
-      "voice": "Viper",
-      "event": "last",
-      "direction": "",
-      "text": "Last lap. Your last chance."
-    },
-    {
-      "id": "GC_V_WIN",
-      "speaker": "viper",
-      "voice": "Viper",
-      "event": "win",
-      "direction": "",
-      "text": "The serpent always strikes first."
-    },
-    {
-      "id": "GC_S_START",
-      "speaker": "scree",
-      "voice": "screeworker",
-      "event": "start",
-      "direction": "",
-      "text": "For the lower districts!"
-    },
-    {
-      "id": "GC_S_PASS",
-      "speaker": "scree",
-      "voice": "screeworker",
-      "event": "pass",
-      "direction": "",
-      "text": "Keep up."
-    },
-    {
-      "id": "GC_R_START",
-      "speaker": "ratwing",
-      "voice": "ratwing",
-      "event": "start",
-      "direction": "",
-      "text": "Catch me if you can."
-    },
-    {
-      "id": "GC_R_DUCHESS",
-      "speaker": "ratwing",
-      "voice": "ratwing",
-      "event": "pass_duchess",
-      "direction": "",
-      "text": "Try to keep your eyes on the road, cat."
-    },
-    {
-      "id": "GC_R_WIN",
-      "speaker": "ratwing",
-      "voice": "ratwing",
-      "event": "win",
-      "direction": "",
-      "text": "Shiny trophy… mine."
-    },
-    {
-      "id": "GC_7_SELECT",
-      "speaker": "seven",
-      "voice": "seven",
-      "event": "select",
-      "direction": "confident, playful",
-      "text": "Try to keep up. Panther's timing me."
-    },
-    {
-      "id": "GC_D_SELECT",
-      "speaker": "duchess",
-      "voice": "Duchess",
-      "event": "select",
-      "direction": "",
-      "text": "I race for the box, darling. The trophy is just packaging."
-    },
-    {
-      "id": "GC_T_SELECT",
-      "speaker": "tunneler",
-      "voice": "Tunneler",
-      "event": "select",
-      "direction": "",
-      "text": "Out of my way. I dig through what I can't drive around."
-    },
-    {
-      "id": "GC_N_SELECT",
-      "speaker": "nela",
-      "voice": "nela",
-      "event": "select",
-      "direction": "",
-      "text": "I know every route in the shell. Do you?"
-    },
-    {
-      "id": "GC_V_SELECT",
-      "speaker": "viper",
-      "voice": "Viper",
-      "event": "select",
-      "direction": "",
-      "text": "First place is just another border. I own this one."
-    },
-    {
-      "id": "GC_S_SELECT",
-      "speaker": "scree",
-      "voice": "screeworker",
-      "event": "select",
-      "direction": "",
-      "text": "No shifts today. Today, we race."
-    },
-    {
-      "id": "GC_R_SELECT",
-      "speaker": "ratwing",
-      "voice": "ratwing",
-      "event": "select",
-      "direction": "",
-      "text": "Everything has a price. Second place is yours."
-    }
-  ]
+ "note": "Round 20 + Round 22 (Grand Circuit; Round 22 = Nela, Viper; QF37 = a Scree, Ratwing (they replace the Machinist and Juniper)): proposed short taunts / cheers in the racers' existing voices (Code, for Dan). Event = when it may play (one line at a time, never more than one every 8 s). QF53 (7): event 'select' = the racer select's quote (spoken once per highlight). QF55 (33/35): the trash talk - pass_<racer> (overtaking that rival), passed, hit_other, got_hit, lead, final_lap (an AI leader / runner-up); one line at a time, a cooldown per racer, never over another line.",
+ "lines": [
+  {
+   "id": "GC_7_START",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "start",
+   "direction": "eager",
+   "text": "Let's fly."
+  },
+  {
+   "id": "GC_7_PASS",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "pass",
+   "direction": "playful",
+   "text": "Excuse me!"
+  },
+  {
+   "id": "GC_7_PUSHED",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "got_hit",
+   "direction": "laughing",
+   "text": "Hey! That was my line."
+  },
+  {
+   "id": "GC_7_LAST",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "last",
+   "direction": "focused",
+   "text": "Last lap. Here we go."
+  },
+  {
+   "id": "GC_7_WIN",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "win",
+   "direction": "delighted",
+   "text": "Not bad for a bike."
+  },
+  {
+   "id": "GC_D_START",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "start",
+   "direction": "",
+   "text": "Do try to keep up, darling."
+  },
+  {
+   "id": "GC_D_PASS",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "pass",
+   "direction": "",
+   "text": "Pardon my tail."
+  },
+  {
+   "id": "GC_D_PUSHED",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "got_hit",
+   "direction": "",
+   "text": "How very rude!"
+  },
+  {
+   "id": "GC_D_LAST",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "last",
+   "direction": "",
+   "text": "One more lap. Effortless."
+  },
+  {
+   "id": "GC_D_WIN",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "win",
+   "direction": "",
+   "text": "Naturally."
+  },
+  {
+   "id": "GC_T_START",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "start",
+   "direction": "",
+   "text": "I dig in straight lines. Stay out of them."
+  },
+  {
+   "id": "GC_T_PASS",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "pass",
+   "direction": "",
+   "text": "Make room."
+  },
+  {
+   "id": "GC_T_PUSHED",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "got_hit",
+   "direction": "",
+   "text": "That tickled."
+  },
+  {
+   "id": "GC_T_LAST",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "last",
+   "direction": "",
+   "text": "Last lap. Steady."
+  },
+  {
+   "id": "GC_T_WIN",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "win",
+   "direction": "",
+   "text": "Steady wins."
+  },
+  {
+   "id": "GC_N_START",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "start",
+   "direction": "",
+   "text": "Let's see how the stars move today."
+  },
+  {
+   "id": "GC_N_PASS",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "pass",
+   "direction": "",
+   "text": "Forgive me. The way was open."
+  },
+  {
+   "id": "GC_N_PUSHED",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Gently, please."
+  },
+  {
+   "id": "GC_N_LAST",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "last",
+   "direction": "",
+   "text": "Once more around."
+  },
+  {
+   "id": "GC_N_WIN",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "win",
+   "direction": "",
+   "text": "Thank you. That was beautiful."
+  },
+  {
+   "id": "GC_V_START",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "start",
+   "direction": "",
+   "text": "Try to keep up, little observer."
+  },
+  {
+   "id": "GC_V_PASS",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "pass",
+   "direction": "",
+   "text": "Out of my way."
+  },
+  {
+   "id": "GC_V_PUSHED",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "got_hit",
+   "direction": "",
+   "text": "You will regret that."
+  },
+  {
+   "id": "GC_V_LAST",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "last",
+   "direction": "",
+   "text": "Last lap. Your last chance."
+  },
+  {
+   "id": "GC_V_WIN",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "win",
+   "direction": "",
+   "text": "The serpent always strikes first."
+  },
+  {
+   "id": "GC_S_START",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "start",
+   "direction": "",
+   "text": "For the lower districts!"
+  },
+  {
+   "id": "GC_S_PASS",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "pass",
+   "direction": "",
+   "text": "Keep up."
+  },
+  {
+   "id": "GC_R_START",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "start",
+   "direction": "",
+   "text": "Catch me if you can."
+  },
+  {
+   "id": "GC_R_DUCHESS",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "pass_duchess",
+   "direction": "",
+   "text": "Try to keep your eyes on the road, cat."
+  },
+  {
+   "id": "GC_R_WIN",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "win",
+   "direction": "",
+   "text": "Shiny trophy... mine."
+  },
+  {
+   "id": "GC_7_SELECT",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "select",
+   "direction": "confident, playful",
+   "text": "Try to keep up. Panther's timing me."
+  },
+  {
+   "id": "GC_D_SELECT",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "select",
+   "direction": "",
+   "text": "I race for the box, darling. The trophy is just packaging."
+  },
+  {
+   "id": "GC_T_SELECT",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "select",
+   "direction": "",
+   "text": "Out of my way. I dig through what I can't drive around."
+  },
+  {
+   "id": "GC_N_SELECT",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "select",
+   "direction": "",
+   "text": "I know every route in the shell. Do you?"
+  },
+  {
+   "id": "GC_V_SELECT",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "select",
+   "direction": "",
+   "text": "First place is just another border. I own this one."
+  },
+  {
+   "id": "GC_S_SELECT",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "select",
+   "direction": "",
+   "text": "No shifts today. Today, we race."
+  },
+  {
+   "id": "GC_R_SELECT",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "select",
+   "direction": "",
+   "text": "Everything has a price. Second place is yours."
+  },
+  {
+   "id": "GC_7_PASS_T",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "pass_tunneler",
+   "direction": "teasing",
+   "text": "Should've dug a shortcut."
+  },
+  {
+   "id": "GC_T_PASS_7",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "pass_seven",
+   "direction": "",
+   "text": "You were meant to stay in your cell."
+  },
+  {
+   "id": "GC_7_PASS_V",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "pass_viper",
+   "direction": "teasing",
+   "text": "Both ways, Viper. That includes past you."
+  },
+  {
+   "id": "GC_V_PASS_7",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "pass_seven",
+   "direction": "",
+   "text": "Borders, little one. I'm drawing one in front of you."
+  },
+  {
+   "id": "GC_D_PASS_R",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "pass_ratwing",
+   "direction": "",
+   "text": "Mind the paint, darling."
+  },
+  {
+   "id": "GC_R_PASS_D",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "pass_duchess",
+   "direction": "",
+   "text": "Everything's for sale. Including that lead."
+  },
+  {
+   "id": "GC_S_PASS_T",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "pass_tunneler",
+   "direction": "",
+   "text": "We know every inch of your tunnels. You don't."
+  },
+  {
+   "id": "GC_T_PASS_S",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "pass_scree",
+   "direction": "",
+   "text": "Back to work."
+  },
+  {
+   "id": "GC_N_PASS_V",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "pass_viper",
+   "direction": "",
+   "text": "I know this shell better than you know your own tail."
+  },
+  {
+   "id": "GC_V_PASS_N",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "pass_nela",
+   "direction": "",
+   "text": "Charming city. Shame about the driver."
+  },
+  {
+   "id": "GC_7_PASSED",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "passed",
+   "direction": "indignant",
+   "text": "Oh, you did not."
+  },
+  {
+   "id": "GC_D_PASSED",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "passed",
+   "direction": "",
+   "text": "How terribly rude."
+  },
+  {
+   "id": "GC_T_PASSED",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "passed",
+   "direction": "",
+   "text": "Grrr. Enjoy it while it lasts."
+  },
+  {
+   "id": "GC_N_PASSED",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "passed",
+   "direction": "",
+   "text": "Lovely line. I'll be taking it back."
+  },
+  {
+   "id": "GC_V_PASSED",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "passed",
+   "direction": "",
+   "text": "Hmph. Temporary."
+  },
+  {
+   "id": "GC_S_PASSED",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "passed",
+   "direction": "",
+   "text": "Hey! I was using that!"
+  },
+  {
+   "id": "GC_R_PASSED",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "passed",
+   "direction": "",
+   "text": "That one's going on your bill."
+  },
+  {
+   "id": "GC_7_HITOTHER",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "hit_other",
+   "direction": "cheeky",
+   "text": "Sorry! Mostly."
+  },
+  {
+   "id": "GC_D_HITOTHER",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Oops. My paw slipped."
+  },
+  {
+   "id": "GC_T_HITOTHER",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Out of my way."
+  },
+  {
+   "id": "GC_N_HITOTHER",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "hit_other",
+   "direction": "",
+   "text": "One way, remember?"
+  },
+  {
+   "id": "GC_V_HITOTHER",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Hold still."
+  },
+  {
+   "id": "GC_S_HITOTHER",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "hit_other",
+   "direction": "",
+   "text": "That's for the night shifts."
+  },
+  {
+   "id": "GC_R_HITOTHER",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Paid in full."
+  },
+  {
+   "id": "GC_7_GOTHIT",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "got_hit",
+   "direction": "startled",
+   "text": "Hey! Rude!"
+  },
+  {
+   "id": "GC_D_GOTHIT",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "got_hit",
+   "direction": "",
+   "text": "My fur!"
+  },
+  {
+   "id": "GC_T_GOTHIT",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "got_hit",
+   "direction": "",
+   "text": "You'll pay for that."
+  },
+  {
+   "id": "GC_N_GOTHIT",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Not nice."
+  },
+  {
+   "id": "GC_V_GOTHIT",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "got_hit",
+   "direction": "",
+   "text": "You'll regret that."
+  },
+  {
+   "id": "GC_S_GOTHIT",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Ow! Watch it!"
+  },
+  {
+   "id": "GC_R_GOTHIT",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Now it's personal."
+  },
+  {
+   "id": "GC_7_LEAD",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "lead",
+   "direction": "gleeful",
+   "text": "Try to keep up, everyone!"
+  },
+  {
+   "id": "GC_D_LEAD",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "lead",
+   "direction": "",
+   "text": "As it should be."
+  },
+  {
+   "id": "GC_T_LEAD",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "lead",
+   "direction": "",
+   "text": "Mine. Like everything."
+  },
+  {
+   "id": "GC_N_LEAD",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "lead",
+   "direction": "",
+   "text": "Follow the light, friends."
+  },
+  {
+   "id": "GC_V_LEAD",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "lead",
+   "direction": "",
+   "text": "And the gap grows."
+  },
+  {
+   "id": "GC_S_LEAD",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "lead",
+   "direction": "",
+   "text": "Look at us go!"
+  },
+  {
+   "id": "GC_R_LEAD",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "lead",
+   "direction": "",
+   "text": "First place. Name your price."
+  },
+  {
+   "id": "GC_7_FINAL",
+   "speaker": "seven",
+   "voice": "seven",
+   "event": "final_lap",
+   "direction": "determined",
+   "text": "Last lap. Let's go!"
+  },
+  {
+   "id": "GC_T_FINAL",
+   "speaker": "tunneler",
+   "voice": "Tunneler",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Last lap. Last chance for you."
+  },
+  {
+   "id": "GC_D_FINAL",
+   "speaker": "duchess",
+   "voice": "Duchess",
+   "event": "final_lap",
+   "direction": "",
+   "text": "One more lap, then a nap."
+  },
+  {
+   "id": "GC_N_FINAL",
+   "speaker": "nela",
+   "voice": "nela",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Last lap. Breathe, and fly."
+  },
+  {
+   "id": "GC_V_FINAL",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Final lap. Nowhere left to hide."
+  },
+  {
+   "id": "GC_S_FINAL",
+   "speaker": "scree",
+   "voice": "screeworker",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Last lap! Don't slow down now!"
+  },
+  {
+   "id": "GC_R_FINAL",
+   "speaker": "ratwing",
+   "voice": "ratwing",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Last lap. Final offer."
+  }
+ ]
 }

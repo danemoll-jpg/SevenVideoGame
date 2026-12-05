@@ -191,6 +191,7 @@ namespace Seven
             SpawnField(NextRacers, NextPads, trial ? 1 : GcStats.All.Length);
             { var pp = _trackRoot.Find("PickupPads"); if (pp != null) pp.gameObject.SetActive(!trial); }   // QF53: no pickups in Time Trial
             QF53RaceStart();
+            GcVoice.Reset(); GcVoice.Preload(this);   // QF55 (33): every line this field can say is loaded at the grid
             MakeViews(Humans.Count);
             if (trial) { _ghost = GcGhost.Load(this, NextTrack); _rec = new GcGhostRecorder(); }
             Laps = LapsOverride > 0 ? LapsOverride : trial ? GcSave.TrialLaps : 3;

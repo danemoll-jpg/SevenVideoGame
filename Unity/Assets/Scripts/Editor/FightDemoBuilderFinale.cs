@@ -38,11 +38,11 @@ namespace Seven.EditorTools
             {
                 File.Copy(colourSrc, Path.Combine(ProjectRoot, "Assets/Video/cattalus_meadow_color_game.mp4"), true);
                 AssetDatabase.ImportAsset("Assets/Video/cattalus_meadow_color_game.mp4", ImportAssetOptions.ForceSynchronousImport);
-                colour = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/cattalus_meadow_color_game.mp4");
+                colour = LoadVideoWebm("Assets/Video/cattalus_meadow_color_game.mp4");
             }
             Log($"FIN_14 COLOUR (Round 19): {(colour != null ? $"the game copy of Dan's colour master in ({colour.length:0.0} s, {colour.width}x{colour.height})" : "MISSING Art/Video/color/cattalus_meadow_color_game.mp4 - the grey clip plays")}");
-            var clips = visions.Select(v => AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/" + v)).ToArray();
-            var meadow = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/cattalus_meadow.mp4");
+            var clips = visions.Select(v => LoadVideoWebm("Assets/Video/" + v)).ToArray();
+            var meadow = LoadVideoWebm("Assets/Video/cattalus_meadow.mp4");
             var catCtl = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimDir + "/Cat.controller");
             var catFur = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/Cat_fur.mat");
             var catWhisker = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/Cat_whisker.mat");

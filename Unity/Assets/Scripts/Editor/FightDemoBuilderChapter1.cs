@@ -477,7 +477,7 @@ namespace Seven.EditorTools
             d.Slab = props.slab; d.Shape = props.shape; d.ShapeLight = props.shapeLight; d.DoorSymbol = props.doorSymbol; d.DoorRight = props.doorRight; d.DoorEngrave = props.doorEngrave;   // Round 9
             d.LockRubble = props.lockRubble;                                                                                                    // QF7
             BuildCh1TunnelerScreen(d, m.metalDark);                                                                                          // QF40 (5)
-            d.VisionVideo = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_01_door.mp4");   // the first vision (Dan, 2026-11-17)
+            d.VisionVideo = LoadVideoWebm("Assets/Video/vision_01_door.mp4");   // the first vision (Dan, 2026-11-17)
             if (d.VisionVideo == null) Log("WARNING: vision video missing (Assets/Video/vision_01_door.mp4) - the in-engine vision is the fallback");
 
             QF18SceneChecks("Chapter1", false);   // QF18 (11, 13): report

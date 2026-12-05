@@ -39,6 +39,7 @@ namespace Seven.EditorTools
             BossObjectivesCheck();         // QF39 (1 / 2)
             QF45SourceChecks();            // QF45 (3 / 9 / 11 / 15)
             QF51GlobalChecks();            // QF51 (1)
+            QF55GlobalChecks();            // QF55 (3 videos, ...)
         }
 
         static void Report(string file, string head, StringBuilder sb, bool fail)

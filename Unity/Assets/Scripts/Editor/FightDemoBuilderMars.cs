@@ -1057,7 +1057,7 @@ namespace Seven.EditorTools
             d.Conduit = conduit; d.SwingSeg = swing; d.SpanW = spanW; d.SpanE = spanE; d.Jammers = jammers.ToArray();
             d.Pylons = pylons.ToArray(); d.PylonObjs = pylonObjs.ToArray(); d.BarrierWC = bWC; d.BarrierCE = bCE; d.BarrierCentre = bC; d.SlideBlock = slide; d.FallenWalk = fallen; d.Restraint = restraint; d.ViperGate = viperGate; d.Dais = dais;
             d.SymbolW = symW; d.SymbolE = symE; d.SymbolJoin = symJ; d.Display = disp; d.Rune = rune; d.RecordTet = recordTet; d.RuneHolder = runePed.transform; d.DisplayLeads = leads;
-            d.Vision4 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_04_mars.mp4");
+            d.Vision4 = LoadVideoWebm("Assets/Video/vision_04_mars.mp4");
             AddProbe(new Vector3(-110f, 6f, 0f), new Vector3(240f, 30f, 120f), Vector3.zero);
             AddProbe(new Vector3(0f, -8f, 80f), new Vector3(140f, 40f, 300f), Vector3.zero);
             AddProbe(new Vector3(0f, 6f, 180f), new Vector3(24f, 14f, 26f), Vector3.zero);

@@ -52,7 +52,7 @@ namespace Seven.EditorTools
         static UnityEngine.Video.VideoClip[] MeadowClips()
         {
             var clip = (UnityEngine.Video.VideoClip)null;
-            if (File.Exists(Path.Combine(RepoRoot, "Art", "Video", "cattalus_meadow.mp4"))) { CopyVideo("cattalus_meadow.mp4"); clip = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/cattalus_meadow.mp4"); }
+            if (File.Exists(Path.Combine(RepoRoot, "Art", "Video", "cattalus_meadow.mp4"))) { CopyVideo("cattalus_meadow.mp4"); clip = LoadVideoWebm("Assets/Video/cattalus_meadow.mp4"); }
             Log($"MEADOW CLIP (QF27): {(clip != null ? $"Art/Video/cattalus_meadow.mp4 in ({clip.length:0.0} s, {clip.width}x{clip.height}) - the video cinematic plays" : "MISSING - the in-engine stand-in plays")}");
             return new[] { clip };
         }
@@ -600,7 +600,7 @@ namespace Seven.EditorTools
             dir.Retreat = retreat; dir.RetreatPaper = paper; dir.DuchessRacer = racer; dir.Race = race; dir.VignetteProps = new[] { carton, ornament, cup };
             var smallBox = new GameObject("SmallBox").transform; smallBox.SetParent(world, false); smallBox.position = C.SmallBoxAt; { var k3 = new AK(); CardboardBox(k3, m, Vector3.zero, new Vector3(0.36f, 0.24f, 0.3f), 20f, 93, false, true); foreach (var g in k3.Save("SmallBox", smallBox, false)) g.transform.localPosition = Vector3.zero; }
             dir.SmallBox = smallBox;
-            dir.Vision7 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_07_cattalus.mp4"); dir.MeadowClips = meadowClips; dir.VisionInsert = insert;
+            dir.Vision7 = LoadVideoWebm("Assets/Video/vision_07_cattalus.mp4"); dir.MeadowClips = meadowClips; dir.VisionInsert = insert;
             AddProbe(new Vector3(0f, 10f, 60f), new Vector3(80f, 30f, 140f), Vector3.zero);
             AddProbe(new Vector3(0f, 10f, 145f), new Vector3(80f, 30f, 70f), Vector3.zero);
             AddProbe(new Vector3(-200f, 10f, 160f), new Vector3(220f, 40f, 240f), Vector3.zero);

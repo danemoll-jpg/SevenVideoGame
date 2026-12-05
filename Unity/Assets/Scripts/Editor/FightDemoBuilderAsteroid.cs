@@ -291,7 +291,7 @@ namespace Seven.EditorTools
             d.TransportLever = hall.transportLever; d.CargoPlatforms = hall.platforms; d.PlatformParked = hall.parked; d.PlatformAligned = hall.aligned;
             d.ClampPower = hall.clampPower; d.ClampJaw = hall.clampJaw; d.ValveWheel = hall.valveWheel; d.Coolant = hall.coolant; d.Steam = hall.steam;
             d.FinalPlat = hall.finalPlat; d.DiverterLever = hall.diverterLever; d.DivCarrier = hall.divCarrier; d.ControlLamps = hall.controlLamps; d.Security = hall.security;
-            d.Vision5 = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>("Assets/Video/vision_05_asteroid.mp4");
+            d.Vision5 = LoadVideoWebm("Assets/Video/vision_05_asteroid.mp4");
             AddProbe(new Vector3(0f, 10f, 0f), new Vector3(40f, 24f, 40f), Vector3.zero);
             AddProbe(new Vector3(-180f, 0f, 40f), new Vector3(320f, 80f, 300f), Vector3.zero);
             AddProbe(new Vector3(-360f, 10f, 105f), new Vector3(84f, 28f, 74f), Vector3.zero);
