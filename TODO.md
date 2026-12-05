@@ -1,5 +1,65 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF55: Dan's Steam Deck playthrough, part 1 (rc14) (Dan, 2026-12-05) — Dan may add items — wait for the prompt
+Dan is playing the published build on his Steam Deck (Proton). Proposed lines and designs ship unless Dan changes them.
+
+1. **Remove the Scree sound** (Dan). Find the sound the Scree make (a vocal / chitter / grunt loop or one-shot on the Scree guards and
+   workers, Chapter 1 onward) and remove it everywhere; keep footsteps, tools and their spoken lines. Say which sound it was.
+2. **Chapter 1, the guide light: Panther shouldn't start it, he should question it** (Dan). Today `s04_G1` has Panther say "Follow the
+   light. I'll show you the way." The light should be a small mystery instead (it fits 7 being the Observer). When it first appears:
+   - **s04_G1 Panther:** "What is that light?" (wary) → **s04_G2 7:** "I don't know. But it's going where we need to go." →
+     **s04_G3 Panther:** "Then I suppose we follow it." Voice both; update DIALOGUE.md / VOICE-LINES.md. Nothing later says Panther
+     makes the light.
+3. **The first vision didn't play properly on the Steam Deck** (Dan; not sure if it's the Deck or a change). Most likely the Deck:
+   under Proton, Unity's VideoPlayer often can't decode H.264 MP4 (no Media Foundation codecs). Fix for every in-game video (the
+   visions, the meadow, heaven, the Cat-a-tron ads, the credits' clips): ship them as **VP8 WebM (Vorbis audio)**, which Unity decodes
+   itself on every platform, keeping the grey grade and quality; keep the stills as a fallback if a clip fails to start, and log
+   `VIDEO FORMAT` per clip. Check the vision code didn't change since rc11 too. The trailer files in Art/Promo stay MP4.
+4. **Fast travel (the warp) should be quicker** (Dan). Cut each journey to about **4–5 s** from choosing the destination to the arrival
+   (QF44 1's straight-into-the-arrival stays), keeping the warp look and QF50 19's clean hand-off. Say the old and new times.
+5. **Venus, VEN_C01_06 7: "Don't even think about it." seems out of context** (Dan: Panther isn't after an animal). Make the reason
+   visible: on VEN_C01_05 ("Hm."), a small flying Venus creature flutters close past the window / the beam, the camera shows it, and
+   Panther's head follows it, ears forward, tail-tip twitching; then her line and his "I was admiring the wildlife." If that can't be
+   staged clearly, cut 05–08.
+6. **Venus, Panther's first size change: "Apparently." → something funny** (Dan). After 7's "You can do that?":
+   **VEN_B01_13 Panther:** "I contain multitudes." (perfectly composed). Voice with Panther.
+7. **Venus, VEN_B02_02 Panther: "I'm seeing the inside of your ship." sounds like attitude; he should be friendlier in general** (Dan).
+   - **VEN_B02_02 Panther:** "Not from in here. Describe it for me?" (warm) → **VEN_B02_03 7:** "The gardens go all the way down." →
+     **VEN_B02_04 Panther:** "Then I want the full tour when you get back." Voice with Panther.
+   - **Panther's tone everywhere:** dry and witty, but **warm toward 7**, never dismissive or snippy. Go through every Panther line and
+     list any that read as attitude toward her, with a friendlier version (proposed); keep the jokes. Dan reviews the list.
+8. **The glowing eyes on the Elarim and on Ratwing don't sit in their eye sockets** (Dan). Fit each glow to the eyes: positioned and
+   sized on the eye mesh / bones of each model (not a fixed offset), following the head when it turns, never floating in front of or
+   behind the face. Close-up captures of the guardian, the attendant, a worker and Ratwing.
+9. **Venus, VEN_C04_07: "The lower channel has collapsed." doesn't say why** (Dan). Tie it to the cause: **VEN_C04_07 Attendant:** "The
+   creatures have tunnelled under the lower channel. It's collapsed!" (the falling-dust insert as now; then the Guardian's lines).
+10. **Walk with a light push of the stick, run with a full push** (Dan). On foot: analog speed from the left stick (a small tilt = walk,
+    halfway = jog, full = run; the run button still works as now). The animation blends walk → run with the speed; keyboard: walk
+    with a modifier (e.g. Ctrl), run otherwise. The sneak in the finale and tight ledges still force a walk.
+11. **Venus: "the bouncing vines" don't make sense** (Dan). Say what they are (where, what they do). If they don't serve the route,
+    remove them; if they do (springing her up a ledge), make that obvious in one beat (a short line or a clear visual), or replace them
+    with something that reads.
+12. **Venus, the way down: too much shimmying, and too much showing the deep drop** (Dan). Cut the shimmy to one short stretch (a few
+    seconds), and stop the camera lingering on the abyss: show it once for scale, then frame her and the next hold.
+13. **She clips through the blocks** (Dan; the stepping / climbing blocks, Venus way down and wherever blocks are used). Her body and
+    feet stay on top of / beside each block, never inside (`BODY vs PROPS`, `CLIMB CLEARANCE`). Say which blocks were the problem.
+14. **The Wormmaster looks like it's facing backwards** (Dan). Fix his facing so his front (face / head / mouth) leads when he moves,
+    faces 7 when he talks and attacks. Say whether the model or the code was reversed.
+15. **Boss fights: too long and not smooth; the Wormmaster especially** (Dan: these fights are the weakest part of the game). Make every
+    fight (Wormmaster, Viper, the Machinist, Ratwing, Tunneler) quicker and smoother:
+    - **Length:** about 1.5–2.5 minutes for a player who knows what to do; fewer hits per phase, the stun quick to land, objectives
+      (devices, pylons, clamps) quick to use.
+    - **Smooth:** no dead time (the boss always doing something readable, no long idle or wandering), clear telegraphs, responsive
+      controls, short reactions (no long locked animations), the camera keeping both in view, nothing to hunt for (throwables in reach,
+      QF48 16).
+    - Report each fight's measured time and hits before / after, from a player-style run.
+16. **The Keeper's voice should be booming, not whispering** (Dan). Re-voice every Keeper line with a deep, resonant, full-voiced
+    delivery (new Voice Design or settings: low, slow, powerful, a big chest voice; a little underwater reverb in the mix), at full
+    dialogue loudness. Keep the words. Same consideration for the other Cetaceans (deep, but less than the Keeper).
+17. **The grey subtitle box must always fit the caption** (Dan). Size the background to the text every time: even padding round the
+    words, one or two lines, never wider or taller than needed and never cutting off text; the same for the speaker name. Check every
+    line in the game (`CAPTION FIT`: box vs text bounds) at 1280×800 (the Deck) and 1920×1080.
+
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
 Docs/RACING_MODE.md with every change. Items are off in Time Trial.
