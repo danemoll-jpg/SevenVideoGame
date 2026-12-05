@@ -169,6 +169,10 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
       and against `ScreeWorker` so the two Scree differ too. Update VOICES.md.
     - Note for item 1: VOICES.md says the Scree voices have "Dan's Scree noise underneath"; if that's the Scree sound Dan wants
       removed, take it off these lines too.
+31. **Finale, FIN_11_05c Scree elder: "We always have." needs more context** (Dan). It answers Tunneler's "You'll still need someone to
+    run the drills." (the Scree have always been the ones running them, so they don't need him). Make that plain (proposed, use unless
+    Dan changes it): **FIN_11_05c Scree elder:** "We always ran them. Now we'll run them for ourselves." (calm, not gloating). Voice with
+    the elder's new voice (item 30); update CHAPTER_FINALE.md / FINALE-LINES.md.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
