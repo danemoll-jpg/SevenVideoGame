@@ -16,7 +16,7 @@ inline constexpr int LauncherSchema=1;
 // newest launcher as Launcher/SevenLauncher.exe with Launcher/launcher.json {"build":N} (added by Tools/Prepare-LauncherRelease.py and
 // Prepare-ComponentUpdate.py); a launcher older than N replaces itself with it on its next start (launcher.cpp SelfUpdate). Raise it whenever
 // the launcher changes. Files and packages up to 64 GiB.
-inline constexpr int LauncherBuild=1;
+inline constexpr int LauncherBuild=2;   // 2 = QF59: the progress screen, a start that always happens after an update, a self-update that stays alive for Steam
 inline constexpr uint64_t MaxFileBytes=64ULL*1024*1024*1024;
 inline constexpr const char* CatalogURL="https://github.com/danemoll-jpg/seven-releases/releases/latest/download/update-catalog.json";
 // The game payload is the whole Unity\Builds\Seven folder; its exe:
@@ -30,15 +30,15 @@ std::wstring Wide(const std::string& s);
 std::string Utf8(const std::wstring& s);
 std::string Read(const fs::path& path,size_t maxBytes=8*1024*1024);
 void AtomicWrite(const fs::path& path,const std::string& data);
-std::string Hash(const fs::path& path);
+std::string Hash(const fs::path& path,const std::function<void(uint64_t)>& added={});
 std::string HashBytes(const std::string& data);
 json Verify(const std::string& envelope);
 fs::path SafePath(const fs::path& root,const std::string& relative);
 void CheckNoLinks(const fs::path& path);
 void ProtectRoot(const fs::path& root);
 std::vector<BYTE> Base64Decode(const std::string& input);
-void CheckInventory(const fs::path& root,const json& files,bool exact=true);
-void Extract(const fs::path& archive,const fs::path& destination,const json& files);
+void CheckInventory(const fs::path& root,const json& files,bool exact=true,Progress progress={},const std::string& label="Checking files");
+void Extract(const fs::path& archive,const fs::path& destination,const json& files,Progress progress={});
 void Download(const std::string& url,const fs::path& output,uint64_t expectedBytes,const std::string& sha,
               std::atomic<bool>& cancel,Progress progress={},bool fixture=false);
 void AbortNetwork();

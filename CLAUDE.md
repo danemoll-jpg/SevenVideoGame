@@ -661,6 +661,11 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF59 items 1-2 (2026-12-05): 1.1.0-rc18 (build 2025, `game-2025`) PUBLISHED, Latest + `starter-2025` - launcher build 2: the progress screen,
+the game always starts after an update, the self-update waits (Steam), the game swaps in a newer signed launcher (`LauncherSwap.cs`,
+`-sevenLauncherBuild`). Test: `python Tools/Test-LauncherUpdate.py --starter <prev starter zip> --out <abs dir>` (6 scenarios). Item 3 (race
+difficulty) still open in `TODO.md`.** Rule learned: a launcher change reaches old installs through the OLD launcher's code first - test the update
+with the previous starter's own launcher, not just the new one.
 **QF58 + Trailer T2b (2026-12-05): 1.1.0-rc17 (build 2024, `game-2024`) PUBLISHED, Latest + `starter-2024` - VEN_B01_13 "Surprise."; the "In a
 world..." trailer re-cut (Panther grows in front of the camera: ClipRecorder `<name>@trcat`, `Run-TrailerT2Captures.ps1 -Only t2bvenus`). Status in `TODO.md`.**
 **QF57 (2026-12-05): 1.1.0-rc16 (build 2023, `game-2023`) PUBLISHED, Latest + `starter-2023` - Panther's 11 warmer lines (+ 3 of 7's replies),

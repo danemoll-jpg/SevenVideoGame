@@ -1,6 +1,49 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF59: the launcher + race difficulty (Dan, 2026-12-05) — to do (items 1–3)
+## QF59 (items 1–2: the launcher) — in plain words (Code, 2026-12-05): 1.1.0-rc18 (build 2025, `game-2025`, Latest) + starter-2025
+
+**Round time: about 1 h 50 min** (≈17:05 → 18:55), **1 full build**. Item 3 (race difficulty) is still to do (below).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2025/Seven-Starter-1.1.0-rc18.zip` (the GameHub
+card points at it, pushed). Every earlier release is untouched.
+
+- **Why the game didn't start after an update (item 1).** Without your `recovery.log` I can't say which one hit you, but the old launcher
+  (build 1) had three ways to leave you without the game after an update, all fixed in launcher build 2:
+  1. **Any button or touch during the update switched off the automatic start.** On the Deck a tap anywhere on the screen counted (a click
+     anywhere in the window), as did the D-pad. The update then finished and the launcher just sat on its menu saying "Game update
+     installed." - the most likely cause: the old window showed only one small line of text for minutes, so it was easy to press something.
+     Now the first press only opens the menu; the update carries on and the game still starts when it's in. Only B (skip) or a menu choice
+     changes that. A button still held from Steam's Play no longer counts as a press, and every controller slot is read.
+  2. **A game slow to report back (over 90 s, e.g. a first start under Proton) brought the launcher's window back over it** with a
+     "timed out" message. Now a game whose window is up counts as started, and the launcher never pops up over a running game.
+  3. **A game that exited with a non-zero code after playing was reported as "Startup did not complete".** Proton's exit codes vary; now
+     once the game was up the launcher just closes when it does.
+  Also: a start that fails is tried once more automatically, and if it fails again the screen says "The game didn't start" with
+  *Play current version* selected (never just closing). **Steam:** the launcher already stayed alive while the game ran, but its
+  self-update started the new launcher and exited at once - Steam can end the session when the program it started exits. Now it waits for
+  the new one, and the **game itself swaps in the newer launcher** while it runs (`LauncherSwap.cs`: only a launcher whose SHA-256 is in the
+  signed manifest, never a downgrade), so no restart is needed at all. Every step of a start is in `recovery.log` ("START …").
+- **The update on screen (item 2).** One 1280×800 screen (scaled to the window), the cover art of 7 and Panther behind it in gray: big
+  stage title, a bar, "478 MB / 953 MB (50 %) · 23.1 MB/s · about 21 s left", then *Checking the download…*, *Installing 1.1.0-rc18…*,
+  *Checking files…* (each with a bar and time left), *Backing up saves…*, *Update installed – Starting the game…*. Large type for the Deck;
+  B skips and plays the installed version; the menu opens over it. Captures of every stage: `Docs/Previews/qf59/` (`new_auto-*.png`,
+  `menu_opened_mid_download.png`, `start_failed.png`).
+- **Proof:** `Tools/Test-LauncherUpdate.py` (new) installs the real rc17 starter and updates it from a local signed copy of rc18:
+  **6 / 6 PASS** (`Docs/Previews/qf59/launcher_update_test.txt`): the new launcher updates and starts rc18; the starter's OLD launcher updates,
+  starts rc18, the game swaps in launcher 2 and the second start runs it (.old removed); the self-update path; a button pressed mid-download
+  (menu open) and the game still starts; B mid-download plays rc17; a game that closes at once is retried, then the failure screen.
+  Whole-game run A from a new save: **PASS** (9 / 9 pieces, 0 soft-locks, race won, 0 shots failing that never failed before); release
+  image gate `gate_1.1.0-rc18.txt`: **PASS**. Run B skipped: only the launcher and a background file copy at start changed in the game.
+  Not tested: Wine / Proton itself (no Wine on this PC).
+- **What to check on the Deck:**
+  1. Start it from Gaming Mode as usual. Your installed launcher is still the old one (build 1), so **this** update shows the old screen:
+     **don't touch anything** until the game starts (if it doesn't, press A on *Play current version*). Once rc18 runs, it puts launcher 2
+     in place.
+  2. Quit and start again: the new screen, "Installed: 1.1.0-rc18 · launcher 2" at the top, "Up to date – Starting the game…", the game.
+  3. The next real update (rc19) is the true test: the progress screen with the bar, then the game starts by itself. Try pressing the D-pad
+     during the download: the menu opens and the game should still start when it's in.
+  4. If the game ever doesn't start, send `recovery.log` from the Seven folder (it goes in `Docs/Previews/qf59/`).
+
+## Quick fix QF59: the launcher + race difficulty (Dan, 2026-12-05) — items 1–2 done (rc18, above); item 3 to do
 1. **After installing an update, the launcher didn't start the game** (Dan: **on the Steam Deck**, under Proton, updating to rc16 / rc17; the game is a non-Steam game in Steam pointing at
    SevenLauncher.exe, so check also that the launcher's child process isn't killed when Steam sees the launcher exit: the launcher
    must stay running until the game has started, or start it so Steam / Proton keep it alive).

@@ -6,8 +6,14 @@ the game again.
 
 ## What it does
 
-- **On start:** checks for a newer version (a few seconds), installs it if there is one, then starts the game.
-  Press **B / Esc** to skip the update and play the version you have now; press **any other button** to open the menu.
+- **On start:** checks for a newer version (a few seconds), installs it if there is one, then starts the game. The screen shows
+  each step and how far along it is: *Checking for updates…*, *Downloading 1.1.0-rc18…* with a bar, MB, speed and time left,
+  *Checking the download…*, *Installing…*, *Checking files…*, *Backing up saves…*, *Starting the game…* (launcher build 2, QF59).
+  Press **B / Esc** to skip the update and play the version you have now; press **any other button** to open the menu - the update
+  carries on and the game still starts when it's in, unless you choose something from the menu.
+- **The game always starts after an update:** a start that fails is tried once more; if it still fails the screen says so, with
+  *Play current version* selected. The launcher stays running (hidden) until the game exits - Steam keeps the game alive only while
+  the program it started runs.
 - **Menu** (D-pad / arrow keys to choose, A / Enter to confirm):
   *Play current version* · *Check for updates* · *Update game and play* · *Restore previous version* ·
   *Cancel check or download* · *Exit*.
@@ -53,12 +59,13 @@ shortcuts (`Seven-Cover.png`, `Steam-Grid-Portrait.png`, `Steam-Grid-Landscape.p
 
 Nothing to do: start the launcher and it updates by itself. To check by hand: open the menu (any button during the
 start), *Check for updates*, then *Update game and play*. The launcher also updates **itself**: a game release carries
-the newest launcher, which replaces the old one on the next start.
+the newest launcher; the game puts it in place while it runs (the next start uses it), or, failing that, the launcher replaces
+itself on its next start (and then waits for the new one, so Steam keeps the session).
 
 ## If something goes wrong
 
-- *"Startup did not complete"*: the game closed or did not report back within 90 s. Choose *Play current version* to
-  retry, or *Restore previous version*.
+- *"The game didn't start"*: the game closed twice while starting. Choose *Play current version* to retry, or
+  *Restore previous version*. *"The game is taking a long time to start…"*: no game window after 90 s while it still runs.
 - *"Update service unavailable"* / no internet: play the installed version; try again later.
 - *"Extract the complete starter package before launching"*: the folder is incomplete — extract the whole ZIP again.
 - The launcher keeps a log in `recovery.log` next to it; send that file to Dan with any report.
@@ -95,6 +102,12 @@ while Unity or SevenDemo is running.
    `python Tools/Publish-LauncherRelease.py Builds/LauncherStarter-R00 --publish --confirm-repository danemoll-jpg/seven-releases`
    → release `starter-R00` (never Latest).
 
-Game side: `LauncherBridge.cs` (the launcher passes `-sevenLauncherReady <file> -sevenLauncherNonce <text>`; the game
+**Test the update -> start path (QF59)** after a game build and the launcher build, before publishing:
+`python Tools/Test-LauncherUpdate.py --starter Builds/LauncherStarter-<prev>/assets/Seven-Starter-<prev version>.zip --out <abs dir>`
+(a local signed release served at 25 MB/s on 127.0.0.1:48759; scenarios new / old (the starter's own launcher + the game's swap) /
+selfupdate / menu (a button mid-download) / skip (B mid-download) / fail (a game that closes at once); evidence = every stage's screen
+`auto-*.png`, `startup.json`, `recovery.log`; `RESULTS.txt`). Test-only launcher switch: `--test-press <ms>:<up|down|a|b>`.
+
+Game side: `LauncherSwap.cs` (the game swaps in a newer signed launcher; the launcher passes `-sevenLauncherBuild`), `LauncherBridge.cs` (the launcher passes `-sevenLauncherReady <file> -sevenLauncherNonce <text>`; the game
 writes the nonce once its first scene runs). A launcher self-check (hidden, muted game):
 `SevenLauncher.exe --auto-check --root <install> --test-save <dir> --evidence <dir> [--catalog http://127.0.0.1:<port>/…]`.
