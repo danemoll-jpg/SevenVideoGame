@@ -447,19 +447,11 @@ namespace Seven
             Cue("landscape insert");                                          // the pause on the view
             yield return Wait(1.6f);
             yield return Shot("v04_c01_landscape_insert");
-            // QF55 (5, Dan): her "Don't even think about it." needs its reason on screen - a small Venus bird flutters close past
-            // Panther; the camera shows it, his head follows it, ears forward, the tail tip twitching; then "Hm." and her line
-            bool af0 = ChapterCamera.AutoFollowOff; ChapterCamera.AutoFollowOff = true;   // held on him and the bird (the auto-follow chased Panther's step instead)
-            if (Cat != null) Cat.Place(Cat.transform.position, Flat(Cat.transform.position - P7));
-            var bird = FlyerPast();
-            StartCoroutine(CatTracksFlyers(12f, bird));
-            yield return Wait(1.9f);
-            if (bird != null) { var cm = Cam.GetComponent<Camera>(); var vp = cm != null ? cm.WorldToViewportPoint(bird.position) : Vector3.zero; Log($"VENUS BIRD (QF55 5): at the shot the bird is {Vector3.Distance(bird.position, Cat.transform.position):0.0} m from Panther, on screen at ({vp.x:0.00}, {vp.y:0.00}) depth {vp.z:0.0} m, {bird.lossyScale.x:0.00} scale"); }
-            yield return Shot("v05a_c01_bird_flutters_past");
-            yield return DialogueFraming.Over("Panther watching the bird (QF55 5)", Say("VEN_C01", 5, 5));   // Hm. (held on him and the bird)
-            ChapterCamera.AutoFollowOff = af0;
-            yield return Say("VEN_C01", 6, 8);                                // Don't even think about it. / I was admiring the wildlife. / Mm-hmm.
-            yield return Shot("v05_c01_cat_tracks_flyers");
+            // QF55 (5, Dan): "Don't even think about it." had no visible reason. A bird fluttering past Panther was tried, but the garden's
+            // birds are flat kite shapes made to be seen far off - up close it read as a floating grey diamond, not a creature. Per Dan's
+            // item, when it can't be staged clearly VEN_C01_05-08 are cut (Hm. / Don't even think about it. / I was admiring the wildlife. / Mm-hmm.).
+            Log("VEN_C01 (QF55 5): lines 05-08 cut - the wildlife beat couldn't be staged clearly with the garden's birds");
+            yield return Shot("v05_c01_after_the_view");
             Log("after C01: " + ChapterCat.SpeedReport());
             Complete("VEN_C01", VenusState.Stage.Landed);
             yield return Cutscene(false);
