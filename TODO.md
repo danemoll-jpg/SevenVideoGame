@@ -8,8 +8,6 @@
    - s03_08_cat: "You were in a prison. That was reason enough for me."
    - s10_05_cat: "Eat something. It's getting cold."
    - AST_05_08: "Only three. I counted for you."
-   - AST_10_02: "You're late. I was starting to worry."
-   - AST_10_04: "I decided on one. You'll have to hear it later."
    - CAT_06_05: "If you'll let me help."
    - CAT_07_06: "Excellent. Keep that up."
    - EUR_02_05: "Good. I'm glad one of us knew that."
@@ -17,6 +15,8 @@
    - EUR_05O_02: "Are you all right? That looked educational."
    - VEN_C13_E2: "Of course you do. I'd expect nothing less."
    - BIA_12_01: "There are chairs, you know. I'm happy here, though."
+   **Keep the asteroid reunion lines as they are** (AST_10_02 "You're late." / AST_10_04 "I decided on one. You missed it.": Dan finds
+   them warm).
    Check the lines around each still make sense with the new wording (adjust 7's reply if one now doesn't fit, and say which).
    Also confirm VEN_B02_02 / 04 (changed in QF55: "Not from in here. Describe it for me?" / "Then I want the full tour when you get
    back.") play the new takes in rc15 (Dan heard the old "I'm seeing the inside of your ship." - probably on rc14 before the update).
