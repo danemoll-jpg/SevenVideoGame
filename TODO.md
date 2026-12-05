@@ -141,6 +141,13 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     so it's instantly recognisable as the same place. Use the finale's look (Dan prefers it) everywhere the Moon is seen from space,
     including the star map's Moon icon if it shows one. Say where each Moon view comes from and what changed. Captures of the early and
     late views side by side.
+28. **Finale, at the door (FIN_04): what 7 says doesn't match her subtitles** (Dan). The FIN_04 lines were rewritten in QF40 4
+    ("It's just like the door from my first vision." / "Its twin. The same hands made both." / "They weren't surprised to see me." /
+    "I think I belonged here."), so an old take is probably still playing under new text (or the reverse). Make audio and caption
+    agree: re-voice any line whose recording says something else, with 7's voice and the intended delivery.
+    - **Check every line in the game the same way:** transcribe each voice file (ElevenLabs Speech-to-Text, the key from the Windows
+      environment; never print it) and compare it with its subtitle text (`LINE TEXT MATCH`, ignoring punctuation / small filler). List
+      every mismatch found and fix them all (re-voice, or correct the subtitle where the recording is the intended line).
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
