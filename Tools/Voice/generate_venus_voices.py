@@ -41,6 +41,7 @@ TAGS = {
     "VEN_B01_10": "[teasing] I'd have to lie on the floor.",
     "VEN_B01_11": "[perfectly composed] There. Saved you the trouble.",
     "VEN_B01_12": "[breathless] You can do that? [disbelieving laugh]",
+    "VEN_B01_13": "[dry, pleased with himself] Surprise.",                              # QF58 (Dan)
     "VEN_B01_15": "[mildly] An excellent time to be small.",
     "VEN_B01_16": "[reluctant little chuckle] Mm. Fair point.",
     "VEN_B01_17": "[still amused] You're not getting a bigger bowl.",

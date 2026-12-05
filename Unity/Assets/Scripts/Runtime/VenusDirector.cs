@@ -659,7 +659,7 @@ namespace Seven
             yield return Say("VEN_B01", 12, 12, false);                    // "You can do that?" - breathless, a disbelieving laugh
             yield return Shot("v10_b01_you_can_do_that");
             FrameAll(1.0f, -40f, 0.01f, catT);
-            yield return Say("VEN_B01", 13, 13, false);                    // "Apparently."
+            yield return Say("VEN_B01", 13, 13, false);                    // "Surprise." (QF58; dry, pleased with himself)
             // she looks him over, taking in his enormous paws
             ik.LeftW = 0f;
             FrameAll(1.0f, 25f, 0.8f, catT);

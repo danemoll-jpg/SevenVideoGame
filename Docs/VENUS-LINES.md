@@ -19,7 +19,7 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 - `VEN_B01_10` **7** (spoken): I’d have to lie on the floor.
 - `VEN_B01_11` **Panther** (telepathic): There. Saved you the trouble.
 - `VEN_B01_12` **7** (spoken): You can do that?
-- `VEN_B01_13` **Panther** (telepathic): I contain multitudes.
+- `VEN_B01_13` **Panther** (telepathic): Surprise.
 - `VEN_B01_14` **7** (spoken): Hang on. We crawled through a prison drain.
 - `VEN_B01_15` **Panther** (telepathic): An excellent time to be small.
 - `VEN_B01_16` **7** (spoken): Mm. Fair point.

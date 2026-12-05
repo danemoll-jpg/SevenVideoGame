@@ -1,5 +1,25 @@
 # Active Development Plan — 7: The Observer
 
+## QF58 + Trailer T2b — in plain words (Code, 2026-12-05): 1.1.0-rc17 (build 2024, `game-2024`, Latest) + starter-2024 for new installs
+
+**Round time: about 2 hours** (≈14:00 → 16:00, the trailer pushed at ≈15:05), **1 full build**.
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2024/Seven-Starter-1.1.0-rc17.zip` (the GameHub
+card points at it, pushed). Every earlier release is untouched.
+
+- **Trailer T2b (done first, committed and pushed):** the "In a world…" trailer re-cut in all three versions
+  (`Art/Promo/trailer_in_a_world.mp4` 126.8 s, `_30s.mp4` 35.5 s, `_vertical.mp4` 126.8 s). "...will discover—" now cuts to Panther
+  growing from small to full size right in front of the camera, he says "Surprise.", and the announcer, thrown then recovering, says
+  "...that the cat... is a lot bigger than expected." into the BRAAAM. The sting is "That's it? I didn't even get a close-up." over his
+  close-up. Each cut is ~4 s longer than before (the new announcer line is 4 s against "...that." at 1.2 s); details below.
+- **QF58: VEN_B01_13 is "Surprise."** (after 7's "You can do that?"), voiced with Panther (dry, pleased with himself); the subtitle matches
+  (transcribed: "Surprise!", `Docs/Previews/qf58/line_text_match.txt`); `VENUS-LINES.md`, `CHAPTER2_VENUS.md` and the dialogue data
+  updated; the build's data has "Surprise." and no trace of the old line.
+- **Proof:** whole-game run A from a new save (Mars + asteroid first, race won): **PASS**, 9 / 9 pieces, 0 soft-locks, voice overlap 0, a
+  line twice 0, 0 shots failing that never failed before; release image gate `gate_1.1.0-rc17.txt`: **PASS** (no new or worse failure, no
+  NaN, baseline 8). Nothing held the release; no leftovers from this round's checks.
+- Also in this build (test-only, nothing a player sees): ClipRecorder's `<name>@trcat` camera for trailer footage.
+
+
 ## Trailer T2b — status (Code, 2026-12-05): done
 - Re-cut: `Art/Promo/trailer_in_a_world.mp4` (**126.8 s**, was 122.6), `trailer_in_a_world_30s.mp4` (**35.5 s**, was 31.4),
   `trailer_in_a_world_vertical.mp4` (126.8 s) + the three EDLs. Only the button and the sting changed.
@@ -22,7 +42,7 @@ was going for, almost perfect"):
    trailer? I had notes.").
 Voice Panther's lines with Panther and the announcer's with `Trailer_Announcer`. Keep the length about the same.
 
-## Quick fix QF58: Panther's first size change line (Dan, 2026-12-05) — to do
+## Quick fix QF58: Panther's first size change line (Dan, 2026-12-05) — done (see above)
 1. **Venus, VEN_B01_13:** "I contain multitudes." (QF55 6) → **"Surprise."** (Dan: "I contain multitudes" didn't read). After 7's "You can do
    that?". Voice with Panther (dry, pleased with himself); update VENUS-LINES.md / CHAPTER2_VENUS.md; subtitle matches. Ships with the
    next release.

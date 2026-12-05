@@ -661,6 +661,8 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF58 + Trailer T2b (2026-12-05): 1.1.0-rc17 (build 2024, `game-2024`) PUBLISHED, Latest + `starter-2024` - VEN_B01_13 "Surprise."; the "In a
+world..." trailer re-cut (Panther grows in front of the camera: ClipRecorder `<name>@trcat`, `Run-TrailerT2Captures.ps1 -Only t2bvenus`). Status in `TODO.md`.**
 **QF57 (2026-12-05): 1.1.0-rc16 (build 2023, `game-2023`) PUBLISHED, Latest + `starter-2023` - Panther's 11 warmer lines (+ 3 of 7's replies),
 re-voiced; status in `TODO.md`.** Rule learned: the voice generators' `--only <ids> --force` re-voice single lines; `faster_whisper`'s own
 decoder fails with this `av` version - decode with ffmpeg to a float array first.

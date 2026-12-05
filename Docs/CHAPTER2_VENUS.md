@@ -221,10 +221,10 @@ VEN_B01_11 | Panther, telepathic — perfectly composed
 VEN_B01_12 | 7 — breathless, followed by a disbelieving laugh  
 “You can do that?”
 
-VEN_B01_13 | Panther, telepathic — perfectly composed  
-“I contain multitudes.”
+VEN_B01_13 | Panther, telepathic — dry, pleased with himself  
+“Surprise.”
 
-*(QF55 6, Dan: was “Apparently.”)*
+*(QF58, Dan: was “I contain multitudes.” (QF55 6), before that “Apparently.”)*
 
 She looks him over, taking in his enormous paws.
 
