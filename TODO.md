@@ -1,7 +1,9 @@
 # Active Development Plan — 7: The Observer
 
 ## Quick fix QF59: the launcher (Dan, 2026-12-05) — to do
-1. **After installing an update, the launcher didn't start the game** (Dan; most likely the Steam Deck under Proton, updating to rc16 / rc17).
+1. **After installing an update, the launcher didn't start the game** (Dan: **on the Steam Deck**, under Proton, updating to rc16 / rc17; the game is a non-Steam game in Steam pointing at
+   SevenLauncher.exe, so check also that the launcher's child process isn't killed when Steam sees the launcher exit: the launcher
+   must stay running until the game has started, or start it so Steam / Proton keep it alive).
    Find why (read the launcher's `recovery.log` flow for the update → start path; if Dan sends his `recovery.log`, it's in
    `Docs/Previews/qf59/`): e.g. the new version's folder not ready when it launches, the `-sevenLauncherReady` / nonce handshake timing out
    under Proton, a path with the new build number, the launcher exiting before the game process starts, or the starter-2022 launcher
