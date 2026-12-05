@@ -189,7 +189,7 @@ namespace Seven
             yield return Wait(0.45f);                                              // the hand comes up, the glow gathers on him
             AudioKit.Play("tk_push", from, 1f, 0.05f, AudioKit.Bus.Sfx, 50f); CameraShake.Quake(0.25f, 0.2f);
             if (Viper != null) { Viper.Flare = 0f; Viper.Play("down", 0.08f); }
-            float dur = Mathf.Clamp(dist / 6.5f, 1.2f, 2.3f), maxSpeed = 0f;   // peak ~2 x dist / dur: under ~14 m/s, never read as a jump (BOSS END MOVE) var last = from; bool shot = false;
+            float dur = Mathf.Clamp(dist / 6.5f, 1.2f, 2.3f), maxSpeed = 0f; var last = from; bool shot = false;   // QF55: peak ~2 x dist / dur, under ~14 m/s - never read as a jump (BOSS END MOVE) var last = from; bool shot = false;
             var r0 = Viper != null ? Viper.transform.rotation : Quaternion.identity; var r1 = Quaternion.LookRotation(Vector3.left);
             for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
             {
