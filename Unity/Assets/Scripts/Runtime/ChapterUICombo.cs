@@ -25,7 +25,7 @@ namespace Seven
                 _comboRoot.anchoredPosition = new Vector2(24f, 84f); _comboRoot.sizeDelta = new Vector2(160f, 40f);
                 _comboPanel = Panel(_comboRoot, new Vector2(0f, 0f), new Vector2(-10f, -6f), new Vector2(150f, 50f), 0.45f);
                 _comboText = MakeText(_comboRoot, "", 26, TextAnchor.MiddleLeft, new Vector2(4f, 0f), new Vector2(160f, 40f)); _comboText.fontStyle = FontStyle.Bold;
-                var rt = (RectTransform)_comboText.transform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0.5f); rt.anchoredPosition = new Vector2(4f, 20f);
+                var rt = (RectTransform)_comboText.transform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0.5f); rt.anchoredPosition = new Vector2(4f, 0f);   // QF55: centred in its panel (it sat 20 px above it)
             }
             bool on = hits >= 2;
             if (_comboRoot.gameObject.activeSelf != on) _comboRoot.gameObject.SetActive(on);

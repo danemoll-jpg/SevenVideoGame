@@ -274,7 +274,7 @@ namespace Seven
             yield return DialogueFraming.Over("the mark on the trophy's setting, on the screen (QF24 7)", Say("CAT_04", 5, 5));   // The setting. That mark…
             // QF55 (24, Dan: the match wasn't obvious): hold close on the screen's mark ~1.5 s (the ad's camera pushing in on the cradle),
             // then a match cut to the same mark on the Moon's dodecahedron, the two lined up the same way, the chime on both
-            Shoot(L.ScreenView + new Vector3(0.25f, 1.35f, -1.0f), L.ScreenAt + Vector3.down * 1.5f, 15f, 0.35f);
+            { var sf = Flat(L.ScreenView - L.ScreenAt).normalized; Shoot(L.ScreenAt + sf * 3.2f + Vector3.down * 0.2f, L.ScreenAt, 34f, 0.35f); }   // square to the screen, nothing between (a cat tree blocked the view from her spot)
             if (Screen != null) ImageGate.Expect(Screen.transform, "the Cat-a-tron screen (the mark)");
             yield return Wait(0.9f);
             yield return Shot("c13_the_mark_on_the_setting");
@@ -453,16 +453,16 @@ namespace Seven
         {
             var markMat = VisionInsert != null && VisionInsert.Find("Mark") != null ? VisionInsert.Find("Mark").GetComponent<Renderer>()?.sharedMaterial : null;
             if (markMat == null) { Log("MARK MATCH (QF55 24): no mark material - the match cut skipped"); yield break; }
-            var stage = new GameObject("QF55_MarkInsert").transform; stage.position = L.ScreenView + Vector3.up * 160f;
-            var body = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.62f, 0.62f) };
-            var edge = new Material(Shader.Find("Universal Render Pipeline/Unlit")); edge.SetColor("_BaseColor", new Color(0.9f, 0.9f, 0.9f));
+            var stage = new GameObject("QF55_MarkInsert").transform; stage.position = L.ScreenView + Vector3.down * 60f;   // under the square: dark round it, so the white of the sky doesn't wash the mark out
+            var body = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.42f, 0.42f, 0.42f) };
+            var edge = new Material(Shader.Find("Universal Render Pipeline/Unlit")); edge.SetColor("_BaseColor", new Color(0.7f, 0.7f, 0.7f));
             void Part(string n, Mesh m, Material mat) { var g = new GameObject(n); g.transform.SetParent(stage, false); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
             float rad = 0.075f;
             Part("Body", ElarimShape.BodyMesh(rad), body); Part("Edges", ElarimShape.EdgeMesh(rad, 0.004f), edge); Part("Mark", ElarimShape.MarkMesh(rad), markMat);
             var camDir = Vector3.back;                                           // the camera sits on -z of the shape, looking +z
             stage.rotation = ElarimShape.FaceToward(camDir, Vector3.up);       // the marked face turned toward the camera
             var lt = new GameObject("QF55_MarkLight").AddComponent<Light>(); lt.transform.SetParent(stage, false); lt.transform.localPosition = Vector3.zero; lt.transform.position = stage.position + camDir * 0.5f + Vector3.up * 0.2f;
-            lt.type = LightType.Point; lt.color = Color.white; lt.range = 2f; lt.intensity = 2.2f; lt.shadows = LightShadows.None;
+            lt.type = LightType.Point; lt.color = Color.white; lt.range = 2f; lt.intensity = 0.45f; lt.shadows = LightShadows.None;
             var face = stage.position + stage.rotation * ElarimShape.MarkNormal * rad * 0.8f;
             Shoot(face + camDir * 0.32f, face, 30f, 0.01f);
             AudioKit.Play("console_select", null, 0.6f);

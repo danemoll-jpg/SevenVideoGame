@@ -453,7 +453,8 @@ namespace Seven
             StartCoroutine(CatTracksFlyers(12f, bird));
             yield return Wait(1.4f);
             yield return Shot("v05a_c01_bird_flutters_past");
-            yield return Say("VEN_C01", 5, 8);                                // Hm. / Don't even think about it. / I was admiring the wildlife. / Mm-hmm.
+            yield return DialogueFraming.Over("Panther watching the bird (QF55 5)", Say("VEN_C01", 5, 5));   // Hm. (held on him and the bird)
+            yield return Say("VEN_C01", 6, 8);                                // Don't even think about it. / I was admiring the wildlife. / Mm-hmm.
             yield return Shot("v05_c01_cat_tracks_flyers");
             Log("after C01: " + ChapterCat.SpeedReport());
             Complete("VEN_C01", VenusState.Stage.Landed);
@@ -544,15 +545,16 @@ namespace Seven
             if (src == null && Flyers != null && Flyers.Length > 0) src = Flyers[0].GetComponent<VenusFlyer>();
             if (src == null) return null;
             var b = Instantiate(src.gameObject, src.transform.parent).GetComponent<VenusFlyer>(); b.name = "QF55_BirdPast";
-            float s = Mathf.Clamp(0.35f / Mathf.Max(0.05f, b.transform.lossyScale.x), 0.4f, 4f); b.transform.localScale *= s;   // ~35 cm across
+            float s = Mathf.Clamp(0.5f / Mathf.Max(0.05f, b.transform.lossyScale.x), 0.4f, 6f); b.transform.localScale *= s;   // ~50 cm across
             if (b.Flap <= 0f) b.Flap = 5f;
             var c = Cat.transform.position; var ax = Flat(c - P7); if (ax.sqrMagnitude < 0.04f) ax = Seven.transform.right; ax.Normalize();
             var side = Vector3.Cross(Vector3.up, ax); var face = c + Vector3.up * 0.35f + ax * 1.1f;
             b.Radius = 5f; b.Height = 2.6f; b.Speed = 0.35f;
             b.FlyPast(face - side * 6f + Vector3.up * 1.8f, face + Vector3.up * 0.35f, face + side * 6f + Vector3.up * 2.6f, 3.0f);
-            // the shot: low, behind and beside 7, Panther in the foreground right, the bird's path across the middle
-            var camP = P7 - ax * 1.6f + side * 1.3f + Vector3.up * 0.9f; camP.y = Mathf.Max(camP.y, Ground.Height(camP.x, camP.z) + 0.6f);
-            Shoot(camP, face + Vector3.up * 0.3f, 50f, 0.01f);
+            // the shot: low, in front of Panther looking back at him (7 behind him), the bird crossing the frame between us and his face
+            var head = c + Vector3.up * 0.3f;
+            var camP = c + ax * 3.6f + side * 0.6f + Vector3.up * 0.55f; camP.y = Mathf.Max(camP.y, Ground.Height(camP.x, camP.z) + 0.35f);
+            Shoot(camP, head + Vector3.up * 0.25f, 42f, 0.01f);
             ImageGate.Expect(b.transform, "a small Venus bird fluttering past Panther", 0f, "v05a_");
             Log($"VENUS BIRD (QF55 5): a bird flutters past Panther's face ({Vector3.Distance(face, c):0.0} m in front of him), his head / ears / tail follow it, then 'Hm.' and her line");
             return b.transform;

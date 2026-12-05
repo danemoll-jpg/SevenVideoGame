@@ -172,6 +172,7 @@ namespace Seven
         /// sinks back onto one knee. Nobody walks in or out of frame; contained and alive.</summary>
         IEnumerator IntoTheGatehouse()
         {
+            bool af0 = ChapterCamera.AutoFollowOff; ChapterCamera.AutoFollowOff = true;   // this beat's shots are held on purpose (rc15 build 1: the auto-follow took the wide to chase his skid)
             var from = Viper != null ? Viper.transform.position : L.ViperBlocks; from.y = 0f;
             var to = L.GateCell; var mouth = new Vector3(L.GateX - 1.2f, 0f, Mathf.Clamp(from.z, L.GateZ0 + 1.2f, L.GateZ1 - 1.2f));
             var dir = Flat(to - from).normalized; var side = Vector3.Cross(Vector3.up, dir);
@@ -188,7 +189,7 @@ namespace Seven
             yield return Wait(0.45f);                                              // the hand comes up, the glow gathers on him
             AudioKit.Play("tk_push", from, 1f, 0.05f, AudioKit.Bus.Sfx, 50f); CameraShake.Quake(0.25f, 0.2f);
             if (Viper != null) { Viper.Flare = 0f; Viper.Play("down", 0.08f); }
-            float dur = Mathf.Clamp(dist / 10f, 0.9f, 1.6f), maxSpeed = 0f; var last = from; bool shot = false;
+            float dur = Mathf.Clamp(dist / 6.5f, 1.2f, 2.3f), maxSpeed = 0f;   // peak ~2 x dist / dur: under ~14 m/s, never read as a jump (BOSS END MOVE) var last = from; bool shot = false;
             var r0 = Viper != null ? Viper.transform.rotation : Quaternion.identity; var r1 = Quaternion.LookRotation(Vector3.left);
             for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
             {
@@ -205,7 +206,7 @@ namespace Seven
             Seven.Release(); Seven.Lock(true);
             // the gate slams - low, from inside the bay behind him, looking out through the bars
             var front = new Vector3(L.GateX, 0f, L.GateCell.z); var gc = L.GateCell + Vector3.up * 1.2f;
-            Shoot(new Vector3(20.5f, 0.55f, L.GateCell.z + 1.5f), new Vector3(L.GateX, 1.3f, L.GateCell.z - 0.6f), 52f, 0.01f);
+            Shoot(new Vector3(20.75f, 1.15f, L.GateCell.z + 1.9f), new Vector3(L.GateX - 0.2f, 0.55f, L.GateCell.z - 0.8f), 56f, 0.01f);   // him on the floor in the foreground, the gate beyond
             ImageGate.ExpectPoint(new Vector3(L.GateX, 1.4f, L.GateCell.z), "the portcullis slamming, seen from inside the bay", 0f, "qf55_18b");
             yield return Wait(0.2f);
             AudioKit.Play("mars_portcullis", front + Vector3.up * 2f, 1f, 0.02f, AudioKit.Bus.Sfx, 60f);
@@ -216,8 +217,8 @@ namespace Seven
             var lk = ViperGate != null ? ViperGate.parent.Find("ViperGate_Lock") : null;
             if (lk != null) { var l0 = lk.localPosition; for (float t = 0f; t < 1f; t += Time.deltaTime / 0.3f) { lk.localPosition = l0 + Vector3.back * 0.45f * t; yield return null; } }
             yield return Shot("qf55_18b_the_gate_slams");
-            // from outside, through the bars: he gets up, tests the bars once, sinks back
-            Shoot(front + new Vector3(-3.6f, 1.5f, -1.4f), gc + Vector3.up * 0.2f, 42f, 0.01f);
+            // from outside, through the bars: he gets up, tests the bars once, sinks back (aimed at where he really is)
+            { var vp0 = Viper != null ? Viper.transform.position : L.GateCell; Shoot(new Vector3(L.GateX - 4.2f, 1.6f, vp0.z - 1.6f), new Vector3(L.GateX + 1.2f, 1.0f, vp0.z), 40f, 0.01f); }
             ImageGate.Expect(Viper != null ? Viper.transform : null, "Viper behind the bars", 0f, "qf55_18c");
             if (Viper != null)
             {
@@ -231,7 +232,9 @@ namespace Seven
                 Viper.Play("kneel", 0.5f);
             }
             yield return Wait(1.0f);
+            if (Viper != null) { var smr = Viper.GetComponentInChildren<SkinnedMeshRenderer>(); Log($"VIPER IN THE BAY (QF55 18): root {Viper.transform.position:0.00}, body bounds centre {(smr != null ? smr.bounds.center.ToString("0.00") : "none")}, renderer {(smr != null && smr.enabled && smr.gameObject.activeInHierarchy ? "on" : "OFF")}"); }
             yield return Shot("qf55_18c_him_inside_contained");
+            ChapterCamera.AutoFollowOff = af0;
             bool inside = Viper != null && Viper.transform.position.x > L.GateX + 0.3f && Viper.transform.position.x < 21f && Viper.transform.position.z > L.GateZ0 && Viper.transform.position.z < L.GateZ1;
             float open = ViperGate != null ? Mathf.Clamp01(ViperGate.localPosition.y / L.GateTop) : 1f;
             Log($"CONTAINMENT (QF50 17 / QF55 18): one telekinetic shove from {from:0.0} ({dist:0.0} m, {dur:0.0} s skid, top speed {maxSpeed:0.0} m/s - on screen, never a jump) into the gatehouse; the portcullis slammed from inside the bay and locked: open share {open:0.00} (must be 0); him inside {(inside ? "yes" : "NO")}; he got up, tested the bars once, knelt - alive");

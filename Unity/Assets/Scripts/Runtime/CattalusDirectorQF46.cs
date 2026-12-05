@@ -690,7 +690,7 @@ namespace Seven
         {
             CatVocals.Cheer(toward, 1.0f);
             var near = new List<CatFolk>();
-            foreach (var arr in new[] { Spectators, Citizens }) if (arr != null) foreach (var f in arr) if (f != null && f.gameObject.activeInHierarchy && Flat(f.transform.position - toward).magnitude < 26f) near.Add(f);
+            foreach (var arr in new[] { Spectators, Citizens }) if (arr != null) foreach (var f in arr) if (f != null && f.gameObject.activeInHierarchy && Flat(f.transform.position - toward).magnitude < 48f) near.Add(f);
             near.Sort((a, b) => Flat(a.transform.position - toward).magnitude.CompareTo(Flat(b.transform.position - toward).magnitude));
             int moved = 0; Vector3 mid = toward;
             foreach (var f in near)
@@ -702,7 +702,7 @@ namespace Seven
             if (moved > 0)
             {
                 var ax = Flat(toward - mid).normalized; var sd = Vector3.Cross(Vector3.up, ax);
-                Shoot(mid - ax * 3.5f + sd * 2.2f + Vector3.up * 1.2f, Vector3.Lerp(mid, toward, 0.3f) + Vector3.up * 0.4f, 46f, 0.01f);
+                Shoot(mid + ax * 4.5f + sd * 1.5f + Vector3.up * 1.3f, mid + Vector3.up * 0.4f, 50f, 0.01f);   // from the box's side, onto the crowd's faces
                 ImageGate.Expect(near[0].transform, "the crowd pressing toward the box", 0f, "c32b");
             }
             yield return Wait(1.6f);

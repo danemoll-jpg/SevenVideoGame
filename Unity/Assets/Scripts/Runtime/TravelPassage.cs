@@ -124,7 +124,7 @@ namespace Seven
         float _t0;
         IEnumerator Play(string to, bool holdOpen)
         {
-            Running = true; Journeys++; _t0 = Time.unscaledTime;
+            Running = true; Journeys++; _t0 = Time.time;
             var cap = ChapterCapture.I;
             var meshes = Collected(out var names);
             if (cap != null) cap.Log($"travel (QF16 2): the sacred-geometry passage to '{to}' - shapes: {names}");
@@ -216,7 +216,7 @@ namespace Seven
             if (_cam != null) { _cam.transform.SetPositionAndRotation(_camPos0, _camRot0); _cam.fieldOfView = _fov0; }
             var dirc = FindAnyObjectByType<SaucerDirector>();
             if (dirc != null && dirc.Cam != null) dirc.Cam.Hold = _hold0;
-            { var wl = $"WARP TIME (QF55 4): {Time.unscaledTime - _t0:0.0} s real time from setting course to the arrival's black (was ~9.9 s; target 4-5 s){(_skip ? " - skipped" : "")}"; Debug.Log("[Seven] " + wl); if (cap != null) cap.Log(wl); }
+            { var wl = $"WARP TIME (QF55 4): {Time.time - _t0:0.0} s (game time) from setting course to the arrival's black (was ~9.9 s; target 4-5 s){(_skip ? " - skipped" : "")}"; Debug.Log("[Seven] " + wl); if (cap != null) cap.Log(wl); }
             if (cap != null) cap.Log($"travel (QF16 2): arrived - the saucer is at '{SaucerLocation.Saved}' ({(_skip ? "skipped" : "played in full")})");
             Running = false;
         }
@@ -234,6 +234,7 @@ namespace Seven
                 _warps++; int frames = 0, wrong = 0, old = 0; string seen = null;
                 for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
                 {
+                    if (Running) break;                                       // QF55 (4): the next journey has begun (a check chaining journeys) - its "space" isn't this arrival's
                     var o = SaucerOutside.I;
                     if (o != null && o.isActiveAndEnabled)
                     {

@@ -558,11 +558,12 @@ namespace Seven
             // No walk away and back, no control handed back in between.
             var herSpot = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z) + Vector3.right * 0.78f;
             var hisSpot = new Vector3(L.RuneAt.x + 11.5f, 0f, L.RuneAt.z + 0.6f);
-            var mem = new Vector3(L.RuneAt.x + 6.2f, 2.8f, 115.55f);
+            var mem = new Vector3(L.RuneAt.x + 6.2f, 2.8f, 115.0f);
             if (Cradle != null) { Cradle.transform.RotateAround(L.CradleAt, Vector3.up, 90f); Cradle.transform.position += hisSpot - L.CradleAt; Cradle.Set(true); }
             if (Machinist != null) { Machinist.Place(hisSpot, Vector3.left); Machinist.Play("dazed", 0f); }
             if (MRig != null && !MRig.Restrained) StartCoroutine(RestrainAfter(0.1f));   // QF21 (11b): locked in the cradle
-            if (MemoryScreen != null) { MemoryScreen.transform.position = mem; MemoryScreen.transform.rotation = Quaternion.LookRotation(Vector3.back); }
+            if (MemoryScreen != null) MemoryScreen.transform.position += mem - MemoryScreen.bounds.center;   // its mesh is in world space, front already -z (toward the room): moved by its bounds, onto the archive's north wall
+            Objective(null);
             yield return Cutscene(true);
             Seven.Place(herSpot, Vector3.right); Seven.Lock(true);
             // he is wheeled in through the archive door (seen arriving: the cradle settles, ~1.5 s)
