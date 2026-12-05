@@ -77,12 +77,17 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     screen speaking (not Panther's voice, Panther's caption, a split / mixed take, or Panther's mouth moving). Re-voice with 7 if the
     take is wrong or contains another voice. Then check every line in the game for the same mismatch: `SPEAKER MATCH` compares each
     line's scripted speaker with the voice file it plays, the caption name and who is framed / animating; list any found.
-20. **The asteroid: she didn't take the crystal at all** (Dan, rc14 on the Deck). QF48 17 made it one take, after the Machinist's
-    "Start there."; now there's none. Say why (the take moved after "Start there." but that point skipped / not reached on this path,
-    a condition that never fires, the QF50 item 2 / 9 changes to `RuneTake` or crystal sizes, or the crystal rename). Fix it so the
-    crystal is lifted out of the archive mechanism once, joins the others in the holder (close-up), and the mechanism is empty after.
-    Explain why `RUNE TAKES` (= 1 per chapter) didn't catch it, and make the check fail the build when a chapter ends with 0 takes,
-    on every path (including Continue from a checkpoint and the player-style run, not just the autopilot).
+20. **The asteroid: the crystal pickup is awkward: she walks away from it, then goes back to get it** (Dan, rc14 on the Deck; he first
+    thought she didn't take it). QF48 17 moved the one take to after the Machinist's "Start there.", so after the vision she leaves the
+    mechanism for the AST_09 talk and then walks back. Stage it so she never has to go back: **the AST_09 conversation happens at the
+    archive mechanism** (the Machinist comes to her there, or the talk is framed beside it), and right after "Start there." she turns and
+    lifts the crystal out (once; it joins the others in the holder, the mechanism empty after). No walk away and back, no control
+    handed back in between. Check `RUNE TAKES` = 1 and that no chapter makes her walk back to a crystal.
+21. **The Machinist's steam pipes (the two exhaust stacks) are in the wrong place** (Dan): they should come out of **his back**. Move the
+    stacks so they rise from his upper back / between the shoulder blades (behind the flared collar, per the spec: "flared collar with
+    two exhaust stacks"), angled up and slightly back, fixed to the back so they move with his torso; the steam / smoke comes out of
+    their tops. Not on his shoulders, head, chest or floating off the body. Captures from behind, the side and a 3/4 view, standing and
+    mid-attack.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
