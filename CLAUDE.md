@@ -659,6 +659,23 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF55 (2026-12-05): 1.1.0-rc15 (build 2022, `game-2022`) PUBLISHED, Latest + `starter-2022` - Dan's Steam Deck playthrough (36 items incl. the
+combat overhaul). Status, the Panther tone list and "QF56: leftovers from QF55's checks" in `TODO.md`.**
+- **Videos ship as VP8 WebM** (`FightDemoBuilderQF55Video.LoadVideoWebm`: every `Assets/Video/*.mp4` is converted at build, cached in
+  `Unity/Library/SevenWebmCache`, not in git); `VideoWatch` logs `VIDEO FORMAT (QF55 3)` per clip played. Never load an MP4 VideoClip
+  directly (Proton has no Media Foundation). Build checks VIDEO FORMAT + SCREE SOUND.
+- **Shared code:** `GcVoice` (preload at the grid, events incl. trash talk, `GC LINES`), `GcRacer` wall bounce (`GC WALLS`), `EyeFit`,
+  `CaptionFit` (`-captionfit`), `ChapterUIMarker` (the objective marker), `ChapterSevenMoves` / `FightFeel` / `FightMoveTips` /
+  `ChapterUICombo` (the combat overhaul, `COMBAT (QF55 36)`), `AnalogMoveStats` (`-analogmove` in check runs), `MoonApproach.Dress /
+  DiscTexture` (one Moon), `ChapterCamera.HangPitch`, `Tools/Voice/design_voice.py`, `Tools/Voice/speaker_match.py`.
+- **Rules learned:**
+  - **A voice script that skips existing files keeps old takes under new text** (FIN_04's QF40 rewrite never reached the audio): re-voice
+    with `--force` whenever a line's text changes, and transcribe (local faster-whisper small.en; the ElevenLabs key has no speech_to_text).
+  - **A Quad's visible face is -forward**: the Cat-a-tron filmed its mark from behind for 30 rounds. Look at the frame, not the name of the shot.
+  - **Borrowed clips can lift a body off the floor** (the YBot get_up and the Elarim kneel put Viper's mesh 5 m up): check the body's bounds.
+  - **Check runs' auto shot-follow can steal a held shot** (`ChapterCamera.AutoFollowOff` around a staged beat).
+  - A mesh built in world space (transform at the origin) is moved by its bounds, not by setting its position.
+  - Never `git add -A` generated video: `Unity/Assets/Video/**/*.webm` is ignored now.
 **QF53 (2026-12-04): 1.1.0-rc14 (build 2021, `game-2021`) PUBLISHED, Latest + `starter-2021` - the Grand Circuit tuning (Dan's items 1-11; racing mode + the main menu's
 hidden code only). Status, numbers and "QF54: leftovers from QF53's checks" in `TODO.md`; the mode's rules in `Docs/RACING_MODE.md`.**
 - **Code:** `GcGameQF53.cs` (pickups by place / gap, Seeker / Bolt / Slick, boost pads, shortcut signs + posts, the press gate boost),
