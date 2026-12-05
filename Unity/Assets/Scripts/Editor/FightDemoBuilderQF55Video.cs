@@ -48,7 +48,19 @@ namespace Seven.EditorTools
         }
 
         /// <summary>Build summary: every video a scene uses must be WebM (fails nothing by itself; the scene scan below does).</summary>
-        static void QF55GlobalChecks() { CheckVideoFormats(); }
+        static void QF55GlobalChecks() { CheckVideoFormats(); CheckScreeSound(); }
+        /// <summary>QF55 (1, Dan): the Scree make no creature sound - no runtime code plays scree_chirp / scree_grunt or adds a ScreeVoice.</summary>
+        static void CheckScreeSound()
+        {
+            var bad = new List<string>();
+            foreach (var f in Directory.GetFiles(Path.Combine(ProjectRoot, "Assets", "Scripts", "Runtime"), "*.cs"))
+            {
+                if (Path.GetFileName(f) == "ScreeVoice.cs") continue;
+                int n = 0; foreach (var line in File.ReadAllLines(f)) { n++; var code = line.Split(new[] { "//" }, System.StringSplitOptions.None)[0]; if (code.Contains("\"scree_chirp\"") || code.Contains("\"scree_grunt\"") || code.Contains("AddComponent<ScreeVoice>")) bad.Add(Path.GetFileName(f) + ":" + n); }
+            }
+            Log($"SCREE SOUND (QF55 1): runtime code playing the Scree's chirp / grunt or adding ScreeVoice: {bad.Count} (must be 0){(bad.Count > 0 ? " - " + string.Join(", ", bad) : "")}");
+            if (bad.Count > 0) BuildFailures.Add("SCREE SOUND (QF55 1): " + string.Join(", ", bad));
+        }
         static void CheckVideoFormats()
         {
             int mp4 = 0, webm = 0; var bad = new List<string>();

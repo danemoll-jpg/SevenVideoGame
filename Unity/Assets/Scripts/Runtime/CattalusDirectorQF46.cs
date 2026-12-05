@@ -470,7 +470,7 @@ namespace Seven
             }
             // the podium, everyone, the trophy and the box side by side
             Shoot(P + new Vector3(0.2f, 1.75f, -7.4f), P + new Vector3(0f, 0.95f, -0.8f), 46f, 0.01f);
-            CatVocals.Cheer(P, 0.7f);
+            CatVocals.Cheer(P, 0.3f);                                          // QF55 (25): polite applause for the trophy...
             yield return Wait(0.5f);
             if (Retreat != null) ImageGate.Expect(Retreat, "the prizes on the podium", 0f, "c31");
             yield return Shot(won ? "c31w_the_presentation" : "c31l_the_presentation");
@@ -485,6 +485,7 @@ namespace Seven
                 Shoot(new Vector3(TrophyX(true) - 0.5f, _podTop + 0.75f, P.z - 4.4f), Trophy != null ? Trophy.position + Vector3.up * 0.5f : P, 36f, 0.4f);
                 yield return Shot("c32w_the_trophy_with_its_sphere");
                 yield return SayIds("CAT_08W_P2");                  // And for our runner-up, the Deluxe Retreat.
+                yield return CrowdWantsTheBox(P, "c32b_the_crowd_oohs_for_the_box");   // QF55 (25): ...and a big happy "ooh" for the box
                 // she gazes at the box she has just been given
                 yield return AtTheEntry(false);
                 ImageGate.Expect(Duchess != null ? Duchess.transform : Retreat, "Duchess gazes at the box she is given", 0f, "q46_10_2w");
@@ -492,7 +493,7 @@ namespace Seven
                 yield return Wait(0.6f);
                 yield return DuchessClimbsIn();
             }
-            else yield return SayIds("CAT_08L_P1");                 // Our champion, Duchess! And our runner-up takes home the Deluxe Retreat.
+            else { yield return SayIds("CAT_08L_P1"); yield return CrowdWantsTheBox(P, "c32b_the_crowd_oohs_for_the_box"); }   // Our champion, Duchess! ... the Deluxe Retreat. / QF55 (25)
         }
         /// <summary>Duchess in front of the box's entry, facing in (a cut: at most a couple of steps on screen); deep = her face right at it.</summary>
         IEnumerator AtTheEntry(bool deep)
@@ -680,6 +681,33 @@ namespace Seven
             yield return Wait(0.40f);
             ImageGate.Expect(Duchess.transform, "Duchess in mid-leap over the rim", 0f, "q46_10_6");
             yield return Cap.ShotFrom("q46_10_6_duchess_leaps_over_the_rim", e + new Vector3(2.4f, 0.8f, -1.2f), new Vector3(e.x, rim + 0.1f, e.z + 0.05f), 42f);
+        }
+
+        /// <summary>QF55 (25, Dan: the box joke didn't land). On Cattalus everyone secretly wants the box: when it is shown, the square's
+        /// cats are noticeably more excited for it than for the trophy - a big happy "ooh" (the crowd cheer, loud), the nearest
+        /// spectators step toward it, heads up - and the camera shows them. Within QF46 13's limits (the cheer is the crowd bed, no meows).</summary>
+        IEnumerator CrowdWantsTheBox(Vector3 toward, string shot)
+        {
+            CatVocals.Cheer(toward, 1.0f);
+            var near = new List<CatFolk>();
+            foreach (var arr in new[] { Spectators, Citizens }) if (arr != null) foreach (var f in arr) if (f != null && f.gameObject.activeInHierarchy && Flat(f.transform.position - toward).magnitude < 26f) near.Add(f);
+            near.Sort((a, b) => Flat(a.transform.position - toward).magnitude.CompareTo(Flat(b.transform.position - toward).magnitude));
+            int moved = 0; Vector3 mid = toward;
+            foreach (var f in near)
+            {
+                if (moved >= 8) break;
+                var d = Flat(toward - f.transform.position); if (d.magnitude < 2.5f) continue;
+                f.WalkTo(f.transform.position + d.normalized * 1.4f, 0.9f); moved++; mid = Vector3.Lerp(mid, f.transform.position, 1f / moved);
+            }
+            if (moved > 0)
+            {
+                var ax = Flat(toward - mid).normalized; var sd = Vector3.Cross(Vector3.up, ax);
+                Shoot(mid - ax * 3.5f + sd * 2.2f + Vector3.up * 1.2f, Vector3.Lerp(mid, toward, 0.3f) + Vector3.up * 0.4f, 46f, 0.01f);
+                ImageGate.Expect(near[0].transform, "the crowd pressing toward the box", 0f, "c32b");
+            }
+            yield return Wait(1.6f);
+            if (moved > 0) yield return Shot(shot);
+            Log($"BOX JOKE (QF55 25): the crowd's big 'ooh' for the box ({moved} spectators stepped toward it, heads up) vs polite applause for the trophy");
         }
     }
 }

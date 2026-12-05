@@ -219,6 +219,7 @@ namespace Seven
                     switch (kind)
                     {
                         case "lap": Cut(cat + inn * 0.9f + Up * 0.55f + along * 0.15f, cat + Up * 0.08f, 34f); break;                      // Panther on her, her hand
+                        case "her": Cut(head + inn * 1.05f + Up * 0.3f - along * 0.35f, head + Up * 0.02f, 32f); break;                  // QF55 (19): her face alone, her line
                         case "ots": case "side": Cut(head + inn * 1.15f + Up * 0.5f - along * 0.25f, (head + cat) * 0.5f, 40f); break;       // her face and Panther
                         case "wide": Cut(mid + inn * 3.4f + Up * 1.5f, mid, 46f); break;
                         default: Cut(mid + inn * 1.9f + Up * 1.0f, mid, 42f); break;                                                            // the two of them, from the deck side
@@ -231,6 +232,7 @@ namespace Seven
                     switch (kind)
                     {
                         case "lap": Cut(cat + inn * 0.8f + Up * 0.25f + side * 0.3f, cat + Up * 0.1f, 34f); break;
+                        case "her": Cut(head + inn * 1.1f + side * 0.45f + Up * 0.15f, head, 32f); break;                                  // QF55 (19)
                         case "ots": case "side": Cut(head + inn * 1.3f + side * 0.6f + Up * 0.1f, (head + cat) * 0.5f, 40f); break;
                         case "wide": Cut(mid + inn * 3.6f + Up * 1.0f, mid, 46f); break;
                         default: Cut(mid + inn * 2.0f + side * -0.5f + Up * 0.4f, mid, 42f); break;

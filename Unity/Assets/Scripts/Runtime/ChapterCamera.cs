@@ -141,6 +141,7 @@ namespace Seven
 
         void Start()
         {
+            HangPitch = 28f;   // QF55 (12): every scene starts with the normal hang look
             if (GetComponent<CameraBodyGuard>() == null) gameObject.AddComponent<CameraBodyGuard>();   // QF28 pass
             if (Target != null) _seven = Target.GetComponent<ChapterSeven>();
             if (_snapped) return;          // QF32 (5): a checkpoint start already snapped and settled the view - keep it
@@ -305,16 +306,20 @@ namespace Seven
                     }
                 }
                 Yaw = Mathf.SmoothDampAngle(Yaw, target, ref _recYawVel, AutoBehind ? (Cutaway != null ? 0.9f : RaceMode ? 0.45f : 0.6f) : 0.25f);
-                if (!(RaceMode && RaceAim.HasValue && Time.time < RaceAimUntil)) Pitch = Mathf.SmoothDamp(Pitch, Lift > 0.05f ? 28f : DefaultPitch, ref _recPitchVel, 0.4f);
+                if (!(RaceMode && RaceAim.HasValue && Time.time < RaceAimUntil)) Pitch = Mathf.SmoothDamp(Pitch, Lift > 0.05f ? HangPitch : DefaultPitch, ref _recPitchVel, 0.4f);
                 if (_recentering && Mathf.Abs(Mathf.DeltaAngle(Yaw, target)) < 0.5f) _recentering = false;
             }
             _focus = Vector3.SmoothDamp(_focus, Target.position + Vector3.up * (LookHeight + Lift), ref _focusVel, 0.15f);
             // Round 9: while she hangs / climbs the camera looks down at her a little more (over whatever is behind her)
-            if (Lift > 0.05f && Pitch < 28f) Pitch = Mathf.SmoothDamp(Pitch, 28f, ref _swingVel, 0.3f);
+            if (Lift > 0.05f && Pitch < HangPitch) Pitch = Mathf.SmoothDamp(Pitch, HangPitch, ref _swingVel, 0.3f);
+            else if (Lift > 0.05f && HangPitch < 20f && Pitch > HangPitch + 2f) Pitch = Mathf.SmoothDamp(Pitch, HangPitch, ref _swingVel, 0.4f);   // QF55 (12): a level look on her and the wall, not down the drop
 
             Place(dt);
         }
 
+        /// <summary>QF55 (12): how far the camera looks down while she hangs / climbs (28 = Round 9's look down over her). A place with a
+        /// deep drop under the holds (the Venus descent) lowers it so the shot is her and the next hold, not the abyss.</summary>
+        public static float HangPitch = 28f;
         // ---------------------------------------------------------------------------------------------------------
         // QF7 (Dan: "walls keep getting in the way" in the traversal stretch). Three causes, three fixes:
         //  1. the old sphere-cast started at the focus point, which while she hangs / climbs (focus raised by the lift)

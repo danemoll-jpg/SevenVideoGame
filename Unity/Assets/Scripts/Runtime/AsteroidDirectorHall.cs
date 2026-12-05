@@ -550,25 +550,39 @@ namespace Seven
         IEnumerator Instruction()
         {
             MusicSystem.Stop(2f);
-            if (Machinist != null) { Machinist.Place(L.CradleAt, Vector3.back); Machinist.Play("dazed", 0f); }
-            if (Cradle != null) Cradle.Set(true);
-            if (MRig != null && !MRig.Restrained) StartCoroutine(RestrainAfter(0.8f));   // QF21 (11b): locked in the cradle
-            Objective("Back to the Machinist");
-            yield return GuideWalk(new[] { L.ArchiveDoor + new Vector3(5f, 0f, 0f), L.CradleAt + new Vector3(-4.5f, 0f, -4f) }, "back to the restrained Machinist");
+            // QF55 (20, Dan: "she walks away from it, then goes back to get it"). QF48 17 moved the one take to after "Start there.", but
+            // the talk was out at his cradle in the hall, 80 m from the archive: after the vision she walked out to him ("Back to the
+            // Machinist") and a fade put her back at the mechanism for the take. Now the talk happens AT the archive mechanism: the
+            // maintenance line rolls his cradle in through the archive door (a cut - he is already there, the cradle settling), the
+            // memory plays on the archive's north wall beside them, and right after "Start there." she turns and lifts the crystal out.
+            // No walk away and back, no control handed back in between.
+            var herSpot = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z) + Vector3.right * 0.78f;
+            var hisSpot = new Vector3(L.RuneAt.x + 11.5f, 0f, L.RuneAt.z + 0.6f);
+            var mem = new Vector3(L.RuneAt.x + 6.2f, 2.8f, 115.55f);
+            if (Cradle != null) { Cradle.transform.RotateAround(L.CradleAt, Vector3.up, 90f); Cradle.transform.position += hisSpot - L.CradleAt; Cradle.Set(true); }
+            if (Machinist != null) { Machinist.Place(hisSpot, Vector3.left); Machinist.Play("dazed", 0f); }
+            if (MRig != null && !MRig.Restrained) StartCoroutine(RestrainAfter(0.1f));   // QF21 (11b): locked in the cradle
+            if (MemoryScreen != null) { MemoryScreen.transform.position = mem; MemoryScreen.transform.rotation = Quaternion.LookRotation(Vector3.back); }
             yield return Cutscene(true);
-            { var at = new Vector3(L.MemorySurface.x + 2.4f, 0f, L.MemorySurface.z - 3.6f); Seven.Place(at, Flat(L.MemorySurface - at)); Seven.Lock(true); }
-            if (MRig != null) MRig.LookAt = L.MemorySurface;     // QF21 (11b): no idle clip - only his head turns to the image
-            // she shows the recovered workshop memory on the archive surface beside him
+            Seven.Place(herSpot, Vector3.right); Seven.Lock(true);
+            // he is wheeled in through the archive door (seen arriving: the cradle settles, ~1.5 s)
+            Shoot(L.ArchiveDoor + new Vector3(-9f, 3.2f, -6.5f), hisSpot + Vector3.up * 2.4f, 52f, 0.01f);
+            ImageGate.Expect(Machinist != null ? Machinist.transform : null, "the Machinist's cradle rolled into the archive", 0f, "qf55_20a");
+            AudioKit.Play("machinist_servo", hisSpot, 0.8f, 0.05f, AudioKit.Bus.Sfx, 60f);
+            yield return Wait(1.4f);
+            yield return Shot("qf55_20a_his_cradle_in_the_archive");
+            if (MRig != null) MRig.LookAt = mem;     // QF21 (11b): no idle clip - only his head turns to the image
+            // she shows the recovered workshop memory on the archive wall beside them
             yield return MemoryOn();
             // CAMERA: the enormous caretaker beside the tiny recorded bird
-            Shoot(new Vector3(-343.5f, 3.2f, 111.5f), new Vector3(-348.5f, 2.6f, 125.6f), 50f, 0.01f);
+            Shoot(new Vector3(L.RuneAt.x + 4.5f, 3.0f, 98.5f), new Vector3(L.RuneAt.x + 8.5f, 2.6f, 113.5f), 52f, 0.01f);
             yield return Wait(1.2f);
             yield return Shot("a48_the_caretaker_beside_the_recorded_bird");
             yield return Line("AST_09_01");                      // That assembly was discontinued.
             yield return Line("AST_09_02");                      // Someone kept repairing it.
             yield return Line("AST_09_03");                      // Replacement would have been more efficient.
             yield return Line("AST_09_04");                      // Mm. But they wanted that one.
-            Shoot(L.MemorySurface + new Vector3(-1f, -0.4f, -4.5f), L.MemorySurface, 36f, 0.4f);
+            Shoot(mem + new Vector3(-1f, -0.4f, -4.5f), mem, 36f, 0.4f);
             MemoryPhase(1);                                      // AST_09_05: the recorded production line stops (on the surface)
             yield return Wait(2.4f);
             yield return Shot("a49_the_recorded_line_stops");
@@ -586,24 +600,16 @@ namespace Seven
             _talkCalm = false;
             Log(ClampSummary());
             MemoryOff();
-            // QF48 (17): only now - he has just agreed to keep the rest safe - she takes the cuboctahedron itself out of the archive's
-            // mechanism (a cut to the archive: its rings let it out), into her case beside the others. Once.
+            // QF48 (17) / QF55 (20): only now - he has just agreed to keep the rest safe - she turns round and takes the cuboctahedron out of
+            // the archive's mechanism right beside her (its rings let it out), into her case beside the others. Once, without a step away.
             if (!AsteroidState.RecordAwarded)
             {
-                yield return UI.Fade(1f, 0.5f);
-                var back = P7;
-                { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 0.78f, Vector3.left); Seven.Lock(true); }
-                Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 40f, 0.01f);
-                yield return null;
-                yield return UI.Fade(0f, 0.5f);
+                { var q0 = Seven.transform.rotation; var q1 = Quaternion.LookRotation(Vector3.left); for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f) { Seven.transform.rotation = Quaternion.Slerp(q0, q1, Mathf.SmoothStep(0f, 1f, t)); yield return null; } Seven.transform.rotation = q1; }   // an animated turn (QF30 14)
+                Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 40f, 0.4f);
                 _runeHere = true;
                 yield return RuneTake.Take("the asteroid", 4, Seven, Cam, Rune, RuneHolder(), "qf45_15_rune", AsteroidState.AwardRecord, 0.62f, false, OpenMechanism(2.0f));
-                Log($"the asteroid's record + its cuboctahedron: awards {AsteroidState.RecordAwards} (must be 1); the mechanism is empty from now on");
-                yield return UI.Fade(1f, 0.4f);
-                Seven.Place(back, Vector3.left); Seven.Lock(true);
-                MachinistUp(); Cam.SnapBehind();
-                yield return null;
-                yield return UI.Fade(0f, 0.5f);
+                Log($"the asteroid's record + its cuboctahedron: awards {AsteroidState.RecordAwards} (must be 1); the mechanism is empty from now on; RUNE WALK BACK (QF55 20): taken where she stood for the talk, 0 m walked between the talk and the take");
+                MachinistUp();
             }
             else if (Rune != null) Rune.gameObject.SetActive(false);
             yield return Cutscene(false);

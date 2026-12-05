@@ -31,7 +31,9 @@ namespace Seven
         void DescentMoves()
         {
             if (!VenusState.SceneDone("VEN_C05")) { VenusLayout.UseTraversal(); return; }
-            MoonTraversal.Use(new[] { L.CutLip, L.CutLedgeLip }, PulseActive && !_released ? null : new[] { L.ChasmJump }, null, null,
+            // QF55 (11, Dan: "the bouncing vines don't make sense"): the hanging roots over the chasm used to thrash on every pulse and
+            // switch the jump off - a timing gate nothing explained. They stay still now and the jump is always there.
+            MoonTraversal.Use(new[] { L.CutLip, L.CutLedgeLip }, new[] { L.ChasmJump }, null, null,
                 _slabPlaced ? new[] { L.DetourMantle, L.LedgeMantle, L.CutSlabStep } : new[] { L.DetourMantle, L.LedgeMantle },
                 new[] { L.CutLipDown, L.CutLedgeDown });
         }
@@ -85,7 +87,7 @@ namespace Seven
                     AudioKit.Play("stone_rain", new Vector3(75f, -9f, 128.3f), 0.6f, 0.05f, AudioKit.Bus.Sfx, 40f);
                 }
                 bool on = PulseActive;
-                if (_hangRoots != null) _hangRoots.rotation = on ? r0 * Quaternion.Euler(Mathf.Sin(Time.time * 17f) * 2.2f, 0f, Mathf.Cos(Time.time * 13f) * 2.2f) : Quaternion.Slerp(_hangRoots.rotation, r0, Time.deltaTime * 4f);
+                // QF55 (11): the roots no longer thrash (they were "the bouncing vines")
                 if (!on && _lastPulseT > 0f && Time.time - _lastPulseT < 2.7f) DescentMoves();     // the jump is back as soon as it passes
                 yield return null;
             }
@@ -133,6 +135,7 @@ namespace Seven
                 FollowCamera(); Cam.SnapBehind();
                 yield return Cutscene(false);
                 Objective("Go down into the root chambers on foot - climb down the root wall beside the gate");   // QF50 (7)
+                ChapterCamera.HangPitch = 10f;                                   // QF55 (12): the drop was shown once (the shot above); from here frame her and the holds
                 if (Auto || DemoBoot.PlayerSim) StartCoroutine(DescentBot(DemoBoot.PlayerSim));
                 // 1. down onto the shelf
                 yield return Until(() => OnZone("CutShelf") || OnZone("CutLedge") || OnZone("CutBottom") || _released, "descent: the shelf below the edge", 120f,
@@ -141,9 +144,9 @@ namespace Seven
                 Log($"DESCENT (QF43 14): on the shelf below the edge ({P7:0.0})");
                 yield return Shot("qf43_14b_on_the_shelf");
                 // 2. the chasm, between pulses
-                if (!OnZone("CutLedge") && !OnZone("CutBottom") && !_released) yield return SayDescent(3);    // Wait for the next one... now.
+                // QF55 (11): no "Wait for the next one... now." - nothing to time any more
                 yield return Until(() => OnZone("CutLedge") || OnZone("CutBottom") || _released, "descent: across the root chasm", 120f,
-                    "Jump the chasm (A) between the pulses - when the roots over it are still", L.ChasmJump.From, () => Seven.Place(new Vector3(75f, L.CutLedgeY, 124f), Vector3.back));
+                    "Jump the chasm (A) to the ledge across it", L.ChasmJump.From, () => Seven.Place(new Vector3(75f, L.CutLedgeY, 124f), Vector3.back));
                 Log($"DESCENT (QF43 14): across the root chasm between pulses (last pulse {Time.time - _lastPulseT:0.0} s before)");
                 yield return Shot("qf43_14c_across_the_chasm");
                 // 3. the drop into the burrows
@@ -250,7 +253,7 @@ namespace Seven
             // up the pit: the gate at the top sinks open (the payoff - and the short way back up from now on)
             Shoot(new Vector3(69.2f, L.PitY(119.5f) + 1.6f, 119.5f), L.RootGateIn + Vector3.up * 1.2f, 46f, 0.01f);
             ImageGate.ExpectPoint(L.RootGateIn + Vector3.up * 1.2f, "the root gate sinking open at the top of the pit", 0f, "qf43_14f");
-            _released = true;
+            _released = true; ChapterCamera.HangPitch = 28f;
             yield return OpenRootGate(true);
             SetZone("RootLanding", true); SetZone("RootPit", true);
             VenusState.CompleteScene("VEN_root_release");
@@ -294,8 +297,6 @@ namespace Seven
             {
                 yield return Walk(L.ChasmJump.From, 0.3f);
                 yield return Face(Vector3.back);
-                while (PulseActive) yield return null;                           // wait for the roots to still
-                if (Time.time - _lastPulseT > PulsePeriod - 2.2f) { while (!PulseActive) yield return null; while (PulseActive) yield return null; }   // not just before the next one
                 yield return Late(); s7.ScriptJump = true;
                 for (float t = 0f; t < 3f && !OnZone("CutLedge"); t += Time.deltaTime) yield return null;
                 if (!OnZone("CutLedge")) retries++;

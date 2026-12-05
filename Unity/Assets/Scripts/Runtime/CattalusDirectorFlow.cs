@@ -253,6 +253,7 @@ namespace Seven
             if (Screen != null) Screen.Show(CatatronScreen.Mode.Trophy);
             Shoot(L.ScreenView + new Vector3(1.2f, 1.0f, -3f), L.ScreenAt, 34f, 0.4f);
             yield return DialogueFraming.Over("the trophy rotating on the screen", SayIds("CAT_04_02"));      // One champion. One magnificent trophy!
+            CatVocals.Cheer(L.ScreenAt, 0.25f);                                // QF55 (25): a polite murmur for the trophy
             yield return Shot("c12_the_trophy_rotates_on_the_screen_the_sphere_in_its_cradle");
             // QF28 (2): the advert really shows the sphere in the trophy's ring - measured on the screen's own camera, plus a close look
             if (Shots && Screen != null)
@@ -269,9 +270,16 @@ namespace Seven
             if (Cat != null) Cat.GoTo(L.ScreenView + new Vector3(1.2f, 0f, 1.6f), 0.6f, L.ScreenAt);
             if (Screen != null) Screen.Show(CatatronScreen.Mode.Mark);
             Shoot(L.ScreenView + new Vector3(0.6f, 1.3f, -1.6f), L.ScreenAt + Vector3.down * 1.5f, 26f, 0.4f);
+            AudioKit.Play("console_select", L.ScreenAt, 0.6f);                 // QF55 (24): the soft shared chime (again on the match cut)
             yield return DialogueFraming.Over("the mark on the trophy's setting, on the screen (QF24 7)", Say("CAT_04", 5, 5));   // The setting. That mark…
+            // QF55 (24, Dan: the match wasn't obvious): hold close on the screen's mark ~1.5 s (the ad's camera pushing in on the cradle),
+            // then a match cut to the same mark on the Moon's dodecahedron, the two lined up the same way, the chime on both
+            Shoot(L.ScreenView + new Vector3(0.25f, 1.35f, -1.0f), L.ScreenAt + Vector3.down * 1.5f, 15f, 0.35f);
             if (Screen != null) ImageGate.Expect(Screen.transform, "the Cat-a-tron screen (the mark)");
+            yield return Wait(0.9f);
             yield return Shot("c13_the_mark_on_the_setting");
+            yield return Wait(0.6f);
+            yield return MarkMatchCut();
             TwoShot((P7 + Cat.transform.position) * 0.5f, Vector3.right, 2.4f, 0.9f, 0.8f, 42f, 0.4f);
             yield return Say("CAT_04", 6, 8);                     // The last piece. / In a racing trophy? / Apparently.
             // the runner-up ad: the Deluxe Retreat (the real box on its display, rotating on the screen)
@@ -279,6 +287,7 @@ namespace Seven
             Shoot(L.ScreenView + new Vector3(-1.6f, 1.1f, -3.4f), L.ScreenAt, 40f, 0.4f);
             yield return DialogueFraming.Over("the Deluxe Retreat ad on the screen", SayIds("CAT_04_09"));   // And for our runner-up: the Deluxe Retreat!...
             yield return Shot("c14_the_deluxe_retreat_ad");
+            yield return CrowdWantsTheBox(L.ScreenAt, "c14b_the_square_oohs_for_the_box");   // QF55 (25): the square wants the box, louder than for the trophy
             // CAT_04_10: Panther's eyes follow the rotating box
             var pose = Cat != null ? Cat.GetComponent<CatPoseOverlay>() : null;
             if (pose != null) pose.LookAt = L.ScreenAt + Vector3.left * 4f;
@@ -435,6 +444,33 @@ namespace Seven
                 yield return Interact(Bike.transform.position + Bike.transform.right * 1.25f, "Ride", "on the bike at the start", "Your bike waits beside the square, at the start", null, null, 2.6f);
                 if (!Riding) Bike.Mount(); FollowCamera(); Cam.SnapBehind();
             }
+        }
+
+        /// <summary>QF55 (24): the match cut - the Moon's dodecahedron (ElarimShape's own meshes, the same mark material as the vision's
+        /// insert) on a small insert stage high above the square, its marked face square to the camera the way the cradle's mark sat on
+        /// the screen; the chime; ~1.3 s; then back.</summary>
+        IEnumerator MarkMatchCut()
+        {
+            var markMat = VisionInsert != null && VisionInsert.Find("Mark") != null ? VisionInsert.Find("Mark").GetComponent<Renderer>()?.sharedMaterial : null;
+            if (markMat == null) { Log("MARK MATCH (QF55 24): no mark material - the match cut skipped"); yield break; }
+            var stage = new GameObject("QF55_MarkInsert").transform; stage.position = L.ScreenView + Vector3.up * 160f;
+            var body = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.62f, 0.62f) };
+            var edge = new Material(Shader.Find("Universal Render Pipeline/Unlit")); edge.SetColor("_BaseColor", new Color(0.9f, 0.9f, 0.9f));
+            void Part(string n, Mesh m, Material mat) { var g = new GameObject(n); g.transform.SetParent(stage, false); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            float rad = 0.075f;
+            Part("Body", ElarimShape.BodyMesh(rad), body); Part("Edges", ElarimShape.EdgeMesh(rad, 0.004f), edge); Part("Mark", ElarimShape.MarkMesh(rad), markMat);
+            var camDir = Vector3.back;                                           // the camera sits on -z of the shape, looking +z
+            stage.rotation = ElarimShape.FaceToward(camDir, Vector3.up);       // the marked face turned toward the camera
+            var lt = new GameObject("QF55_MarkLight").AddComponent<Light>(); lt.transform.SetParent(stage, false); lt.transform.localPosition = Vector3.zero; lt.transform.position = stage.position + camDir * 0.5f + Vector3.up * 0.2f;
+            lt.type = LightType.Point; lt.color = Color.white; lt.range = 2f; lt.intensity = 2.2f; lt.shadows = LightShadows.None;
+            var face = stage.position + stage.rotation * ElarimShape.MarkNormal * rad * 0.8f;
+            Shoot(face + camDir * 0.32f, face, 30f, 0.01f);
+            AudioKit.Play("console_select", null, 0.6f);
+            ImageGate.ExpectPoint(face, "the same mark on the Moon's dodecahedron (the match cut)", 0f, "qf55_24");
+            yield return null; yield return Shot("qf55_24_match_cut_the_mark_on_the_dodecahedron");
+            yield return Wait(1.2f);
+            Log("MARK MATCH (QF55 24): the screen's close-up of the cradle's mark held ~1.5 s (the ad pushing in), then the match cut to the same mark on the dodecahedron (1.3 s), a chime on both");
+            Destroy(stage.gameObject);
         }
     }
 }

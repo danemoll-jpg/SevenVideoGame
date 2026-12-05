@@ -53,7 +53,9 @@ namespace Seven
                 float breathe = 0.55f + 0.45f * Mathf.Sin(Time.time * 0.6f + _phase);
                 float band = 0.5f + 0.5f * Mathf.Sin(Time.time * 0.9f - r.bounds.center.y * 0.8f + i * 0.3f);
                 float flick = 0.96f + 0.04f * Mathf.PerlinNoise(Time.time * 1.5f, i * 1.37f);
-                float a = Strength * k * flick * breathe * Mathf.Lerp(0.75f, 1f, band);
+                // QF55 (23, Dan): always the same look, unlike anything real - plus a faint, quick edge flicker (a few % at most)
+                float edge = 1f + 0.08f * (Mathf.PerlinNoise(Time.time * 11f, i * 2.3f + _phase) - 0.5f);
+                float a = Strength * k * flick * breathe * edge * Mathf.Lerp(0.75f, 1f, band);
                 r.GetPropertyBlock(_mpb);
                 _mpb.SetFloat(IntensityId, a * 1.6f);
                 r.SetPropertyBlock(_mpb);

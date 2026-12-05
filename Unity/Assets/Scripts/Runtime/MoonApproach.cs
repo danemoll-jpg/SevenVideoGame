@@ -22,7 +22,7 @@ namespace Seven
             dir = dir.normalized;
             var centre = eye + dir * dist + Vector3.down * r * 0.18f;
             var moonT = new Texture2D(1024, 512, TextureFormat.RGBA32, true) { name = "MoonFace", wrapMode = TextureWrapMode.Clamp };
-            var L = new Vector3(-0.82f, 0.36f, 0.34f).normalized;              // the sun: high to one side of the viewer - a lit face, the shadow line down the other side
+            var L = SunL;                                                      // the sun: high to one side of the viewer - a lit face, the shadow line down the other side
             Bake(moonT, L, MoonAlbedo, 0.08f, CraterNormal);
             m.Moon = Sphere("ApproachMoon", root.transform, centre, r, Quaternion.LookRotation(-dir), moonT);
             // the lunar entrance: a small dark opening on the near face, a little left of and below the centre. QF46 (16): it had
@@ -41,6 +41,37 @@ namespace Seven
             m.Earth = Sphere("ApproachEarth", root.transform, eye + dir * (dist * 2.4f) + side * dist * 0.95f + Vector3.up * dist * 0.55f, r * 0.42f, Quaternion.LookRotation(-dir), earthT);
             Debug.Log($"[Seven] FIN_01 (QF30 1): the Moon ahead of the window ({dist:0} m, radius {r:0} m: {Mathf.Atan(r / dist) * Mathf.Rad2Deg * 2f:0} deg across), the lunar entrance a small dark opening on its near face (no light on it, QF46 16), Earth beyond");
             return m;
+        }
+        // ---- QF55 (27, Dan): ONE Moon from space everywhere - the finale's look (Dan prefers it). The opening's disc (MoonOpening) and the
+        // galley porthole's Moon (SaucerOutside) are made from the same albedo, craters and sun as FIN_01's approach.
+        static readonly Vector3 SunL = new Vector3(-0.82f, 0.36f, 0.34f).normalized;
+        static Texture2D _face; static Material _faceMat;
+        /// <summary>The finale's Moon face (its UV sphere map, lit as in FIN_01), cached.</summary>
+        public static Texture2D FaceTexture() { if (_face == null) { _face = new Texture2D(1024, 512, TextureFormat.RGBA32, true) { name = "MoonFace_shared", wrapMode = TextureWrapMode.Clamp }; Bake(_face, SunL, MoonAlbedo, 0.08f, CraterNormal); } return _face; }
+        /// <summary>The same Moon as a flat disc seen face-on (alpha outside it) - for screen-space views (the opening).</summary>
+        public static Texture2D DiscTexture(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true); var px = new Color[n * n];
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+            {
+                float x = i / (n - 1f) * 2f - 1f, y = j / (n - 1f) * 2f - 1f, rr = x * x + y * y;
+                if (rr > 1f) { px[j * n + i] = new Color(0, 0, 0, 0); continue; }
+                var nn = new Vector3(x, y, Mathf.Sqrt(1f - rr));
+                float lam = Mathf.Clamp01(Vector3.Dot(CraterNormal(nn), SunL)) * Mathf.Clamp01(Vector3.Dot(nn, SunL) * 6f + 0.4f); float limb = Mathf.Pow(1f - Mathf.Clamp01(nn.z), 3f) * 0.35f * Mathf.Clamp01(lam * 3f);
+                float v = Mathf.Clamp01((MoonAlbedo(nn) * (0.08f + lam * 0.95f) + limb) * 1.45f);
+                px[j * n + i] = new Color(v, v, v, Mathf.SmoothStep(1f, 0.985f, rr));
+            }
+            t.SetPixels(px); t.Apply(true); return t;
+        }
+        /// <summary>Dress an existing sphere (radius 0.5 x scale, e.g. a primitive) as the shared Moon, its lit face toward <paramref name="viewer"/>.</summary>
+        public static void Dress(Transform sphere, Vector3 viewer)
+        {
+            if (sphere == null) return;
+            var mf = sphere.GetComponent<MeshFilter>(); var mr = sphere.GetComponent<MeshRenderer>(); if (mf == null || mr == null) return;
+            if (mf.sharedMesh == null || mf.sharedMesh.name != "UVSphere") { mf.sharedMesh = UVSphere(96, 48); sphere.localScale *= 0.5f; }
+            if (_faceMat == null) { _faceMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Moon_shared" }; _faceMat.SetTexture("_BaseMap", FaceTexture()); _faceMat.SetColor("_BaseColor", Color.white * 1.45f); }
+            mr.sharedMaterial = _faceMat;
+            var to = viewer - sphere.position; if (to.sqrMagnitude > 1e-4f) sphere.rotation = Quaternion.LookRotation(to.normalized);
         }
         static Transform Sphere(string name, Transform parent, Vector3 at, float r, Quaternion rot, Texture2D tex)
         {

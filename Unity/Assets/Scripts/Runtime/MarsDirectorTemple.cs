@@ -163,66 +163,78 @@ namespace Seven
             yield return DialogueFraming.Over("the old gatehouse (QF50 17)", SayIds("MAR_07_P1"));   // That old gatehouse. Its gate still drops.
             Log("GATEHOUSE (QF50 17): shown before the fight, the gate raised in its slot; Panther: 'That old gatehouse. Its gate still drops.'");
         }
-        /// <summary>QF50 (17): her telekinesis carries the dazed Viper into the gatehouse; the portcullis drops on camera; the lock engages;
-        /// he tests the bars once, then sits back - contained and alive.</summary>
+        /// <summary>QF55 (18, Dan: "Viper's entry into the gatehouse jail is awkward"). rc14 (QF50 17) floated his whole lying body
+        /// 3.4 s in a slow arc from wherever the fight ended (a stiff float, his pose frozen), then slid him upright to the bars and back
+        /// while a standing "dazed" clip played (a glide). Now one short physical beat, ~7 s: a wide with both in frame - her hand up, one
+        /// strong telekinetic SHOVE - he is knocked down and skids / tumbles the last metres inside (the knock-down clip, his body turning
+        /// as he slides, slowing on the stone); cut inside the bay, low, looking out through the bars as the portcullis slams; then from
+        /// outside: he gets up (the get-up clip), walks to the bars (his walk at its speed), tests them once (a swipe + the rattle) and
+        /// sinks back onto one knee. Nobody walks in or out of frame; contained and alive.</summary>
         IEnumerator IntoTheGatehouse()
         {
-            var from = Viper != null ? Viper.transform.position : L.ViperBlocks;
-            var to = L.GateCell; var mid = (from + to) * 0.5f;
-            var side = Vector3.Cross(Vector3.up, Flat(to - from).normalized);
-            var stand = from + Flat(from - to).normalized * 3.2f; Seven.Place(stand, Flat(from - stand)); Seven.Lock(true);
-            Shoot(mid + side * 13f + Vector3.up * 4.5f - Flat(to - from).normalized * 3f, mid + Vector3.up * 1.2f, 50f, 0.01f);
-            ImageGate.Expect(Viper != null ? Viper.transform : null, "Viper lifted in her telekinesis toward the gatehouse", 0f, "qf50_17b");
-            if (Viper != null) BossEndMove.Begin("viper (into the gatehouse, QF50 17)", Viper.transform, 8f);
-            Seven.Gesture(from + Vector3.up * 1.2f);
-            AudioKit.Play("tk_gather", from, 0.8f, 0.05f, AudioKit.Bus.Sfx, 40f);
-            if (Viper != null) Viper.Flare = 0f;                                  // he stays as he lies (switching to a standing clip here snapped his body 1.45 m)
+            var from = Viper != null ? Viper.transform.position : L.ViperBlocks; from.y = 0f;
+            var to = L.GateCell; var mouth = new Vector3(L.GateX - 1.2f, 0f, Mathf.Clamp(from.z, L.GateZ0 + 1.2f, L.GateZ1 - 1.2f));
+            var dir = Flat(to - from).normalized; var side = Vector3.Cross(Vector3.up, dir);
+            var stand = from - dir * 3.4f; Seven.Place(stand, dir); Seven.Lock(true);
+            float dist = Vector3.Distance(from, mouth) + Vector3.Distance(mouth, to);
+            // the wide: both in frame, from the side, a little behind her
+            var mid = (stand + to) * 0.5f;
+            Shoot(mid + side * Mathf.Max(9f, dist * 0.75f) + Vector3.up * 3.2f - dir * 2f, mid + Vector3.up * 1.0f, 50f, 0.01f);
+            ImageGate.Expect(Viper != null ? Viper.transform : null, "Viper shoved by her telekinesis toward the gatehouse", 0f, "qf55_18a");
+            if (Viper != null) BossEndMove.Begin("viper (shoved into the gatehouse, QF55 18)", Viper.transform, 8f);
             Objective(null);
-            float maxSpeed = 0f; var last = from;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 3.4f)
+            Seven.Gesture(from + Vector3.up * 1.2f);
+            AudioKit.Play("tk_gather", from, 0.7f, 0.05f, AudioKit.Bus.Sfx, 40f);
+            yield return Wait(0.45f);                                              // the hand comes up, the glow gathers on him
+            AudioKit.Play("tk_push", from, 1f, 0.05f, AudioKit.Bus.Sfx, 50f); CameraShake.Quake(0.25f, 0.2f);
+            if (Viper != null) { Viper.Flare = 0f; Viper.Play("down", 0.08f); }
+            float dur = Mathf.Clamp(dist / 10f, 0.9f, 1.6f), maxSpeed = 0f; var last = from; bool shot = false;
+            var r0 = Viper != null ? Viper.transform.rotation : Quaternion.identity; var r1 = Quaternion.LookRotation(Vector3.left);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
             {
-                float u = Mathf.SmoothStep(0f, 1f, t);
-                var p = Vector3.Lerp(from, to, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * 1.1f;
-                if (Viper != null) { Viper.transform.position = p; Viper.transform.rotation = Quaternion.RotateTowards(Viper.transform.rotation, Quaternion.LookRotation(Vector3.left), 60f * Time.deltaTime); }
-                Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(p - P7)), 120f * Time.deltaTime);
+                float u = 1f - (1f - t) * (1f - t);                                 // fast off her hand, slowing on the stone
+                var p = (1 - u) * (1 - u) * from + 2f * (1 - u) * u * mouth + u * u * to;
+                p.y = Mathf.Sin(Mathf.Clamp01(t * 3f) * Mathf.PI) * 0.35f;           // a short hop as the shove lands, then a skid
+                if (Viper != null) { Viper.transform.position = p; Viper.transform.rotation = Quaternion.Slerp(r0, r1, Mathf.SmoothStep(0f, 1f, t)) * Quaternion.Euler(0f, 35f * Mathf.Sin(t * Mathf.PI), 0f); }
                 if (Time.deltaTime > 0f) maxSpeed = Mathf.Max(maxSpeed, (p - last).magnitude / Time.deltaTime); last = p;
-                if (t > 0.45f && t - Time.deltaTime / 3.4f <= 0.45f) yield return Shot("qf50_17b_she_carries_him_into_the_gatehouse");
+                if (!shot && t > 0.35f) { shot = true; yield return Shot("qf55_18a_the_shove"); }
                 yield return null;
             }
-            if (Viper != null) Viper.transform.position = to;
+            if (Viper != null) { Viper.transform.position = to; Viper.transform.rotation = r1; }
+            AudioKit.Play("body_fall", to, 0.8f, 0.05f, AudioKit.Bus.Sfx, 40f);
             Seven.Release(); Seven.Lock(true);
-            // the gate drops on camera, closed on every side and over the top
-            var gc = L.GateCell + Vector3.up * 1.5f; var front = new Vector3(L.GateX, 0f, L.GateCell.z);
-            Shoot(front + new Vector3(-6.0f, 2.2f, -3.2f), gc, 44f, 0.01f);
-            ImageGate.ExpectPoint(gc, "the portcullis dropping on Viper", 0f, "qf50_17c");
-            yield return Wait(0.4f);
+            // the gate slams - low, from inside the bay behind him, looking out through the bars
+            var front = new Vector3(L.GateX, 0f, L.GateCell.z); var gc = L.GateCell + Vector3.up * 1.2f;
+            Shoot(new Vector3(20.5f, 0.55f, L.GateCell.z + 1.5f), new Vector3(L.GateX, 1.3f, L.GateCell.z - 0.6f), 52f, 0.01f);
+            ImageGate.ExpectPoint(new Vector3(L.GateX, 1.4f, L.GateCell.z), "the portcullis slamming, seen from inside the bay", 0f, "qf55_18b");
+            yield return Wait(0.2f);
             AudioKit.Play("mars_portcullis", front + Vector3.up * 2f, 1f, 0.02f, AudioKit.Bus.Sfx, 60f);
             float g0 = ViperGate != null ? ViperGate.localPosition.y : 0f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f) { if (ViperGate != null) ViperGate.localPosition = Vector3.up * g0 * (1f - t * t); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f) { if (ViperGate != null) ViperGate.localPosition = Vector3.up * g0 * (1f - t * t); yield return null; }
             if (ViperGate != null) ViperGate.localPosition = Vector3.zero;
-            CameraShake.Quake(0.5f, 0.25f);
+            CameraShake.Quake(0.6f, 0.25f);
             var lk = ViperGate != null ? ViperGate.parent.Find("ViperGate_Lock") : null;
-            if (lk != null) { var l0 = lk.localPosition; for (float t = 0f; t < 1f; t += Time.deltaTime / 0.35f) { lk.localPosition = l0 + Vector3.back * 0.45f * t; yield return null; } }
-            yield return Wait(0.5f);
-            yield return Shot("qf50_17c_the_gate_closes");
-            // hold on him inside: he tests the bars once, then sits back, contained (and alive, dazed: 7 never kills)
-            Shoot(front + new Vector3(-3.6f, 1.6f, -1.4f), gc + Vector3.up * 0.2f, 40f, 0.01f);
+            if (lk != null) { var l0 = lk.localPosition; for (float t = 0f; t < 1f; t += Time.deltaTime / 0.3f) { lk.localPosition = l0 + Vector3.back * 0.45f * t; yield return null; } }
+            yield return Shot("qf55_18b_the_gate_slams");
+            // from outside, through the bars: he gets up, tests the bars once, sinks back
+            Shoot(front + new Vector3(-3.6f, 1.5f, -1.4f), gc + Vector3.up * 0.2f, 42f, 0.01f);
+            ImageGate.Expect(Viper != null ? Viper.transform : null, "Viper behind the bars", 0f, "qf55_18c");
             if (Viper != null)
             {
-                Viper.Play("dazed", 0.9f); yield return Wait(1.0f);
-                var p0 = Viper.transform.position; var bars = new Vector3(L.GateX + 0.7f, p0.y, p0.z);
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { Viper.transform.position = Vector3.Lerp(p0, bars, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+                Viper.Play("get_up", 0.15f); yield return Wait(1.5f);
+                var bars = new Vector3(L.GateX + 0.85f, 0f, Viper.transform.position.z);
+                yield return Viper.WalkTo(bars, 1.2f, "idle");
+                Viper.Play("swipe", 0.12f); yield return Wait(0.35f);
                 AudioKit.Play("mars_restraint", bars + Vector3.up * 1.4f, 0.6f, 0.04f, AudioKit.Bus.Sfx, 30f);
                 if (ViperGate != null) StartCoroutine(GateRattle());
-                yield return Wait(0.4f);
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { Viper.transform.position = Vector3.Lerp(bars, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-                Viper.Play("dazed", 0.4f);
+                yield return Wait(0.6f);
+                Viper.Play("kneel", 0.5f);
             }
             yield return Wait(1.0f);
-            yield return Shot("qf50_17d_him_inside_contained");
+            yield return Shot("qf55_18c_him_inside_contained");
             bool inside = Viper != null && Viper.transform.position.x > L.GateX + 0.3f && Viper.transform.position.x < 21f && Viper.transform.position.z > L.GateZ0 && Viper.transform.position.z < L.GateZ1;
             float open = ViperGate != null ? Mathf.Clamp01(ViperGate.localPosition.y / L.GateTop) : 1f;
-            Log($"CONTAINMENT (QF50 17): Viper carried by her telekinesis from {from:0.0} into the gatehouse at {to:0.0} (top speed {maxSpeed:0.0} m/s - on screen, never a jump); the portcullis dropped on camera and locked - walls on three sides, the roof, the gate in front: open share {open:0.00} (must be 0); him inside {(inside ? "yes" : "NO")}, room 4.1 x 5.2 x {L.GateTop:0.0} m for a 2.3 m body and tail; alive, dazed");
+            Log($"CONTAINMENT (QF50 17 / QF55 18): one telekinetic shove from {from:0.0} ({dist:0.0} m, {dur:0.0} s skid, top speed {maxSpeed:0.0} m/s - on screen, never a jump) into the gatehouse; the portcullis slammed from inside the bay and locked: open share {open:0.00} (must be 0); him inside {(inside ? "yes" : "NO")}; he got up, tested the bars once, knelt - alive");
         }
         IEnumerator GateRattle() { var p = ViperGate.localPosition; for (int i = 0; i < 6; i++) { ViperGate.localPosition = p + Vector3.right * (i % 2 == 0 ? 0.03f : -0.03f); yield return Wait(0.05f); } ViperGate.localPosition = p; }
         IEnumerator ViperComesDown()
@@ -282,7 +294,7 @@ namespace Seven
         {
             SetZone("TempleHall", true);
             if (Viper != null && !Viper.gameObject.activeSelf) { Viper.gameObject.SetActive(true); Viper.Place(L.ViperBlocks + new Vector3(4f, 0f, -1f), Vector3.back); Viper.Play("dazed"); }
-            if (Viper != null) { Viper.Place(L.GateCell, Vector3.left); Viper.Play("dazed"); }      // QF50 (17): in the gatehouse
+            if (Viper != null) { Viper.Place(L.GateCell, Vector3.left); Viper.Play("kneel"); }      // QF50 (17) / QF55 (18): in the gatehouse, kneeling
             if (ViperGate != null) ViperGate.localPosition = Vector3.zero;
             yield return Cutscene(true);
             yield return UI.Fade(1f, 0.6f);

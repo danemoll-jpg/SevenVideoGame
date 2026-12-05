@@ -130,6 +130,34 @@ namespace Seven
             var m = r.material;
             if (m.HasProperty("_TexA")) { m.SetTexture("_TexA", tex); float wa = 3.2f / 4.4f, ia = tex != null ? tex.width / (float)tex.height : 1.6f; m.SetVector("_RectA", new Vector4(1f, Mathf.Clamp01(wa / ia), 0f, 0f)); m.SetFloat("_Bright", 1.6f * a); m.SetFloat("_Bg", 0.02f * a); }
             else m.mainTexture = tex;
+            WallName(i, a);
+        }
+        // QF55 (29, Kyle via Dan): each vision on the chamber wall carries its world's name, set into the wall under it like an engraved,
+        // softly lit caption (FIN_12's montage keeps its cards too). It appears with the vision and stays lit with it: all seven lit =
+        // seven named worlds. The one other exception to "show, don't caption" (CLAUDE.md).
+        public static readonly string[] WorldNames = { "The Moon", "Venus", "Europa", "Mars", "The Asteroid", "The Biavian Mothership", "Cattalus" };
+        readonly TextMesh[] _wallNames = new TextMesh[7]; Vector3 _wallsMid; bool _wallsMidSet;
+        void WallName(int i, float a)
+        {
+            if (i >= 7 || ProjectionWalls == null || ProjectionWalls[i] == null) return;
+            var r = ProjectionWalls[i];
+            if (_wallNames[i] == null)
+            {
+                if (a <= 0.01f) return;
+                if (!_wallsMidSet) { var c = Vector3.zero; int n = 0; foreach (var w in ProjectionWalls) if (w != null) { c += w.bounds.center; n++; } _wallsMid = n > 0 ? c / n : r.bounds.center; _wallsMidSet = true; }
+                var b = r.bounds; var inward = _wallsMid - b.center; inward.y = 0f; inward = inward.sqrMagnitude > 1e-3f ? inward.normalized : -r.transform.forward;
+                float h = Mathf.Max(0.22f, b.size.y * 0.09f);
+                var go = new GameObject("QF55_WallName_" + (i + 1)); go.transform.SetParent(r.transform.parent, true);
+                go.transform.position = new Vector3(b.center.x, b.min.y - h * 0.9f, b.center.z) + inward * 0.04f;
+                go.transform.rotation = Quaternion.LookRotation(-inward, Vector3.up);
+                var tm = go.AddComponent<TextMesh>(); var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                tm.font = font; tm.text = WorldNames[i].ToUpperInvariant(); tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
+                tm.fontSize = 96; tm.characterSize = h / 9.6f; tm.fontStyle = FontStyle.Bold;
+                var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterial = font.material; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _wallNames[i] = tm;
+                Log($"WALL NAME (QF55 29): '{WorldNames[i]}' set into the wall under its vision ({h:0.00} m letters)");
+            }
+            var col = new Color(0.92f, 0.92f, 0.92f, Mathf.Clamp01(a)); _wallNames[i].color = col; _wallNames[i].gameObject.SetActive(a > 0.01f);
         }
         void OpenDoorNow()
         {

@@ -248,6 +248,26 @@ namespace Seven
             return v;
         }
 
+        // ---------------------------------------------------------------- QF55 (10): analog walk / jog / run
+        /// <summary>On: the stick's push sets her pace. Players always; check runs only with -analogmove (the chapter bots push the
+        /// stick fully and were tuned at walking pace); -noanalog = the old walk / LB-run behaviour.</summary>
+        public static bool Analog = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noanalog") < 0;
+        public static bool AnalogInTests = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-analogmove") >= 0;
+        bool AnalogActive => Analog && !ScriptDriven && (DemoBoot.CaptureDir == null || AnalogInTests);
+        /// <summary>Below this she walks (the walk clip, sped up), above it she runs (the run clip, slowed down).</summary>
+        public const float JogSwitch = 3.0f;
+        float _freeSpeed;
+        /// <summary>Stick push 0.2..1 -> m/s: a light push walks, about half jogs, a full push runs. LB / Shift = run, Alt = walk.</summary>
+        float AnalogTarget(float mag, bool runHeld)
+        {
+            if (Input != null && Input.Walk != null && Input.Walk.IsPressed()) return WalkSpeed;
+            if (runHeld) return RunSpeed;
+            float jog = (WalkSpeed + RunSpeed) * 0.5f + 0.1f;
+            if (mag <= 0.5f) return Mathf.Lerp(WalkSpeed * 0.6f, WalkSpeed, Mathf.InverseLerp(0.2f, 0.5f, mag));
+            if (mag <= 0.75f) return Mathf.Lerp(WalkSpeed, jog, Mathf.InverseLerp(0.5f, 0.75f, mag));
+            return Mathf.Lerp(jog, RunSpeed, Mathf.InverseLerp(0.75f, 0.92f, mag));
+        }
+
         void UpdateFree()
         {
             BladeInput();                                 // Round 16: RB / G draws / sheathes the arc blades
@@ -261,19 +281,26 @@ namespace Seven
                 else { Crouched = true; Did?.Invoke("crouch"); }
                 Ground.BlockLow = !Crouched;
             }
+            bool sneak = Sneak || Crouched;
+            // QF55 (10): analog speed - how far the stick is pushed sets her pace (walk / jog / run); LB still forces a run, Alt walks
+            bool analog = AnalogActive && !sneak;
+            if (analog) _freeSpeed = Mathf.MoveTowards(_freeSpeed, v.sqrMagnitude > 0.04f ? AnalogTarget(v.magnitude, run) : 0f, (v.sqrMagnitude > 0.04f ? 16f : 22f) * Time.deltaTime);
+            else _freeSpeed = 0f;
             if (jump && !(Crouched && LowOnly()))
             {
                 Crouched = false; Ground.BlockLow = true;
-                if (TryJump(v, run)) return;
+                if (analog && v.sqrMagnitude > 0.04f) { if (TryJump(v.normalized * Mathf.Clamp01(Mathf.Max(_freeSpeed, WalkSpeed) / RunSpeed), true)) return; }
+                else if (TryJump(v, run)) return;
             }
-            bool sneak = Sneak || Crouched;
             if (v.sqrMagnitude > 0.04f)
             {
                 float spd = sneak ? SneakSpeed : run ? RunSpeed : WalkSpeed;
                 Speed = spd * v.magnitude;
+                var step = v * spd * Time.deltaTime;
+                if (analog) { float a = Mathf.Max(_freeSpeed, 0.6f); Speed = a; step = v.normalized * a * Time.deltaTime; }
+                AnalogMoveStats.Add(Speed, Time.deltaTime, analog);
                 // Sub-stepped (<= 15 cm per step, clamped each step): a frame hitch can never carry her through a wall
                 // or the laser beams into the next walkable zone.
-                var step = v * spd * Time.deltaTime;
                 int n = Mathf.Max(1, Mathf.CeilToInt(step.magnitude / 0.15f));
                 for (int i = 0; i < n; i++)
                 {
@@ -289,8 +316,15 @@ namespace Seven
                 }
                 string clip = run && !sneak ? "run" : sneak && HasState("sneak_walk") ? "sneak_walk" : "walk";
                 float animSpeed = sneak && clip == "walk" ? 0.62f : Pace(clip);
+                if (analog)
+                {
+                    // the clip whose stride fits the pace (a little hysteresis), played at the speed that matches the ground: no foot slide
+                    clip = State == "run" ? (Speed > JogSwitch - 0.25f ? "run" : "walk") : (Speed > JogSwitch + 0.25f ? "run" : "walk");
+                    animSpeed = Mathf.Clamp(Speed / (clip == "run" ? OldRun : OldWalk), 0.45f, 2.1f);
+                    if (State == clip) SetSpeed(animSpeed);
+                }
                 _idleFor = 0f;
-                if (State != clip) Play(clip, 0.15f, animSpeed, false);
+                if (State != clip) Play(clip, analog ? 0.22f : 0.15f, animSpeed, false);
                 FaceTowards(transform.position + v, 540f);
             }
             else

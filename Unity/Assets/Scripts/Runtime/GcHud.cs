@@ -46,8 +46,22 @@ namespace Seven
             // QF53 (8): a short fade while a racer is put back on the track
             { var fg = new GameObject("ResetFade", typeof(RectTransform)); fg.transform.SetParent(transform, false); fg.transform.SetAsFirstSibling(); var frt = (RectTransform)fg.transform; frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero; _fade = fg.AddComponent<Image>(); _fade.color = new Color(0f, 0f, 0f, 0f); _fade.raycastTarget = false; }
             _center = T("Center", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), 72, TextAnchor.MiddleCenter, new Vector2(520f, 110f));
-            _subs = T("Subtitle", new Vector2(0.5f, 0f), new Vector2(0f, 76f), 22, TextAnchor.MiddleCenter, new Vector2(640f, 38f));
+            _subs = T("Subtitle", new Vector2(0.5f, 0f), new Vector2(0f, 76f), SubSize, TextAnchor.MiddleCenter, new Vector2(640f, 38f));
+            _subs.horizontalOverflow = HorizontalWrapMode.Wrap; _subs.verticalOverflow = VerticalWrapMode.Overflow;   // QF55 (17): FitSubtitle sizes the box
             _note = T("Note", new Vector2(0.5f, 1f), new Vector2(0f, -16f), 22, TextAnchor.MiddleCenter, new Vector2(460f, 38f));
+        }
+        // ---- QF55 (17): the race subtitle's box fits its caption (CaptionFit: wraps at ~70 % of this player's view, even padding)
+        public const int SubSize = 22; public const float SubPadX = 18f, SubPadY = 8f;
+        string _subFitText; float _subFitW = -1f, _subFitScale = -1f;
+        void FitSubtitle()
+        {
+            float cw = ((RectTransform)transform).rect.width, scale = Mathf.Max(0.01f, _subs.pixelsPerUnit);
+            if (cw < 10f) cw = 1280f;
+            if (_subs.text == _subFitText && Mathf.Abs(cw - _subFitW) < 0.5f && Mathf.Abs(scale - _subFitScale) < 0.001f) return;
+            _subFitText = _subs.text; _subFitW = cw; _subFitScale = scale;
+            var t = CaptionFit.FitText(_font, SubSize, _subs.fontStyle, _subs.text, Mathf.Max(200f, cw * CaptionFit.MaxFrac - 2f * SubPadX), cw * CaptionFit.WideFrac - 2f * SubPadX, scale, out _);
+            ((RectTransform)_subs.transform.parent).sizeDelta = new Vector2(t.x + 2f * SubPadX, t.y + 2f * SubPadY);
+            var tr = (RectTransform)_subs.transform; tr.offsetMin = new Vector2(SubPadX, SubPadY); tr.offsetMax = new Vector2(-SubPadX, -SubPadY);
         }
         void OnEvent(GcRacer r, string e)
         {
@@ -89,6 +103,7 @@ namespace Seven
             string c = Game.Countdown > 0 ? Game.Countdown.ToString() : Game.Countdown == 0 ? "GO" : R.Finished && !trial ? $"{Ord(R.Place)} place" : R.Finished ? GcGame.Fmt(R.FinishTime) : R.RespawnT > 0f ? "" : "";
             _center.text = c; _center.transform.parent.gameObject.SetActive(c.Length > 0);
             bool sub = Time.time < GcVoice.SubtitleUntil && GcVoice.LastSubtitle != null; _subs.text = sub ? GcVoice.LastSubtitle : ""; _subs.transform.parent.gameObject.SetActive(sub);
+            if (sub) { FitSubtitle(); CaptionFit.Check("race subtitle", (RectTransform)_subs.transform.parent, _subs); }
             bool note = Time.time < _noteUntil; _note.transform.parent.gameObject.SetActive(note);
         }
     }

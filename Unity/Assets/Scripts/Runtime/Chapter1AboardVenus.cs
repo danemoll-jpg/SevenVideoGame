@@ -451,6 +451,7 @@ namespace Seven
                 case "lap": { var lap = Seven.LapPoint(0.1f); Cut(lap + PilotRight * 0.55f + PilotFwd * 0.45f + Up * 0.25f, lap, 34f, null, 0.6f, 50f, 3f); break; }
                 case "objects": { var d = _recordDisplay != null ? RecordDisplayTop() : ArmRest; Cut(InEggChair ? d + PilotRight * 0.45f + PilotFwd * 0.5f + Up * 0.3f : d + PilotRight * 0.62f - PilotFwd * 0.3f + Up * 0.34f, d + Up * 0.05f, 32f, null, 0.5f, 50f, 3f); break; }   // QF24 (2): the records on their display
                 case "wide": Cut(PilotHips - PilotFwd * 3.2f + Up * 1.3f + PilotRight * 0.3f, disp, 50f); break;
+                case "her": Cut(PilotHead + PilotFwd * 0.95f + PilotRight * 0.4f + Up * 0.05f, PilotHead, 34f); break;   // QF55 (19): her face, her line
             }
         }
 

@@ -12,7 +12,7 @@ namespace Seven
     /// </summary>
     public class ChapterInput : MonoBehaviour
     {
-        public InputAction Move, Look, Recenter, Run, Interact, Telekinesis, Menu, Restart, Jump, Crouch, LetGo, Attack, Block, Dodge, Takedown, LockOn, Blades;
+        public InputAction Move, Look, Recenter, Run, Interact, Telekinesis, Menu, Restart, Jump, Crouch, LetGo, Attack, Block, Dodge, Takedown, LockOn, Blades, Walk;
 
         static InputAction Button(string name, params string[] paths)
         {
@@ -50,11 +50,13 @@ namespace Seven
             LockOn = Button("lockon", "<Gamepad>/rightStickPress", "<Keyboard>/tab");     // QF18 (19a): optional lock-on in boss fights
             Restart = Button("restart", "<Gamepad>/dpad/down", "<Keyboard>/backspace");
             Blades = Button("blades", "<Gamepad>/rightShoulder", "<Keyboard>/g");            // Round 16: draw / sheathe the arc blades
+            // QF55 (10): keyboard walk (hold); on a pad a light push of the stick walks. Alt: Ctrl is the fight's dodge.
+            Walk = Button("walk", "<Keyboard>/leftAlt", "<Keyboard>/rightAlt");
             foreach (var a in All()) a.Enable();
         }
 
         // QF20: LockOn was created but never enabled (R3 / Tab did nothing in the boss fights) - every action is in this list now
-        InputAction[] All() => new[] { Move, Look, Recenter, Run, Interact, Telekinesis, Menu, Restart, Jump, Crouch, LetGo, Attack, Block, Dodge, Takedown, LockOn, Blades };
+        InputAction[] All() => new[] { Move, Look, Recenter, Run, Interact, Telekinesis, Menu, Restart, Jump, Crouch, LetGo, Attack, Block, Dodge, Takedown, LockOn, Blades, Walk };
 
         void OnDestroy()
         {

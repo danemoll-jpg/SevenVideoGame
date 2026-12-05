@@ -190,7 +190,8 @@ namespace Seven
                     }
                     break;
                 case Mode.Mark:
-                    if (MarkPoint != null) { var c = MarkPoint.position; var f = MarkPoint.forward; Aim(c + f * 0.9f + Vector3.up * 0.1f, c, 22f); }
+                    // QF55 (24): the ad's camera pushes in on the cradle's mark as the line plays (0.9 m -> 0.42 m over 1.6 s), big and readable
+                    if (MarkPoint != null) { var c = MarkPoint.position; var f = MarkPoint.forward; float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_t / 1.6f)); Aim(c + f * Mathf.Lerp(0.9f, 0.42f, k) + Vector3.up * Mathf.Lerp(0.1f, 0.03f, k), c, 22f); }
                     break;
                 case Mode.Retreat:
                     if (Retreat != null) { float a = 30f + _t * 22f; var c = Retreat.position + Vector3.up * 0.7f; Aim(c + Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0.6f, -3.4f), c, 38f); }

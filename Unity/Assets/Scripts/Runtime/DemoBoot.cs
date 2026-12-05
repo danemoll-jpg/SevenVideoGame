@@ -328,6 +328,7 @@ namespace Seven
                 if (args[i] == "-noqf6fix") Chapter1Director.QF6Fix = false;
                 if (args[i] == "-testspeed" && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ts)) TestSpeed = Mathf.Clamp(ts, 1f, 4f);
                 if (args[i] == "-gallery") { Gallery = true; Saucer = true; }
+                if (args[i] == "-captionfit") CaptionFit.SelfTestRequested = true;   // QF55 (17): every line's caption box laid out at 1280x800 + 1920x1080, logged, quit
                 if (args[i] == "-capture" && i + 1 < args.Length) CaptureDir = args[i + 1];
                 if (args[i].StartsWith("-screen-") || args[i] == "-window-mode" || args[i] == "-popupwindow") WindowFromCommandLine = true;
             }

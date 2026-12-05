@@ -104,7 +104,7 @@ namespace Seven
         }
         public static float PitY(float z) => Mathf.Lerp(RootPitBotY, RootPitTopY, Mathf.InverseLerp(RootPitBotZ, RootLandZ + 0.6f, z));
         public static readonly MoonTraversal.Ledge CutLip = new MoonTraversal.Ledge { Name = "the root wall's edge", A = new Vector3(73.7f, RootPitTopY, 133.95f), B = new Vector3(76.4f, RootPitTopY, 133.95f), Fwd = Vector3.forward };
-        public static readonly MoonTraversal.HangDown CutLipDown = new MoonTraversal.HangDown { Name = "the gap in the railing", Spot = new Vector3(76.0f, RootPitTopY, 134.45f), Radius = 0.7f, Ledge = CutLip };
+        public static readonly MoonTraversal.HangDown CutLipDown = new MoonTraversal.HangDown { Name = "the gap in the railing", Spot = new Vector3(75.45f, RootPitTopY, 134.45f), Radius = 0.7f, Ledge = CutLip };   // QF55 (12): right over the shelf's edge - a 0.3 m shimmy, not ~1 m
         public static readonly MoonTraversal.JumpLink ChasmJump = new MoonTraversal.JumpLink { Name = "the root chasm", From = new Vector3(74.2f, ShelfY, 129.9f), To = new Vector3(74.2f, CutLedgeY, 126.6f), Radius = 0.9f, KeepLateral = true, LateralClamp = new Vector2(73.5f, 76.9f) };   // (the lateral clamp defaults to 0..0: she jumped toward x 0)
         public static readonly MoonTraversal.Ledge CutLedgeLip = new MoonTraversal.Ledge { Name = "the lower ledge's edge", A = new Vector3(73.6f, CutLedgeY, LedgeZ0), B = new Vector3(77.0f, CutLedgeY, LedgeZ0), Fwd = Vector3.forward };
         public static readonly MoonTraversal.HangDown CutLedgeDown = new MoonTraversal.HangDown { Name = "the drop into the burrows", Spot = new Vector3(75.3f, CutLedgeY, 121.75f), Radius = 0.8f, Ledge = CutLedgeLip };

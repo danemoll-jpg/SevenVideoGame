@@ -46,6 +46,13 @@ namespace Seven
             Anim.CrossFadeInFixedTime(state, fade, 0, startNormalized * Length(state));
         }
 
+        /// <summary>QF55 (10): change the playing state's speed without restarting it (the walk / run clip follows her ground speed).</summary>
+        protected void SetSpeed(float speed)
+        {
+            _speed = speed;
+            if (!_frozen) Anim.speed = speed;
+        }
+
         protected void Freeze(bool frozen)
         {
             _frozen = frozen;

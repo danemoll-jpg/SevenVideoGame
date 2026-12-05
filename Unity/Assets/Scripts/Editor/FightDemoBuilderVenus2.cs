@@ -242,6 +242,10 @@ namespace Seven.EditorTools
             {
                 var go = new GameObject("Wormmaster"); go.transform.SetPositionAndRotation(V.WormmasterAt, Quaternion.LookRotation(Vector3.left));
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(wmModel); inst.name = "WormmasterModel"; inst.transform.SetParent(go.transform, false);
+                // QF55 (14, Dan: "he looks like he's facing backwards"): the MODEL was reversed - cleanup_r11.py took the side his head tip
+                // leans to as his front, but his hood leans back (the r12 q34 preview shows his back). Turned 180 under his root, so his
+                // face / chest lead along the root's forward, which every bit of code (facing her, moving, attacking) already uses.
+                inst.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 var mat = TexturedMat("Venus_wormmaster", CharRoot + "/wormmaster/Textures/wormmaster_v1_basecolor.jpg", 0.55f, 0.15f);
                 mat.SetFloat("_Rim", 0.45f); EditorUtility.SetDirty(mat);
                 foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>()) { smr.sharedMaterial = mat; smr.updateWhenOffscreen = true; }

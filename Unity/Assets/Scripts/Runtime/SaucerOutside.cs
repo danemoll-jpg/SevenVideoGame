@@ -71,7 +71,12 @@ namespace Seven
         };
         Haze _saved; bool _savedSet;
 
-        void Awake() { I = this; }
+        void Awake()
+        {
+            I = this;
+            // QF55 (27): the porthole's Moon is the finale's Moon (one look for the Moon from space), its lit face toward the ship
+            if (DiscMoon != null) { var p = DiscMoon.transform.position; MoonApproach.Dress(DiscMoon.transform, new Vector3(0f, p.y, 0f)); Debug.Log("[Seven] MOON LOOK (QF55 27): the galley porthole's Moon dressed as FIN_01's Moon (MoonApproach.Dress)"); }
+        }
         void OnEnable() { SaucerLocation.Changed += Apply; }
         void OnDisable() { SaucerLocation.Changed -= Apply; if (I == this) I = null; }
         IEnumerator Start()

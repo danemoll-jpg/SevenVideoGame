@@ -47,7 +47,8 @@ starter zip and the installed folder both contain them (check it in the release 
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
   console's pages. **Never** text describing what the player is supposed to be seeing. **One deliberate exception (QF50 20, Kyle / Dan):**
-  FIN_12's "Received" montage names each world in a lower-left card at chapter-title size (`ChapterUI.PlaceCard`, QF51 3), that montage only. When a spec describes something to
+  FIN_12's "Received" montage names each world in a lower-left card at chapter-title size (`ChapterUI.PlaceCard`, QF51 3), and (QF55 29,
+  Kyle's idea) FIN_05's chamber walls name each world under its vision, an engraved lit caption set into the wall (`FinaleDirector.WallName`) - those two only. When a spec describes something to
   show, build it (even simply) — never caption it. Display / window views are built from the real levels (baked at build
   time), so they always match.
 - **Objectives come from the story — she can't just know.** Every objective follows from something she was told or saw

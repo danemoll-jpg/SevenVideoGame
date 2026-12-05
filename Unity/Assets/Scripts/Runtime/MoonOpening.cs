@@ -127,7 +127,7 @@ namespace Seven
             var group = go.AddComponent<CanvasGroup>();
             var black = Img(root, "Black", Texture2D.whiteTexture); Full(black); black.color = Color.black;
             var stars = Img(root, "Stars", Stars(1280, 720, 3)); Full(stars);
-            var glow = Img(root, "Glow", Glow(256)); var moon = Img(root, "Moon", MoonTex(1024));
+            var glow = Img(root, "Glow", Glow(256)); var moon = Img(root, "Moon", MoonApproach.DiscTexture(1024));   // QF55 (27): the finale's Moon (MoonTex was its own look)
             var surf = Img(root, "Surface", Surface(1024)); Full(surf); surf.color = new Color(1, 1, 1, 0);
             var strata = Img(root, "Strata", Strata(512, 1024)); Full(strata); strata.color = new Color(1, 1, 1, 0);
             var dark = Img(root, "Dark", Texture2D.whiteTexture); Full(dark); dark.color = new Color(0, 0, 0, 0);

@@ -136,8 +136,13 @@ namespace Seven
             yield return UI.Fade(0f, 1.2f);
             yield return ShotV("ma10_panther_climbs_into_her_lap");
             _strokeRoutine = StartCoroutine(Stroke()); _stroke = 1f;
+            // QF55 (19, Dan: "They were both so certain." didn't come entirely from 7): the take, the caption and the data were all hers
+            // (7's voice throughout, ~190 Hz; Panther's are ~100 Hz) - the SHOT wasn't: a high two-shot right after he climbed into her lap,
+            // purring and settling, so he read as the one talking. Her line now plays on her face alone, then the two-shot for his.
+            CutPilot("her");
+            yield return SayM("MAR_12", 1, 1);                                   // They were both so certain.
             CutPilot("two");
-            yield return SayM("MAR_12", 1, 2);                                   // They were both so certain. / About the bridge?
+            yield return SayM("MAR_12", 2, 2);                                   // About the bridge?
             yield return Wait(0.5f);                                             // she nods, stroking him
             yield return SayM("MAR_12", 3, 4);                                   // What if I'm doing that? ... / Then keep asking.
             CutPilot("lap");
