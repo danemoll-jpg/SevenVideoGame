@@ -553,7 +553,7 @@ namespace Seven
             var c = Cat.transform.position; var ax = Flat(c - P7); if (ax.sqrMagnitude < 0.04f) ax = Seven.transform.right; ax.Normalize();
             var side = Vector3.Cross(Vector3.up, ax); var face = c + Vector3.up * 0.35f + ax * 1.1f;
             b.Radius = 5f; b.Height = 2.6f; b.Speed = 0.35f;
-            b.FlyPast(face - side * 6f + Vector3.up * 1.8f, face + Vector3.up * 0.35f, face + side * 6f + Vector3.up * 2.6f, 3.0f);
+            { var pa = face - side * 5f + Vector3.up * 0.9f; var pc = face + side * 5f + Vector3.up * 1.5f; var pm = face + Vector3.up * 0.25f; b.FlyPast(pa, 2f * pm - 0.5f * (pa + pc), pc, 3.0f); }   // the curve's middle passes just over his face
             // the shot: low, in front of Panther looking back at him (7 behind him), the bird crossing the frame between us and his face
             var head = c + Vector3.up * 0.3f;
             var camP = c + ax * 3.6f + side * 0.6f + Vector3.up * 0.55f; camP.y = Mathf.Max(camP.y, Ground.Height(camP.x, camP.z) + 0.35f);

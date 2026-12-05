@@ -164,3 +164,29 @@ lunar`, `-gcunlocktest`; add `-noqf53` for rc13's rules (the "before" numbers).
   single race + time trial, 2-player split screen, AI.
 - **Stage 2:** the other five world tracks.
 - **Stage 3:** more racers and vehicles, Grand Prix, up to 4 players.
+
+## QF55 (Dan's Steam Deck playthrough, 2026-12-05): voices, trash talk, wall bounces
+
+- **Racer select (item 32):** the quote is spoken, never written - ~0.3 s after landing on a racer, the previous racer's line stops when
+  you move on (one at a time); every quote is loaded when the page opens; the menu music ducks under it.
+- **Race voices (item 33):** every line the field can say is loaded at the grid (`GC VOICE LOAD (QF55 33)`: loaded / failed / missing -
+  the line to read in a Deck's Player.log), played on a plain 2D voice source on the Voice bus, the music ducked under it. One line at a
+  time, never over another, 2.5 s between lines, 14 s per racer, 35 s before a racer repeats an event; chatter comes from racers near a
+  player (in split screen, near either). `GC LINES (QF55 33/35)` per race: lines by event and by racer.
+  Why they went quiet in rc14: only `start` / `win` reliably fired (`pushed` had been replaced by the QF53 pickups, `pass` needed an AI
+  passing a human within 25 m) and the clips were loaded at the moment a line fired.
+- **Events (item 35):** `start`, `pass` (an AI passing a player), `pass_<racer>` (overtaking that rival), `passed`, `hit_other` /
+  `got_hit` (Push, Bolt, Seeker, Slick - the attacker is remembered per hit), `lead`, `final_lap` (an AI leader / runner-up, or a player),
+  `last` (a player's final lap), `win`, `pass_duchess` (QF37). The old `pushed` lines now count as `got_hit` lines.
+- **New lines (voiced, `Tools/Voice/generate_gc_voices.py`):**
+  - pass_<rival>: 7 -> Tunneler "Should've dug a shortcut." · Tunneler -> 7 "You were meant to stay in your cell." · 7 -> Viper "Both ways,
+    Viper. That includes past you." · Viper -> 7 "Borders, little one. I'm drawing one in front of you." · Duchess -> Ratwing "Mind the
+    paint, darling." · Ratwing -> Duchess "Everything's for sale. Including that lead." · Scree -> Tunneler "We know every inch of your
+    tunnels. You don't." · Tunneler -> Scree "Back to work." · Nela -> Viper "I know this shell better than you know your own tail." ·
+    Viper -> Nela "Charming city. Shame about the driver."
+  - passed / hit_other / got_hit / lead: Dan's lines as listed in TODO.md QF55 35, one per racer each.
+  - final_lap: 7 "Last lap. Let's go!" · Tunneler "Last lap. Last chance for you." · Duchess "One more lap, then a nap." · Nela "Last lap.
+    Breathe, and fly." · Viper "Final lap. Nowhere left to hide." · Scree "Last lap! Don't slow down now!" · Ratwing "Last lap. Final offer."
+- **Walls deflect (item 34):** a wall hit reflects the heading off the wall (55 %), pushes the racer back toward the middle and eases its nose
+  back along the track; speed kept by angle (a glancing touch ~96 %, head-on ~70 %); one bounce per contact (0.3 s), so pressing into a wall
+  never grinds speed away. The AI uses the same code. `GC WALLS (QF55 34)` per race (hits, average speed kept). `-noqf53` = the rc13/rc14 scrape.

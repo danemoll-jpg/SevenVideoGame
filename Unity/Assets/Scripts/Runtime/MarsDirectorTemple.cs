@@ -222,7 +222,7 @@ namespace Seven
             ImageGate.Expect(Viper != null ? Viper.transform : null, "Viper behind the bars", 0f, "qf55_18c");
             if (Viper != null)
             {
-                Viper.Play("get_up", 0.15f); yield return Wait(1.5f);
+                Viper.Play("dazed", 0.9f); yield return Wait(1.2f);   // he rises into his dazed stance (the YBot get_up clip lifted his body 5 m off the floor)
                 var bars = new Vector3(L.GateX + 0.85f, 0f, Viper.transform.position.z);
                 yield return Viper.WalkTo(bars, 1.2f, "idle");
                 Viper.Play("swipe", 0.12f); yield return Wait(0.35f);

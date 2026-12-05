@@ -692,19 +692,19 @@ namespace Seven
             var near = new List<CatFolk>();
             foreach (var arr in new[] { Spectators, Citizens }) if (arr != null) foreach (var f in arr) if (f != null && f.gameObject.activeInHierarchy && Flat(f.transform.position - toward).magnitude < 48f) near.Add(f);
             near.Sort((a, b) => Flat(a.transform.position - toward).magnitude.CompareTo(Flat(b.transform.position - toward).magnitude));
-            int moved = 0; Vector3 mid = Vector3.zero;
+            int moved = 0; Vector3 mid = Vector3.zero; Transform framed = null;   // the shot: the three nearest
             foreach (var f in near)
             {
                 if (moved >= 8) break;
                 var d = Flat(toward - f.transform.position); if (d.magnitude < 2.5f) continue;
-                f.WalkTo(f.transform.position + d.normalized * 1.4f, 0.9f); moved++; mid += f.transform.position;
+                f.WalkTo(f.transform.position + d.normalized * 1.4f, 0.9f); moved++; if (moved <= 3) { mid += f.transform.position; framed = f.transform; }
             }
-            if (moved > 0) mid /= moved;
+            if (moved > 0) mid /= Mathf.Min(3, moved);
             if (moved > 0)
             {
                 var ax = Flat(toward - mid).normalized; var sd = Vector3.Cross(Vector3.up, ax);
                 Shoot(mid + ax * 3.2f + sd * 1.0f + Vector3.up * 0.9f, mid + Vector3.up * 0.25f, 52f, 0.01f);   // from the box's side, close on the crowd's faces
-                ImageGate.Expect(near[0].transform, "the crowd pressing toward the box", 0f, "c32b");
+                ImageGate.Expect(framed != null ? framed : near[0].transform, "the crowd pressing toward the box", 0f, "c32b");
             }
             yield return Wait(1.6f);
             if (moved > 0) yield return Shot(shot);
