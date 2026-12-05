@@ -39,6 +39,14 @@ namespace Seven
         public float bladeDamage = 0.075f;    // Round 16: an arc-blade strike (on a machine's power couplings) while he is stunned
         public float openStrikeScale = 0.3f;  // a strike while he is merely open (not stunned): this share of it
         public float dazedAt = 0.06f;         // last phase: at or under this energy he is dazed -> the finisher / takedown
+        // QF55 (36): the fighting-game moves (all optional in the table; these defaults when a boss leaves them out)
+        public float heavyScale = 1.7f;       // the heavy blow / the spinning slash: x this of a kick / a blade strike
+        public float dashStrikeScale = 1.3f;  // the dash strike / dash slash
+        public float jumpStrikeScale = 1.4f;  // the jump attack
+        public float stunBonus = 1.25f;       // while he is stunned her blows do this much more (the window the throw opens)
+        public float bladeCleanScale = 0.45f; // an arc-blade strike that connects while he is NOT open or stunned (every clean cut drains him)
+        public float cleanStrikeScale = 0.12f;// a hand-to-hand blow that connects while he is not open or stunned (a sliver)
+        public float punishOpen = 0.9f;       // a wasted attack with no "open" of its own still leaves him open this long
         public PhaseDef[] phases;
         public AttackDef[] attacks;
         public AttackDef Attack(string id) { foreach (var a in attacks) if (a.id == id) return a; return null; }
@@ -313,6 +321,8 @@ namespace Seven
             SetState(St.Idle, 0f);
             Seven.BeginFight();
             ArmSeven();
+            _her0 = HerStats(); _hitStops0 = HitStop.Count; _ghosts0 = Afterimage.Made; CleanHits = TurnedAside = 0; System.Array.Clear(DamageByPhase, 0, DamageByPhase.Length);
+            FightMoveTips.Begin(this, seven);
             KitCarried.Fight(def.id, AsteroidState.BladesOwned || WorldFlags.AsteroidDone, Seven.BladesOwned && Seven.HasState("blade_slash_in"));   // QF46 (21)
             Markers.Init();
             Log($"BOSS {Def.id}: the fight begins - {Def.phases.Length} phases, she can take {Def.sevenHits} hits, table Resources/Bosses/boss_tuning.json");
@@ -338,7 +348,7 @@ namespace Seven
         public void End()
         {
             if (UI != null) UI.PulseMark = -1;
-            UI?.HideBossBar();
+            UI?.HideBossBar(); UI?.ComboCount(0);
             Seven.FightEvent -= OnSeven;
             Markers.Clear();
             if (Seven.InFight) Seven.EndFight();
@@ -349,6 +359,7 @@ namespace Seven
         public string Summary()
         {
             Log(StunSummary());
+            Log(CombatSummary());
             float len = Time.time - FightStart, min = Mathf.Max(0.01f, len / 60f);
             var per = new List<string>(); foreach (var kv in AttackCount) per.Add($"{kv.Key} {kv.Value}");
             return $"BOSS {Def.id}: fight length {Mathf.FloorToInt(len / 60f)}:{len % 60f:00} ({len:0} s), attacks {Attacks} ({Attacks / min:0.0}/min: {string.Join(", ", per)}), her presses: dodge {_herDodges}, jump {_herHops}, block {_herBlocks}, telekinesis {_herTk}, hits she took {HitsOnHer}, she went down {Knockdowns}x, " +
@@ -356,14 +367,46 @@ namespace Seven
                    $"DAMAGE (QF18): dealt by her strikes {DamageByStrikes * 100f:0}%, by throws {DamageByThrows * 100f:0}% of a full bar - melee {(DamageByStrikes + DamageByThrows > 0f ? DamageByStrikes / (DamageByStrikes + DamageByThrows) * 100f : 0f):0}% of the damage; energy left {Energy * 100f:0}%; " +
                    $"MELEE (QF20): punches {PunchesLanded} landed = {DamageByPunches * 100f:0}%, kicks {KicksLanded} landed = {DamageByKicks * 100f:0}%{(BladeHits > 0 ? $", arc blades {BladeHits} = {DamageByBlades * 100f:0}%" : "")}; " +
                    $"RETRY (QF20): {(RetryEnergy.Count == 0 ? "she never went down" : string.Join(", ", RetryEnergy))}; phases: {string.Join(" | ", PhaseLog)}; " +
-                   $"lock-on toggles (R3 / Tab) {LockToggles}; X OBJECTIVES (QF19): the pilot pressed X {BossPilot.UsePresses}x at objectives, second presses {BossPilot.UseRepeats} (must be 0); X presses on the pad while an objective prompt showed {PadUsePresses}, went to a strike {PadUseToStrike} (must be 0); X OBJECTIVES (QF39 1): pad X presses in reach {PadUsePresses}, took the objective {PadUseTaken}, became an evade {PadUseToEvade} (must be 0)" + (UseFireTest ? $"; UNDER FIRE (QF39 1): {UnderFireTaken} presses during {UnderFireCovered.Count} attack / her-state cases, all took the objective: {string.Join("; ", UnderFireLog)}" : "");
+                   $"lock-on toggles (R3 / Tab) {LockToggles}; X OBJECTIVES (QF19): the pilot pressed X {BossPilot.UsePresses}x at objectives, second presses {BossPilot.UseRepeats} (must be 0); X presses on the pad while an objective prompt showed {PadUsePresses}, went to a strike {PadUseToStrike} (must be 0); X OBJECTIVES (QF39 1): pad X presses in reach {PadUsePresses}, took the objective {PadUseTaken}, became an evade {PadUseToEvade} (must be 0)" + $"; COMBAT (QF55 36): side-dashes {Seven.SideDashes - _her0[0]}, cancels {Seven.Cancels - _her0[2]}, hit-stops {HitStop.Count - _hitStops0}, max combo {Seven.MaxCombo}, damage per phase {DamageLine()}" + (UseFireTest ? $"; UNDER FIRE (QF39 1): {UnderFireTaken} presses during {UnderFireCovered.Count} attack / her-state cases, all took the objective: {string.Join("; ", UnderFireLog)}" : "");
         }
+
+        // ---------------------------------------------------------------- QF55 (36): her blows on him
+        /// <summary>Where her blow meets his body (seen from <paramref name="from"/>): the sparks and the zap start here.</summary>
+        public Vector3 HitPoint(Vector3 from) { var c = Centre; var d = Flat(from - c); return c + (d.sqrMagnitude > 0.01f ? d.normalized * (ReachPad + 0.35f) : Vector3.zero); }
+        // the flinch: a short jolt away from her on every blow that lands (added after he has placed himself, taken off again before
+        // he moves the next frame - never a drift); a heavy blow jolts harder
+        Vector3 _flinchApplied, _flinchDir; float _flinchT0 = -9f, _flinchAmp;
+        public int Flinches { get; private set; }
+        protected void Flinch(Vector3 dir, bool heavy) { _flinchDir = Flat(dir).normalized; _flinchAmp = heavy ? 0.08f : 0.045f; _flinchT0 = Time.time; Flinches++; }
+        void UndoFlinch() { if (_flinchApplied != Vector3.zero) { transform.position -= _flinchApplied; _flinchApplied = Vector3.zero; } }
+        void ApplyFlinch()
+        {
+            float t = Time.time - _flinchT0; if (t < 0f || t > 0.14f) return;
+            float k = Mathf.Sin(Mathf.Clamp01(t / 0.14f) * Mathf.PI);
+            _flinchApplied = (_flinchDir + Vector3.down * 0.4f) * _flinchAmp * k; transform.position += _flinchApplied;
+        }
+        /// <summary>QF55 (36): her stats when the fight began (the COMBAT line counts this fight only).</summary>
+        int[] _her0 = new int[12]; int _hitStops0, _ghosts0;
+        int[] HerStats() => Seven == null ? new int[12] : new[] { Seven.SideDashes, Seven.AirDashes, Seven.Cancels, Seven.DashStrikes, Seven.Heavies, Seven.JumpAttacks, Seven.Spins, Seven.TkThrows, Seven.Dodges, Seven.HitsLanded, Seven.TargetSwitches, 0 };
+        public readonly float[] DamageByPhase = new float[8];
+        public int CleanHits, TurnedAside;
+        public string CombatSummary()
+        {
+            var h = HerStats(); int D(int i) => h[i] - _her0[i];
+            var ph = new List<string>(); for (int i = 0; i < Def.phases.Length; i++) ph.Add($"phase {i + 1} {DamageByPhase[i] * 100f:0}% in {SecondsByPhase[i]:0} s");
+            return $"COMBAT (QF55 36) {Def.id}: damage per phase {string.Join(", ", ph)}; side-dashes {D(0)}, air dashes {D(1)}, dodges in all {D(8)}, cancels {D(2)}; " +
+                   $"blows landed {D(9)} (clean hits while he was not open {CleanHits}, turned aside {TurnedAside}): dash strikes {D(3)}, heavy blows {D(4)} (spinning slashes {D(6)}), jump attacks {D(5)}; quick throws {D(7)}; " +
+                   $"hit-stops {HitStop.Count - _hitStops0} (longest {HitStop.Longest * 1000f:0} ms, time scale now {Time.timeScale:0.00}), max combo {Seven.MaxCombo}, his flinches {Flinches}, afterimages {Afterimage.Made - _ghosts0}, lock target switches {D(10)}";
+        }
+
+        string DamageLine() { var l = new List<string>(); for (int i = 0; i < Def.phases.Length; i++) l.Add($"{DamageByPhase[i] * 100f:0}%"); return string.Join(" / ", l); }
 
         // ---------------------------------------------------------------- the brain
         protected void SetState(St s, float len) { State = s; StateLen = len; _st0 = Time.time; }
 
         protected virtual void Update()
         {
+            UndoFlinch();                                   // QF55 (36): last frame's jolt is not where he is
             if (Def == null || Over) return;
             float dt = Time.deltaTime;
             Arena(dt);
@@ -426,7 +469,8 @@ namespace Seven
                         if (missed && AttackWasted(Cur)) { _comboNext = null; break; }       // QF45 (13)
                         if (_comboNext != null && Def.Attack(_comboNext) is AttackDef nx) { var c = _comboNext; _comboNext = null; StartAttack(nx); break; }
                         // only his committed attacks (strike, sweep, slam) leave him open when wasted - not his ranged pokes or machinery
-                        float rec = Cur.recover / Tempo, open = missed && Cur.open > 0f ? (Cur.open + Def.openTime) : 0f;
+                        // QF55 (36): EVERY wasted attack leaves a punish window - his committed ones the long one, the others Def.punishOpen
+                        float rec = Cur.recover / Tempo, open = !missed ? 0f : Cur.open > 0f ? (Cur.open + Def.openTime) : Def.punishOpen;
                         _openUntil = Time.time + open; _openStrikes = 0;
                         SetState(St.Recover, Mathf.Max(rec, open));
                         if (open > 0f) Log($"boss {Def.id}: '{Cur.id}' wasted - he is OPEN for {open:0.0} s");
@@ -674,7 +718,9 @@ namespace Seven
         // puddles (zone denial) and the cage
         protected virtual void LateUpdate()
         {
-            if (Def == null || Over) return;
+            if (Def == null || Over) { UI?.ComboCount(0); return; }
+            ApplyFlinch();
+            if (!Paused && Seven != null) { UI?.ComboCount(Seven.ComboShown); FightMoveTips.Tick(this, Seven); }
             for (int i = _puddles.Count - 1; i >= 0; i--)
             {
                 var pd = _puddles[i];
@@ -720,21 +766,38 @@ namespace Seven
             }
             // QF18 (19c): her strikes do the real damage - in full while he is stunned, a little while he is merely open
             string blow = Seven != null ? Seven.LastBlow : "jab";
-            float dmg = blow == "mma_kick" || blow == "roundhouse" ? Def.kickDamage : blow == "finisher" ? Def.kickDamage * 1.4f : ChapterSeven.IsBlade(blow) ? Def.bladeDamage : Def.strikeDamage;
-            StrikeLanded(blow, State == St.Staggered || State == St.Dazed || Open);
+            // QF55 (36): the new blows by name - the heavy / spinning slash, the dash strike, the jump attack hit harder
+            bool blade = ChapterSeven.IsBlade(blow), heavy = ChapterSeven.IsHeavyBlow(blow);
+            float dmg = ChapterSeven.IsKick(blow) ? Def.kickDamage : blow == "finisher" ? Def.kickDamage * 1.4f : blade ? Def.bladeDamage : Def.strikeDamage;
+            if (heavy) dmg *= Def.heavyScale; else if (ChapterSeven.IsDashBlow(blow)) dmg *= Def.dashStrikeScale; else if (ChapterSeven.IsJumpBlow(blow)) dmg *= Def.jumpStrikeScale;
+            bool open = State == St.Staggered || State == St.Dazed || Open;
+            // a clean hit: he is not open, but not mid-attack either (idle, winding up, recovering) - the arc blades drain him on every
+            // clean cut, a hand-to-hand blow takes a sliver (both from the table); mid-attack he still turns it aside
+            float clean = !open && (State == St.Idle || State == St.Telegraph || State == St.Recover) ? (blade ? Def.bladeCleanScale : Def.cleanStrikeScale) : 0f;
+            if (open || clean > 0f) StrikeLanded(blow, open);
             if (State == St.Staggered || State == St.Dazed)
             {
-                Strikes++; StunStrikes++; AudioKit.Play("fight_hit", Centre, 0.9f, 0.06f);
-                if (State == St.Staggered) Tally(blow, Damage(dmg, true, blow));
+                Strikes++; StunStrikes++; AudioKit.Play("fight_hit", Centre, heavy ? 1f : 0.9f, 0.06f);
+                if (State == St.Staggered) Tally(blow, Damage(dmg * Def.stunBonus, true, blow));
+                Flinch(dir, heavy);
                 return true;
             }
             if (Open)
             {
                 Strikes++; OpenStrikes++; _openStrikes++; AudioKit.Play("fight_hit", Centre, 0.8f, 0.06f);
-                Tally(blow, Damage(dmg * Def.openStrikeScale, true, blow + " (open)"));
+                Tally(blow, Damage(dmg * Mathf.Max(Def.openStrikeScale, blade ? Def.bladeCleanScale : 0f), true, blow + " (open)"));
+                Flinch(dir, heavy);
+                return true;
+            }
+            if (clean > 0f)
+            {
+                Strikes++; CleanHits++; AudioKit.Play("fight_hit", Centre, 0.7f, 0.06f);
+                Tally(blow, Damage(dmg * clean, true, blow + " (clean)"));
+                Flinch(dir, heavy && blade);
                 return true;
             }
             // not open: he turns the blow aside
+            TurnedAside++;
             AudioKit.Play("fight_block", Centre, 0.7f, 0.06f);
             return false;
         }
@@ -742,7 +805,7 @@ namespace Seven
         /// <summary>QF20 (2): who did the damage - punches, kicks (and the first kick that lands is captured), blades.</summary>
         protected void Tally(string blow, float took)
         {
-            if (ChapterSeven.IsKick(blow)) { KicksLanded++; DamageByKicks += took; if (DemoBoot.CaptureDir != null && Cap != null && !_shot.Contains("kick_hit_" + blow)) { _shot.Add("kick_hit_" + blow); StartCoroutine(Shoot($"boss_{Def.id}_kick_hit_{blow}", 0f)); } }
+            if (ChapterSeven.IsKick(blow)) { KicksLanded++; DamageByKicks += took; if (DemoBoot.CaptureDir != null && Cap != null && (blow == "mma_kick" || blow == "roundhouse") && !_shot.Contains("kick_hit_" + blow)) { _shot.Add("kick_hit_" + blow); StartCoroutine(Shoot($"boss_{Def.id}_kick_hit_{blow}", 0f)); } }
             else if (blow != null && blow.StartsWith("blade")) { BladeHits++; DamageByBlades += took; }
             else if (blow != "finisher") { PunchesLanded++; DamageByPunches += took; }
         }
@@ -765,7 +828,7 @@ namespace Seven
             d.Gone = true; Throws++;
             AudioKit.Play("tk_push", d.T.position, 1f, 0.05f);
             var a = d.T.position; var lift = a + Vector3.up * 1.6f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.18f) { d.T.position = Vector3.Lerp(a, lift, Mathf.SmoothStep(0f, 1f, t)); d.T.Rotate(220f * Time.deltaTime, 160f * Time.deltaTime, 0f); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.12f) { d.T.position = Vector3.Lerp(a, lift, Mathf.SmoothStep(0f, 1f, t)); d.T.Rotate(220f * Time.deltaTime, 160f * Time.deltaTime, 0f); yield return null; }
             for (float t = 0f; t < 1f; t += Time.deltaTime / Def.throwFlight) { d.T.position = Vector3.Lerp(lift, Centre, t); d.T.Rotate(500f * Time.deltaTime, 300f * Time.deltaTime, 0f); yield return null; }
             bool open = Open;
             if (open && Reachable)
@@ -845,6 +908,7 @@ namespace Seven
             Energy = Mathf.Max(floor, Energy - d);
             float took = before - Energy;
             if (melee) DamageByStrikes += took; else DamageByThrows += took;
+            if (Phase < DamageByPhase.Length) DamageByPhase[Phase] += took;
             if (DemoBoot.CaptureDir != null) Log($"boss {Def.id}: {how} -{took * 100f:0.0}% -> energy {Energy * 100f:0}%");
             if (!last && P.endAt >= 0f && Energy <= P.endAt + 1e-4f && ObjectiveDone) { _endPending = true; }
             if (last && !LastNeedsObjective && Energy <= Def.dazedAt && State != St.Dazed) { _endPending = true; }
@@ -973,11 +1037,13 @@ namespace Seven
             var toB = Flat(transform.position - Her); if (toB.magnitude < 0.5f) return;
             // QF18 (19a): lock-on off = the camera plays like normal play (no pull toward him); on = it keeps him in view
             if (!ChapterSeven.LockOn) { Cam.Distance = Mathf.Lerp(Cam.Distance, 5.2f, Time.deltaTime * 2f); return; }
-            Cam.Distance = Mathf.Lerp(Cam.Distance, 5.6f, Time.deltaTime * 2f); Cam.DefaultPitch = 20f;
+            // QF55 (36): locked on, the camera keeps them both in the picture - it stands back further the further apart they are, and
+            // turns sooner and quicker to keep him ahead of her (her behind, him beyond: both framed); the right stick still turns it
+            float sep = toB.magnitude + ReachPad;
+            Cam.Distance = Mathf.Lerp(Cam.Distance, Mathf.Clamp(5.2f + sep * 0.35f, 5.6f, 9.5f), Time.deltaTime * 2.5f); Cam.DefaultPitch = Mathf.Lerp(20f, 26f, Mathf.InverseLerp(4f, 14f, sep));
             float want = Quaternion.LookRotation(toB).eulerAngles.y;
             float off = Mathf.DeltaAngle(Cam.Yaw, want);
-            // only when he drifts out of the middle of the view: a slow ease (the right stick still turns it)
-            if (Mathf.Abs(off) > 28f) Cam.Yaw += Mathf.Sign(off) * Mathf.Min(Mathf.Abs(off) - 28f, 120f * Time.deltaTime);
+            if (Mathf.Abs(off) > 14f) Cam.Yaw += Mathf.Sign(off) * Mathf.Min(Mathf.Abs(off) - 14f, 200f * Time.deltaTime);
         }
 
         // ---------------------------------------------------------------- captures (the proof: the boss mid-attack)

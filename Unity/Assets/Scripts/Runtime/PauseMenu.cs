@@ -295,7 +295,8 @@ namespace Seven
             ("Move", "Left stick", "W A S D / arrows"),
             ("Camera", "Right stick", "Mouse"),
             ("Re-center camera", "R3", "Middle mouse / R"),
-            ("Run (hold)", "LB", "Shift"),
+            // QF55 (10): the stick's push sets the pace (light = walk, half = jog, full = run)
+            ("Walk · jog · run (push the stick)", "Left stick · LB run", "Shift run · Alt walk"),
             ("Jump · grab a ledge", "A", "Space"),
             ("Interact (doors, touch, sit)", "X", "E"),
             ("Crouch-sneak · climb down at an edge", "B", "C"),
@@ -309,10 +310,12 @@ namespace Seven
             ("Bike under water: steer · dive / climb", "Left stick (push forward = dive)", "A/D · W dive / S climb"),
             ("Bike under water: forward · brake", "RT · LT", "Shift / right mouse · Q"),
             // QF20 (2): fighting - kicks have their own button (in boss fights); mixing X and Y chains one combo
-            ("Fight: punch · kick (mix them: a combo)", "X · Y", "Left mouse / F · E"),
-            ("Fight: block · dodge · jump", "LT · B · A", "Q · Ctrl · Space"),
-            ("Fight: takedown (he is dazed) · lock-on", "Y · R3", "E · Tab"),
-            ("Arc blades: draw / sheathe · cut (drawn)", "RB · X", "G · Left mouse / F"),
+            // QF55 (36): the fighting-game moves (side-dash chains, air dash, heavy, dash strike, jump attack, lock-on switching)
+            ("Fight: punch · kick · heavy (a combo)", "X · Y · X, X, Y", "Left mouse / F · E"),
+            ("Fight: block · side-dash (chain 3) · jump", "LT · B + stick · A", "Q · Ctrl · Space"),
+            ("Fight: dash strike · air attack · air dash", "X after B · air: X, B", "F after Ctrl · air: F, Ctrl"),
+            ("Fight: throw · takedown · lock-on", "RT · Y · R3 (flick: switch)", "Right mouse · E · Tab"),
+            ("Arc blades: draw · cut · spinning slash", "RB · X · X, X, Y", "G · F · F, F, E"),
         };
 
         void BuildControlsTable()
@@ -333,9 +336,10 @@ namespace Seven
             for (int i = 0; i < ControlMap.Length; i++)
             {
                 float y = 108 - i * Mathf.Min(21f, 306f / Mathf.Max(1, ControlMap.Length - 1));   // QF20: more rows - closer, same bottom
-                Cell(ControlMap[i].what, -150, y, 17, ink, 420);
-                Cell(ControlMap[i].pad, 170, y, 17, ink, 230);
-                Cell(ControlMap[i].keys, 400, y, 17, ink, 260);
+                int fs = ControlMap.Length > 19 ? 15 : 17;                                               // QF55 (36): 20 rows - a size smaller
+                Cell(ControlMap[i].what, -150, y, fs, ink, 420);
+                Cell(ControlMap[i].pad, 170, y, fs, ink, 230);
+                Cell(ControlMap[i].keys, 400, y, fs, ink, 260);
             }
             return made;
 

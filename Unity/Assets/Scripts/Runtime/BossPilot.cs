@@ -14,7 +14,12 @@ namespace Seven
     {
         /// <summary>QF31 (10) proof only (-stuntest): the pilot answers each stun as a player who wants to hit him (no objective detours).</summary>
         public static bool StunTestMode;
-        public struct Intent { public Vector3 Move; public bool Run, Dodge, Hop, Tk, Attack, Kick, Use, Takedown, Block, Skip; public string Why; }
+        public struct Intent { public Vector3 Move; public bool Run, Dodge, Hop, Tk, Attack, Kick, Use, Takedown, Block, Skip, Blades; public string Why; }
+        // QF55 (36): the new moves, as a player uses them - a second side-dash when one was not enough, the dash strike out of a dash
+        // into his opening, the jump attack now and then on a stunned boss, the arc blades drawn for the fight when she owns them
+        // (the X X Y pattern above already gives the heavy blow / the spinning slash)
+        static float _pressAt; static int _chainN, _jumpFor = -1; static bool _jumpGo; static BossFight _bladesFor;
+        public static int DashChains, DashStrikeTries, JumpAttackTries;
         /// <summary>QF20 (2): a player mixes the buttons - X, X, Y, X, Y, Y ... (punch, punch, kick ...): one combo.</summary>
         static int _seq;
         static readonly bool[] KickAt = { false, false, true, false, true, true };
@@ -42,6 +47,8 @@ namespace Seven
             // until she goes down - then plays on (his energy before / after the retry is logged)
             if (DemoBoot.BossDownOnce && f.Knockdowns == 0 && f.Phase >= 1 && f.Energy < 0.85f && f.State != BossFight.St.Dazed) { I.Move = Flat(boss0(f) - s.transform.position).normalized * 0.3f; I.Why = "lets him hit her (the retry test)"; return I; }
             var her = s.transform.position; var boss = f.transform.position;
+            // QF55 (36): the arc blades out for the fight (once; a player draws them when he has them)
+            if (s.BladesOwned && !s.BladesDrawn && _bladesFor != f && f.State != BossFight.St.Telegraph && f.State != BossFight.St.Active) { _bladesFor = f; I.Blades = true; I.Why = "draws the arc blades"; return I; }
             var toB = Flat(boss - her); float d = toB.magnitude; var toBn = d > 0.01f ? toB / d : Vector3.forward;
             d = Mathf.Max(0f, d - f.ReachPad);                                       // QF31 (10): distances to a big body's edge, as a player judges them
 
@@ -55,7 +62,7 @@ namespace Seven
                 var a = f.Cur;
                 if (_decidedFor != f.Attacks)
                 {
-                    _decidedFor = f.Attacks; _pressed = false;
+                    _decidedFor = f.Attacks; _pressed = false; _chainN = 0;
                     if (Random.value > (Novice ? 0.66f : Skill)) _answer = "late";
                     else if (a.kind == "spit") _answer = "step";
                     else if (a.jumpable && (a.kind == "wave" || a.kind == "ring" || a.kind == "beam" || Random.value < 0.4f)) _answer = "hop";
@@ -79,7 +86,9 @@ namespace Seven
                             // QF45 (14): a player also rolls forward past a straight attack now and then
                             if (a.kind == "lunge" && f.Attacks % 3 == 0 && d > 3.5f) I.Move = (side * 0.72f + toBn * 0.69f).normalized;
                             else if (f.Attacks % 4 == 1 && d > 2.5f && a.kind != "spit") I.Move = (side * 0.6f + toBn * 0.8f).normalized;
-                            if (!_pressed && tth <= 0.2f && tth > -0.3f) { I.Dodge = true; _pressed = true; }
+                            if (!_pressed && tth <= 0.2f && tth > -0.3f) { I.Dodge = true; _pressed = true; _pressAt = Time.time; }
+                            // QF55 (36): still in its path after the first side-dash - a second one, chained
+                            else if (_pressed && _chainN < 1 && s.IsDash && Time.time - _pressAt > 0.15f && Time.time - _pressAt < 0.45f && tth > -0.3f) { I.Dodge = true; _chainN++; DashChains++; I.Why += " - chains a second dash"; }
                             break;
                         }
                         case "block": I.Block = tth < 0.6f; I.Move = Vector3.zero; break;
@@ -120,7 +129,10 @@ namespace Seven
                 // QF30 (8): his rig sits on the floor - a player jumps up onto its deck at the rim, then closes in
                 if (f.StepUp > 0f && d > f.StepUp - 0.45f && d < f.StepUp + 1.6f && s.transform.position.y < f.transform.position.y + 0.2f) { I.Move = toBn; I.Hop = d < f.StepUp + 0.9f; I.Why = "jumps up onto his rig"; return I; }
                 if (d > 1.5f) { I.Move = Around(her, boss); I.Run = true; }   // QF31 (10): round the well / a prop in the way, as a player steers
-                else if (Time.time >= _nextStrike) { Strike(ref I); _nextStrike = Time.time + 0.28f; }
+                // QF55 (36): now and then the jump attack (jump, then X in the air) on a stunned boss
+                else if (_jumpFor != f.Staggers && f.StepUp <= 0f && f.Def.stunTime > 2.5f) { _jumpFor = f.Staggers; _jumpGo = Random.value < 0.35f; if (_jumpGo) { I.Hop = true; JumpAttackTries++; I.Why = "jump attack: up"; } }
+                else if (_jumpGo && s.IsAirborne) { _jumpGo = false; I.Attack = true; I.Why = "jump attack: X in the air"; }
+                else if (Time.time >= _nextStrike && !s.IsAirborne) { Strike(ref I); _nextStrike = Time.time + 0.28f; }
                 return I;
             }
             // 6) open: the telekinetic throw (debris in reach), else close in for three strikes
@@ -131,6 +143,8 @@ namespace Seven
             }
             if (f.Open && !f.IsOut && (!Novice || _openTake))
             {
+                // QF55 (36): straight out of the side-dash that made him miss - the dash strike into his opening
+                if (s.DashStrikeReady && d < 3.6f) { I.Attack = true; DashStrikeTries++; I.Why = "dash strike out of the side-dash"; return I; }
                 if (f.DebrisNear && Time.time - _tkAt > 1.2f) { I.Tk = true; _tkAt = Time.time; I.Why = "he is open - throw"; return I; }
                 var deb = f.NearestDebrisAt;
                 if (deb.HasValue && Flat(deb.Value - her).magnitude < 9f && Flat(deb.Value - her).magnitude > f.Def.tkRange - 1f) { I.Move = Flat(deb.Value - her).normalized; I.Run = true; I.Why = "toward debris"; return I; }
@@ -237,6 +251,7 @@ namespace Seven
             s.ScriptDriven = true;
             s.ScriptMove = I.Move; s.ScriptRun = I.Run;
             if (I.Dodge) s.AutoDodge = true; if (I.Hop) s.AutoHop = true; if (I.Tk) s.AutoTk = true;
+            if (I.Blades) s.AutoBlades = true;
             if (I.Attack) s.AutoAttack = true; if (I.Kick) s.AutoKick = true; if (I.Takedown) s.AutoTakedown = true; if (I.Use) s.AutoUse = true;
             s.AutoBlockHeld = I.Block;
         }

@@ -27,20 +27,34 @@ namespace Seven
         static readonly HashSet<string> _dShots = new HashSet<string>();
         /// <summary>From here on she may act again (attack, block, dodge, move).</summary>
         const float DodgeCancelAt = 0.7f;
-        bool DodgeSafe => Act == FightAct.Dodge && _dU < 0.72f;
+        bool DodgeSafe => Act == FightAct.Dodge && _dU < (IsDash ? DashSafeTo : 0.72f);
+        /// <summary>QF55 (36): the side-dash (a dodge with the stick to his side): quick, light, chainable.</summary>
+        public bool IsDash => LastDodge == DodgeKind.Left || LastDodge == DodgeKind.Right;
+        public const float DashLen = 2.4f, DashTime = 0.26f, DashSafeTo = 0.9f;
+        /// <summary>Where the dodge goes and what kind it is, from the stick and where he is (no stick: a backstep).</summary>
+        DodgeKind DodgeKindFor() => DodgeKindFor(out _);
+        DodgeKind DodgeKindFor(out Vector3 dir)
+        {
+            var mv = MoveInput(out _); var f = Flat(transform.forward).normalized;
+            var toHim = _target != null ? Flat(_target.transform.position - transform.position).normalized : f;
+            if (toHim.sqrMagnitude < 0.1f) toHim = f;
+            dir = mv.sqrMagnitude > 0.1f ? mv.normalized : -toHim;
+            float ang = Vector3.SignedAngle(toHim, dir, Vector3.up);
+            var k = Mathf.Abs(ang) < 52f ? DodgeKind.Roll : Mathf.Abs(ang) > 128f ? DodgeKind.Back : ang > 0f ? DodgeKind.Right : DodgeKind.Left;
+            if (_target == null && mv.sqrMagnitude > 0.1f) k = DodgeKind.Roll;
+            return k;
+        }
+        /// <summary>QF55 (36): left before its end by a cancel (a chained dash, an attack out of it).</summary>
+        void EndDodgeEarly() { if (!_dActive) return; DodgeStats.End(_dDone, Time.time - _dodgeStart, true); _dActive = false; }
         static float DodgeTravel(float u) => Mathf.Lerp(u, Mathf.SmoothStep(0f, 1f, u), 0.6f);
 
         void BeginDodge()
         {
-            var mv = MoveInput(out bool run); var f = Flat(transform.forward).normalized;
-            var toHim = _target != null ? Flat(_target.transform.position - transform.position).normalized : f;
-            if (toHim.sqrMagnitude < 0.1f) toHim = f;
-            var dir = mv.sqrMagnitude > 0.1f ? mv.normalized : -toHim;                 // no stick: a backstep
-            float ang = Vector3.SignedAngle(toHim, dir, Vector3.up);
-            LastDodge = Mathf.Abs(ang) < 52f ? DodgeKind.Roll : Mathf.Abs(ang) > 128f ? DodgeKind.Back : ang > 0f ? DodgeKind.Right : DodgeKind.Left;
-            if (_target == null && mv.sqrMagnitude > 0.1f) LastDodge = DodgeKind.Roll;
+            LastDodge = DodgeKindFor(out var dir);                                     // no stick: a backstep
             _dDir = dir;
-            (_dLen, _dTime) = LastDodge == DodgeKind.Roll ? (2.9f, 0.6f) : LastDodge == DodgeKind.Back ? (2.1f, 0.44f) : (2.25f, 0.45f);
+            // QF55 (36): the sidestep is a quick side-dash now (0.45 s -> 0.26 s, chainable), the roll a little quicker (0.6 -> 0.5 s)
+            (_dLen, _dTime) = LastDodge == DodgeKind.Roll ? (2.9f, 0.5f) : LastDodge == DodgeKind.Back ? (2.1f, 0.4f) : (DashLen, DashTime);
+            Afterimage.For(this).Trail(_dTime * 0.8f);
             _dDone = 0f; _dU = 0f; _dActive = true; _dLanded = false; _dFeet = false; _dYaw0 = transform.eulerAngles.y;
             Play("fight_idle", 0.06f);
             AudioKit.Play("fight_swing", transform.position + Vector3.up, 0.55f, 0.12f, AudioKit.Bus.Sfx, 20f);
