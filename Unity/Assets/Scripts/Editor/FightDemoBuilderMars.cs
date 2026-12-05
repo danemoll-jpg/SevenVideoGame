@@ -940,7 +940,7 @@ namespace Seven.EditorTools
             // off and the pedestal stays empty. The great 1.8 m tetrahedron whose "counterpart" rose out of it (QF45 9) is gone.
             var rune = BuildTetrahedronShape("MarsRune", tem, Seven.RuneSizes.TetraR, em2, "Mars_Rune").transform; rune.position = M.RuneAt;
             float pedTop = -(Seven.RuneSizes.TetraR / 3f) - 0.004f;                 // the pedestal's top just under the rune's base face
-            var runePed = MeshObject("RunePedestal", SaveMesh(Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.55f, -1.25f), new Vector2(0.42f, -1.12f), new Vector2(0.16f, -0.86f), new Vector2(0.11f, pedTop - 0.2f), new Vector2(0.15f, pedTop - 0.03f), new Vector2(0.12f, pedTop), new Vector2(0f, pedTop) }, 0f, 360f, 24, null, M.RuneAt), "Mars_RunePedestal"), m.stone, tem);
+            var runePed = MeshObject("RunePedestal", SaveMesh(Lathe(new[] { new Vector2(0f, -1.25f), new Vector2(0.34f, -1.25f), new Vector2(0.28f, -1.12f), new Vector2(0.15f, -0.86f), new Vector2(0.11f, pedTop - 0.2f), new Vector2(0.15f, pedTop - 0.03f), new Vector2(0.12f, pedTop), new Vector2(0f, pedTop) }, 0f, 360f, 24, null, M.RuneAt), "Mars_RunePedestal"), m.stone, tem);   // QF55 (13): the base narrowed 0.55 -> 0.34 m (her foot passed 11 cm into the old flare during the touch)
             PointLight("RuneLight", M.RuneAt + Vector3.up * 1.8f, 8f, 1.8f, tem);
             Transform recordTet = null;                                            // QF50 (2): no duplicate
             // the display: the temple's old connections - a route leading out from Mars beyond the edge of the solar system,

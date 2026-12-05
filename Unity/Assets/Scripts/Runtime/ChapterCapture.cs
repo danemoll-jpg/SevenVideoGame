@@ -148,6 +148,9 @@ namespace Seven
         {
             if (WholeGameRun.Intercept(summary)) return;      // QF38: a chained whole-game run goes on to the next piece
             FrameProbe.Final();                         // P1 (4): real frame time in the last scene
+            ChapterUI.ReportMarker("last scene");       // QF55 (26)
+            Log(CaptionFit.Summary("whole run", true)); // QF55 (17)
+            Log(VideoWatch.Summary());                  // QF55 (3)
             Log(ChapterCat.SpeedReport());              // QF11: never the walk cycle on the spot
             if (ChapterCat.WithFrames > 0) Log(ChapterCat.WithHerSummary());   // QF40 (7)
             if (GuideOrb.Drives > 0) Log(GuideOrb.Summary());                    // QF40 (6)

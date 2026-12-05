@@ -47,15 +47,17 @@ namespace Seven
             if (_anim == null || !_anim.isHuman) return;
             var head = _anim.GetBoneTransform(HumanBodyBones.Head); if (head == null) return;
             var mat = EyeMaterial; if (mat == null) return;
-            float s = transform.lossyScale.y;
-            foreach (var side in new[] { -1f, 1f })
-            {
-                var e = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(e.GetComponent<Collider>());
-                e.name = "EyeGlow"; e.GetComponent<Renderer>().sharedMaterial = mat;
-                e.transform.SetParent(head, false);
-                e.transform.position = head.position + transform.forward * 0.165f + transform.up * 0.11f + transform.right * side * 0.062f;
-                e.transform.localScale = Vector3.one * (0.028f / Mathf.Max(0.01f, head.lossyScale.x));
-            }
+            // QF55 (8): fitted to his eye sockets, measured on his mesh (EyeFit), on the head bone. Until QF55 a fixed offset
+            // (0.165 m ahead, 0.11 m up, 0.062 m aside) put them on his cheekbones. The prior: his eye region on the 3.5 m model
+            // (measured in Blender on elarim_v1_rigged.fbx: the sockets ~0.035 m to each side, ~0.155 m above the head bone),
+            // scaled with the model as drawn.
+            SkinnedMeshRenderer body = null;
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (smr.sharedMesh != null && (body == null || smr.sharedMesh.vertexCount > body.sharedMesh.vertexCount)) body = smr;
+            if (body == null) return;
+            float tall = Mathf.Max(0.5f, body.bounds.max.y - transform.position.y), k = tall / 3.5f;
+            if (k < 0.5f || k > 2f) k = Mathf.Max(0.01f, transform.lossyScale.y);
+            var fr = new EyeFit.Frame { Head = head.position, F = transform.forward, U = transform.up, X = transform.right };
+            EyeFit.Place("Elarim", transform, body, head, fr, 0.055f * k, 0.155f * k, 0.014f * k, mat);
         }
 
         public void Play(string state, float fade = 0.3f)

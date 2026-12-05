@@ -76,7 +76,19 @@ namespace Seven.EditorTools
                     Block($"Pit_Wall_{x0:0}_{z:0}", new Vector3(x0, bot, z), new Vector3(x1, top, z + 1.85f), rock, root);
                 }
             { var v = new List<Vector3>(); var t = new List<int>();
-              for (float z = V.RootPitBotZ + 0.3f; z < V.RootLandZ + 0.6f; z += 0.62f) AddBox(v, t, new Vector3(69f, V.RootPitHeight(z) + 0.06f, z), new Vector3(4.8f, 0.12f, 0.36f));
+              // QF55 (13, Dan: "she clips through the blocks"): these were 12 cm slabs standing on the smooth ramp she walks on (her feet
+              // follow the ramp), so every foot sank 11-16 cm into them (BODY vs PROPS: Pit_Steps). Now each is a stone strip laid ON the
+              // ramp's slope, 1.5 cm proud, with a small lip on its downhill edge - it reads as a step and nothing passes through it.
+              for (float z = V.RootPitBotZ + 0.3f; z < V.RootLandZ + 0.6f; z += 0.62f)
+              {
+                  float za = z - 0.18f, zb = z + 0.18f, ya = V.RootPitHeight(za) + 0.015f, yb = V.RootPitHeight(zb) + 0.015f, x0 = 66.6f, x1 = 71.4f;
+                  int b0 = v.Count;
+                  v.Add(new Vector3(x0, ya, za)); v.Add(new Vector3(x1, ya, za)); v.Add(new Vector3(x1, yb, zb)); v.Add(new Vector3(x0, yb, zb));
+                  t.AddRange(new[] { b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2 });
+                  int b1 = v.Count;                                                       // the lip: the strip's downhill edge, 1.5 cm high
+                  v.Add(new Vector3(x0, ya - 0.015f, za)); v.Add(new Vector3(x1, ya - 0.015f, za)); v.Add(new Vector3(x1, ya, za)); v.Add(new Vector3(x0, ya, za));
+                  t.AddRange(new[] { b1, b1 + 2, b1 + 1, b1, b1 + 3, b1 + 2 });
+              }
               MeshObject("Pit_Steps", SaveMesh(Finish(v, t), "Venus_PitSteps"), m.stoneMid, root, false); }
             // QF43 (14): the root wall's slot east of the pit: its walls, the faces of its steps (the shelf, the chasm, the ledge, the
             // burrow floor) as rock blocks, roots hanging over the chasm (they sway on every pulse: VenusDirectorDescent)
