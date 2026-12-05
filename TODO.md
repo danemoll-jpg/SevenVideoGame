@@ -148,6 +148,16 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     - **Check every line in the game the same way:** transcribe each voice file (ElevenLabs Speech-to-Text, the key from the Windows
       environment; never print it) and compare it with its subtitle text (`LINE TEXT MATCH`, ignoring punctuation / small filler). List
       every mismatch found and fix them all (re-voice, or correct the subtitle where the recording is the intended line).
+29. **The place names (Kyle's idea) belong on the visions on the chamber walls, not on the end montage** (Dan; QF50 20 / QF51 3 put them
+    on FIN_12 "Received" by mistake).
+    - **Remove** the place-name cards from FIN_12's montage.
+    - **Add them in FIN_05**, where each crystal is placed and its world's vision plays / appears on the wall behind its pedestal: as each
+      vision shows, its world's name appears with it (**"The Moon"**, **"Venus"**, **"Europa"**, **"Mars"**, **"The Asteroid"**, **"The
+      Biavian Mothership"**, **"Cattalus"**), set into the wall under / beside that vision like an engraved, softly glowing caption
+      (or a clean title over it), large enough to read (QF51 3's size), and it stays lit on the wall with the vision once placed, so
+      when all seven are lit you see seven named worlds.
+    - Update CLAUDE.md's note on the exception to "show, don't caption" (it's now the chamber walls, not FIN_12). Captures of one
+      placement with its name, and the full lit wall.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
