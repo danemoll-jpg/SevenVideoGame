@@ -88,6 +88,11 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     two exhaust stacks"), angled up and slightly back, fixed to the back so they move with his torso; the steam / smoke comes out of
     their tops. Not on his shoulders, head, chest or floating off the body. Captures from behind, the side and a 3/4 view, standing and
     mid-attack.
+22. **Mothership, BIA_04_11 Nela: "Only what you choose to share. This can go one way." isn't clear** (Dan: what does it mean? is it
+    needed?). It answers 7's "Would you see my thoughts?": Nela will send the route into 7's mind without reading hers. Keep the beat
+    (it's 7's consent to a mind link) but say it plainly (proposed, use unless Dan changes it):
+    **BIA_04_11 Nela:** "No. I'll only send. Nothing of yours comes back to me." (patient) → **BIA_04_12 7:** "All right. Just the
+    route." (as now). Voice with Nela; update CHAPTER_BIAVEH.md / BIAVEH-LINES.md.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
