@@ -193,7 +193,7 @@ namespace Seven
             var r0 = Viper != null ? Viper.transform.rotation : Quaternion.identity; var r1 = Quaternion.LookRotation(Vector3.left);
             for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
             {
-                float u = 1f - (1f - t) * (1f - t);                                 // fast off her hand, slowing on the stone
+                float u = t < 0.12f ? 0.5f * t * t / 0.12f : 0.06f + (1f - 0.06f) * (1f - (1f - (t - 0.12f) / 0.88f) * (1f - (t - 0.12f) / 0.88f));   // a 0.12 ramp off her hand (no jump from standing), then slowing on the stone
                 var p = (1 - u) * (1 - u) * from + 2f * (1 - u) * u * mouth + u * u * to;
                 p.y = Mathf.Sin(Mathf.Clamp01(t * 3f) * Mathf.PI) * 0.35f;           // a short hop as the shove lands, then a skid
                 if (Viper != null) { Viper.transform.position = p; Viper.transform.rotation = Quaternion.Slerp(r0, r1, Mathf.SmoothStep(0f, 1f, t)) * Quaternion.Euler(0f, 35f * Mathf.Sin(t * Mathf.PI), 0f); }

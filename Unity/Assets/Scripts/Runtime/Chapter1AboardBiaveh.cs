@@ -293,7 +293,7 @@ namespace Seven
                 ExteriorTick();
                 if (saucer != null) saucer.position = hover + Vector3.up * Mathf.Sin(t * 1.3f) * 0.25f;
                 float a = Mathf.Lerp(-0.5f, 0.5f, Mathf.Clamp01(t / 14f));
-                var cp = hover + Quaternion.Euler(0f, a * 40f, 0f) * new Vector3(-18f, 5f, -16f);
+                var cp = hover + Quaternion.Euler(0f, a * 40f, 0f) * new Vector3(-15f, 3.2f, -13f);   // QF55: closer and lower - the saucer and its dark belly carry the frame (the fitted, smaller subtitle box left the grey tunnel at range 0.29)
                 Cut(cp, hover + Vector3.forward * 22f, 44f);
                 if (t > 2f && t < 2.1f) yield return ShotV("ba06b_hovering_the_door_behind_the_saucer", saucer, "the saucer at the door");
                 yield return null;
