@@ -15,6 +15,9 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
    visions, the meadow, heaven, the Cat-a-tron ads, the credits' clips): ship them as **VP8 WebM (Vorbis audio)**, which Unity decodes
    itself on every platform, keeping the grey grade and quality; keep the stills as a fallback if a clip fails to start, and log
    `VIDEO FORMAT` per clip. Check the vision code didn't change since rc11 too. The trailer files in Art/Promo stay MP4.
+   **Also (Dan): on the Deck every vision looks the same.** So the videos aren't playing at all there and each vision falls back to one
+   shared effect / still. After the WebM change, check on a Proton-like path (or the Linux build's decoder) that each vision plays its
+   own clip; if a fallback is ever needed, each vision uses **its own** still, never a shared one.
 4. **Fast travel (the warp) should be quicker** (Dan). Cut each journey to about **4–5 s** from choosing the destination to the arrival
    (QF44 1's straight-into-the-arrival stays), keeping the warp look and QF50 19's clean hand-off. Say the old and new times.
 5. **Venus, VEN_C01_06 7: "Don't even think about it." seems out of context** (Dan: Panther isn't after an animal). Make the reason
