@@ -1,6 +1,32 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF57: Panther's tone, the warmer lines (Dan, 2026-12-05) — to do (item 1)
+## QF57 — in plain words (Code, 2026-12-05): 1.1.0-rc16 (build 2023, `game-2023`, Latest) + starter-2023 for new installs
+
+**Round time: about 1 h 35 min** (≈09:05 → 10:40), **1 full build** (a voice-and-text round: no code changed but the version).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2023/Seven-Starter-1.1.0-rc16.zip` (the GameHub
+card points at it, pushed). Every earlier release is untouched.
+
+- **All 11 of Panther's lines are the warmer versions**, re-voiced with his own voice and each line's old model (Chapter 1 / Europa /
+  the mothership on his usual v2 voice; the asteroid / Cattalus / Venus lines on v3 with "warmly" / "warmly, a little dry" in place of
+  "dry" / "mildly pointed" / "a small sigh"). The asteroid reunion lines (AST_10_02 / 04) are untouched.
+- **Three of 7's replies no longer fit, so they changed too (voiced, her voice):**
+  - AST_05_09 "Don't encourage it." (answered "Would you prefer four?") → **"Three. I can do three."**
+  - CAT_06_08 "I'll listen." (answered "If you'll listen.") → **"I'd like your help."**
+  - VEN_C13_E3 "You said either way." (answered his sigh) → **"And you did say either way."** (his "I did. A reckless moment of
+    generosity." still follows).
+  The rest read fine around the new wording (s02_03 → "Thank you.", EUR_05O_02 → "Very.", BIA_12_01 → "Mm. This was closer." ...).
+- **Subtitles match the audio:** all 14 new takes transcribed locally (faster-whisper small.en) - 14 / 14 say their subtitle
+  (`Docs/Previews/qf57/line_text_match.txt`; the one flag is "all right" heard as "alright"). Voice levels refreshed.
+- **VEN_B02_02 / 04 in rc15: the new takes.** Every build before QF55 packed those clips at 21.0 / 12.4 kB (the old "I'm seeing the
+  inside of your ship." takes); all six QF55 builds, rc15's final one included, packed 22.8 / 23.8 kB - the new takes (the second is
+  twice as long, as the new line is). So you heard the old line on rc14 (or before rc15's update reached the copy you played).
+- **Proof:** whole-game run A from a new save (Mars + asteroid first, race won): **PASS**, 9 / 9 pieces, 0 soft-locks, voice overlap 0,
+  a line twice 0 (BIA_12_01 logged playing in full with its new text); release image gate `gate_1.1.0-rc16.txt`: **PASS** (no new or
+  worse failure, no NaN, baseline 8). Nothing held the release; no leftovers from this round's checks.
+- Not played by run A: the Venus E-branch (VEN_C13_E2 / E3 - only when Europa is picked at the debrief; run B's order) and the Europa
+  race banter (EUR_05R / 05O - optional races): checked by transcript only.
+
+## Quick fix QF57: Panther's tone, the warmer lines (Dan, 2026-12-05) — done (see above)
 
 1. **Replace Panther's lines that read as attitude toward 7 with the warmer versions** (QF55 7's list; Dan: all of them). Voice each with
    Panther (the existing take's delivery, warmer), update the lines docs / DIALOGUE.md, subtitles match (`LINE TEXT MATCH`):

@@ -238,10 +238,10 @@ Do not explain the later trade yet.
 | CAT_06_02 | 7 | You know the course? | Looks up. |
 | CAT_06_03 | Panther | I know the streets. | Matter-of-fact. |
 | CAT_06_04 | 7 | Going to talk me around it? | Warmly. |
-| CAT_06_05 | Panther | If you’ll listen. | Mildly pointed. |
+| CAT_06_05 | Panther | If you’ll let me help. | Warmly. |
 | CAT_06_06 | 7 | Mm. No promises. | Little giggle. |
 | CAT_06_07 | Panther | Comforting. | Tail curls around his feet. |
-| CAT_06_08 | 7 | I’ll listen. | Sincere; holds her hand near him. |
+| CAT_06_08 | 7 | I’d like your help. | Sincere; holds her hand near him. |
 
 He touches his nose to her fingers.
 
@@ -273,7 +273,7 @@ The course should reward learning and clean riding. Avoid random unavoidable obs
 | CAT_07_03 | Panther | Smoothly off the line. | Calm guidance. |
 | CAT_07_04 | Panther | Tight turn ahead. Remember what I said. | Before the market bend. |
 | CAT_07_05 | 7 | I’m remembering! | Laughs as she banks. |
-| CAT_07_06 | Panther | Excellent. Continue remembering. | Dry. |
+| CAT_07_06 | Panther | Excellent. Keep that up. | Warmly, a little dry. |
 | CAT_07_07 | 7 | Oh, that’s a view! | Reaches the heights. |
 | CAT_07_08 | Panther | Admire it afterward. | Affectionately firm. |
 

@@ -54,7 +54,7 @@ A short pause lets the player take in the discovery.
 
 **7:** You know how to open it?
 
-**CAT:** I wouldn’t have asked you to stand back otherwise.
+**CAT:** I’d rather you stood back. Just in case.
 
 The lock releases. 7 steps out and looks down at him.
 
@@ -90,7 +90,7 @@ The cat looks toward the small opening he used.
 
 **7:** And you came anyway?
 
-**CAT:** You were in a prison. That seemed reason enough.
+**CAT:** You were in a prison. That was reason enough for me.
 
 **7:** Do you know why they’re holding me?
 
@@ -342,7 +342,7 @@ For a while, neither speaks.
 
 Cat notices her fork has stopped.
 
-**CAT:** You’re letting it get cold.
+**CAT:** Eat something. It’s getting cold.
 
 **7:** Those others…
 

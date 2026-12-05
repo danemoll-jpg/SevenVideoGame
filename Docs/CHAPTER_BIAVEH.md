@@ -513,7 +513,7 @@ Panther waits at the arrival point. She sits on the floor, and he walks into her
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| BIA_12_01 | Panther | There are chairs. | Looks up at her. |
+| BIA_12_01 | Panther | There are chairs, you know. I’m happy here, though. | Looks up at her. |
 | BIA_12_02 | 7 | Mm. This was closer. | Tired little laugh. |
 | BIA_12_03 | Panther | Fair enough. | Settles. |
 | BIA_12_04 | — | — | Quiet pause; audible purring. |

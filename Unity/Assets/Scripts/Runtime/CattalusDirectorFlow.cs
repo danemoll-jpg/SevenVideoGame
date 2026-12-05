@@ -406,7 +406,7 @@ namespace Seven
                 Seven.Place(new Vector3(wallSpot.x + 0.64f, 0f, wallSpot.z - 0.14f), Vector3.left); Seven.Lock(true); Look7(_catHead);
                 if (Cat != null) { Cat.Place(wallSpot, Vector3.right); Cat.Hop(wallSpot, 0.02f, 0f); }
                 TwoShot((P7 + L.LowWall) * 0.5f, Vector3.back, 2.4f, 0.9f, 0.9f, 40f, 0.01f);
-                yield return Say("CAT_06", 5, 8);                     // If you'll listen. / Mm. No promises. / Comforting. / I'll listen.
+                yield return Say("CAT_06", 5, 8);                     // If you'll let me help. / Mm. No promises. / Comforting. / I'd like your help.
                 // he touches his nose to her fingers
                 var tik = Seven.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
                 var nose = Cat != null ? Cat.GetComponent<CatPoseOverlay>()?.Muzzle ?? (L.LowWall + Vector3.up * 0.9f) : L.LowWall + Vector3.up * 0.9f;

@@ -228,7 +228,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `BIA_12_01` | Panther | There are chairs. |  |
+| `BIA_12_01` | Panther | There are chairs, you know. I’m happy here, though. |  |
 | `BIA_12_02` | 7 | Mm. This was closer. | Tired little laugh |
 | `BIA_12_03` | Panther | Fair enough. |  |
 | `BIA_12_05` | 7 | Is the ship still vibrating? |  |

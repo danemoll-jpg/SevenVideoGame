@@ -112,10 +112,10 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_06_02` | 7 | You know the course? |  |
 | `CAT_06_03` | Panther | I know the streets. | Matter-of-fact |
 | `CAT_06_04` | 7 | Going to talk me around it? | Warmly |
-| `CAT_06_05` | Panther | If you’ll listen. | Mildly pointed |
+| `CAT_06_05` | Panther | If you’ll let me help. | Warmly |
 | `CAT_06_06` | 7 | Mm. No promises. | Little giggle |
 | `CAT_06_07` | Panther | Comforting. |  |
-| `CAT_06_08` | 7 | I’ll listen. | Sincere |
+| `CAT_06_08` | 7 | I’d like your help. | Sincere |
 | `CAT_06_P1` | Panther | You'll want the bike for that. |  |
 
 ## CAT_07 — The Grand Circuit
@@ -127,7 +127,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_07_03` | Panther | Smoothly off the line. | Calm guidance |
 | `CAT_07_04` | Panther | Tight turn ahead. Remember what I said. |  |
 | `CAT_07_05` | 7 | I’m remembering! | Laughs as she banks |
-| `CAT_07_06` | Panther | Excellent. Continue remembering. | Dry |
+| `CAT_07_06` | Panther | Excellent. Keep that up. | Warmly, a little dry |
 | `CAT_07_07` | 7 | Oh, that’s a view! |  |
 | `CAT_07_08` | Panther | Admire it afterward. | Affectionately firm |
 | `CAT_07_09` | Panther | You’re ahead. | Excitement slips through |

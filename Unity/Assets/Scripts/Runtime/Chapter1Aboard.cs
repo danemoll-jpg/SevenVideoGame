@@ -715,7 +715,7 @@ namespace Seven
             _catPose.Eat = 0.45f; _catPose.Chewing = false;
             yield return Wait(0.5f);
             AutoCut = true;
-            yield return Say("s10_05_cat");                       // You're letting it get cold.
+            yield return Say("s10_05_cat");                       // Eat something. It's getting cold.
             _catPose.Eat = 1f; _catPose.Chewing = true;
             yield return Say("s10_06_7");                         // Those others...
             // "One of his ears turns toward her."

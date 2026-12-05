@@ -70,7 +70,7 @@ She settles her hands into the bike’s fairing.
 
 A beat.
 
-**PANTHER:** I’m pleased one of us knew that.
+**PANTHER:** Good. I’m glad one of us knew that.
 
 **7 — a small laugh:** Keep an eye on the ship.
 
@@ -176,7 +176,7 @@ No important historical reward requires winning here. Cattalus remains the requi
 
 **7:** They have races.
 
-**PANTHER:** Of course that’s what you noticed.
+**PANTHER:** Of course you noticed that. You notice everything.
 
 **7:** It would help me learn the bike down here.
 
@@ -188,7 +188,7 @@ No important historical reward requires winning here. Cattalus remains the requi
 
 **7:** Ha!
 
-**PANTHER:** Was that educational?
+**PANTHER:** Are you all right? That looked educational.
 
 **7:** Very.
 

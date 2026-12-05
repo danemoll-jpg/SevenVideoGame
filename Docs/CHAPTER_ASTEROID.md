@@ -162,8 +162,8 @@ Behind him, an engraved wall panel moves into a cutting mechanism.
 | AST_05_05 | 7 | All right. Just the archive line. | Searches the terminal. |
 | AST_05_06 | Panther | There’s a maintenance bypass. Three local controls. | A route appears on her display. |
 | AST_05_07 | 7 | Of course there are. | Sigh, followed by a small laugh. |
-| AST_05_08 | Panther | Would you prefer four? | Dry. |
-| AST_05_09 | 7 | Don’t encourage it. | Pushes away from the terminal. |
+| AST_05_08 | Panther | Only three. I counted for you. | Warmly, a little dry. |
+| AST_05_09 | 7 | Three. I can do three. | Pushes away from the terminal. |
 
 ### Main gameplay sequence
 

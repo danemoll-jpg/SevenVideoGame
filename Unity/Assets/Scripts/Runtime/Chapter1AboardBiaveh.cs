@@ -440,7 +440,7 @@ namespace Seven
                 yield return ShotV("ba10_she_sits_on_the_floor_he_walks_into_her_lap");
                 var head = SevenHead;
                 CamTo(head + fwd * 1.6f + side * 0.7f + Up * 0.1f, (head + lap) * 0.5f, 0.4f, 38f);
-                yield return SayB("BIA_12", 1, 3);               // There are chairs. / Mm. This was closer. / Fair enough.
+                yield return SayB("BIA_12", 1, 3);               // There are chairs, you know. I'm happy here, though. / Mm. This was closer. / Fair enough.
                 var purr = Purr.Loop(Cat.transform, 1f)   /* QF23 (11): loud, on the voice bus */;
                 CamTo(head + fwd * 1.7f + side * 0.5f + Up * 0.35f, lap + Up * 0.15f, 0f, 40f);
                 yield return Wait(2.4f);                         // BIA_12_04: a quiet pause, audible purring

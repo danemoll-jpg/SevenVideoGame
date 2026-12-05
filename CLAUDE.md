@@ -661,6 +661,9 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF57 (2026-12-05): 1.1.0-rc16 (build 2023, `game-2023`) PUBLISHED, Latest + `starter-2023` - Panther's 11 warmer lines (+ 3 of 7's replies),
+re-voiced; status in `TODO.md`.** Rule learned: the voice generators' `--only <ids> --force` re-voice single lines; `faster_whisper`'s own
+decoder fails with this `av` version - decode with ffmpeg to a float array first.
 **QF55 (2026-12-05): 1.1.0-rc15 (build 2022, `game-2022`) PUBLISHED, Latest + `starter-2022` - Dan's Steam Deck playthrough (36 items incl. the
 combat overhaul). Status, the Panther tone list and "QF56: leftovers from QF55's checks" in `TODO.md`.**
 - **Videos ship as VP8 WebM** (`FightDemoBuilderQF55Video.LoadVideoWebm`: every `Assets/Video/*.mp4` is converted at build, cached in

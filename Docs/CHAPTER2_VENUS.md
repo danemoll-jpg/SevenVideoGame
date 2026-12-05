@@ -1059,11 +1059,11 @@ If the player chooses **Europa**:
 VEN_C13_E1 | 7  
 “Europa. I want to see what’s beneath that ice.”
 
-VEN_C13_E2 | Panther, telepathic — a small sigh  
-“Of course you do.”
+VEN_C13_E2 | Panther, telepathic — warmly, a little dry  
+“Of course you do. I’d expect nothing less.”
 
 VEN_C13_E3 | 7  
-“You said either way.”
+“And you did say either way.”
 
 VEN_C13_E4 | Panther, telepathic — affectionately dry  
 “I did. A reckless moment of generosity.”

@@ -23,7 +23,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_02_02` | 7 | Yes. |  |
 | `EUR_02_03` | Panther | And you’re taking it underwater. |  |
 | `EUR_02_04` | 7 | It works underwater. |  |
-| `EUR_02_05` | Panther | I’m pleased one of us knew that. |  |
+| `EUR_02_05` | Panther | Good. I’m glad one of us knew that. |  |
 | `EUR_02_06` | 7 | Keep an eye on the ship. | a small laugh |
 | `EUR_02_07` | Panther | Happily. |  |
 
@@ -59,7 +59,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | id | who | line | direction |
 | --- | --- | --- | --- |
 | `EUR_05R_01` | 7 | They have races. |  |
-| `EUR_05R_02` | Panther | Of course that’s what you noticed. |  |
+| `EUR_05R_02` | Panther | Of course you noticed that. You notice everything. |  |
 | `EUR_05R_03` | 7 | It would help me learn the bike down here. |  |
 | `EUR_05R_04` | Panther | A thoroughly educational decision. |  |
 | `EUR_05R_05` | 7 | Exactly. | laughing |
@@ -69,7 +69,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | id | who | line | direction |
 | --- | --- | --- | --- |
 | `EUR_05O_01` | 7 | Ha! |  |
-| `EUR_05O_02` | Panther | Was that educational? |  |
+| `EUR_05O_02` | Panther | Are you all right? That looked educational. |  |
 | `EUR_05O_03` | 7 | Very. |  |
 
 ## EUR_05L — Race: after a loss

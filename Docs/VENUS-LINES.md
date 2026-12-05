@@ -262,6 +262,6 @@ Result: the player chooses Mars or Europa; course set; **the other destination r
 - `VEN_C13_M3` **7** (spoken): I chose it for the temple.
 - `VEN_C13_M4` **Panther** (telepathic): Naturally.
 - `VEN_C13_E1` **7** (spoken): Europa. I want to see what’s beneath that ice.
-- `VEN_C13_E2` **Panther** (telepathic): Of course you do.
-- `VEN_C13_E3` **7** (spoken): You said either way.
+- `VEN_C13_E2` **Panther** (telepathic): Of course you do. I’d expect nothing less.
+- `VEN_C13_E3` **7** (spoken): And you did say either way.
 - `VEN_C13_E4` **Panther** (telepathic): I did. A reckless moment of generosity.

@@ -25,7 +25,7 @@ never shown in subtitles); cat lines have none.
 | `s01_09_cat` | 1 | CAT | Yes. We should probably do that first. |  | 0.45 |
 | `s02_01_cat` | 2 | CAT | Stand back from the door. |  | 0.45 |
 | `s02_02_7` | 2 | 7 | You know how to open it? | curious | 0.45 |
-| `s02_03_cat` | 2 | CAT | I wouldn't have asked you to stand back otherwise. |  | 0.45 |
+| `s02_03_cat` | 2 | CAT | I'd rather you stood back. Just in case. |  | 0.45 |
 | `s02_04_7` | 2 | 7 | Thank you. | sincere | 0.45 |
 | `s02_05_cat` | 2 | CAT | You're welcome. |  | 0.45 |
 | `s02_06_7` | 2 | 7 | Which way? | focused | 0.45 |
@@ -38,7 +38,7 @@ never shown in subtitles); cat lines have none.
 | `s03_05_7` | 3 | 7 | Why? | softly | 0.45 |
 | `s03_06_cat` | 3 | CAT | They didn't tell me. |  | 0.45 |
 | `s03_07_7` | 3 | 7 | And you came anyway? | warm | 0.45 |
-| `s03_08_cat` | 3 | CAT | You were in a prison. That seemed reason enough. |  | 0.45 |
+| `s03_08_cat` | 3 | CAT | You were in a prison. That was reason enough for me. |  | 0.45 |
 | `s03_09_7` | 3 | 7 | Do you know why they're holding me? | thoughtful | 0.45 |
 | `s03_10_cat` | 3 | CAT | No. I was hoping you could explain that part. |  | 0.45 |
 | `s03_11_7` | 3 | 7 | Who runs this place? | curious | 0.45 |
@@ -95,7 +95,7 @@ never shown in subtitles); cat lines have none.
 | `s10_02_cat` | 10 | CAT | Chicken. But only free-range. |  | 0.45 |
 | `s10_03_cat` | 10 | CAT | I just got you out of a cell. I'm against cages on principle. Chickens included. |  | 1.4 |
 | `s10_04_7` | 10 | 7 | I'll see what we have. | warm, amused | 6.0 |
-| `s10_05_cat` | 10 | CAT | You're letting it get cold. |  | 0.45 |
+| `s10_05_cat` | 10 | CAT | Eat something. It's getting cold. |  | 0.45 |
 | `s10_06_7` | 10 | 7 | Those others… | quiet, distant | 0.45 |
 | `s10_07_cat` | 10 | CAT | At the door? |  | 0.45 |
 | `s10_08_7` | 10 | 7 | They were just going somewhere. Like it was an ordinary day. | thoughtful, soft | 0.45 |

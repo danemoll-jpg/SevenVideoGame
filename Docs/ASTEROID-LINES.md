@@ -89,8 +89,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_05_05` | 7 | All right. Just the archive line. |  |
 | `AST_05_06` | Panther | There’s a maintenance bypass. Three local controls. |  |
 | `AST_05_07` | 7 | Of course there are. | Sigh, followed by a small laugh |
-| `AST_05_08` | Panther | Would you prefer four? | Dry |
-| `AST_05_09` | 7 | Don’t encourage it. |  |
+| `AST_05_08` | Panther | Only three. I counted for you. | Warmly, a little dry |
+| `AST_05_09` | 7 | Three. I can do three. |  |
 | `AST_05_P1` | Panther | The bypass wants a maintenance tool. The locker beside the terminal. | Practical |
 | `AST_05_10` | Panther | You've done that before. | Quiet |
 | `AST_05_11` | 7 | I… don't know. |  |

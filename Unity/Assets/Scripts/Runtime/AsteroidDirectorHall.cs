@@ -37,7 +37,7 @@ namespace Seven
                 yield return Say("AST_05", 6, 6);                 // There's a maintenance bypass. Three local controls.
                 yield return Shot("a25_the_bypass_route_on_the_display");
                 TwoShot((P7 + L.AlcoveTerminal) * 0.5f, Vector3.Cross(Vector3.up, Flat(L.AlcoveTerminal - P7).normalized), 2.8f, 1.3f, 1.2f, 46f, 0.4f);
-                yield return Say("AST_05", 7, 9);                 // Of course there are. / Would you prefer four? / Don't encourage it.
+                yield return Say("AST_05", 7, 9);                 // Of course there are. / Only three. I counted for you. / Three. I can do three.
                 yield return SayIds("AST_05_P1");                 // The bypass wants a maintenance tool. The locker beside the terminal.
                 Complete("AST_05_lines");
                 yield return Cutscene(false);
