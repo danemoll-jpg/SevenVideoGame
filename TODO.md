@@ -1,6 +1,156 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF55: Dan's Steam Deck playthrough (rc14) (Dan, 2026-12-05) — to do (items 1–36)
+## QF55 — in plain words (Code, 2026-12-05): 1.1.0-rc15 (build 2022, `game-2022`) + starter-2022 for new installs
+
+**Round time: about 4 h 45 min** (02:57 → ~07:45), **2 full builds** (plus six quick player-only rebuilds, ~4 min each, in the fast loop).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2022/Seven-Starter-1.1.0-rc15.zip`.
+
+All 36 items are in (item 36, the combat overhaul, joined the round partway). The two Deck items first:
+- **The visions (and every other in-game video) didn't play on the Deck** because they were H.264 MP4s, which Unity plays through Windows'
+  own video decoder - and Proton doesn't have it. Every clip now ships as WebM (VP8), which Unity decodes itself on every platform.
+- **The race voices were silent** mostly because almost nothing triggered them any more (only the start and the win), and the clips were
+  loaded the instant a line fired. Now every race line is loaded at the grid, plays the way the story's lines do, and there is a lot more
+  of it: rival overtakes, being passed, hits, the lead, the last lap - 45 new trash-talk lines in each racer's voice.
+- **Check these two on the Steam Deck itself** (I can't run Proton here): (1) a vision plays (e.g. Chapter 1's door, or Venus's) - and in
+  `Player.log` the line `VIDEO FORMAT (QF55 3) vision_01_door: WEBM ... frames advancing yes`; (2) in a Grand Circuit race the racers talk
+  - and `GC VOICE LOAD (QF55 33): ... loaded 82 ... failed 0` in the log.
+
+Also: the Scree's insect chirp is gone; the guide light is a mystery Panther questions; the warp takes 4.8 s instead of ~10; the Keeper
+booms and the elder Scree has a new, thin, old voice; boss fights are shorter, and 7 handles like a fighting-game character (cancels,
+chainable side-dashes, air dash, heavy / spinning / dash / jump attacks, blades that always cut, hit-stop, a combo counter); she walks, jogs
+or runs with the stick; the asteroid crystal is taken right where the talk happens; Viper is shoved into the gatehouse in one physical
+beat; the Cat-a-tron finally shows the symbol (it had been filming the back of it); the crowd loves the box; the chamber walls name the
+worlds; the objective marker is big and has an edge arrow; caption boxes fit their words; race walls bounce you back onto the track.
+Six voice lines that said something other than their subtitle are re-recorded (FIN_04's three were old takes from before QF40).
+
+**For Dan:** the Panther tone list below (warmer versions, proposed - nothing changed but VEN_B02); VEN_C01's "Don't even think about it"
+exchange is **cut** (the garden's birds are flat kite shapes up close - your fallback); the lines worth a listen in
+`Docs/Previews/qf55/speaker_match.txt` and `line_text_match.txt`.
+
+**Proof:** whole-game A (Mars + asteroid first, race won) and B (Europa + mothership first, race lost) from a new save: both **PASS** (9 / 9
+pieces, 0 soft-locks, 19 videos played, 0 stalled); the Grand Circuit: 6 player races + a split-screen race, every clip loaded, 3-8 lines a
+race; the release image gate: see below. After the proof two small fixes went in (Viper's shove eases off her hand; the BIA_02 hover shot
+closer for the gate), re-checked with the Mars fight run and the gate's Mars / mothership runs.
+
+## QF55 — status (Code, 2026-12-05): done (items 1–36)
+
+### What changed, item by item
+1. **The Scree sound is gone.** It was `scree_chirp` (Dan's buzzing, chirping insect call, played by `ScreeVoice` on every Scree: idle calls,
+   alert calls, fight chirps) and `scree_grunt` (a raspy chitter: Chapter 1's terrace fight, layered under every Scree line in Europa, and
+   also on every boss's stagger). No `ScreeVoice` is added any more; the stagger plays `fight_hit`. Steps, tools and their spoken lines stay.
+   Build check `SCREE SOUND (QF55 1)` (0).
+2. **The guide light is a mystery:** s04_G1 Panther "What is that light?" → s04_G2 7 "I don't know. But it's going where we need to go." →
+   s04_G3 Panther "Then I suppose we follow it." Voiced (7 with v3, Panther). Nothing later says he makes it.
+3. **Videos on the Deck.** Every in-game clip (the seven visions, the meadow, heaven, the memories, the six Cat-a-tron ads) is now **VP8 WebM +
+   Vorbis**, which Unity decodes itself on every platform (the H.264 MP4s needed Windows Media Foundation, which Proton doesn't have). The
+   builder converts each `Assets/Video/*.mp4` with ffmpeg (near-lossless, the picture untouched; cached in `Unity/Library/SevenWebmCache`) and
+   loads the WebM (`LoadVideoWebm`). Build check `VIDEO FORMAT (QF55 3)`: scenes reference 38 WebM clips, 0 MP4. In the game `VideoWatch`
+   logs `VIDEO FORMAT (QF55 3) <clip>: WEBM ... frames advancing yes` for every clip that plays (the line to read in a Deck log). The vision
+   code itself hasn't changed since rc11 (`VisionTouch` last touched in QF48); each vision's fallback is its own still. The trailer stays MP4.
+4. **The warp:** 4.8 s from setting course to the arrival's black (was ~9.9 s): outside 1.9 s, through the window 1.3 s, the fold 0.6 s,
+   short fades. `WARP TIME (QF55 4)`; WARP CLEAN still passes (its watch now stops when a check chains the next journey).
+5. **VEN_C01's wildlife: cut (Dan's fallback).** A bird fluttering past Panther's face was staged (his head, ears and tail following it),
+   but the garden's birds are flat kite shapes made for the distance: up close it read as a floating grey diamond. VEN_C01_05-08 are cut.
+6. **VEN_B01_13:** "I contain multitudes." (perfectly composed). Voiced.
+7. **VEN_B02_02/04:** "Not from in here. Describe it for me?" / "Then I want the full tour when you get back." Voiced. **Panther's tone list
+   for Dan below** (proposed, nothing else changed).
+8. **Eye glows fitted to the sockets** (`EyeFit`): measured from each model's face mesh at load, parented to the head bone. The Elarim's were
+   ~4 cm low (on the cheekbones); Ratwing's Blender glints sat on his upper lip, ~6 cm below his eyes (now `RatwingEyes` fits new ones and
+   hides the old). `EYE FIT (QF55 8)`.
+9. **VEN_C04_07:** "The creatures have tunnelled under the lower channel. It's collapsed!" Voiced (the attendant).
+10. **Analog movement:** a light push walks (1.2–2.0 m/s), about half jogs (~3.4), a full push runs (4.6); LB / Shift still runs; Alt walks
+    on a keyboard (Ctrl is dodge). The walk / run clips play at ground speed. Sneak / crouch still force their speed. `ANALOG MOVE (QF55 10)`.
+11. **"The bouncing vines"** were the descent's hanging roots over the chasm: on every pulse they thrashed and the jump was switched off - a
+    timing gate nothing explained. They're still now and the jump is always there (Panther's "Wait for the next one... now." is gone).
+12. **The way down:** the hang spot moved over the shelf's edge (a 0.3 m shimmy, was ~1 m); after the one shot down the slot, the hang
+    camera looks level at her and the wall (`ChapterCamera.HangPitch` 10°, was 28° = looking down the drop).
+13. **Blocks:** the root pit's steps were 12 cm slabs standing on the ramp she walks on (her feet sank 11–16 cm into them every capture:
+    `Pit_Steps`); now stone strips laid flush on the slope. Mars's crystal pedestal base narrowed (her foot passed 11 cm into its flare).
+14. **The Wormmaster faced backwards: the MODEL was reversed.** cleanup_r11.py took the side his head tip leans to as his front, but his hood
+    leans back (the r12 preview shows his back from the "front"). He's turned 180° under his root, so all the facing code (which uses the root)
+    now leads with his chest and face.
+15. **Shorter fights** (with 36): pilot fight lengths now Wormmaster 1:28 (rc14 run ~3:35), Machinist 1:46 (1:40–2:13), Ratwing 1:11
+    (1:14–1:35), Viper ~1:06–1:18 after a second retune (0:48 on the first), Tunneler ~0:35–0:45 for the pilot. A player who knows the
+    fight is usually ~1.5× the pilot. Table changes in `boss_tuning.json`'s note.
+16. **The Keeper booms:** new voice `KeeperBoom` (Voice Design: a big, full chest voice, low, slow, never whispering; the lowest of three
+    previews), all 20 Keeper lines re-voiced, a little underwater reverb in the mix, levelled to full dialogue loudness.
+17. **Caption boxes fit their text** (`CaptionFit`): wraps at 70 % width (86 % only to avoid a third line), even padding, the name too.
+    `-captionfit`: 1307 lines at 1280×800 and 1920×1080, misfits 0. In runs: `CAPTION FIT (QF55 17)` 0 cut off.
+18. **Viper into the gatehouse:** rc14 floated his lying body 3.4 s in a stiff arc, then slid him upright to the bars and back. Now one
+    telekinetic shove (he's knocked down and skids / turns in, ~14 m/s at most), the portcullis slams in a low shot from inside the bay, he
+    rises (dazed), walks to the bars, tests them once and stands back - about 7 s, the auto-follow off so the shots hold.
+19. **MAR_12_01:** the take, caption and data were all 7's (her voice throughout, ~190 Hz; Panther's are ~100 Hz). The shot wasn't: a high
+    two-shot right after he climbed into her lap, purring, so he read as the speaker. Her line now plays on her face alone. Whole-game
+    `SPEAKER MATCH`: `python Tools/Voice/speaker_match.py` (pitch + timbre per line vs its speaker) → 29 takes worth a listen, listed in
+    `Docs/Previews/qf55/speaker_match.txt` (most are shouted / expressive lines; none confirmed wrong).
+20. **The asteroid crystal (why it repeated):** QF48 17 moved the one take after "Start there.", but the talk was at his cradle in the hall,
+    80 m away, so she walked out and a fade put her back. Now his cradle is rolled into the archive, the memory plays on the archive wall,
+    and right after "Start there." she turns and lifts the crystal out. `RUNE TAKES` 1, 0 m walked between the talk and the take.
+21. **The Machinist's stacks rise from his back:** the model's own stacks were weighted to his HEAD (riding on his head); folded away, and
+    two new stacks built on his upper back (Spine2), tilted back, with steam. `MACHINIST STACKS (QF55 21)` (inside 0).
+22. **BIA_04_11:** "No. I'll only send. Nothing of yours comes back to me." Voiced (Nela).
+23. **The relays:** BIA_03_07 (the full explanation) + 03_07b (7) + 03_07c, BIA_07_N1 shortened to a reminder. Echoes keep their look plus a
+    faint edge flicker; the existing fade-on-restore and the bridge settling stay.
+24. **The mark match (why it never read):** the Cat-a-tron's "mark" shot filmed the mark quad from BEHIND (a quad's face is -forward): the
+    screen showed the trophy's ribbon bow, never the symbol. Now it films the front, pushing in, full-frame on the screen's own picture,
+    then a match cut to the same mark on the dodecahedron, a chime on both.
+25. **The box joke:** CAT_04_12b 7 "You were looking at the box." / 12c Panther "Everyone was looking at the box. On Cattalus, second place
+    gets the good prize." (voiced); the square murmurs for the trophy and "oohs" loudly for the box, the nearest cats stepping toward it
+    (at the screen and at the presentation, shown).
+26. **The objective marker:** a pulsing diamond ring + bold chevron above the objective with the distance; an edge arrow when it's off
+    screen; white with a dark rim; hidden in cutscenes / talks / visions / races; fades at the objective. `OBJECTIVE MARKER (QF55 26)`.
+27. **One Moon:** the opening's disc and the galley porthole's Moon are now made from the finale's Moon (`MoonApproach` - same albedo,
+    craters, sun, brightness). The star map has no Moon picture.
+28. **Lines vs subtitles:** the ElevenLabs key lacks speech_to_text, so every line (1317) was transcribed locally (faster-whisper) and
+    compared: 6 real mismatches, all re-voiced and re-checked: **FIN_04_01–03 were still the pre-QF40 takes** (the voice scripts skip a line
+    whose file exists unless forced, so QF40's rewrite never reached the audio), CAT_10_04, CAT_03_10, MAR_11_P3. Report
+    `Docs/Previews/qf55/line_text_match.txt` (+ the likely mishears worth a listen: VEN_C03_04, MAR_06_D6).
+29. **Place names on the chamber walls** (Kyle's idea): FIN_05 sets each world's name into the wall under its vision as it lights
+    ("THE MOON" ... "CATTALUS"); all seven named at the end. FIN_12's cards kept. CLAUDE.md's exception updated.
+30. **The elder Scree:** new voice `ScreeElder` (thin, dry, reedy, mid-high; the highest of three previews), FIN_03_C5, FIN_07_04,
+    FIN_11_05c, FIN_12_02 re-voiced; the network filter stays; no Scree noise under them.
+31. **FIN_11_05c:** "We always ran them. Now we'll run them for ourselves." (the elder's new voice).
+32. **Racer select:** the quote is spoken, never written; ~0.3 s after landing on a racer, the last one stopped; all loaded when the page opens.
+33. **Race voices (why they went silent):** in rc14 only `start` / `win` reliably fired (`pushed` had been replaced by QF53's pickups; `pass`
+    needed an AI passing a human within 25 m) and clips were loaded at the moment a line fired. Now every clip of the field loads at the
+    grid (`GC VOICE LOAD (QF55 33)`: 82 loaded, 0 failed), plays on the story's voice-source settings with the music ducked.
+34. **Walls deflect:** reflect + push back + nose eased along the track, speed kept 96 % glancing / 70 % head-on, one bounce per contact.
+    `GC WALLS (QF55 34)`: speed kept 91–96 % per race.
+35. **Trash talk:** 45 new lines (pass_<rival>, passed, hit_other, got_hit, lead, final_lap), voiced; a split-screen race played 7 lines.
+36. **Combat overhaul** (with 15): cancels (a blow into a dodge / jump after 0.07 s, attacks out of dashes), a chainable side-dash (B + the
+    stick sideways, 0.26 s, 2.4 m, invulnerable, up to 3) and an air dash, white afterimages, lock-on circling + target switch, a heavy blow
+    (X X Y / hold Y), spinning slash and dash slash with the blades, jump attack, blades damaging on every clean hit, a quicker telekinetic
+    throw, ×1.25 while he's stunned, hit-stop, sparks, a flinch on him, a combo counter, punish windows after every wasted attack, Controls
+    page rows and one-time move tips. `COMBAT (QF55 36)` per fight.
+
+### Item 7: Panther lines that can read as attitude toward 7, with a warmer version (proposed, Dan to pick; nothing changed yet except VEN_B02_02/04)
+| Id | Now | Proposed (warmer, joke kept) |
+|---|---|---|
+| s02_03_cat | I wouldn't have asked you to stand back otherwise. | I'd rather you stood back. Just in case. |
+| s03_08_cat | You were in a prison. That seemed reason enough. | You were in a prison. That was reason enough for me. |
+| s10_05_cat | You're letting it get cold. | Eat something. It's getting cold. |
+| AST_05_08 | Would you prefer four? | Only three. I counted for you. |
+| AST_10_02 / 04 | You're late. / I decided on one. You missed it. | You're late. I was starting to worry. / I decided on one. You'll have to hear it later. |
+| CAT_06_05 | If you'll listen. | If you'll let me help. |
+| CAT_07_06 | Excellent. Continue remembering. | Excellent. Keep that up. |
+| EUR_02_05 | I'm pleased one of us knew that. | Good. I'm glad one of us knew that. |
+| EUR_05R_02 | Of course that's what you noticed. | Of course you noticed that. You notice everything. |
+| EUR_05O_02 | Was that educational? | Are you all right? That looked educational. |
+| VEN_C13_E2 | Of course you do. | Of course you do. I'd expect nothing less. |
+| BIA_12_01 | There are chairs. | There are chairs, you know. I'm happy here, though. |
+
+## QF56: leftovers from QF55's checks
+- `SPEAKER MATCH` (pitch + timbre) lists 29 takes worth a listen (mostly shouted / expressive lines, e.g. BIA_09_C1 "Close the partition!",
+  FIN_08_P2, AST_05_07) - `Docs/Previews/qf55/speaker_match.txt`. None confirmed wrong.
+- Whisper heard CAT_03_10's re-take of "Mm-hmm." as "Nuh-huh" (a hum; probably fine) - listen; and VEN_C03_04 / MAR_06_D6 (likely mishears).
+- VEN_C01_05-08 (the wildlife joke) cut: it needs a real small creature model up close (the garden birds are flat kites).
+- The move tips show mid-fight over the subtitle / prompt area the first time (once each) - consider showing them before the fight.
+- The pilot's fight lengths (Viper ~1:00, Tunneler 0:42-1:20) - tune by feel after Dan plays (all numbers in `boss_tuning.json`).
+- The objective panel's fade-out is caught mid-way in some captures (an empty "OBJECTIVE" box for a few frames).
+- `BODY vs PROPS`: 7's hand / head through the Wormmaster arena's Plate in the kick captures (3-27 cm) - the new kicks reach further.
+- Image gate: the 8 baseline shots still fail (saucer 2, Ratwing 2, Europa 3, mothership 1).
+
+## Quick fix QF55: Dan's Steam Deck playthrough (rc14) (Dan, 2026-12-05) — done (status above; items 1–36)
 Dan is playing the published build on his Steam Deck (Proton). Proposed lines and designs ship unless Dan changes them.
 
 1. **Remove the Scree sound** (Dan). Find the sound the Scree make (a vocal / chitter / grunt loop or one-shot on the Scree guards and
