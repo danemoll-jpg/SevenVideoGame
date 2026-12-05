@@ -158,6 +158,17 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
       when all seven are lit you see seven named worlds.
     - Update CLAUDE.md's note on the exception to "show, don't caption" (it's now the chamber walls, not FIN_12). Captures of one
       placement with its name, and the full lit wall.
+30. **The elder Scree (`ScreeWorker2`) sounds too much like Tunneler** (Dan): both are low and gravelly. Re-design the elder's voice to be
+    clearly different (ElevenLabs Voice Design; the key from the Windows environment, never printed), then re-voice all of its lines
+    (FIN_07_04, FIN_12_02, FIN_03_C5 and any others):
+    - Description (proposed): "An old, small, wiry humanoid worker with a **thin, dry, slightly reedy voice**, mid-to-high pitched for
+      an old being, a gentle tremor and breathy edges, warm and kind underneath, slow and careful with small pauses, like a respected
+      grandparent who has seen too much. Not deep, not gravelly, no growl. Gender-neutral, close to the microphone, studio quality, no
+      background noise." Preview text: "These controls belong to the city. He locked us out of them. Send them to the other districts."
+    - Keep the light comms filter where it's heard over the network. Check it against Tunneler side by side (pitch well above his),
+      and against `ScreeWorker` so the two Scree differ too. Update VOICES.md.
+    - Note for item 1: VOICES.md says the Scree voices have "Dan's Scree noise underneath"; if that's the Scree sound Dan wants
+      removed, take it off these lines too.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
