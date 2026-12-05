@@ -2,7 +2,7 @@
 
 ## QF55 — in plain words (Code, 2026-12-05): 1.1.0-rc15 (build 2022, `game-2022`) + starter-2022 for new installs
 
-**Round time: about 4 h 45 min** (02:57 → ~07:45), **2 full builds** (plus six quick player-only rebuilds, ~4 min each, in the fast loop).
+**Round time: about 4 h 25 min** (02:57 → 07:22), **2 full builds** (plus six quick player-only rebuilds, ~4 min each, in the fast loop).
 New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2022/Seven-Starter-1.1.0-rc15.zip`.
 
 All 36 items are in (item 36, the combat overhaul, joined the round partway). The two Deck items first:
