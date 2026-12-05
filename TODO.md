@@ -93,6 +93,19 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     (it's 7's consent to a mind link) but say it plainly (proposed, use unless Dan changes it):
     **BIA_04_11 Nela:** "No. I'll only send. Nothing of yours comes back to me." (patient) → **BIA_04_12 7:** "All right. Just the
     route." (as now). Voice with Nela; update CHAPTER_BIAVEH.md / BIAVEH-LINES.md.
+23. **Mothership: why things are out of place (because of the relays) needs a clearer explanation** (Dan). Today it's spread thinly over
+    BIA_03_07 ("A memory from the archive. The damaged relays are carrying it into our shared connection."), BIA_06_N1 (the bridge
+    drifted) and BIA_07_N1 (the garden "remembering itself"). Say it once, plainly, at the first echo, then just remind (proposed, use
+    unless Dan changes it):
+    - **BIA_03_07 Nela:** "A memory, leaking from the archive. The relays don't only carry our voices. They hold the city in its shape:
+      the bridges in line, the doors where they belong. With them broken, what the archive remembers spills into what's really here."
+    - **BIA_03_07b 7:** "So some of what I see isn't really there."
+    - **BIA_03_07c Nela:** "And some of what is there has drifted. Fix the relays, and the city settles back into itself."
+    - Then the later lines only remind (BIA_06_N1's bridge "drifted apart" and BIA_07_N1's garden stay, shortened if they now repeat).
+    - **Make it visible:** memory echoes always look the same and different from the real city (a soft shimmer, a slightly brighter,
+      grainier grey, a faint edge flicker), so the player can tell an echo from a real thing; when a relay is restored, the echoes in
+      that district fade and anything that drifted (the bridge segments) settles back into place on screen.
+    - Voice with Nela / 7; update CHAPTER_BIAVEH.md / BIAVEH-LINES.md. Fits with QF46 4's "why the relays" lines (keep them consistent).
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
