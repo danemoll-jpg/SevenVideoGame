@@ -1,5 +1,19 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF59: the launcher (Dan, 2026-12-05) — to do
+1. **After installing an update, the launcher didn't start the game** (Dan; most likely the Steam Deck under Proton, updating to rc16 / rc17).
+   Find why (read the launcher's `recovery.log` flow for the update → start path; if Dan sends his `recovery.log`, it's in
+   `Docs/Previews/qf59/`): e.g. the new version's folder not ready when it launches, the `-sevenLauncherReady` / nonce handshake timing out
+   under Proton, a path with the new build number, the launcher exiting before the game process starts, or the starter-2022 launcher
+   self-updating and not resuming. Fix it so that after any update the game **always** starts (if the start fails, the launcher says so
+   on screen and offers "Play current version" instead of just closing). Test the whole update → start path, including a launcher
+   self-update, with the `--auto-check` harness, and on a Wine / Proton-like path if possible.
+2. **Show the update while it installs** (Dan). The launcher window shows what it's doing and how far along: "Checking for updates…",
+   "Downloading 1.1.0-rc17… 340 / 690 MB (49 %)" with a progress bar and speed / time left, "Checking files…", "Installing…",
+   "Backing up saves…", "Starting the game…", using the cover art in the background (the Install artwork rule). B / Esc still cancels
+   and plays the current version. Readable on the Steam Deck (1280×800, controller only). Capture each stage.
+Publish the launcher change following CLAUDE.md's release steps (the launcher updates itself on existing installs; a new starter with it).
+
 ## QF58 + Trailer T2b — in plain words (Code, 2026-12-05): 1.1.0-rc17 (build 2024, `game-2024`, Latest) + starter-2024 for new installs
 
 **Round time: about 2 hours** (≈14:00 → 16:00, the trailer pushed at ≈15:05), **1 full build**.
