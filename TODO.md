@@ -1,5 +1,20 @@
 # Active Development Plan — 7: The Observer
 
+## Trailer T2b: two line changes to the "In a world…" trailer (Dan, 2026-12-05) — to do
+Re-cut `trailer_in_a_world.mp4` (and the 30 s and vertical cuts) with only these changes; everything else as it is (Dan: "exactly what I
+was going for, almost perfect"):
+1. **The button (beat 8):** ANNOUNCER: "This season… one woman… one cat… will discover—" → cut to Panther **growing from small to full
+   size** right in front of the camera (his Venus size change, VEN_B01) → **Panther (new):** "Surprise." → ANNOUNCER (thrown, then
+   recovering, new line): "…that the cat is a lot bigger than expected." → **BRAAAM**. (Replaces "I contain multitudes." / "…that.")
+2. **The post-title sting:** **Panther (new):** "That's it? I didn't even get a close-up." over his close-up (replaces "Was that the
+   trailer? I had notes.").
+Voice Panther's lines with Panther and the announcer's with `Trailer_Announcer`. Keep the length about the same.
+
+## Quick fix QF58: Panther's first size change line (Dan, 2026-12-05) — to do
+1. **Venus, VEN_B01_13:** "I contain multitudes." (QF55 6) → **"Surprise."** (Dan: "I contain multitudes" didn't read). After 7's "You can do
+   that?". Voice with Panther (dry, pleased with himself); update VENUS-LINES.md / CHAPTER2_VENUS.md; subtitle matches. Ships with the
+   next release.
+
 ## Trailer T2 — status (Code, 2026-12-05): done
 - `Art/Promo/trailer_in_a_world.mp4` (1920x1080, **122.6 s**), `trailer_in_a_world_30s.mp4` (31.4 s: beats 1, 3, 5, 8, 9),
   `trailer_in_a_world_vertical.mp4` (1080x1920, the full edit) + `edl_trailer_in_a_world*.txt`. H.264 / AAC, -13 LUFS, peaks -1.6 dBFS,
