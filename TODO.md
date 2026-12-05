@@ -135,6 +135,12 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     - Monochrome: bright white with a dark outline so it reads on light and dark backgrounds; readable at 1280×800 (the Steam Deck).
     - Hidden during cutscenes, conversations, visions and the races; fades when you're right at the objective. Works with the guide
       orbs (QF48 8). Captures on light / dark scenes and the edge arrow.
+27. **The faraway Moon at the beginning should look like the Moon at the end** (Dan). The Moon seen from far away early in the game (the
+    opening / Chapter 1's departure / the first warp's view back, wherever it appears from space) and the Moon on the finale's approach
+    (FIN_01, fixed in QF46: no longer inside out, sunlit) must be **the same Moon**: one shared model, texture, lighting and size class,
+    so it's instantly recognisable as the same place. Use the finale's look (Dan prefers it) everywhere the Moon is seen from space,
+    including the star map's Moon icon if it shows one. Say where each Moon view comes from and what changed. Captures of the early and
+    late views side by side.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
