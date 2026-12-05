@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF59: the launcher (Dan, 2026-12-05) — to do
+## Quick fix QF59: the launcher + race difficulty (Dan, 2026-12-05) — to do (items 1–3)
 1. **After installing an update, the launcher didn't start the game** (Dan: **on the Steam Deck**, under Proton, updating to rc16 / rc17; the game is a non-Steam game in Steam pointing at
    SevenLauncher.exe, so check also that the launcher's child process isn't killed when Steam sees the launcher exit: the launcher
    must stay running until the game has started, or start it so Steam / Proton keep it alive).
@@ -14,6 +14,17 @@
    "Downloading 1.1.0-rc17… 340 / 690 MB (49 %)" with a progress bar and speed / time left, "Checking files…", "Installing…",
    "Backing up saves…", "Starting the game…", using the cover art in the background (the Install artwork rule). B / Esc still cancels
    and plays the current version. Readable on the Steam Deck (1280×800, controller only). Capture each stage.
+3. **Grand Circuit: the races are too hard to win** (Dan: not sure he's won once). Today the AI drives the ideal racing line at 0.95–1.0 of
+   its vehicle's top speed (skill up to 0.95) and was tuned against the test bot ("a good player beats skill 0.85"), which drives better
+   than a person on a Steam Deck. Make winning achievable and fun:
+   - **A difficulty setting** on the Grand Circuit menu (and in Settings): **Easy / Normal / Hard**, saved. **Normal** (the default) is
+     tuned so a casual player who knows the track **wins often** (finishing 1st in roughly half their races, top 3 almost always);
+     Easy = most races; Hard = today's level.
+   - On Easy / Normal: lower AI pace (about 0.85–0.92 of top speed), more human mistakes (wider lines, late braking, the occasional
+     wall bounce), AI uses pickups less ruthlessly (no Bolt / Seeker on the human in the final stretch), and a gentler rubber band that
+     helps a trailing human more than it holds back a leading AI. Still a real race (the AI never just stops).
+   - Measure it with a **human-like** test driver (reaction delay, steering noise, not the perfect line) on every track: report the win
+     rate and average place per difficulty before / after. Update RACING_MODE.md.
 Publish the launcher change following CLAUDE.md's release steps (the launcher updates itself on existing installs; a new starter with it).
 
 ## QF58 + Trailer T2b — in plain words (Code, 2026-12-05): 1.1.0-rc17 (build 2024, `game-2024`, Latest) + starter-2024 for new installs
