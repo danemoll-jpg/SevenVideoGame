@@ -178,6 +178,13 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     scrolling doesn't stack them), stopping the previous racer's line when you move on; one line at a time. Make sure it's audible on the
     Steam Deck (check the voice files load there and play at dialogue loudness over the menu music, which ducks under it). If Dan
     didn't hear them because they waited too long ("once you rest on them"), that delay is the fix. Update RACING_MODE.md.
+33. **Grand Circuit: the characters no longer speak during the races** (Dan; regression). `gc_lines.json` has in-race lines (`start`,
+    `pass`, `pushed`, `last`, `win`, `pass_duchess`), and they used to play. Find what stopped them and say so: likely QF53's changes
+    (the new pickups replacing the `pushed` event, the one-line-at-a-time / ducking rules, `GcVoice` being reworked for the select
+    quotes, split-screen audio, or the reset / Comet code) or the Steam Deck (voice files not loading under Proton, as with the videos in
+    item 3). Bring them back: the start line, overtakes, being hit (now by Push / Bolt / Seeker / Slick too: add short new lines for those
+    if needed, proposed, voiced with each racer's voice), falling to last, and the win; not too frequent (a cooldown per racer, never
+    over another line). Log `GC LINES` per race (how many played, which events) and check on the Deck-like path.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
