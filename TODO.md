@@ -127,6 +127,14 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     - **At the presentation:** the crowd reacts the same way (polite applause for the trophy, a big happy "ooh" for the Deluxe
       Retreat), so Duchess wanting the box (the trade, or her delight in the win branch) reads as the payoff.
     - Voice with 7 / Panther; update CHAPTER_CATTALUS.md / CATTALUS-LINES.md. The crowd sounds stay within QF46 13's meow limits.
+26. **The objective pointer is just a small triangle; make it more obvious** (Dan). Redesign the on-screen marker that points to the
+    objective (every chapter, on foot and on the bike):
+    - **On screen:** a clear marker over the objective: a glowing ring / diamond with a bold downward chevron, a soft pulse, and the
+      **distance** under it ("24 m"); bigger the closer you get, never covering the thing itself (it sits above it).
+    - **Off screen:** an **arrow at the edge of the screen** pointing the way to turn (with the distance), so you always know where to go.
+    - Monochrome: bright white with a dark outline so it reads on light and dark backgrounds; readable at 1280×800 (the Steam Deck).
+    - Hidden during cutscenes, conversations, visions and the races; fades when you're right at the objective. Works with the guide
+      orbs (QF48 8). Captures on light / dark scenes and the edge arrow.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
