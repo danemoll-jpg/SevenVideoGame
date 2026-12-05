@@ -1,6 +1,24 @@
 # Active Development Plan — 7: The Observer
 
-## Trailer T2: the funny "In a world…" trailer (Dan, 2026-12-05) — to do
+## Trailer T2 — status (Code, 2026-12-05): done
+- `Art/Promo/trailer_in_a_world.mp4` (1920x1080, **122.6 s**), `trailer_in_a_world_30s.mp4` (31.4 s: beats 1, 3, 5, 8, 9),
+  `trailer_in_a_world_vertical.mp4` (1080x1920, the full edit) + `edl_trailer_in_a_world*.txt`. H.264 / AAC, -13 LUFS, peaks -1.6 dBFS,
+  every frame strictly gray. Footage: 18 short check runs on the latest release (1.1.0-rc16) - `powershell -File Tools/Run-TrailerT2Captures.ps1`
+  (+ `-Only p2...` for the second pass); audio `python Tools/Video/make_trailer_t2_audio.py`; the cut `python Tools/Video/make_trailer_t2.py`.
+- **Longer than the ~75–90 s estimate:** every beat as written, cut tight to the real lines, needs ~2 minutes (the announcer's slow, serious
+  delivery alone is ~51 s, the eight villain / Tunneler lines ~27 s). To shorten, say which beats to drop (e.g. the second Tunneler line, the
+  "Who said that"-style exchange, or "Daring climbs").
+- **Lines that aren't word for word (nearest real lines, no spoilers):** beat 2 "Go on! Before somebody sees you!" is 7's line in the game (to
+  Panther), so Panther's first line in her head is his real s01_03 "That would make rescuing you considerably harder." -> 7 "You're in my
+  head." -> "Only conversationally."; beat 7 "It felt like remembering." = s10_14 "But it didn't feel like seeing somewhere new." + s10_16
+  "Remembering." (the galley); Duchess's "little shelf" line (CAT_08L_07) plays over the race, not the presentation; the second Tunneler line
+  is FIN_08_05's audio over Europa footage (nothing from the chamber is shown).
+- **Shots that differ from the script:** the Venus walkway collapse never comes into the check-run camera's view, so "Collapsing bridges" plays
+  over the Mars bridge spans; Duchess isn't seen close on her racer (her grid / mid-race shots are second-angle captures, which don't start a
+  clip) - the race side-by-side instead; the meadow tree is left out (only reachable from the meadow scene). The title is the poster with the
+  logo glowing + "COMING TO PC AND STEAM DECK", then Panther's "Was that the trailer? I had notes." over his close-up.
+
+## Trailer T2: the funny "In a world…" trailer (Dan, 2026-12-05) — the brief
 A second trailer, **funny** and teasing, in the classic movie-trailer style: the deep "In a world…" announcer, big **bass drops**
 (BRAAAM hits) on the cuts, real game footage and real voice clips that set up the story **without spoiling it**. Make it the same
 way as T1 (real footage captured from the game with `-trailerfps`, an EDL, `Trailer_Announcer` for the announcer), on the latest
