@@ -10,13 +10,12 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
    - **s04_G1 Panther:** "What is that light?" (wary) → **s04_G2 7:** "I don't know. But it's going where we need to go." →
      **s04_G3 Panther:** "Then I suppose we follow it." Voice both; update DIALOGUE.md / VOICE-LINES.md. Nothing later says Panther
      makes the light.
-3. **The first vision didn't play properly on the Steam Deck** (Dan; not sure if it's the Deck or a change). Most likely the Deck:
+3. **The visions don't play on the Steam Deck: all of them are broken** (Dan). **High priority.** Most likely the Deck:
    under Proton, Unity's VideoPlayer often can't decode H.264 MP4 (no Media Foundation codecs). Fix for every in-game video (the
    visions, the meadow, heaven, the Cat-a-tron ads, the credits' clips): ship them as **VP8 WebM (Vorbis audio)**, which Unity decodes
    itself on every platform, keeping the grey grade and quality; keep the stills as a fallback if a clip fails to start, and log
    `VIDEO FORMAT` per clip. Check the vision code didn't change since rc11 too. The trailer files in Art/Promo stay MP4.
-   **Also (Dan): on the Deck every vision looks the same.** So the videos aren't playing at all there and each vision falls back to one
-   shared effect / still. After the WebM change, check on a Proton-like path (or the Linux build's decoder) that each vision plays its
+   **Also (Dan): on the Deck the visions are all broken** (none plays properly), so the videos aren't playing there at all. After the WebM change, check on a Proton-like path (or the Linux build's decoder) that each vision plays its
    own clip; if a fallback is ever needed, each vision uses **its own** still, never a shared one.
 4. **Fast travel (the warp) should be quicker** (Dan). Cut each journey to about **4–5 s** from choosing the destination to the arrival
    (QF44 1's straight-into-the-arrival stays), keeping the warp look and QF50 19's clean hand-off. Say the old and new times.
