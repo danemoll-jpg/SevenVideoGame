@@ -274,11 +274,16 @@ namespace Seven
             yield return DialogueFraming.Over("the mark on the trophy's setting, on the screen (QF24 7)", Say("CAT_04", 5, 5));   // The setting. That mark…
             // QF55 (24, Dan: the match wasn't obvious): hold close on the screen's mark ~1.5 s (the ad's camera pushing in on the cradle),
             // then a match cut to the same mark on the Moon's dodecahedron, the two lined up the same way, the chime on both
-            { var sf = Flat(L.ScreenView - L.ScreenAt).normalized; Shoot(L.ScreenAt + sf * 3.2f + Vector3.down * 0.2f, L.ScreenAt, 34f, 0.35f); }   // square to the screen, nothing between (a cat tree blocked the view from her spot)
-            if (Screen != null) ImageGate.Expect(Screen.transform, "the Cat-a-tron screen (the mark)");
-            yield return Wait(0.9f);
-            yield return Shot("c13_the_mark_on_the_setting");
-            yield return Wait(0.6f);
+            // the screen's own picture full-frame (its camera pushing in on the cradle's mark) - from her spot a cat tree stood in the way
+            if (Screen != null && Screen.Feed != null)
+            {
+                for (float t = 0f; t < 0.25f; t += Time.deltaTime) { UI.SetVideo(Screen.Feed, Screen.Feed.width / (float)Screen.Feed.height, t / 0.25f); yield return null; }
+                UI.SetVideo(Screen.Feed, Screen.Feed.width / (float)Screen.Feed.height, 1f);
+                yield return Wait(0.8f);
+                yield return Shot("c13_the_mark_on_the_setting_screen_insert");
+                yield return Wait(0.6f);
+                UI.SetVideo(null, 1f, 0f);
+            }
             yield return MarkMatchCut();
             TwoShot((P7 + Cat.transform.position) * 0.5f, Vector3.right, 2.4f, 0.9f, 0.8f, 42f, 0.4f);
             yield return Say("CAT_04", 6, 8);                     // The last piece. / In a racing trophy? / Apparently.

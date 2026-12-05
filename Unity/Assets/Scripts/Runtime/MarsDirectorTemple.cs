@@ -180,7 +180,7 @@ namespace Seven
             float dist = Vector3.Distance(from, mouth) + Vector3.Distance(mouth, to);
             // the wide: both in frame, from the side, a little behind her
             var mid = (stand + to) * 0.5f;
-            Shoot(mid + side * Mathf.Max(9f, dist * 0.75f) + Vector3.up * 3.2f - dir * 2f, mid + Vector3.up * 1.0f, 50f, 0.01f);
+            Shoot(mid + side * Mathf.Max(12f, dist * 1.1f) + Vector3.up * 3.8f - dir * 1f, mid + Vector3.up * 0.9f, 58f, 0.01f);
             ImageGate.Expect(Viper != null ? Viper.transform : null, "Viper shoved by her telekinesis toward the gatehouse", 0f, "qf55_18a");
             if (Viper != null) BossEndMove.Begin("viper (shoved into the gatehouse, QF55 18)", Viper.transform, 8f);
             Objective(null);
@@ -188,7 +188,7 @@ namespace Seven
             AudioKit.Play("tk_gather", from, 0.7f, 0.05f, AudioKit.Bus.Sfx, 40f);
             yield return Wait(0.45f);                                              // the hand comes up, the glow gathers on him
             AudioKit.Play("tk_push", from, 1f, 0.05f, AudioKit.Bus.Sfx, 50f); CameraShake.Quake(0.25f, 0.2f);
-            if (Viper != null) { Viper.Flare = 0f; Viper.Play("down", 0.08f); }
+            if (Viper != null) { Viper.Flare = 0f; Viper.Play("down", 0.25f); }
             float dur = Mathf.Clamp(dist / 6.5f, 1.2f, 2.3f), maxSpeed = 0f; var last = from; bool shot = false;   // QF55: peak ~2 x dist / dur, under ~14 m/s - never read as a jump (BOSS END MOVE) var last = from; bool shot = false;
             var r0 = Viper != null ? Viper.transform.rotation : Quaternion.identity; var r1 = Quaternion.LookRotation(Vector3.left);
             for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
@@ -229,7 +229,7 @@ namespace Seven
                 AudioKit.Play("mars_restraint", bars + Vector3.up * 1.4f, 0.6f, 0.04f, AudioKit.Bus.Sfx, 30f);
                 if (ViperGate != null) StartCoroutine(GateRattle());
                 yield return Wait(0.6f);
-                Viper.Play("kneel", 0.5f);
+                Viper.Play("dazed", 0.5f);   // (the borrowed kneel pose lifted his body 5 m off the floor)
             }
             yield return Wait(1.0f);
             if (Viper != null) { var smr = Viper.GetComponentInChildren<SkinnedMeshRenderer>(); Log($"VIPER IN THE BAY (QF55 18): root {Viper.transform.position:0.00}, body bounds centre {(smr != null ? smr.bounds.center.ToString("0.00") : "none")}, renderer {(smr != null && smr.enabled && smr.gameObject.activeInHierarchy ? "on" : "OFF")}"); }
@@ -297,7 +297,7 @@ namespace Seven
         {
             SetZone("TempleHall", true);
             if (Viper != null && !Viper.gameObject.activeSelf) { Viper.gameObject.SetActive(true); Viper.Place(L.ViperBlocks + new Vector3(4f, 0f, -1f), Vector3.back); Viper.Play("dazed"); }
-            if (Viper != null) { Viper.Place(L.GateCell, Vector3.left); Viper.Play("kneel"); }      // QF50 (17) / QF55 (18): in the gatehouse, kneeling
+            if (Viper != null) { Viper.Place(L.GateCell, Vector3.left); Viper.Play("dazed"); }      // QF50 (17): in the gatehouse
             if (ViperGate != null) ViperGate.localPosition = Vector3.zero;
             yield return Cutscene(true);
             yield return UI.Fade(1f, 0.6f);

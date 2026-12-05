@@ -449,11 +449,14 @@ namespace Seven
             yield return Shot("v04_c01_landscape_insert");
             // QF55 (5, Dan): her "Don't even think about it." needs its reason on screen - a small Venus bird flutters close past
             // Panther; the camera shows it, his head follows it, ears forward, the tail tip twitching; then "Hm." and her line
+            bool af0 = ChapterCamera.AutoFollowOff; ChapterCamera.AutoFollowOff = true;   // held on him and the bird (the auto-follow chased Panther's step instead)
+            if (Cat != null) Cat.Place(Cat.transform.position, Flat(Cat.transform.position - P7));
             var bird = FlyerPast();
             StartCoroutine(CatTracksFlyers(12f, bird));
             yield return Wait(1.4f);
             yield return Shot("v05a_c01_bird_flutters_past");
             yield return DialogueFraming.Over("Panther watching the bird (QF55 5)", Say("VEN_C01", 5, 5));   // Hm. (held on him and the bird)
+            ChapterCamera.AutoFollowOff = af0;
             yield return Say("VEN_C01", 6, 8);                                // Don't even think about it. / I was admiring the wildlife. / Mm-hmm.
             yield return Shot("v05_c01_cat_tracks_flyers");
             Log("after C01: " + ChapterCat.SpeedReport());
@@ -545,7 +548,7 @@ namespace Seven
             if (src == null && Flyers != null && Flyers.Length > 0) src = Flyers[0].GetComponent<VenusFlyer>();
             if (src == null) return null;
             var b = Instantiate(src.gameObject, src.transform.parent).GetComponent<VenusFlyer>(); b.name = "QF55_BirdPast";
-            float s = Mathf.Clamp(0.5f / Mathf.Max(0.05f, b.transform.lossyScale.x), 0.4f, 6f); b.transform.localScale *= s;   // ~50 cm across
+            { var rr = b.GetComponentInChildren<Renderer>(); float sz = rr != null ? Mathf.Max(rr.bounds.size.x, rr.bounds.size.z) : 1f; b.transform.localScale *= Mathf.Clamp(0.55f / Mathf.Max(0.01f, sz), 0.05f, 40f); }   // ~55 cm wingspan, measured
             if (b.Flap <= 0f) b.Flap = 5f;
             var c = Cat.transform.position; var ax = Flat(c - P7); if (ax.sqrMagnitude < 0.04f) ax = Seven.transform.right; ax.Normalize();
             var side = Vector3.Cross(Vector3.up, ax); var face = c + Vector3.up * 0.35f + ax * 1.1f;

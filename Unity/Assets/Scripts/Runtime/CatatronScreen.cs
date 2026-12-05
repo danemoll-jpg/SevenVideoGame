@@ -28,6 +28,8 @@ namespace Seven
         public Mode Now { get; private set; } = Mode.Ads;
         public int Frames { get; private set; }
         RenderTexture _rt; float _next, _t, _ghostS; bool _talking; Transform _raceFollow;
+        /// <summary>QF55 (24): what the screen shows right now (its camera's picture), for a full-screen insert of it.</summary>
+        public RenderTexture Feed => _rt;
 
         void Start()
         {

@@ -576,7 +576,7 @@ namespace Seven
             // she shows the recovered workshop memory on the archive wall beside them
             yield return MemoryOn();
             // CAMERA: the enormous caretaker beside the tiny recorded bird
-            Shoot(new Vector3(L.RuneAt.x + 4.5f, 3.0f, 98.5f), new Vector3(L.RuneAt.x + 8.5f, 2.6f, 113.5f), 52f, 0.01f);
+            Shoot(new Vector3(L.RuneAt.x + 3.0f, 3.0f, 96.8f), new Vector3(L.RuneAt.x + 7.0f, 2.2f, 112.0f), 56f, 0.01f);   // her (left), the image (middle), him in his cradle (right)
             yield return Wait(1.2f);
             yield return Shot("a48_the_caretaker_beside_the_recorded_bird");
             yield return Line("AST_09_01");                      // That assembly was discontinued.

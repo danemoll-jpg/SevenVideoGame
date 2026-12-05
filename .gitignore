@@ -51,3 +51,6 @@ Unity/Assets/StreamingAssets.meta
 
 # QF27: Dan's colour masters (221 MB+) stay out of git, untouched on disk (Art/Video/color)
 Art/Video/color/*.mov
+
+# QF55 (3): the in-game WebM copies are made from Art/Video at every build (cached in Unity/Library/SevenWebmCache) - not in git
+Unity/Assets/Video/**/*.webm
