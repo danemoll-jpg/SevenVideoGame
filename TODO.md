@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF55: Dan's Steam Deck playthrough (rc14) (Dan, 2026-12-05) — to do (items 1–35)
+## Quick fix QF55: Dan's Steam Deck playthrough (rc14) (Dan, 2026-12-05) — to do (items 1–36)
 Dan is playing the published build on his Steam Deck (Proton). Proposed lines and designs ship unless Dan changes them.
 
 1. **Remove the Scree sound** (Dan). Find the sound the Scree make (a vocal / chitter / grunt loop or one-shot on the Scree guards and
@@ -220,6 +220,27 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
       lap. Last chance for you." · Duchess: "One more lap, then a nap."
     - Keep the existing events (`start`, `pass`, `last`, `win`, `select`). Voice with `Tools/Voice/generate_gc_voices.py` (the Scree =
       `screeworker`); list the new lines in RACING_MODE.md. Check a race plays a good spread of them (log per event / racer).
+36. **Combat: 7 is clunky to handle; she should feel like a fighting-game character, and the boss fights should be fun, not tedious**
+    (Dan; goes with item 15). Rework her moves and their feel for every fight (keep it non-lethal: bosses are worn down and contained,
+    never killed). Proposed (use unless Dan changes it):
+    - **Responsive:** every input reacts within a frame or two; attacks, dodges and jumps can **cancel** into each other after a short
+      window (attack → dodge at any time after the first few frames, dodge → attack straight away); no long locked animations.
+    - **Movement:** a quick **side-dash / hop** (dodge button + direction, ~0.25 s, brief invulnerability, chain two or three in a row) so
+      she can **leap from side to side easily** around a boss; a jump with an **air dash** sideways; strafe while locked on.
+    - **Lock-on** (a trigger): the camera keeps her and the boss framed, the stick strafes / circles; flick to switch target.
+    - **Attacks:** a fast light combo (3 hits) and a heavy hit; **jump attack**; with the **arc blades** (from the asteroid on) these
+      become blade strikes that **deal damage directly** (the energy bar drops with every clean hit), with a dashing slash out of a
+      side-dash and a spinning slash. Hand-to-hand before the asteroid uses the same moves without blades.
+    - **Telekinesis in the fight:** a quick grab-and-throw (one press, the nearest throwable, short wind-up) that stuns; a stun opens a
+      short window where her hits do extra damage (the glowing couplings / weak points light up, QF45 16).
+    - **Feel:** hit-stop (a few frames' pause on impact), sparks and arcs from the blades, a punchy sound per hit, a small camera shake,
+      the boss flinching on hits, a combo counter; her dodges with afterimages / a blur.
+    - **Bosses to match:** readable attack patterns with clear wind-ups and **punish windows** after each attack, a couple of new moves per
+      phase rather than one repeated, no long idle; the fight objectives (devices, pylons, clamps…) quick to use mid-fight. Lengths per
+      item 15 (~1.5–2.5 min).
+    - Show the controls on the pause / Controls page; a short tip the first time a move is available (once, no tutorial screens).
+    - Proof: player-style runs (virtual gamepad) of every boss with the new moves: report time, hits landed, damage per phase, dodges
+      used; a short capture clip of the side-dash + blade combo against Tunneler and the Machinist.
 
 ## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
