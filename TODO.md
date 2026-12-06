@@ -1,5 +1,30 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF60: Grand Circuit polish (Dan, 2026-12-06) — to do (items 1–2)
+1. **7's top speed is the lowest of all the racers** (Dan: why?). In `GcRacer.cs` her Top is 51.4 against 51.5–52.3 for the others (a
+   tiny gap, under 2 %, but the racer-select bars stretch the range so it looks big, and she's the hero). Make 7 the true all-rounder:
+   **Top equal to the field's average** (about 51.8, between Duchess and Viper), with her accel / handling unchanged, so she's neither the
+   fastest nor the slowest at anything. And make the stat bars honest: scale them from 0 (or a fixed sensible minimum) to the maximum,
+   not from the field's min to max, so small differences look small. Check the balance still holds with the difficulty tuning (QF59 3).
+2. **The races need the announcer from the Cattalus race** (Dan). Use the `Announcer` voice (the Cat-a-tron sports announcer: CAT_07_01
+   "Racers ready!", CAT_07_CALL1–3) in every Grand Circuit race, excited and funny, the same rules as the racer lines (one line at a
+   time, never over a racer's line; the racers' trash talk ducks for him or waits), loaded at the grid the way QF55 33 does (works on
+   the Deck). Proposed calls (use unless Dan changes them; reuse the existing CAT_07 takes where they fit, new lines voiced with
+   `Announcer`):
+   - **Track intro** (on the grid, per track): "Welcome to the Lunar Loop!" / "…Venus Gardens!" / "…Mars Canyon!" / "…Europa Under-Ice!"
+     / "…the Asteroid Foundry!" / "…the Mothership!" / "…the Cattalus Grand Circuit!"
+   - **Start:** "Racers ready!" (existing) → the lights → "GO!"
+   - **Lead changes:** "And [name] takes the lead!" (one per racer: "And 7 takes the lead!", "…Duchess…", "…Tunneler…", "…Nela…", "…Viper…",
+     "…a Scree…", "…Ratwing…")
+   - **Pickups / hits** (now and then): "Ooh, that's gonna leave a mark!" · "A Seeker for the leader! Somebody's popular!" · "Slick on the
+     track! Mind your paws!" · "The Comet! Look at that thing go!"
+   - **Wall bounces / resets** (now and then): "Off the wall and back in it!" · "And they're back on the track. Mostly."
+   - **Shortcuts / the foundry presses:** "A daring shortcut!" · "Through the press! Unbelievable!"
+   - **Laps:** "Lap two!" · "Final lap!" (existing-style excitement)
+   - **Finish:** "Over the line! What a finish!" (existing CAT_07_CALL3) → "[Name] wins!" (one per racer) · for a photo finish "By a
+     whisker!"
+   - Keep it from talking constantly (a cooldown; the big moments always play). Update RACING_MODE.md and the VOICES.md entry.
+
 ## QF59 item 3 (Grand Circuit difficulty) — in plain words (Code, 2026-12-05): 1.1.0-rc19 (build 2026, `game-2026`, Latest) + starter-2026
 
 **Round time: about 3 h 20 min** (incl. ~1 h of release proof running unattended), **1 full build** (+ two Grand Circuit-only builds while tuning).
