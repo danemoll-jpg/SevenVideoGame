@@ -728,7 +728,7 @@ Dan is playing the published build on his Steam Deck (Proton). Proposed lines an
     - Proof: player-style runs (virtual gamepad) of every boss with the new moves: report time, hits landed, damage per phase, dodges
       used; a short capture clip of the side-dash + blade combo against Tunneler and the Machinist.
 
-## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — to do (items 1–11)
+## Quick fix QF53: Grand Circuit (racing mode) tuning (Dan, 2026-12-04) — done (rc14)
 Only the Grand Circuit mode's tracks (not the story race). Keep the racing mode's rule: non-lethal, no damage, no knock-outs. Update
 Docs/RACING_MODE.md with every change. Items are off in Time Trial.
 
