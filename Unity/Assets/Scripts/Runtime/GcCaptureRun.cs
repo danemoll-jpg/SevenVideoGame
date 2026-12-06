@@ -38,7 +38,8 @@ namespace Seven
             if (GcBoot.Split) yield return SplitRun();
             if (GcBoot.Trial) yield return TrialRun();
             if (GcBoot.Players) yield return PlayersRun();
-            if (GcBoot.QF53) yield return QF53Run();                 // QF53: several AI races per track + the numbers
+            if (GcBoot.QF53) yield return QF53Run();
+            if (GcBoot.DiffTest) yield return DiffRun();             // QF59 (3)                 // QF53: several AI races per track + the numbers
             if (GcBoot.Shortcuts) yield return ShortcutRun();
             if (GcBoot.ResetTest) yield return ResetRun();
             if (GcBoot.CamTest) yield return CamRun();

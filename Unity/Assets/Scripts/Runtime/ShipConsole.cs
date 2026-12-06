@@ -689,7 +689,7 @@ namespace Seven
             for (int i = 0; i <= GameSettings.Count; i++)
             {
                 string label = i < GameSettings.Count ? GameSettings.Label(i) : "Back";
-                Bar(new Vector2(0f, 128f - i * 66f), new Vector2(600f, 52f), label, 28, i == _sel);
+                Bar(new Vector2(0f, 128f - i * 55f), new Vector2(600f, 46f), label, 26, i == _sel);   // QF59 (3): seven rows in the space of six
             }
         }
 

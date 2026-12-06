@@ -396,14 +396,14 @@ namespace Seven
     /// ← → adjust a row; A / Enter toggles a switch row.</summary>
     public static class GameSettings
     {
-        public const int Music = 0, Sfx = 1, Voice = 2, Hints = 3, InvertSwim = 4;
-        public const int Count = 5;
-        public static string Name(int i) => i == Music ? "Music" : i == Sfx ? "Sound effects" : i == Voice ? "Voice" : i == Hints ? "Button hints" : i == InvertSwim ? "Invert up / down (bike under water)" : "";
+        public const int Music = 0, Sfx = 1, Voice = 2, Hints = 3, InvertSwim = 4, RaceDifficulty = 5;   // QF59 (3): the Grand Circuit's difficulty (GcDifficulty)
+        public const int Count = 6;
+        public static string Name(int i) => i == Music ? "Music" : i == Sfx ? "Sound effects" : i == Voice ? "Voice" : i == Hints ? "Button hints" : i == InvertSwim ? "Invert up / down (bike under water)" : i == RaceDifficulty ? "Grand Circuit difficulty" : "";
         public static string Value(int i) => i == Music ? Bar(AudioKit.MusicVolume) : i == Sfx ? Bar(AudioKit.SfxVolume) : i == Voice ? Bar(AudioKit.VoiceVolume)
-                                           : i == Hints ? (ControlsLegend.HintsOn ? "On" : "Off") : i == InvertSwim ? (HoverBike.InvertPitch ? "On" : "Off") : "";
+                                           : i == Hints ? (ControlsLegend.HintsOn ? "On" : "Off") : i == InvertSwim ? (HoverBike.InvertPitch ? "On" : "Off") : i == RaceDifficulty ? GcDifficulty.NameNow : "";
         public static string Label(int i) => Name(i) + "   " + Value(i);
         /// <summary>The raw value of a row (volumes 0-1, switches 0 / 1) - check runs log it before / after a change.</summary>
-        public static float Raw(int i) => i == Music ? AudioKit.MusicVolume : i == Sfx ? AudioKit.SfxVolume : i == Voice ? AudioKit.VoiceVolume : i == Hints ? (ControlsLegend.HintsOn ? 1f : 0f) : i == InvertSwim ? (HoverBike.InvertPitch ? 1f : 0f) : 0f;
+        public static float Raw(int i) => i == Music ? AudioKit.MusicVolume : i == Sfx ? AudioKit.SfxVolume : i == Voice ? AudioKit.VoiceVolume : i == Hints ? (ControlsLegend.HintsOn ? 1f : 0f) : i == InvertSwim ? (HoverBike.InvertPitch ? 1f : 0f) : i == RaceDifficulty ? (float)GcDifficulty.Level : 0f;
         public static string Bar(float v) { int n = Mathf.Clamp(Mathf.RoundToInt(v * 10f), 0, 10); return new string('■', n) + new string('□', 10 - n); }
 
         /// <summary>← → on a row: volumes in steps of 10 %, switches flip.</summary>
@@ -416,6 +416,7 @@ namespace Seven
             else if (i == Voice) AudioKit.VoiceVolume = Mathf.Round((AudioKit.VoiceVolume + step) * 10f) / 10f;
             else if (i == Hints) { ControlsLegend.HintsOn = !ControlsLegend.HintsOn; AudioKit.Play("menu_move", null, 0.6f); }
             else if (i == InvertSwim) { HoverBike.InvertPitch = !HoverBike.InvertPitch; AudioKit.Play("menu_move", null, 0.6f); }
+            else if (i == RaceDifficulty) { GcDifficulty.Step(lr); AudioKit.Play("menu_move", null, 0.6f); }
         }
 
         /// <summary>A / Enter on a row: switches flip (volumes do nothing).</summary>
@@ -423,6 +424,7 @@ namespace Seven
         {
             if (i == Hints) ControlsLegend.HintsOn = !ControlsLegend.HintsOn;
             if (i == InvertSwim) HoverBike.InvertPitch = !HoverBike.InvertPitch;
+            if (i == RaceDifficulty) GcDifficulty.Step(1, true);
         }
 
         public static string Describe() => $"music {AudioKit.MusicVolume:0.0} sfx {AudioKit.SfxVolume:0.0} voice {AudioKit.VoiceVolume:0.0} hints {(ControlsLegend.HintsOn ? "on" : "off")}";

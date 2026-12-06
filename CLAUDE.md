@@ -661,6 +661,12 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF59 item 3 (2026-12-05): 1.1.0-rc19 (build 2026, `game-2026`) PUBLISHED, Latest + `starter-2026` - the Grand Circuit difficulty (Easy / Normal /
+Hard, `GcDifficulty.cs`: every number; Hard = the AI as before, `GcAI.Tune` null; mistakes `GcAI.MistakeTick`; the title page + Settings row
+`GameSettings.RaceDifficulty`). Measure: `-gcdifftest [-gcraces n] [-gcdifflist ...]` (`GcCaptureRunQF59.cs`, ~11 s a race, views off); tune
+without a build: `-gcnormal` / `-gceasy`; `-gcdifficulty <level>` for any check run. Numbers in `Docs/RACING_MODE.md` and `TODO.md`.**
+Rule learned: a win rate from 14 races swings by 20-40 points between runs at nearly the same setting - tune on the median time gap to the
+best AI, then confirm the win rate.
 **QF59 items 1-2 (2026-12-05): 1.1.0-rc18 (build 2025, `game-2025`) PUBLISHED, Latest + `starter-2025` - launcher build 2: the progress screen,
 the game always starts after an update, the self-update waits (Steam), the game swaps in a newer signed launcher (`LauncherSwap.cs`,
 `-sevenLauncherBuild`). Test: `python Tools/Test-LauncherUpdate.py --starter <prev starter zip> --out <abs dir>` (6 scenarios). Item 3 (race

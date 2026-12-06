@@ -22,12 +22,20 @@ namespace Seven
         /// <summary>Round 21: the human-like test driver (see the class summary).</summary>
         public bool HumanLike;
         /// <summary>Round 21: the AI's top-speed factor from its skill (0.8 -> 0.95, 0.95 -> 1.0).</summary>
-        public float Pace => HumanLike ? 1f : Mathf.Lerp(0.95f, 1f, Mathf.InverseLerp(0.8f, 0.95f, Skill));
+        public float Pace => HumanLike ? 1f : Tune != null ? Mathf.Lerp(Tune.PaceLo, Tune.PaceHi, Mathf.InverseLerp(0.8f, 0.95f, Skill)) : Mathf.Lerp(0.95f, 1f, Mathf.InverseLerp(0.8f, 0.95f, Skill));
+        /// <summary>QF59 (3): the field AI's difficulty numbers (GcDifficulty; set in GcGame.SpawnField). Null = Hard / as before (the Comet's
+        /// autopilot, a finished racer coasting, the test drivers).</summary>
+        public GcDifficulty.Tuning Tune;
+        /// <summary>QF59 (3): the "casual player" test driver - a human-like driver a step weaker (later reactions, a shakier stick, lifts
+        /// earlier in the bends, rarely takes the shortcut): a person on a Steam Deck who knows the track, not a practised one.</summary>
+        public bool Casual;
+        public int Mistakes; float _mkNext = -1f, _mkT; int _mkKind; readonly Queue<float> _mkLag = new Queue<float>();
         readonly System.Random _rnd; bool _takeShortcut; int _shortcutLap = -1; float _itemHeld, _wobbleT, _wobble;
         readonly Queue<float> _lag = new Queue<float>(); float _noise, _noiseT; public int PressDodges;
         public GcAI(int seed, float skill) { _rnd = new System.Random(seed); Skill = skill; _seed = seed; }
         readonly int _seed; public int Threads; float _threadS = -1f, _threadSide; public float Guts => HumanLike ? 0.3f : Mathf.Lerp(0.25f, 0.6f, Mathf.InverseLerp(0.86f, 0.96f, Skill));
         public static GcAI Human(int seed) { var a = new GcAI(seed, 0.85f) { HumanLike = true, ShortcutChance = 0.35f }; return a; }
+        public static GcAI CasualDriver(int seed) => new GcAI(seed, 0.8f) { HumanLike = true, Casual = true, ShortcutChance = 0.15f };
 
         public GcControls Drive(GcRacer me, List<GcRacer> all, float dt)
         {
@@ -81,6 +89,9 @@ namespace Seven
             // a little human wobble at lower skill
             _wobbleT -= dt; if (_wobbleT <= 0f) { _wobbleT = 0.6f + (float)_rnd.NextDouble(); _wobble = ((float)_rnd.NextDouble() - 0.5f) * (1f - Skill) * 3f; }
             lineX = Mathf.Clamp(lineX + _wobble, -(hw - 1.4f), hw - 1.4f);
+            // QF59 (3): Easy / Normal - a person's mistakes now and then (a wide line out of the bend, a late lift, a slow reaction)
+            MistakeTick(me, t, dt, hw);
+            if (_mkT > 0f && _mkKind == 0) lineX = (cAhead >= 0f ? -1f : 1f) * (hw - 0.8f);
             // steering: feed-forward for the bend under it + a heading toward the line
             float rate = 62f * me.Stats.Handling * (1f - 0.35f * Mathf.Clamp01(me.V / 60f));
             float need = t.Curv(me.S + v * 0.12f) * me.V;                       // deg/s the bend turns the track
@@ -95,13 +106,20 @@ namespace Seven
             float max = rate + 48f * me.Stats.Handling;
             if (Mathf.Abs(need) > max * 1.08f) { c.Throttle = 0.2f; c.Brake = 0.5f; }
             c.Throttle *= ease;
+            if (_mkT > 0f && _mkKind == 1) { c.Throttle = Mathf.Min(c.Throttle, 0.25f); c.Brake = Mathf.Max(c.Brake, 0.3f); c.AirL = c.AirR = false; }
+            if (_mkT > 0f && _mkKind == 2)
+            {
+                _mkLag.Enqueue(c.Steer); while (_mkLag.Count > Mathf.Max(1, Mathf.RoundToInt(0.32f / Mathf.Max(0.005f, dt)))) _mkLag.Dequeue();
+                c.Steer = _mkLag.Peek();
+            }
+            else _mkLag.Clear();
             if (HumanLike)
             {
                 // a person: reacts a beat late, a little noise on the stick, lifts in the tight bends, the air-brakes only well past the limit
-                _noiseT -= dt; if (_noiseT <= 0f) { _noiseT = 0.4f + (float)_rnd.NextDouble() * 0.6f; _noise = ((float)_rnd.NextDouble() - 0.5f) * 0.35f; }
-                _lag.Enqueue(c.Steer + _noise); while (_lag.Count > Mathf.Max(1, Mathf.RoundToInt(0.16f / Mathf.Max(0.005f, dt)))) _lag.Dequeue();
+                _noiseT -= dt; if (_noiseT <= 0f) { _noiseT = 0.4f + (float)_rnd.NextDouble() * 0.6f; _noise = ((float)_rnd.NextDouble() - 0.5f) * (Casual ? 0.5f : 0.35f); }
+                _lag.Enqueue(c.Steer + _noise); while (_lag.Count > Mathf.Max(1, Mathf.RoundToInt((Casual ? 0.24f : 0.16f) / Mathf.Max(0.005f, dt)))) _lag.Dequeue();
                 c.Steer = Mathf.Clamp(_lag.Peek(), -1f, 1f);
-                if (Mathf.Abs(need) > rate * 0.85f) c.Throttle = Mathf.Min(c.Throttle, 0.55f);
+                if (Mathf.Abs(need) > rate * (Casual ? 0.75f : 0.85f)) c.Throttle = Mathf.Min(c.Throttle, Casual ? 0.5f : 0.55f);
                 if ((c.AirL || c.AirR) && Mathf.Abs(want) < rate * 1.3f) { c.AirL = c.AirR = false; }
             }
             // pickups
@@ -117,12 +135,41 @@ namespace Seven
                 if (me.Item == GcPickup.Shield && (db < 12f || incoming || _itemHeld > (GcGame.Old ? 7f : 12f))) c.Use = true;
                 // QF53 (3): the Slick on a straight just ahead of a chaser, the Bolt when someone is close in front, the Seeker / Comet at once
                 if (me.Item == GcPickup.Slick && ((straight && behind != null && behind.On == me.On && db > 5f && db < 45f) || _itemHeld > 9f)) c.Use = true;
-                if (me.Item == GcPickup.Bolt && ((ahead != null && ahead.On == me.On && da < 60f && !ahead.Untouchable) || _itemHeld > 9f)) c.Use = true;
-                if (me.Item == GcPickup.Seeker && _itemHeld > 0.6f) c.Use = true;
+                // QF59 (3): Easy / Normal - no Bolt / Seeker on a player in the last lap's second half (Easy: never the Seeker at a player);
+                // held instead (a Bolt with nobody else in reach is never fired at the player)
+                bool late = g != null && me.Lap >= g.Laps && me.Progress > me.Main.Length * 0.5f;
+                GcRacer lead = null; foreach (var o in all) if (o != me && !o.Finished && (lead == null || o.Distance > lead.Distance)) lead = o;
+                bool spareBolt = Tune != null && Tune.GentlePickups && ahead != null && ahead.Human && late;
+                bool spareSeek = Tune != null && lead != null && lead.Human && (Tune.NoSeekerOnPlayer || (Tune.GentlePickups && late));
+                if (me.Item == GcPickup.Bolt && !spareBolt && ((ahead != null && ahead.On == me.On && da < 60f && !ahead.Untouchable) || (_itemHeld > 9f && !(Tune != null && Tune.GentlePickups && ahead != null && ahead.Human && da < GcGame.BoltRange)))) c.Use = true;
+                if (me.Item == GcPickup.Seeker && _itemHeld > 0.6f && !spareSeek) c.Use = true;
+                if ((spareBolt || spareSeek) && (me.Item == GcPickup.Bolt || me.Item == GcPickup.Seeker) && !_sparedThis) { _sparedThis = true; Spared++; }
                 if (me.Item == GcPickup.Comet && _itemHeld > 0.4f && !me.Air) c.Use = true;
-                if (c.Use) _itemHeld = 0f;
+                if (c.Use) { _itemHeld = 0f; _sparedThis = false; }
             }
             return c;
+        }
+        public int Spared; bool _sparedThis;
+
+        /// <summary>QF59 (3): every MistakeMin..Max seconds (Easy / Normal only, never in the first seconds, in the air, on the shortcut, or
+        /// within 70 m of a gap, a loop, a corkscrew, an assisted section, a press or a stretch without walls) one of: a wide line toward the
+        /// outside of the bend for ~1.3 s (it can brush the wall), a late lift (~0.7 s off the throttle, on the brake), a slow reaction
+        /// (~1.5 s with the steering 0.3 s late).</summary>
+        void MistakeTick(GcRacer me, GcTrack t, float dt, float hw)
+        {
+            if (_mkT > 0f) { _mkT -= dt; return; }
+            if (Tune == null || Tune.MistakeMax <= 0f || HumanLike) return;
+            var g = GcGame.I; if (g == null || !g.Running) return;
+            if (_mkNext < 0f) { _mkNext = Time.time + Mathf.Lerp(Tune.MistakeMin, Tune.MistakeMax, (float)_rnd.NextDouble()); return; }
+            if (Time.time < _mkNext || Time.time - g.RaceT0 < 6f || me.Air || me.On != me.Main || me.CometT > 0f || me.Finished) return;
+            for (float a = 0f; a <= 70f; a += 3f)
+            {
+                var f = t.Flags(t.Closed ? t.Wrap(me.S + a) : Mathf.Min(me.S + a, t.Length - 1f));
+                if ((f & (GcTrack.F.Gap | GcTrack.F.Loop | GcTrack.F.Cork | GcTrack.F.Assist | GcTrack.F.Press)) != 0 || (f & GcTrack.F.Walls) == 0) { _mkNext = Time.time + 1.5f; return; }
+            }
+            double k = _rnd.NextDouble(); _mkKind = k < 0.4 ? 0 : k < 0.75 ? 1 : 2;
+            _mkT = _mkKind == 0 ? 1.3f : _mkKind == 1 ? 0.7f : 1.5f; Mistakes++;
+            _mkNext = Time.time + _mkT + Mathf.Lerp(Tune.MistakeMin, Tune.MistakeMax, (float)_rnd.NextDouble());
         }
     }
 }

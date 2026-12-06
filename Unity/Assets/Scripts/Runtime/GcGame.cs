@@ -133,14 +133,14 @@ namespace Seven
                 float s = Track.Length - 12f - i * 7f; float x = (i % 2 == 0 ? -1f : 1f) * 2.6f;
                 var r = MakeRacer(racer, i, human);
                 r.Init(Track, s, x); r.Human = human; r.PadIndex = pad;
-                if (!human) { int ai = order.Take(i).Count(p => !p.human); r.AI = new GcAI(1000 + i * 17, AiSkill(ai, order.Count(p => !p.human))); r.AI.ShortcutChance = GcStats.Of(racer).Weight >= 1.6f ? 0.3f : 0.55f; }   // (the heavy one - Tunneler - keeps to the main line more)
+                if (!human) { int ai = order.Take(i).Count(p => !p.human); r.AI = new GcAI(1000 + i * 17, AiSkill(ai, order.Count(p => !p.human))); r.AI.ShortcutChance = GcStats.Of(racer).Weight >= 1.6f ? 0.3f : 0.55f; r.AI.Tune = GcDifficulty.Level == GcLevel.Hard ? null : GcDifficulty.Now; }   // QF59 (3): Hard = exactly as before   // (the heavy one - Tunneler - keeps to the main line more)
                 r.Event = OnEvent; r.Snap();
                 Racers.Add(r); if (human) Humans.Add(r);
             }
             // humans in player order
             Humans.Sort((a, b) => a.PadIndex.CompareTo(b.PadIndex));
             var who = Racers.Select(x => x.Label).ToList();
-            Log($"GC FIELD (R21): {string.Join(", ", Racers.Select(x => x.Label + (x.Human ? " (player)" : $" (AI, skill {x.AI.Skill:0.00}, pace {x.AI.Pace:0.000})")))}{(who.Distinct().Count() != who.Count ? " - DUPLICATE RACER" : " - one of each")}");
+            Log($"GC FIELD (R21, difficulty {GcDifficulty.NameNow}): {string.Join(", ", Racers.Select(x => x.Label + (x.Human ? " (player)" : $" (AI, skill {x.AI.Skill:0.00}, pace {x.AI.Pace:0.000})")))}{(who.Distinct().Count() != who.Count ? " - DUPLICATE RACER" : " - one of each")}");
         }
         /// <summary>Round 21 (the AI tuned against a human-like driver, TODO.md): the AI drivers' skill by their order - the first AI is
         /// the quick one, the next a little slower (a human-like driver races them, neither lapping them nor lapped).
@@ -223,7 +223,13 @@ namespace Seven
                 }
                 // rubber band (AI only, mild): relative to the best human
                 var bestHuman = Humans.Count > 0 ? Humans.Max(h => h.Distance) : float.NaN;
-                foreach (var r in Racers) if (!r.Human) r.TopScale = r.AI.Pace * (float.IsNaN(bestHuman) ? 1f : 1f + Mathf.Clamp((bestHuman - r.Distance) / 400f, -0.05f, 0.05f));
+                // QF59 (3): the band's reach per difficulty (Hard = +-5 %, as before); Easy / Normal also help a trailing player (up to
+                // HelpPlayer, from 40 m behind the leader, full at 340 m) - more than they hold the AI back
+                var dt3 = GcDifficulty.Level == GcLevel.Hard ? null : GcDifficulty.Now;
+                foreach (var r in Racers) if (!r.Human) r.TopScale = r.AI.Pace * (float.IsNaN(bestHuman) ? 1f : 1f + Mathf.Clamp((bestHuman - r.Distance) / 400f, -(dt3 != null ? dt3.BandAhead : 0.05f), dt3 != null ? dt3.BandBehind : 0.05f));
+                if (dt3 != null && !trial && Racers.Count > 1)
+                    foreach (var h in Humans) { float lead = Racers.Where(o => o != h && !o.Finished).Select(o => o.Distance).DefaultIfEmpty(h.Distance).Max(); h.TopScale = 1f + dt3.HelpPlayer * Mathf.Clamp01((lead - h.Distance - 40f) / 300f); }
+                else foreach (var h in Humans) h.TopScale = 1f;
                 foreach (var r in Racers) r.Step(dt, Racers);
                 foreach (var r in Racers) { if (r.In.Use && r.Item != GcPickup.None && !trial) { var hit = r.UseItem(Racers); FxUse(r, hit); } }
                 Pads(dt); Presses(dt); BoostPadsTick(dt); ShotsTick(dt);

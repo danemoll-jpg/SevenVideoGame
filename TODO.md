@@ -1,8 +1,42 @@
 # Active Development Plan — 7: The Observer
 
+## QF59 item 3 (Grand Circuit difficulty) — in plain words (Code, 2026-12-05): 1.1.0-rc19 (build 2026, `game-2026`, Latest) + starter-2026
+
+**Round time: about 3 h 20 min** (incl. ~1 h of release proof running unattended), **1 full build** (+ two Grand Circuit-only builds while tuning).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2026/Seven-Starter-1.1.0-rc19.zip` (the GameHub card
+points at it, pushed). Every earlier release is untouched. This is also the first update your Deck gets through launcher 2 (the rc18 checks below).
+
+- **A difficulty setting: Easy / Normal / Hard**, on the Grand Circuit's title page (left / right) and in Settings as "Grand Circuit
+  difficulty" (main menu, pause menu, the ship's console): one saved value, **Normal by default**. Only the racing mode; the story's Cattalus
+  race is unchanged.
+- **Hard = the races exactly as they were.** Normal and Easy: the AI drives slower (Normal 0.915–0.95 of its top speed, Easy 0.88–0.92;
+  Hard 0.95–1.0), **makes mistakes now and then** (a wide line out of a bend that can brush the wall, a late lift off the throttle, a slow
+  reaction - never near a jump, loop or gap, so never a fall), **doesn't fire a Bolt or Seeker at you in the last half of the last lap**
+  (Easy: never a Seeker at you), and the catch-up is gentler: the AI catches up less when it's behind you, and when you trail the leader you
+  get up to +2 % (Easy +4 %) top speed. The AI never just stops.
+- **Measured** with a new check run (`-gcdifftest`): on all seven tracks, 3 laps, a full field, two test drivers playing you through a
+  virtual controller: the "human-like" one from Round 21 (reacts 0.16 s late, a little stick noise) and a new, weaker "casual" one (0.24 s
+  late, a shakier stick, lifts earlier in the bends). 14 races each per difficulty, on the release build:
+
+  | | human-like driver: wins / top 3 / average place | casual driver: wins / top 3 / average place |
+  |---|---|---|
+  | **Hard** (= before) | 7 % / 36 % / 4.4th of 7 | 7 % / 14 % / 4.6th |
+  | **Normal** | 29 % / 79 % / 2.3rd | **57 %** / 79 % / 2.1st |
+  | **Easy** | 100 % / 100 % / 1st | 100 % / 100 % / 1st |
+
+  The numbers move a lot between runs (one Normal run at nearly the same setting gave 50 % / 100 %, a slightly easier one 79 % wins), so
+  read them as "about half" on Normal. Top 3 on Normal is ~80 %, a little short of "almost always": if Normal still feels hard on the
+  Deck, it's one number (`GcDifficulty.cs`, Normal's pace) - tell me "easier" and I'll move it toward Easy. Everything in
+  `Docs/Previews/qf59/difficulty_test.txt`; captures `gc_title_difficulty.png`, `settings_difficulty.png`.
+- **Proof:** whole-game run A from a new save: **PASS** (9 / 9 pieces, 0 soft-locks, race won, the credits rolled, 0 shots failing that never
+  failed before); release image gate `gate_1.1.0-rc19.txt`: **PASS** (the Grand Circuit 78 shots, 0 failed). Run B skipped (only the racing mode and one Settings row changed).
+- **What to check on the Deck:** the update to rc19 should show the new progress screen and start the game by itself (the launcher test
+  from rc18). Then in the Grand Circuit: the title page says "Difficulty: Normal"; race a few times on Normal - you should win some and
+  be near the front most races. Easy should be a clear win; Hard is the old races.
+
 ## QF59 (items 1–2: the launcher) — in plain words (Code, 2026-12-05): 1.1.0-rc18 (build 2025, `game-2025`, Latest) + starter-2025
 
-**Round time: about 1 h 50 min** (≈17:05 → 18:55), **1 full build**. Item 3 (race difficulty) is still to do (below).
+**Round time: about 1 h 50 min** (≈17:05 → 18:55), **1 full build**. Item 3 (race difficulty): done in rc19 (above).
 New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2025/Seven-Starter-1.1.0-rc18.zip` (the GameHub
 card points at it, pushed). Every earlier release is untouched.
 
@@ -43,7 +77,7 @@ card points at it, pushed). Every earlier release is untouched.
      during the download: the menu opens and the game should still start when it's in.
   4. If the game ever doesn't start, send `recovery.log` from the Seven folder (it goes in `Docs/Previews/qf59/`).
 
-## Quick fix QF59: the launcher + race difficulty (Dan, 2026-12-05) — items 1–2 done (rc18, above); item 3 to do
+## Quick fix QF59: the launcher + race difficulty (Dan, 2026-12-05) — done (items 1–2 rc18, item 3 rc19; both above)
 1. **After installing an update, the launcher didn't start the game** (Dan: **on the Steam Deck**, under Proton, updating to rc16 / rc17; the game is a non-Steam game in Steam pointing at
    SevenLauncher.exe, so check also that the launcher's child process isn't killed when Steam sees the launcher exit: the launcher
    must stay running until the game has started, or start it so Steam / Proton keep it alive).

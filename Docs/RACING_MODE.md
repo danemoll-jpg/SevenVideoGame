@@ -114,6 +114,30 @@ their intended distant haze lights and stay.
 - **Split screen:** 2 players (top / bottom, or side by side as a setting), each with their own camera, HUD (position, lap, speed, pickup),
   controller assignment on the racer-select screen ("Press A to join"). Up to 4 players later if performance allows.
 
+## Difficulty — QF59 (3) (Dan: "not sure I've won once")
+**Easy / Normal / Hard** on the Grand Circuit's title page (left / right, or A to cycle) and in Settings ("Grand Circuit difficulty":
+the main menu, the pause menu, the ship's console) - one saved value (`GcDifficulty`, PlayerPrefs `seven_gc_difficulty`), **Normal by
+default**. Only the Grand Circuit: the story's Cattalus race is untouched. Every number is in `GcDifficulty.cs`:
+
+| | AI pace (of top speed) | AI mistakes | rubber band (AI behind / ahead of the player) | help for a trailing player | pickups |
+|---|---|---|---|---|---|
+| **Hard** | 0.95-1.0 (as up to rc18) | none | +5 / -5 % | none | as before |
+| **Normal** | 0.915-0.95 | one every 14-26 s per driver | +2 / -3 % | up to +2 % top speed | no Bolt / Seeker on a player in the last lap's second half |
+| **Easy** | 0.88-0.92 | one every 9-18 s | +1 / -3 % | up to +4 % | as Normal, and never a Seeker on a player |
+
+- **Hard is exactly the AI as it was** (the "before" numbers): `GcAI.Tune` is null on Hard.
+- **Mistakes** (`GcAI.MistakeTick`): a wide line out of the bend for ~1.3 s (it can brush the wall), a late lift (~0.7 s off the throttle,
+  on the brake), a slow reaction (~1.5 s with the steering 0.3 s late). Never in the first 6 s, in the air, on the shortcut, or within
+  70 m of a gap, a loop, a corkscrew, an assisted section, a press or a stretch without walls - a mistake costs time, never a fall.
+- **The help for a trailing player** grows from 40 m behind the leader to full at 340 m; the AI is held back less than the player is helped.
+  Still a real race: the AI never stops, keeps its pickups, its shortcuts and its own catch-up when behind.
+- **Measured** (`-gcdifftest`, below): on every track, 3 laps, a full field, two test drivers playing player 1 through a virtual pad: the
+  **human-like** driver (Round 21: 0.16 s late, a little stick noise, lifts in the tight bends) and the **casual** driver (a step weaker: 0.24 s
+  late, a shakier stick, lifts earlier, rarely the shortcut). The numbers per difficulty are in `TODO.md` (QF59) and
+  `Docs/Previews/qf59/difficulty_test.txt`. Target: Normal = a casual player who knows the track wins about half the races and is almost
+  always in the top 3; Easy = most races; Hard = as before (the human-like driver 3.5th-4.4th of 7 on average, about 1 win in 7-14). Measured on rc19: Normal - the casual
+  driver won 57 % (top 3 79 %), the human-like 29 % (top 3 79 %); Easy - both 100 %.
+
 ## Racers and vehicles
 | Racer | Vehicle | Character |
 |---|---|---|
@@ -151,6 +175,9 @@ progress" clears it. Code `GcUnlockCode`; check `-gcunlocktest`. Never mention i
 ## Testing (QF53 check-run switches)
 `-gcqf53 [-gcraces n]` (several AI races per track, the numbers), `-gcshortcuts`, `-gcresettest`, `-gccamtest`, `-gcsplit -gcsplittrack
 lunar`, `-gcunlocktest`; add `-noqf53` for rc13's rules (the "before" numbers).
+QF59 (3): `-gcdifftest [-gcraces n] [-gcdifflist hard,normal,easy] [-gconly venus,mars]` (the difficulty measured: n races per track, difficulty
+and test driver, the views off while racing - ~11 s a race; `GC DIFFICULTY SUMMARY` lines); `-gcdifficulty easy|normal|hard` starts any check
+run on that level; tuning without a build: `-gcnormal` / `-gceasy paceLo,paceHi,mistakeMin,mistakeMax,bandBehind,bandAhead,helpPlayer`.
 
 ## Build checks
 - Every track: the AI completes 3 laps on every vehicle with 0 falls-through; loops / corkscrews traversed at the minimum speed
