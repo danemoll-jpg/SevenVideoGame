@@ -187,6 +187,8 @@ picks premade voices) and lists which in the status. Voices match the looks.
   race calls). **Dan (2026-11-22): use the "Barker" voice from his game Tee'd Off** (repo `C:\Users\danmo\Tee-dOff`: find the
   Barker's ElevenLabs voice ID in its voice tools / config, or Dan's saved ElevenLabs voice named Barker). Stadium PA treatment
   (slight echo) in the square; the plain voice when heard through the screen close up. Don't design a new announcer voice.
+  QF60: he also calls every Grand Circuit race (`GC_ANN_*` in `Resources/GrandCircuit/gc_lines.json`, voiced with the same saved
+  "TeedOff Barker" voice, Eleven v3, tags "excited sports announcer" / "excited showman" / "amused"; see `Docs/RACING_MODE.md` "QF60").
 
 ## The Moon finale (Round 19) — voice names `Archive`, `ScreeElder` (QF55 30; was `ScreeWorker2`), `RestVoice`
 

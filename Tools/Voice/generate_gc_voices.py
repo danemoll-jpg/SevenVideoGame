@@ -23,6 +23,7 @@ V2 = {"duchess": {"stability": 0.6, "similarity_boost": 0.8, "style": 0.25, "use
       # Machinist and Juniper
       "scree": {"stability": 0.45, "similarity_boost": 0.75, "style": 0.3, "use_speaker_boost": True, "speed": 0.9},
       "ratwing": {"stability": 0.45, "similarity_boost": 0.85, "style": 0.35, "use_speaker_boost": True, "speed": 1.0}}
+# QF60 (2): the announcer = the story race's Announcer ("TeedOff Barker"), Eleven v3 with his direction as a tag
 # Round 22: a role's saved names (first found wins), then a premade by name
 FALLBACK = {"nela": (["biavianguide", "nela"], ["bella"])}
 V3 = {"stability": 0.5, "similarity_boost": 0.8, "use_speaker_boost": True}

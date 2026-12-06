@@ -17,7 +17,7 @@ namespace Seven
     ///    final_lap (an AI leader / runner-up), last (a human's final lap), win, pass_duchess (QF37). One line at a time, never over
     ///    another, 2.5 s between lines, 14 s per racer, 35 s before the same racer repeats an event; chatter comes from racers near a
     ///    human (or the humans), so it's about what the player sees. `GC LINES` per race: played by event and racer.</summary>
-    public static class GcVoice
+    public static partial class GcVoice
     {
         [System.Serializable] class Line { public string id, speaker, voice, @event, direction, text; }
         [System.Serializable] class Bank { public string note; public Line[] lines; }
@@ -32,7 +32,7 @@ namespace Seven
         static void Load() { if (_bank != null) return; var ta = Resources.Load<TextAsset>("GrandCircuit/gc_lines"); _bank = ta != null ? JsonUtility.FromJson<Bank>(ta.text) : new Bank { lines = new Line[0] }; }
         // Round 22: every racer of the roster speaks in their own story voice (the speaker key = the racer's name in lower case, 7 = "seven")
         static string Key(GcRacer r) => r.Stats == GcStats.Seven ? "seven" : r.Stats.Racer.ToLowerInvariant();
-        static string Name(string sp) { foreach (var st in GcStats.All) if ((st == GcStats.Seven ? "seven" : st.Racer.ToLowerInvariant()) == sp) return st.Racer; return "7"; }
+        static string Name(string sp) { if (sp == Announcer) return "Announcer"; foreach (var st in GcStats.All) if ((st == GcStats.Seven ? "seven" : st.Racer.ToLowerInvariant()) == sp) return st.Racer; return "7"; }
         public static void Reset()
         {
             _place.Clear(); _racerNext.Clear(); _evNext.Clear(); _byEvent.Clear(); _bySpeaker.Clear();
@@ -47,7 +47,7 @@ namespace Seven
         /// <summary>At the grid: load every line the field can say (the countdown gives the loads ~3 s).</summary>
         public static void Preload(GcGame g)
         {
-            Load(); var keys = new HashSet<string>(g.Racers.Select(Key)); int n = 0, missing = 0;
+            Load(); var keys = new HashSet<string>(g.Racers.Select(Key)) { Announcer }; int n = 0, missing = 0;
             foreach (var l in _bank.lines) if (keys.Contains(l.speaker)) { n++; if (ClipOf(l.id) == null) missing++; }
             _preloaded = n; _missing = missing; _checkAt = Time.unscaledTime + 3f; _checked = false;
         }
@@ -76,6 +76,8 @@ namespace Seven
         public static bool Say(GcRacer r, string ev, bool force = false)
         {
             Load(); if (r == null) return false;
+            if (force && QueueRacer(r, ev)) return true;                             // QF60 (2): a start / win line waits for the announcer
+            if (!force && _queue.Count > 0) return false;                           // QF60 (2): the chatter waits while he has a call queued
             if (_src != null && _src.isPlaying) return false;                       // never over another line
             if (!force)
             {
@@ -100,7 +102,7 @@ namespace Seven
 
         public static void On(GcGame g, GcRacer r, string e)
         {
-            CheckLoads();
+            CheckLoads(); var hitBy = r.HitBy; AnnOn(g, r, e); r.HitBy = hitBy;   // QF60 (2): the announcer first
             if (e == "pushed" || e == "seeker_hit" || e == "bolt_hit" || e == "slid")
             {
                 var by = r.HitBy; r.HitBy = null;
@@ -120,15 +122,19 @@ namespace Seven
         public static void Start(GcGame g)
         {
             Reset(); if (_clips.Count == 0) Preload(g);
+            Big("go", 2f);                                                          // QF60 (2): "GO!" / "And they're off!", then the racer's start line
             var r = g.Humans.Count > 0 ? g.Humans[0] : g.Racers.Count > 0 ? g.Racers[0] : null; Say(r, "start", true);
         }
         /// <summary>Every frame of a race: overtakes (who passed whom), the lead changing.</summary>
         public static void Tick(GcGame g)
         {
-            CheckLoads();
+            CheckLoads(); Pump();
             var was = new Dictionary<GcRacer, int>(_place);
             foreach (var r in g.Racers) _place[r] = r.Place;
             if (was.Count == 0 || Time.time - _raceT0 < 6f) { _leader = g.Racers.Find(x => x.Place == 1); return; }   // the start's shuffle isn't news
+            // QF60 (2): the lead change first - the announcer calls it before the overtake's chatter (else the pass line took the voice)
+            var lead = g.Racers.Find(x => x.Place == 1);
+            if (lead != null && lead != _leader) { var wasLead = _leader; _leader = lead; if (!AnnLead(g, lead, wasLead) && !lead.Finished && Near(g, lead)) Say(lead, "lead"); }
             foreach (var r in g.Racers)
             {
                 if (!was.TryGetValue(r, out int before) || r.Place >= before || r.Finished) continue;
@@ -144,8 +150,6 @@ namespace Seven
                 if (!p.Human) tries.Add(() => Say(p, "passed"));
                 foreach (var t in tries) if (t()) break;
             }
-            var lead = g.Racers.Find(x => x.Place == 1);
-            if (lead != null && lead != _leader) { _leader = lead; if (!lead.Finished && Near(g, lead)) Say(lead, "lead"); }
         }
         /// <summary>The race's chatter, for the log (QF53RaceEnd).</summary>
         public static string Summary(GcGame g)

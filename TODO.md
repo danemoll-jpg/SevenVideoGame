@@ -1,6 +1,49 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF60: Grand Circuit polish (Dan, 2026-12-06) — to do (items 1–2)
+## QF60 (Grand Circuit polish) — in plain words (Code, 2026-12-06): 1.1.0-rc20 (build 2027, `game-2027`, Latest) + starter-2027
+
+**Round time: about 2 h 50 min** (≈02:00 → 04:50, incl. ~1 h of release proof running unattended), **1 full build** (+ five Grand Circuit-only builds in the fast loop).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2027/Seven-Starter-1.1.0-rc20.zip` (the GameHub card
+points at it, pushed). Every earlier release is untouched. Only the racing mode changed.
+
+- **7's top speed (item 1).** She was the slowest at the top (51.4 m/s against 51.5–52.3). Now 51.8 m/s (186 km/h), the field's
+  average: 4th of 7 at the top, her acceleration / handling unchanged, so she's neither the fastest nor the slowest at anything.
+- **Honest stat bars.** The racer select's bars now run from 0 to the field's largest value of each stat (20 steps), not from the
+  field's lowest to its highest - so a 2 % gap looks like 2 %: everyone's top-speed bar is nearly full, the real differences show in
+  acceleration and weight. Top speed also shows its number ("186 km/h"). Capture: `Docs/Previews/qf60/gc_racer_select_7.png`.
+- **The balance still holds** (`-gcdifftest`, Normal, all seven tracks, 3 laps, 21 races per test driver): the human-like driver wins
+  61 % / top 3 95 % / average 1.5th; the casual driver 47 % / 85 % / 2.0th (QF59: 29 % / 79 % and 57 % / 79 % - the usual run-to-run
+  swing; still "about half" on Normal). 7 as an AI won 8 of the 42 Normal races (Viper 9, the Scree 7, the rest 4–5): no longer the
+  back-marker. Hard spot-check (35 races): 27 % / 11 % wins, as before.
+- **The announcer in every race (item 2).** The Cat-a-tron's sports announcer from the story race calls every Grand Circuit race, in
+  the same voice (the story's Announcer is your saved ElevenLabs voice "TeedOff Barker" - there is no voice named "Announcer" in the
+  library, so I used his). 33 new lines voiced and checked by transcription (four re-taken until they read right: "Lap two!",
+  "Europa Under-Ice", "A Scree wins!", "Ratwing"); "Racers ready!", "And they're off!" and "Over the line! What a finish!" are the
+  story race's own takes. What he says:
+  - on the grid: "Welcome to the Lunar Loop!" (one per track; the lights start as he finishes, about 2–3 s), "Racers ready!" with the
+    first light, "GO!" or "And they're off!";
+  - "And <racer> takes the lead!" (always when you take or lose the lead, at most every 12 s; AI-only lead changes now and then),
+    "Lap two!", "Final lap!", "Over the line! What a finish!", "<Racer> wins!", and "By a whisker!" when the runner-up is under 0.4 s
+    behind;
+  - now and then (only when nobody is talking, at most one every 9 s): "Ooh, that's gonna leave a mark!", "A Seeker for the leader!
+    Somebody's popular!", "Slick on the track! Mind your paws!", "The Comet! Look at that thing go!", "Off the wall and back in it!",
+    "And they're back on the track. Mostly.", "A daring shortcut!", "Through the press! Unbelievable!".
+  One line at a time: he shares the racers' voice, his big calls wait for a line already playing, and the racers' trash talk waits for
+  him (their start / win line plays right after him). All loaded at the grid with the racers' lines (the Deck path). Time Trial: the
+  intro, ready, go, laps and finish only.
+- **Proof of the announcer:** 7 races at real speed, one per racer as the player (`-gcplayers -nodeterministic`): `GC ANNOUNCER (QF60 2)`
+  **PASS in 7 / 7** (intro, ready, go, final lap, finish and the winner every race; 9–19 calls a race; 2 photo-finish "By a whisker!";
+  lines over another line 0; `GC VOICE LOAD` 118 / 118). A lead change could fire 9 calls in a close 2-minute race, so the player's lead
+  calls now wait 12 s.
+- **Proof of the release:** whole-game run A from a new save: **PASS** (9 / 9 pieces, 0 soft-locks, the race won, the credits rolled,
+  0 shots failing that never failed before); release image gate `gate_1.1.0-rc20.txt`: **PASS** (the Grand Circuit 78 shots, 0 failed;
+  no new or worse failure anywhere). Run B skipped: only the racing mode changed. The starter zip has the install artwork in its `Seven`
+  folder, and the update ships the `Artwork` folder the game copies into every install. **Disk:** C: has 29 GB free (98 % full).
+- **What to check on the Deck:** the racer select (7's bars, the km/h), then a race on Normal: the welcome, "Racers ready!", "GO!", his
+  calls during the race, and the winner. If he talks too much or too little, it's two numbers in `GcVoiceAnnouncer.cs` (`AnnGap` 9 s,
+  the lead call's 12 s).
+
+## Quick fix QF60: Grand Circuit polish (Dan, 2026-12-06) — done (rc20, above)
 1. **7's top speed is the lowest of all the racers** (Dan: why?). In `GcRacer.cs` her Top is 51.4 against 51.5–52.3 for the others (a
    tiny gap, under 2 %, but the racer-select bars stretch the range so it looks big, and she's the hero). Make 7 the true all-rounder:
    **Top equal to the field's average** (about 51.8, between Duchess and Viper), with her accel / handling unchanged, so she's neither the

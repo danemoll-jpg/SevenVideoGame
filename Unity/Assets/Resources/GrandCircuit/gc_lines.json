@@ -1,5 +1,5 @@
 {
- "note": "Round 20 + Round 22 (Grand Circuit; Round 22 = Nela, Viper; QF37 = a Scree, Ratwing (they replace the Machinist and Juniper)): proposed short taunts / cheers in the racers' existing voices (Code, for Dan). Event = when it may play (one line at a time, never more than one every 8 s). QF53 (7): event 'select' = the racer select's quote (spoken once per highlight). QF55 (33/35): the trash talk - pass_<racer> (overtaking that rival), passed, hit_other, got_hit, lead, final_lap (an AI leader / runner-up); one line at a time, a cooldown per racer, never over another line.",
+ "note": "Round 20 + Round 22 (Grand Circuit; Round 22 = Nela, Viper; QF37 = a Scree, Ratwing (they replace the Machinist and Juniper)): proposed short taunts / cheers in the racers' existing voices (Code, for Dan). Event = when it may play (one line at a time, never more than one every 8 s). QF53 (7): event 'select' = the racer select's quote (spoken once per highlight). QF55 (33/35): the trash talk - pass_<racer> (overtaking that rival), passed, hit_other, got_hit, lead, final_lap (an AI leader / runner-up); one line at a time, a cooldown per racer, never over another line. QF60 (2): the Cat-a-tron's sports announcer (speaker 'announcer', voice 'TeedOff Barker', the story's Announcer) in every race: intro_<track>, ready, go, lead_<racer>, hit, seeker_leader, slick, comet, wall, reset, shortcut, press, lap2, final_lap, finish, win_<racer>, whisker; GC_ANN_READY / _OFF / _FINISH are the story race's takes (CAT_07_01 / CALL2 / CALL3).",
  "lines": [
   {
    "id": "GC_7_START",
@@ -656,6 +656,294 @@
    "event": "final_lap",
    "direction": "",
    "text": "Last lap. Final offer."
+  },
+  {
+   "id": "GC_ANN_INTRO_CATTALUS",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_cattalus",
+   "direction": "excited showman",
+   "text": "Welcome to the Cattalus Grand Circuit!"
+  },
+  {
+   "id": "GC_ANN_INTRO_LUNAR",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_lunar",
+   "direction": "excited showman",
+   "text": "Welcome to the Lunar Loop!"
+  },
+  {
+   "id": "GC_ANN_INTRO_VENUS",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_venus",
+   "direction": "excited showman",
+   "text": "Welcome to Venus Gardens!"
+  },
+  {
+   "id": "GC_ANN_INTRO_MARS",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_mars",
+   "direction": "excited showman",
+   "text": "Welcome to Mars Canyon!"
+  },
+  {
+   "id": "GC_ANN_INTRO_EUROPA",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_europa",
+   "direction": "excited showman",
+   "text": "Welcome to Europa Under-Ice!"
+  },
+  {
+   "id": "GC_ANN_INTRO_ASTEROID",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_asteroid",
+   "direction": "excited showman",
+   "text": "Welcome to the Asteroid Foundry!"
+  },
+  {
+   "id": "GC_ANN_INTRO_BIAVEH",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "intro_biaveh",
+   "direction": "excited showman",
+   "text": "Welcome to the Mothership!"
+  },
+  {
+   "id": "GC_ANN_READY",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "ready",
+   "direction": "excited sports announcer",
+   "text": "Racers ready!"
+  },
+  {
+   "id": "GC_ANN_GO",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "go",
+   "direction": "shouting",
+   "text": "GO!"
+  },
+  {
+   "id": "GC_ANN_OFF",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "go",
+   "direction": "excited sports announcer",
+   "text": "And they're off!"
+  },
+  {
+   "id": "GC_ANN_LEAD_SEVEN",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_seven",
+   "direction": "excited sports announcer",
+   "text": "And 7 takes the lead!"
+  },
+  {
+   "id": "GC_ANN_LEAD_DUCHESS",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_duchess",
+   "direction": "excited sports announcer",
+   "text": "And Duchess takes the lead!"
+  },
+  {
+   "id": "GC_ANN_LEAD_TUNNELER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_tunneler",
+   "direction": "excited sports announcer",
+   "text": "And Tunneler takes the lead!"
+  },
+  {
+   "id": "GC_ANN_LEAD_NELA",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_nela",
+   "direction": "excited sports announcer",
+   "text": "And Nela takes the lead!"
+  },
+  {
+   "id": "GC_ANN_LEAD_VIPER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_viper",
+   "direction": "excited sports announcer",
+   "text": "And Viper takes the lead!"
+  },
+  {
+   "id": "GC_ANN_LEAD_SCREE",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_scree",
+   "direction": "excited sports announcer",
+   "text": "And a Scree takes the lead!"
+  },
+  {
+   "id": "GC_ANN_LEAD_RATWING",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_ratwing",
+   "direction": "excited sports announcer",
+   "text": "And Ratwing takes the lead!"
+  },
+  {
+   "id": "GC_ANN_MARK",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "hit",
+   "direction": "amused",
+   "text": "Ooh, that's gonna leave a mark!"
+  },
+  {
+   "id": "GC_ANN_SEEKER_LEADER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "seeker_leader",
+   "direction": "amused",
+   "text": "A Seeker for the leader! Somebody's popular!"
+  },
+  {
+   "id": "GC_ANN_SLICK",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "slick",
+   "direction": "amused",
+   "text": "Slick on the track! Mind your paws!"
+  },
+  {
+   "id": "GC_ANN_COMET",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "comet",
+   "direction": "excited sports announcer",
+   "text": "The Comet! Look at that thing go!"
+  },
+  {
+   "id": "GC_ANN_WALL",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "wall",
+   "direction": "amused",
+   "text": "Off the wall and back in it!"
+  },
+  {
+   "id": "GC_ANN_RESET",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "reset",
+   "direction": "dry, amused",
+   "text": "And they're back on the track. Mostly."
+  },
+  {
+   "id": "GC_ANN_SHORTCUT",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "shortcut",
+   "direction": "excited sports announcer",
+   "text": "A daring shortcut!"
+  },
+  {
+   "id": "GC_ANN_PRESS",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "press",
+   "direction": "excited sports announcer",
+   "text": "Through the press! Unbelievable!"
+  },
+  {
+   "id": "GC_ANN_LAP2",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lap2",
+   "direction": "excited sports announcer",
+   "text": "Lap two!"
+  },
+  {
+   "id": "GC_ANN_FINAL",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "final_lap",
+   "direction": "excited sports announcer",
+   "text": "Final lap!"
+  },
+  {
+   "id": "GC_ANN_FINISH",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "finish",
+   "direction": "excited sports announcer",
+   "text": "Over the line! What a finish!"
+  },
+  {
+   "id": "GC_ANN_WIN_SEVEN",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_seven",
+   "direction": "excited sports announcer",
+   "text": "7 wins!"
+  },
+  {
+   "id": "GC_ANN_WIN_DUCHESS",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_duchess",
+   "direction": "excited sports announcer",
+   "text": "Duchess wins!"
+  },
+  {
+   "id": "GC_ANN_WIN_TUNNELER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_tunneler",
+   "direction": "excited sports announcer",
+   "text": "Tunneler wins!"
+  },
+  {
+   "id": "GC_ANN_WIN_NELA",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_nela",
+   "direction": "excited sports announcer",
+   "text": "Nela wins!"
+  },
+  {
+   "id": "GC_ANN_WIN_VIPER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_viper",
+   "direction": "excited sports announcer",
+   "text": "Viper wins!"
+  },
+  {
+   "id": "GC_ANN_WIN_SCREE",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_scree",
+   "direction": "excited sports announcer",
+   "text": "A Scree wins!"
+  },
+  {
+   "id": "GC_ANN_WIN_RATWING",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_ratwing",
+   "direction": "excited sports announcer",
+   "text": "Ratwing wins!"
+  },
+  {
+   "id": "GC_ANN_WHISKER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "whisker",
+   "direction": "excited sports announcer",
+   "text": "By a whisker!"
   }
  ]
 }

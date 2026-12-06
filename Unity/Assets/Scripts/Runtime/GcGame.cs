@@ -197,10 +197,11 @@ namespace Seven
             Laps = LapsOverride > 0 ? LapsOverride : trial ? GcSave.TrialLaps : 3;
             foreach (var r in Racers) r.In = default;
             Moment?.Invoke("grid");
+            yield return GcVoice.GridIntro(this);   // QF60 (2): the announcer welcomes them to the track, then the lights
             // the lights: three low tones, one high: GO
             // QF36: the track's own song starts with the first light (a short fade from the menu song), loops for the race
             string song = GcTrack.Song(GcTrack.IndexOf(NextTrack)); float songT0 = Time.unscaledTime; MusicSystem.ResetCounters();
-            for (int i = 3; i >= 1; i--) { Countdown = i; if (i == 3) MusicSystem.Play(song, 1.0f); AudioKit.Play("race_start_lights", null, 0.8f); yield return new WaitForSeconds(0.9f); }
+            for (int i = 3; i >= 1; i--) { Countdown = i; if (i == 3) { MusicSystem.Play(song, 1.0f); GcVoice.Ready(); } AudioKit.Play("race_start_lights", null, 0.8f); for (float cw = 0f; cw < 0.9f; cw += Time.deltaTime) { GcVoice.Countdown(); yield return null; } }   // QF60 (2): the announcer's queue runs through the lights
             Countdown = 0; Running = true; RaceT0 = Time.time; foreach (var r in Racers) r.LapStart = Time.time;
             AudioKit.Play("bike_liftoff", null, 0.7f); Moment?.Invoke("go"); GcVoice.Start(this); _lastReal = 0f; FrameMs.Clear();
             Log($"GC RACE (R20): {(trial ? "time trial" : "single race")} on {Track.Name}, {Laps} laps, {Racers.Count} racers ({string.Join(", ", Racers.Select(r => r.Label + (r.Human ? " [P" + (Humans.IndexOf(r) + 1) + "]" : "")))}), {(Humans.Count > 1 ? (SideBySide ? "split side by side" : "split top / bottom") : "full screen")}");

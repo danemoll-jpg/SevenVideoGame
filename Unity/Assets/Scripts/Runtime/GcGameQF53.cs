@@ -393,7 +393,7 @@ namespace Seven
                        $"boost pads taken {Racers.Sum(r => r.PadBoosts)}; gate boosts {Racers.Sum(r => r.GateBoosts)} (caught by a press {Racers.Sum(r => r.PressHits)}); shortcuts {Racers.Sum(r => r.Shortcuts)}; resets {Racers.Sum(r => r.Resets)} (automatic {Racers.Sum(r => r.AutoResets)}), falls {Racers.Sum(r => r.Falls)}; " +
                        $"lap times best {Fmt(laps.Count > 0 ? laps.Min() : -1f)}, mean {Fmt(laps.Count > 0 ? laps.Average() : -1f)}; winner {standing[0].Label} {Fmt(standing[0].FinishTime)}, spread {standing[standing.Count - 1].FinishTime - standing[0].FinishTime:0.0} s";
             Log(s); RaceSummaries.Add(s);
-            { var gl = GcVoice.Summary(this); Log(gl); RaceSummaries.Add(gl); }
+            { var gl = GcVoice.Summary(this); Log(gl); RaceSummaries.Add(gl); StartCoroutine(GcVoice.Drain(this)); }   // QF60 (2): his finish / winner calls play out over the results, then GC ANNOUNCER is logged
             { int wh = Racers.Sum(r => r.WallHits); float kept = wh > 0 ? Racers.Sum(r => r.WallKeptSum) / wh : 1f; var hum = Humans.Count > 0 ? Humans[0] : null;
               var wl = $"GC WALLS (QF55 34) {Track.Name}: {wh} wall / post hits in the race ({(hum != null ? $"{hum.Label} {hum.WallHits}" : "no player")}), average speed kept {kept * 100f:0} %{(Old ? " (-noqf53 = the rc13 / rc14 scrape)" : "")}";
               Log(wl); RaceSummaries.Add(wl); }

@@ -99,6 +99,8 @@ once and spoken in the racer's voice once it rests on them for 0.7 s (never repe
   my way. I dig through what I can't drive around." · Nela: "I know every route in the shell. Do you?" · Viper: "First place is just
   another border. I own this one." · a Scree: "No shifts today. Today, we race." · Ratwing: "Everything has a price. Second place is yours."
 Lines: `gc_lines.json` event `select` (GC_*_SELECT), voiced by `Tools/Voice/generate_gc_voices.py` (the Scree = "screeworker").
+**Honest stat bars (QF60 1, Dan):** each bar runs from 0 to the field's largest value of that stat in 20 steps (`GcStats.MaxTop` ...),
+never from the field's min to its max (that made a 2 % top-speed gap look like half a bar); top speed also shows its km/h.
 
 ## The Lunar Loop's start — QF53 (1)
 The road "looked blocked" on the start straight: the Moon atmosphere's fog glows were placed for the story's prison level and every
@@ -141,7 +143,7 @@ default**. Only the Grand Circuit: the story's Cattalus race is untouched. Every
 ## Racers and vehicles
 | Racer | Vehicle | Character |
 |---|---|---|
-| **7** | her hover bike | balanced |
+| **7** | her hover bike | balanced: the true all-rounder (QF60: top speed = the field's average, neither the fastest nor the slowest at anything) |
 | **Duchess** | her teardrop racer (#8) | fast, light, floaty |
 | **Tunneler** | his drill rig | slow to start, heavy, wins bumps |
 | **Nela** (Round 22) | the Scrambler jet (Dan's ShiftStorm model), astride | light, quick to turn |
@@ -217,3 +219,21 @@ run on that level; tuning without a build: `-gcnormal` / `-gceasy paceLo,paceHi,
 - **Walls deflect (item 34):** a wall hit reflects the heading off the wall (55 %), pushes the racer back toward the middle and eases its nose
   back along the track; speed kept by angle (a glancing touch ~96 %, head-on ~70 %); one bounce per contact (0.3 s), so pressing into a wall
   never grinds speed away. The AI uses the same code. `GC WALLS (QF55 34)` per race (hits, average speed kept). `-noqf53` = the rc13/rc14 scrape.
+
+## QF60 (Dan, 2026-12-06): 7's top speed, honest bars, the announcer in every race
+- **7's top speed** was the lowest of the seven (51.4 m/s against 51.5-52.3): now 51.8 (186 km/h), the field's average - 4th of 7, her accel /
+  handling unchanged. Stat bars: 0 to the field's maximum (above).
+- **The announcer** (`GcVoiceAnnouncer.cs`): the Cat-a-tron's sports announcer from the story race (speaker `announcer`, the saved voice
+  "TeedOff Barker" = the Announcer of CAT_07) calls every race. Lines `GC_ANN_*` in `gc_lines.json` (voiced by `generate_gc_voices.py`;
+  `GC_ANN_READY` / `_OFF` / `_FINISH` are the story race's takes CAT_07_01 / CALL2 / CALL3):
+  - **Big moments, always played** (queued behind a line already playing, dropped if stale): on the grid "Welcome to <track>!" (the lights
+    start as he finishes, ~2-3 s), "Racers ready!" with the first light, "GO!" / "And they're off!", a lead change with a player in it
+    ("And <racer> takes the lead!"), "Lap two!" (3+ laps), "Final lap!", "Over the line! What a finish!", "<Racer> wins!", "By a whisker!"
+    (the runner-up under 0.4 s behind). In a Time Trial: the intro, ready, go, laps and the finish only.
+  - **Now and then** (only when nothing is talking or queued, at most one every 9 s, never in the first 6 s): a Seeker hitting the leader,
+    other hits ("Ooh, that's gonna leave a mark!"), a Slick, the Comet, a player's wall bounce, a reset, a shortcut, the press gate; an AI-only
+    lead change half the time.
+  - **One line at a time:** he uses the racers' voice source; while a call of his is queued the racers' chatter waits (their start / win line
+    plays after him, other chatter is skipped). Loaded at the grid with the field's lines (`GC VOICE LOAD`).
+  - Log per race: `GC ANNOUNCER (QF60 2) <track>: N calls - by event; queued, dropped stale, over another line (0) - PASS` (intro, go,
+    finish and the winner played).

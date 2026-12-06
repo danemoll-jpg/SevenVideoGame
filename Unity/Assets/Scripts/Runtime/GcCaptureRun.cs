@@ -391,6 +391,7 @@ namespace Seven
                 while (Game.Results == null) yield return null;
                 var h = Game.Humans[0]; placeSum += h.Place; n++; falls += h.Falls; worst = Mathf.Max(worst, h.Place);
                 Log($"GC PLAYER (R21): {h.Label} as the player (human-like driver, pad 1) on {Game.Track.Name}, {Game.Laps} laps: place {h.Place} / {Game.Racers.Count}, {GcGame.Fmt(h.FinishTime)}, falls {h.Falls}, wall hits {h.WallHits}, presses hit {h.PressHits}; the AI: {string.Join(", ", Game.Racers.Where(r => !r.Human).Select(r => $"{r.Label} {r.Place}. {GcGame.Fmt(r.FinishTime)}"))}");
+                { float w0 = Time.unscaledTime; while (GcVoice.Draining && Time.unscaledTime - w0 < 14f) yield return null; }   // QF60 (2): the announcer's finish calls
                 Game.Quit(); yield return null;
             }
             GcGame.LapsOverride = 0;

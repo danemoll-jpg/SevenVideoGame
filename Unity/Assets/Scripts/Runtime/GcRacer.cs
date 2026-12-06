@@ -11,7 +11,7 @@ namespace Seven
     public class GcStats
     {
         public string Racer, Vehicle; public float Top, Accel, Handling, Weight, Grip;
-        public static readonly GcStats Seven = new GcStats { Racer = "7", Vehicle = "her hover bike", Top = 51.4f, Accel = 15.5f, Handling = 1.0f, Weight = 1.0f, Grip = 1.0f };   // P3 (3): 50 / 15 was the slowest of seven (as the player: 6.1 of 7 on average)
+        public static readonly GcStats Seven = new GcStats { Racer = "7", Vehicle = "her hover bike", Top = 51.8f, Accel = 15.5f, Handling = 1.0f, Weight = 1.0f, Grip = 1.0f };   // QF60 (1, Dan): the true all-rounder - Top = the field's average (was 51.4, the lowest). P3 (3): 50 / 15 was the slowest of seven (as the player: 6.1 of 7 on average)
         public static readonly GcStats Duchess = new GcStats { Racer = "Duchess", Vehicle = "her racer #8", Top = 51.5f, Accel = 17f, Handling = 0.9f, Weight = 0.7f, Grip = 0.82f };
         public static readonly GcStats Tunneler = new GcStats { Racer = "Tunneler", Vehicle = "his drill rig", Top = 52f, Accel = 11f, Handling = 0.85f, Weight = 1.7f, Grip = 1.1f };
         // Round 22: the new racers on Dan's ShiftStorm jets - Nela and Viper astride the Scrambler jet (Nela light and quick
@@ -26,6 +26,9 @@ namespace Seven
         public static readonly GcStats[] All = { Seven, Duchess, Tunneler, Nela, Viper, Scree, Ratwing };
         /// <summary>QF37: racers that left the roster (a saved pick / best time / ghost of theirs falls back to 7).</summary>
         public static readonly string[] Retired = { "Machinist", "Juniper" };
+        /// <summary>QF60 (1): the largest value of each stat in the field - the racer-select bars run from 0 to these (honest: a 2 % gap looks like 2 %).</summary>
+        public static float MaxTop => Mx(x => x.Top); public static float MaxAccel => Mx(x => x.Accel); public static float MaxHandling => Mx(x => x.Handling); public static float MaxWeight => Mx(x => x.Weight);
+        static float Mx(System.Func<GcStats, float> f) { float m = 0f; foreach (var x in All) m = Mathf.Max(m, f(x)); return m; }
         public static int IndexOf(string racer) { int i = System.Array.FindIndex(All, s => s.Racer == racer); return i < 0 ? 0 : i; }
         public static GcStats Of(int i) => All[Mathf.Clamp(i, 0, All.Length - 1)];
     }

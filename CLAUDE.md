@@ -661,6 +661,12 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF60 (2026-12-06): 1.1.0-rc20 (build 2027, `game-2027`) PUBLISHED, Latest + `starter-2027` - 7's top speed = the field's average (51.8), the
+racer select's bars from 0 to the field's max (`GcStats.MaxTop` ...), the Cat-a-tron's announcer in every Grand Circuit race (`GcVoiceAnnouncer.cs`:
+lines `GC_ANN_*` in `gc_lines.json`, voice "TeedOff Barker" = the story's Announcer - there is no ElevenLabs voice named "Announcer"; a short queue
+for his big calls on the audio's real-time clock, `GC ANNOUNCER (QF60 2)` per race). Status in `TODO.md`.**
+Rules learned: anything timed against audio runs on `Time.unscaledTime` - check runs step game time faster than real time (`-nodeterministic` = a
+real-speed check run); in one frame, handle the announcer's event before the racers' chatter, or the chatter takes the voice first.
 **QF59 item 3 (2026-12-05): 1.1.0-rc19 (build 2026, `game-2026`) PUBLISHED, Latest + `starter-2026` - the Grand Circuit difficulty (Easy / Normal /
 Hard, `GcDifficulty.cs`: every number; Hard = the AI as before, `GcAI.Tune` null; mistakes `GcAI.MistakeTick`; the title page + Settings row
 `GameSettings.RaceDifficulty`). Measure: `-gcdifftest [-gcraces n] [-gcdifflist ...]` (`GcCaptureRunQF59.cs`, ~11 s a race, views off); tune

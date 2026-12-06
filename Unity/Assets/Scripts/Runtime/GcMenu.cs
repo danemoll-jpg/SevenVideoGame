@@ -206,7 +206,8 @@ namespace Seven
         bool TakenByOther(int player, int racer) { int o = 1 - player; return Players > 1 && o >= 0 && o < Players && _locked[o] && Pick[o] == racer; }
         /// <summary>The next racer in that direction the other player has not locked in.</summary>
         int NextFree(int player, int from, int dir) { int n = GcStats.All.Length, k = from; for (int i = 0; i < n; i++) { k = (k + dir + n) % n; if (!TakenByOther(player, k)) return k; } return from; }
-        static string Bar(float v) { int n = Mathf.Clamp(Mathf.RoundToInt(v * 10f), 1, 10); return new string('|', n * 2) + new string('.', (10 - n) * 2); }
+        // QF60 (1, Dan): honest bars - 0 to the field's maximum in 20 steps (it was min-to-max, so a 2 % gap looked like half a bar)
+        static string Bar(float v, float max) { int n = Mathf.Clamp(Mathf.RoundToInt(v / Mathf.Max(0.001f, max) * 20f), 1, 20); return new string('|', n) + new string('.', 20 - n); }
         void RacerText()
         {
             for (int i = 0; i < Players; i++)
@@ -216,7 +217,7 @@ namespace Seven
                 if (_rooms[i] != null) _rooms[i].Show(Pick[i]);
                 if (_quoteFor[i] != Pick[i]) { _quoteFor[i] = Pick[i]; _quoteAt[i] = Time.unscaledTime + 0.3f; GcVoice.StopQuote(); }   // QF55 (32): spoken ~0.3 s after landing on a racer (fast scrolling doesn't stack them); moving on stops the last one
                 if (_quoteText[i] != null) { _quoteText[i].text = ""; _quoteText[i].transform.parent.gameObject.SetActive(false); }   // QF55 (32, Dan): the quote is spoken, never written
-                bool one = Players == 1; string st = $"Top speed  {Bar((s.Top - 44f) / 10f)}\nAcceleration  {Bar((s.Accel - 8f) / 10f)}\nHandling  {Bar((s.Handling - 0.6f) / 0.5f)}\nWeight  {Bar((s.Weight - 0.4f) / 1.4f)}";
+                bool one = Players == 1; string st = $"Top speed  {Bar(s.Top, GcStats.MaxTop)}  {Mathf.RoundToInt(s.Top * 3.6f)} km/h\nAcceleration  {Bar(s.Accel, GcStats.MaxAccel)}\nHandling  {Bar(s.Handling, GcStats.MaxHandling)}\nWeight  {Bar(s.Weight, GcStats.MaxWeight)}";
                 string lk = _locked[i] ? "LOCKED IN" : taken ? $"TAKEN BY PLAYER {2 - i}" : "A to lock in";
                 _racerText[i].text = one ? $"<   {s.Racer.ToUpperInvariant()}   >\n{s.Vehicle}\n\n{st}\n\n{lk}"
                                          : $"PLAYER {i + 1}   <  {s.Racer.ToUpperInvariant()}  >   {s.Vehicle}\n{st.Replace("\nHandling", "    Handling").Replace("\nWeight", "    Weight")}   ·   {lk}";
