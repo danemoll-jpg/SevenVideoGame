@@ -14,9 +14,8 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
 1. **A vehicle for every racer** (Dan). Prompts (the same text Dan can paste into Meshy; style suffix on every one: "retro-futurist
    sci-fi game asset, single vehicle only, no rider, no ground, centered, clean hard-surface model, smooth panels and visible seams,
    matte grey and silver materials with subtle glowing accent strips, PBR, game-ready"):
-   - **Duchess:** "A sleek teardrop-shaped hover racer for a cat, low and elegant like a vintage race car crossed with a luxury hovercraft,
-     a padded open cockpit with a small curved windscreen, a big painted number 8 on the side, delicate fins at the back, two glowing
-     hover pads underneath"
+   - **Duchess: no new model** (Dan): she already has hers, `Art/Source/cat_racer/cat_racer_v1.glb` (her racer #8 from the Cattalus race).
+     Make sure the Grand Circuit uses that model for her (not a code-built stand-in); say which it was.
    - **Tunneler:** "A massive heavy mining hover rig with a huge spiral drill cone on the front, thick armored plating, rivets, exhaust
      stacks, caterpillar-style side skirts, an industrial operator saddle behind the drill, glowing hover thrusters underneath, brutal
      and slow-looking"
