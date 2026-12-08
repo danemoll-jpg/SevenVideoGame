@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF63: Dan's answers on the story sweep + Kyle's credits notes (Dan, 2026-12-08) — wait for the prompt (Dan is picking from QF62)
+## Quick fix QF63: Dan's answers on the story sweep + Kyle's credits notes (Dan, 2026-12-08) — to do (items 1–5)
 1. **Decisions on QF62's open questions** (Dan):
    - Kyle's name: use it **the way Kyle wrote it** everywhere (credits, gallery, trailers, docs): "Kyle G Anderson" (no dot), as he gave
      it; the gallery's "Kyle G. Anderson" changes to match.
@@ -17,6 +17,18 @@
    art on the left, the scrolling text on its own tinted band on the right). Bring that back (in the game's monochrome: a dark or light
    grey band, the art beside it, never behind the text), keeping the current timing, the music list and the closing lines. Compare with
    the earlier release where it looked like that and say which one it was. Captures of the credits at a few points.
+4. **Apply QF62's story sweep findings: all of them, as proposed** (Dan), with these two exceptions:
+   - **BIA_08_03 (the pause joke):** keep the paws joke (BIA_08_06a "My… paws?" / 06b "Pause. The silence." / 07). Use the **silent-beat**
+     version: BIA_08_03 becomes a silent beat (his long look at her, ~1.5 s, no "Hmm."), so "You did the pause." is true and the rest plays
+     as now.
+   - **CAT_10_07 / 08 / 10 (the meadow): keep as they are.** Dan: he grew on Venus, but never as big as in the meadow, so "Oh!" / "You have
+     been holding out on me." / "I'm still not getting you a bigger bowl." still fit.
+   - The credits findings are covered by item 1. Everything else: the proposed fix in QF62 (where it offers two options, take the
+     first). Re-voice every changed line with its character's voice; update the lines docs; subtitles match (LINE TEXT MATCH).
+   - Dan finds it hard to judge without context: the playthrough video afterwards is how he'll review them, so list in the summary where
+     each changed line plays (chapter + timestamp in the new recording).
+5. **Record a playthrough video** on the release this round publishes (take-2 test player, one MP4 per chapter in
+   `Builds/Playthrough/<rc>/`, README with where each QF62 / QF63 change plays). Not committed. Delete the previous playthrough folder.
 
 ## QF61 (two new songs + the credits' music list) — in plain words (Code, 2026-12-08): 1.1.0-rc21 (build 2028, `game-2028`, Latest) + starter-2028
 
