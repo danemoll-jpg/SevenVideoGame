@@ -91,7 +91,7 @@ namespace Seven
         }
         static bool Exists(string track) => AudioKit.Music != null && (AudioKit.Music.Get(track) != null || AudioKit.Music.Get(track + "_loop") != null);
         /// <summary>A boss's own track (started by BossFight.Begin, the fight's first moment).</summary>
-        public static string BossTrack(string boss) => boss == "tunneler" ? "moon_tunneler" : boss == "viper" ? "mars_viper" : boss == "machinist" ? "asteroid_machinist" : boss == "ratwing" ? "biaveh_ratwing" : boss == "wormmaster" ? (Exists("venus_wormmaster") ? "venus_wormmaster" : "gc_venus") : null;   // QF48 (6): his own track plays as soon as venus_wormmaster.mp3 is in Assets/Audio/Music; QF50 (6): until then "Venus Gardens" (the Grand Circuit's Venus race)
+        public static string BossTrack(string boss) => boss == "tunneler" ? "moon_tunneler" : boss == "viper" ? "mars_viper" : boss == "machinist" ? "asteroid_machinist" : boss == "ratwing" ? "biaveh_ratwing" : boss == "wormmaster" ? (Exists("venus_wormmaster") ? "venus_wormmaster" : "gc_venus") : null;   // QF48 (6) / QF61 (1): his own track "The Wormmaster" (Dan, 2026-12-08; an intro + a seamless loop body from Tools/Music/make_gc_loops.py, so a long fight loops cleanly); the gc_venus stand-in (QF50 6) only if the file were ever missing
         /// <summary>QF50 (6): where a borrowed fight track starts - "Venus Gardens" from its kick (31.9 s: the drums come in, +9 dB over
         /// the gentle opening), so the fight starts on the beat; and how loud it sits (a touch under the story's own boss tracks).</summary>
         public static float BossSeek(string track) => track == "gc_venus" ? 31.9f : 0f;

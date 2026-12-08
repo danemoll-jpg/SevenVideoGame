@@ -472,8 +472,8 @@ namespace Seven
         public static readonly string[] Ids = { "cattalus", "lunar", "venus", "mars", "europa", "asteroid", "biaveh" };
         public static readonly string[] Names = { "Cattalus Grand Circuit (Unlimited)", "Lunar Loop", "Venus Gardens", "Mars Canyon", "Europa Under-Ice", "Asteroid Foundry", "The Mothership" };
         /// <summary>Round 21: each world's own music (Dan may add racing versions later).</summary>
-        /// <summary>QF36: Dan's racing songs (intro + seamless loop, Tools/Music/make_gc_loops.py); the Asteroid Foundry keeps the story's
-        /// asteroid_city (its loop is gc_asteroid). A song not in the bank falls back to <see cref="StoryMusic"/>.</summary>
+        /// <summary>QF36: Dan's racing songs (intro + seamless loop, Tools/Music/make_gc_loops.py); QF61: the Asteroid Foundry has its own
+        /// "Asteroid Foundry" (gc_asteroid.mp3, a Cover of asteroid_city). A song not in the bank falls back to <see cref="StoryMusic"/>.</summary>
         public static readonly string[] Music = { "gc_cattalus", "gc_moon", "gc_venus", "gc_mars", "gc_europa", "gc_asteroid", "gc_mothership" };
         public static readonly string[] StoryMusic = { "cattalus_race", "cattalus_race", "venus_gardens", "mars_kingdoms", "europa_underwater", "asteroid_city", "biaveh_mothership" };
         public const string MenuMusic = "gc_menu";

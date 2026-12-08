@@ -11,7 +11,7 @@ the seam and before the song's ending / fade-out, and writes (Unity/Assets/Audio
   Tools/Music/gc_loops.json   tempo, loop points, seam checks;  Builds/audio_check/<name>_3loops.wav + _seam.wav for listening
 
 MusicSystem.Play("<name>") sees <name>_loop in the bank and plays the intro, then the body sample-accurately (PlayScheduled), looping.
-The source MP3s stay as they are (gc_asteroid is made from asteroid_city.mp3: the Asteroid Foundry keeps Dan's story track).
+The source MP3s stay as they are (QF61: gc_asteroid is Dan's "Asteroid Foundry", no longer cut from asteroid_city).
 """
 import json
 import os
@@ -27,8 +27,9 @@ OUT = MUSIC
 CHECK = os.path.join(REPO, "Builds", "audio_check")
 SR = 44100
 XFADE = 0.10
-TRACKS = {n: True for n in ["gc_menu", "gc_cattalus", "gc_moon", "gc_venus", "gc_mars", "gc_europa", "gc_asteroid", "gc_mothership"]}
-SOURCES = {"gc_asteroid": "asteroid_city"}
+TRACKS = {n: True for n in ["gc_menu", "gc_cattalus", "gc_moon", "gc_venus", "gc_mars", "gc_europa", "gc_asteroid", "gc_mothership",
+                           "venus_wormmaster"]}   # QF61 (1): the Wormmaster fight loops cleanly too (2:28 song, 3-5 min fight)
+SOURCES = {}   # QF61 (2): gc_asteroid.mp3 is Dan's own "Asteroid Foundry" (a Cover of asteroid_city), 2026-12-08
 PINNED = {}
 
 
