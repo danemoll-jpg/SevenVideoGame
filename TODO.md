@@ -1,5 +1,23 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF63: Dan's answers on the story sweep + Kyle's credits notes (Dan, 2026-12-08) — wait for the prompt (Dan is picking from QF62)
+1. **Decisions on QF62's open questions** (Dan):
+   - Kyle's name: use it **the way Kyle wrote it** everywhere (credits, gallery, trailers, docs): "Kyle G Anderson" (no dot), as he gave
+     it; the gallery's "Kyle G. Anderson" changes to match.
+   - "Record" vs "crystal": **crystal** for the object everywhere it's said or shown (MAR_03_09 "He noticed the crystals.", MAR_13U_01,
+     MAR_13C and any others; re-voice with `--force`). "Record" stays only where it means the history the crystal holds.
+   - The credits' music list: "Biaveh Mothership" → **"The Biavian Mothership"**.
+   - The credits: remove the duplicate "Music by Dan Moll with Suno" (keep the one under the music list; drop "MUSIC / produced by Dan Moll
+     with Suno" near the top).
+2. **Remove Kyle's "Thank you" piece** (`kyle_7_thank_you.jpg`; Kyle: it was for his YouTube page, nothing to do with 7) from the gallery
+   (`gallery.json`) and from the credits. The credits currently **settle on it** for 7's six closing lines (FIN_15, `FinaleDirectorEnd.cs`
+   ~389): settle on another of Kyle's 7 pieces instead (proposed: `kyle_7_peak_sun.jpg`; or `kyle_7_portrait_light.jpg` if it frames
+   better under the text), and say which.
+3. **The credits' layout: Kyle liked the original look** with a **separate colour panel on the right where the credits scroll** (the
+   art on the left, the scrolling text on its own tinted band on the right). Bring that back (in the game's monochrome: a dark or light
+   grey band, the art beside it, never behind the text), keeping the current timing, the music list and the closing lines. Compare with
+   the earlier release where it looked like that and say which one it was. Captures of the credits at a few points.
+
 ## QF61 (two new songs + the credits' music list) — in plain words (Code, 2026-12-08): 1.1.0-rc21 (build 2028, `game-2028`, Latest) + starter-2028
 
 **Round time: about 3 h 10 min** (≈06:05 → 09:15, incl. ~25 min stopped on Unity's license and ~1 h 45 min of proof running
