@@ -43,6 +43,20 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
    about it." / "I was admiring the wildlife." / "Mm-hmm.") as QF55 5 described.
 4. Publish the next rc after Dan approves the models (the "Install artwork" rule; racing mode + Venus fast loops, one full build,
    whole-game run A, the release gate).
+5. **Tunneler's drill rig everywhere** (Dan: "include it everywhere"; the art is `Art/Reference/vehicles/tunneler_rig.png`: a huge spiral
+   drill cone, armoured riveted body, two tall exhaust stacks, an operator seat with levers, four glowing hover pods underneath). After
+   Dan approves the Meshy model (the same preview / approval step):
+   - **The Grand Circuit:** his racing vehicle (replacing the code-built rig), the drill cone spinning with speed.
+   - **Europa, §11 his escape:** he boards **this rig** (walks up / climbs into the seat on screen, QF45 7's rule: never vanishing) and it
+     **drills away into the ice wall** (the cone spinning up, ice and spray, the rig boring a tunnel and disappearing into it) instead of
+     the old escape ship. Keep the sealed-window confrontation and "You think this changes anything?" / "They're leaving. That changes
+     something.". Hide it until §11 as now (QF45 7).
+   - **The finale, his entrance:** instead of bursting through the side bay on foot, he **drills in through the side bay in the rig** (the
+     cone breaking through the wall and the chime curtain, QF46 20), the rig grinding to a stop, he climbs down off it and the fight
+     starts. The rig stays in the bay as scenery (it doesn't block the barrier trap: the barrier closes in front of it or he's driven
+     past it). Panther's "The side bay. Of course it's the side bay." still fits.
+   - Any other place he's shown travelling (a screen, the trailer re-cuts later) can use it too. Check scale against Tunneler (he fits
+     the seat), the boarding / climbing-down moves (no clipping, `BOSS END MOVE`-style: moved only by something on screen).
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 
