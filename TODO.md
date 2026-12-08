@@ -15,6 +15,16 @@ Dan made both in Suno; chat saved them in `Unity/Assets/Audio/Music/`:
    the credits music (it ends with the music; slow the roll slightly if needed) and every name is right against MUSIC.md.
 4. Update `Docs/MUSIC.md` (both tracks made, where they play). Then the next rc (fast loop on Venus and the asteroid race, one full build,
    whole-game run A, the release gate; the "Install artwork" rule: new starter + GameHub card).
+5. **A story sweep** (Dan: nothing is outstanding, so give the story another look). Read the whole game's dialogue and staging in play order
+   (every chapter's lines docs + what actually plays) looking for the kinds of things Dan has been catching: lines that answer nothing or
+   refer to something not shown ("Hear that?" with nothing to hear), lines that contradict what happens (the bike "to the root chambers",
+   Panther "confined"), leftovers from earlier versions of a scene, things that are never explained (why the relays, why the pylons), a
+   character saying something out of character (Panther snippy), repeated lines, unclear jokes, and spoilers too early. **Don't change
+   them**: list each one in TODO.md as "QF62: story sweep findings" with the line id, what's wrong, and a proposed fix (a line, a
+   staging change or a cut), so Dan can pick. Only obvious typos / subtitle-vs-audio mismatches get fixed directly (say which).
+6. **Record a playthrough video** on the release this round publishes, with the take-2 test player (faces forward, runs, no idling, no
+   skips, real button presses), the same format as before: one MP4 per chapter in `Builds/Playthrough/<rc>/` plus a README with each
+   file's length and where to look for QF61's items (the Wormmaster fight, the credits). Not committed.
 
 ## QF60 (Grand Circuit polish) — in plain words (Code, 2026-12-06): 1.1.0-rc20 (build 2027, `game-2027`, Latest) + starter-2027
 
