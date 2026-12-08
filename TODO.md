@@ -33,6 +33,11 @@ points at it, pushed). Every earlier release is untouched.
     (test runs only):** in a deterministic check run the welcome waits a fixed 2.5 s of game time (`GcVoiceAnnouncer.GridIntro`); real play
     is unchanged. Two Grand Circuit gate runs then gave the first race frame-for-frame the same, and every corkscrew shot passed with margin;
     the full gate and run A were then run again on that exe: both PASS.
+- **The playthrough video (item 6):** `Builds/Playthrough/rc21/` (not in git): 8 MP4s, one per chapter, 2 h 0 min in all, recorded on the
+  published rc21 from a new save with the take-2 player, nothing skipped (77 min to record). `README.txt` lists each file's length: the
+  Wormmaster fight is `02_venus.mp4` at 8:00 (his track from the first attack, pinned at ~9:20), the credits `08_finale_and_credits.mp4`
+  at 15:16 (the music list ~17:00-17:20). This recording lost the Cattalus race (runner-up by 0.53 s), so it shows the trophy-by-trade
+  path; the Asteroid Foundry race music is in the Grand Circuit mode, not in the video.
 - **What to check on the Deck:** the Wormmaster fight (his music in from his first attack, a clean loop if the fight runs long, Venus
   Underground back after the cell), an Asteroid Foundry race, and the credits' music list at the end.
 

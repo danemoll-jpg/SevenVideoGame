@@ -70,7 +70,12 @@ ITEMS_QF51 = [
     ("5", r"LINE BIA_09_09", "05_", "7's \"Ready.\" at the control (was a second \"I see him.\")"),
     ("5", r"LINE AST_08_01", "06_", "Panther's \"You've gone quiet.\" (was a second \"Seven?\")"),
 ]
-ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51}
+# QF61: the new music, for the rc21 recording
+ITEMS_QF61 = [
+    ("1", r"BOSS MUSIC \(QF24 18\) wormmaster", "02_", "the Wormmaster fight: his own track (venus_wormmaster) starts with the fight and loops until he is pinned (~1:20 later)"),
+    ("3", r"CREDITS: credits_theme", "08_", "the credits roll; the music list (with each world's track) is in the text's second half"),
+]
+ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61}
 
 
 def seconds(f):
