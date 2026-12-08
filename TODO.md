@@ -1,5 +1,48 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — to do
+Generate with the **Meshy API** (`MESHY_API_KEY` in the Windows environment; never print it or write it to the repo, logs or chat), or use
+the GLBs Dan drops into `Art/Source/vehicles/` if he makes them himself with the same prompts. Workflow for every model: text-to-3D
+**preview** (4 variants where the API allows), pick the one closest to the brief, **refine** (texture), download GLB; then **show Dan**: a
+turntable capture of each chosen model in-game (monochrome grade, next to its rider) in `Docs/Previews/qf64/` with a contact sheet, and
+**swap them in only after Dan approves** (until then the current vehicles stay). Every vehicle: correct scale, the rider sits / stands
+on it with the ride pose and hand IK on its handles (the hold rules), no clipping, a hover glow / thrusters in the Grand Circuit style,
+its own engine sound pitch, consistent with the game's monochrome look. Keep 7's own hover bike (Kyle's design) as it is.
+
+1. **A vehicle for every racer** (Dan). Prompts (the same text Dan can paste into Meshy; style suffix on every one: "retro-futurist
+   sci-fi game asset, single vehicle only, no rider, no ground, centered, clean hard-surface model, smooth panels and visible seams,
+   matte grey and silver materials with subtle glowing accent strips, PBR, game-ready"):
+   - **Duchess:** "A sleek teardrop-shaped hover racer for a cat, low and elegant like a vintage race car crossed with a luxury hovercraft,
+     a padded open cockpit with a small curved windscreen, a big painted number 8 on the side, delicate fins at the back, two glowing
+     hover pads underneath"
+   - **Tunneler:** "A massive heavy mining hover rig with a huge spiral drill cone on the front, thick armored plating, rivets, exhaust
+     stacks, caterpillar-style side skirts, an industrial operator saddle behind the drill, glowing hover thrusters underneath, brutal
+     and slow-looking"
+   - **The Scree:** "An insect-inspired hover bike built for a rider with four arms, with **four separate handlebar grips** (two upper
+     handlebars and two lower handlebars, one pair above the other), a long segmented abdomen-like body, thin leg-like struts, compound-eye
+     headlights, chitin-style armor plates, glowing hover pads"
+   - **Viper:** "An aggressive serpent-themed hover bike, long and low with a snake-head prow and fangs, scaled armor panels, a sweeping
+     tail fin like a rattlesnake tail, a predatory forward-leaning riding position, glowing slit-eye headlights"
+   - **Nela:** "A graceful alien hover skimmer, smooth organic curves like a seed pod or a manta ray, a single open seat, soft glowing
+     lines across the hull, light and elegant, made by a calm advanced civilization"
+   - **Ratwing:** "A bat-winged hover jet bike for a sly rat-like pilot, folded leathery-looking wing panels on both sides, a pointed nose,
+     a cramped open cockpit, mismatched scavenged parts bolted on, cheeky and fast-looking, glowing engine at the back"
+   - **Panther (new racer, below):** "A tiny sleek hover pod for a black cat, shaped like a luxurious round cat bed with a cushion inside,
+     small sporty tail fins, a little curved windscreen, two glowing hover rings underneath, elegant and slightly absurd"
+2. **Panther joins the Grand Circuit as a racer** (Dan). Stats: light, quick, great handling, low weight (loses bumps), top speed average.
+   He rides **small** in his pod. On the racer select (spoken quote, proposed): "Finally. A vehicle with a cushion." Trash talk (proposed,
+   Panther's voice): pass 7: "Do keep up, Seven." · passed: "That was rude, and I will remember it." · hit_other: "Nothing personal.
+   Mostly." · got_hit: "My fur." · lead: "As expected." · final_lap: "One more lap. Then dinner." · win: "Was there ever any doubt?"
+   The Announcer gets "And Panther takes the lead!" / "Panther wins!". Add him to the roster, the AI, the stat bars, the HUD icons,
+   RACING_MODE.md; the secret unlock and the story are unchanged.
+3. **The Venus flyers** (so QF55 5's cut "Don't even think about it" gag can come back): "a small graceful alien flying creature from a
+   lush garden world, four delicate translucent wings like a dragonfly crossed with a hummingbird, a long slender tail with a curl,
+   big gentle eyes, soft and harmless, rigged-friendly simple shape". Rig a simple wing-flap / glide loop. Replace the flat kite birds
+   in Venus's gardens, then **restore VEN_C01_05–08** (Panther's head following one as it flutters past the window, "Don't even think
+   about it." / "I was admiring the wildlife." / "Mm-hmm.") as QF55 5 described.
+4. Publish the next rc after Dan approves the models (the "Install artwork" rule; racing mode + Venus fast loops, one full build,
+   whole-game run A, the release gate).
+
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 
 **Round time: about 7 h 50 min** (09:35 → 17:25, incl. ~2 h 50 min of proof, gate and playthrough running unattended), **1 full build**
