@@ -661,6 +661,12 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF61 (2026-12-08): 1.1.0-rc21 (build 2028, `game-2028`) PUBLISHED, Latest + `starter-2028` - the Wormmaster's own track (`venus_wormmaster`, intro +
+seamless loop from `Tools/Music/make_gc_loops.py`, which now also takes story songs), the Asteroid Foundry race's own `gc_asteroid`, the credits' music
+list; the story sweep is "QF62: story sweep findings" in `TODO.md` (for Dan to pick). Status in `TODO.md`.**
+Rules learned: a build that exits in seconds with code 198 = Unity's license (the Hub signed out) - Dan signs in, nothing else. **Nothing a check
+run waits on before a race / scene starts may run on the real-time clock** (QF60's announcer welcome did: every Grand Circuit race started at a
+different game time and the gate's corkscrew shots varied) - in `DemoBoot.Deterministic` runs wait game time.
 **QF60 (2026-12-06): 1.1.0-rc20 (build 2027, `game-2027`) PUBLISHED, Latest + `starter-2027` - 7's top speed = the field's average (51.8), the
 racer select's bars from 0 to the field's max (`GcStats.MaxTop` ...), the Cat-a-tron's announcer in every Grand Circuit race (`GcVoiceAnnouncer.cs`:
 lines `GC_ANN_*` in `gc_lines.json`, voice "TeedOff Barker" = the story's Announcer - there is no ElevenLabs voice named "Announcer"; a short queue

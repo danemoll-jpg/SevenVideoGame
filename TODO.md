@@ -1,6 +1,48 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF61: Dan's two new songs + the credits' music list (Dan, 2026-12-08) — to do
+## QF61 (two new songs + the credits' music list) — in plain words (Code, 2026-12-08): 1.1.0-rc21 (build 2028, `game-2028`, Latest) + starter-2028
+
+**Round time: about 3 h 10 min** (≈06:05 → 09:15, incl. ~25 min stopped on Unity's license and ~1 h 45 min of proof running
+unattended), **1 full build** (+ one Grand Circuit-only player build for the gate fix below).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2028/Seven-Starter-1.1.0-rc21.zip` (the GameHub card
+points at it, pushed). Every earlier release is untouched.
+
+- **Unity's license had expired** (offline period over, the Hub signed out): the first build stopped at once. You signed in; nothing else
+  was needed. If a build ever ends in seconds with exit code 198, that's the reason.
+- **The Wormmaster (item 1):** his fight plays your track from his first attack to the holding cell, then back to Venus Underground (proof:
+  `BOSS MUSIC (QF24 18) wormmaster: 'venus_wormmaster'` in the Venus boss run and both whole-game runs; no silences). The song is 2:28 and a
+  fight can run 3–5 minutes, so it plays as an intro (0–21 s) and then a seamless loop (21–115 s, 44 bars; seam checked like the racing
+  songs). The cost: its last 30 s (the loudest part) never play - say if you'd rather it loop the whole song with a short cross-fade. It has a
+  beat from the first second, so nothing is skipped at the start. "Venus Gardens" no longer plays in the story.
+- **Asteroid Foundry (item 2):** the race's intro and loop are now cut from your `gc_asteroid.mp3` (loop 15.7–172.7 s, 91 bars at 139 bpm,
+  seam OK); `GC MUSIC (QF36): Asteroid Foundry -> 'gc_asteroid' (intro + seamless loop) ... OK`, no gaps. Both new MP3s had gone into git as
+  plain files; they're in LFS now like the rest.
+- **The credits (item 3):** every name in the new lists matches MUSIC.md. The roll is timed to the credits song, so it still ends with the
+  music; with the 13 new lines it scrolls about 13 % faster (still slow), so I left the speed alone. Credits rolled in the whole-game run.
+- **MUSIC.md (item 4)** updated (both tracks made, where they play, the loop points).
+- **The story sweep (item 5):** 65 findings in "QF62: story sweep findings" below, each with a proposed fix - nothing changed. No typo or
+  subtitle-vs-voice mismatch needed a direct fix.
+- **Proof:** whole-game run A from a new save: **PASS** (9 / 9 pieces, 0 soft-locks, the race won, the credits rolled, 0 shots failing that
+  never failed before); release image gate `gate_1.1.0-rc21.txt`: **PASS**. How it got there, honestly:
+  - the first run A **lost** the story race (one toy crash at 1746 m, lost by 0.68 s; the last two releases' runs won by ~4 s) - bot
+    variance, nothing in Cattalus changed; the second run A won.
+  - the gate **failed twice**, each time on a different Grand Circuit corkscrew shot (the Mothership's: dark and flat, range 0.25; then
+    Cattalus's: a clear frame that missed the tonal-range limit by 0.01). **Cause found:** QF60's announcer made the starting lights wait on
+    the real-time audio clock, and check runs step game time faster than real time, so every race started at a different game time and the
+    AI races (the slide wobble and the mistake timer run on game time) came out differently each run - rc20 passed its gate by luck. **Fix
+    (test runs only):** in a deterministic check run the welcome waits a fixed 2.5 s of game time (`GcVoiceAnnouncer.GridIntro`); real play
+    is unchanged. Two Grand Circuit gate runs then gave the first race frame-for-frame the same, and every corkscrew shot passed with margin;
+    the full gate and run A were then run again on that exe: both PASS.
+- **What to check on the Deck:** the Wormmaster fight (his music in from his first attack, a clean loop if the fight runs long, Venus
+  Underground back after the cell), an Asteroid Foundry race, and the credits' music list at the end.
+
+## QF62: leftovers from QF61's checks
+- Grand Circuit check races after the first one still differ a little from run to run (not the welcome any more; something else between
+  races runs on the real-time clock). The gate passed every release until rc20 with that, but it can make a check shot vary.
+- The Wormmaster loop leaves out the song's last 30 s (see above).
+- The first whole-game run A lost the story race after one toy crash (bot variance; the next two runs won).
+
+## Quick fix QF61: Dan's two new songs + the credits' music list (Dan, 2026-12-08) — done (rc21, above; item 6: the playthrough video, below)
 Dan made both in Suno; chat saved them in `Unity/Assets/Audio/Music/`:
 1. **`venus_wormmaster.mp3` ("The Wormmaster", 2026-12-08):** the Wormmaster fight now plays it through `MusicSystem.BossTrack` (QF48 6's hook
    prefers it over the Venus Gardens stand-in, QF50 6): from his first attack after "Come and do it yourself." to the holding cell

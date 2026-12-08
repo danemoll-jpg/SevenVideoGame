@@ -85,6 +85,15 @@ namespace Seven
         {
             AnnReset(); string ev = "intro_" + g.Track.Id; if (!HasAnn(ev)) yield break;
             var line = _bank.lines.First(l => l.speaker == Announcer && l.@event == ev); var clip = ClipOf(line.id);
+            // QF61: a deterministic check run (fixed game-time steps, faster than real time) waits a FIXED game time here - waiting on the
+            // audio's real-time clock started each race at a different game time, so the AI races (the slide wobble and the mistake timer
+            // run on Time.time) and the gate's corkscrew shots came out differently every run. Real play (and -nodeterministic) is unchanged.
+            if (DemoBoot.Deterministic)
+            {
+                _raceT0 = Time.time; _trackName = g.Track.Name; _introPlayed = Ann(ev);
+                float g0 = Time.time; while (Time.time - g0 < 2.5f) yield return null;
+                yield break;
+            }
             float t0 = Time.unscaledTime;
             while (clip != null && clip.loadState == AudioDataLoadState.Loading && Time.unscaledTime - t0 < 1.5f) yield return null;
             _raceT0 = Time.time; _trackName = g.Track.Name; _introPlayed = Ann(ev);
