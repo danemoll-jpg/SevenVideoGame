@@ -909,9 +909,9 @@ namespace Seven
         {
             var ab = Chapter1Aboard.I;
             CapLog($"REVISIT (QF23 24): {name} is finished - the passage, the world in the window, a visited card, free exploration (no story scenes)");
-            if (ab == null || !ab.Active) { yield return ComingSoonCard($"{name} — visited (its record is aboard)"); _map.SetConfirm(false); Redraw(); yield break; }
+            if (ab == null || !ab.Active) { yield return ComingSoonCard($"{name} — visited (its crystal is aboard)"); _map.SetConfirm(false); Redraw(); yield break; }
             ReleaseForTravel();
-            yield return ab.RevisitWorld(id, $"{name} — visited (its record is aboard)");
+            yield return ab.RevisitWorld(id, $"{name} — visited (its crystal is aboard)");
             var cam = Cam; if (cam != null && this != null) cam.fieldOfView = _fov0;
         }
 

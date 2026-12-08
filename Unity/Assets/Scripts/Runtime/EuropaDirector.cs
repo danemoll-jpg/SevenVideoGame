@@ -860,21 +860,35 @@ namespace Seven
             Shoot(Bike.transform.position + new Vector3(-6f, 3f, -10f), Bike.transform.position + new Vector3(10f, -6f, 40f), 58f, 1.6f);
             yield return Wait(1.6f);
             yield return Shot("e05_wide_below_the_ice");
-            FollowCamera();
-            yield return Say("EUR_03", 1, 4);                   // Oh... / What is it? / They're beneath me. / Who?
-            // the huge Cetacean passes beneath the bike: its scale reads as it continues beyond the frame
+            // QF63 (QF62 EUR_03_01-04): the huge Cetacean's pass and its deep call start FIRST and the camera cuts to it; "Oh..." /
+            // "They're beneath me." then play over the creature passing below (a declared voice-over), never over an empty shot.
+            // Its scale reads as it continues beyond the frame.
             if (HugeOne != null)
             {
                 var b = Bike.transform.position;
                 HugeOne.transform.position = b + Bike.transform.right * -60f + Vector3.down * 16f + Bike.transform.forward * 8f;
                 HugeOne.transform.rotation = Quaternion.LookRotation(Bike.transform.right);
-                HugeOne.GlideTo(b + Bike.transform.right * 70f + Vector3.down * 15f + Bike.transform.forward * 10f, 6.5f);
-                Shoot(b + Bike.transform.forward * -6f + Vector3.up * 3.5f + Bike.transform.right * 4f, b + Vector3.down * 14f + Bike.transform.forward * 8f, 60f, 1.0f);
+                HugeOne.GlideTo(b + Bike.transform.right * 70f + Vector3.down * 15f + Bike.transform.forward * 10f, 9f);   // QF63: 9 s (was 6.5) - in view through the four lines
+                // QF63 (gate): the held framing is picked like the gate measures it (ViewPick), aimed where the creature passes at
+                // mid-line - the old fixed spot 19 m above it gave one flat fog tone (range 0.23-0.27 < 0.30).
+                var mid = b + Bike.transform.right * 5f + Vector3.down * 15.5f + Bike.transform.forward * 9f;
+                var fw = Bike.transform.forward; var rt = Bike.transform.right;
+                var cands = ViewPick.Ring(mid, new[] { -fw + rt * 0.5f, -fw, -fw - rt * 0.5f, -rt, rt, fw }, new[] { 11f, 14f, 8f, 18f }, new[] { 6f, 9f, 3f, 12f });
+                cands.Insert(0, b + fw * -6f + Vector3.up * 3.5f + rt * 4f);   // the old spot, kept if it passes
+                ViewPick.Pick(Camera.main, cands, mid, 60f, out var camAt, out var howPick);
+                Log($"e06 (QF63 gate): framing {howPick}");
+                Shoot(camAt, mid, 60f, 1.0f);
                 HugeOne.Call("europa_call_deep", 0.9f, 500f);
-                yield return Wait(4.5f);
+                yield return Wait(1.2f);
+                bool said = false;
+                IEnumerator Lines() { yield return DialogueFraming.Over("the huge Cetacean passing beneath the bike (QF63, QF62 EUR_03)", Say("EUR_03", 1, 4)); said = true; }   // Oh... / What is it? / They're beneath me. / Who?
+                StartCoroutine(Lines());
+                yield return Wait(3.3f);
                 yield return Shot("e06_the_huge_one_beneath_the_bike");
-                Log($"the huge Cetacean passes beneath the bike: {Vector3.Distance(HugeOne.transform.position, Bike.transform.position):0} m away, length 26 m vs the 3 m bike");
+                Log($"the huge Cetacean passes beneath the bike: {Vector3.Distance(HugeOne.transform.position, Bike.transform.position):0} m away, length 26 m vs the 3 m bike (QF63: EUR_03_01-04 over it)");
+                yield return new WaitUntil(() => said);
             }
+            else { FollowCamera(); yield return Say("EUR_03", 1, 4); }
             yield return Say("EUR_03", 5, 5);                   // I think it's who we came to meet.
             if (HugeOne != null) HugeOne.Call("europa_call_deep", 1f, 600f);
             yield return Wait(1.5f);

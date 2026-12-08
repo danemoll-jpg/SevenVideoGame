@@ -97,7 +97,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_05_P2` | Panther | Security machines. They want to escort you somewhere. | Wry |
 | `AST_05_P3` | 7 | I'll pass. | Under her breath |
 | `AST_05_P4` | Panther | The coolant valve is held by a powered clamp. Your new tool cuts power lines. | Practical |
-| `AST_05_P5` | Panther | I'll take the stairs. Oh wait. There aren't any. | Dry |
+| `AST_05_P5` | Panther | No stairs, I'm afraid. The diverter's up on that terrace. Rungs on the west wall. | Dry |
 
 ## AST_06 — A missed answer
 
@@ -112,8 +112,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_06_08` | Panther | Take it. | Quiet |
 | `AST_06_09` | 7 | I’m all right. | Softer |
 | `AST_06_10` | Panther | Good. | Audible exhale |
-| `AST_06_11` | 7 | You went very quiet. |  |
-| `AST_06_12` | Panther | So did you. |  |
+| `AST_06_11` | 7 | I heard you. I just couldn't answer. |  |
+| `AST_06_12` | Panther | I noticed. | Dry |
 | `AST_06_13` | 7 | I’ll keep talking. |  |
 | `AST_06_14` | Panther | An unusual thing for me to request, but… yes. | Dryness returning gently |
 | `AST_06_15` | 7 | Heh. There you are. | Quiet chuckle |
@@ -130,10 +130,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_07_07` | 7 | You’re waiting for them. | Quiet |
 | `AST_07_08` | Machinist | Stand aside. |  |
 | `AST_07_09` | 7 | I can’t let you destroy what they left. |  |
-| `AST_07_10` | Panther | The clamp beside you. It’s made for his arm. | Focused |
-| `AST_07_11` | 7 | Yes, I noticed the enormous arm! | Exertion |
-| `AST_07_12` | Panther | I meant the other enormous arm. | Quick, dry correction |
-| `AST_07_13` | 7 | A little more specific next time! | Breathless laugh |
+| `AST_07_10` | Panther | That one's lit. Bring him to it. | Focused |
+| `AST_07_11` | 7 | Bring him? He's bringing himself! | Exertion |
+| `AST_07_12` | Panther | Then step aside at the last moment. | Quick, dry |
 | `AST_07_14` | Machinist | Maintenance interruption. |  |
 | `AST_07_15` | 7 | Yes. You need one. | Catches her breath |
 | `AST_07_P1` | Panther | When he overreaches, he's open. Stun him, then hit the glowing couplings. They power his arms. | Focused |
@@ -144,7 +143,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `AST_08_01` | Panther | You've gone quiet. | Gentle check-in |
+| `AST_08_01` | Panther | Seven? What did you see? | Gentle check-in |
 | `AST_08_02` | 7 | They stopped the line. |  |
 | `AST_08_03` | Panther | What line? | Patient |
 | `AST_08_04` | 7 | All of this. Just to mend a little bird. | A small, disbelieving laugh |
@@ -168,6 +167,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_09_09` | 7 | Keep what’s left safe. The records. The things they made. |  |
 | `AST_09_10` | Machinist | And the restoration? |  |
 | `AST_09_11` | 7 | Start there. | Gentle certainty |
+| `AST_09_12` | Machinist | That crystal was set aside for whoever came asking. Take it. |  |
+| `AST_09_13` | 7 | Thank you. | Soft |
 | `AST_09_P1` | Machinist | Preservation mode. Essential systems only. |  |
 | `AST_09_P2` | Machinist | Protected storage is open. |  |
 | `AST_09_P3` | Panther | I'm bringing the ship in. | Warm |

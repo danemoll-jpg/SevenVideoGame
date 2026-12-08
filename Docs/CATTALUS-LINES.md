@@ -75,7 +75,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_04_06` | Panther | The last piece. |  |
 | `CAT_04_07` | 7 | In a racing trophy? | Disbelieving little laugh |
 | `CAT_04_08` | Panther | Apparently. |  |
-| `CAT_04_09` | Announcer | And for our runner-up: the Deluxe Retreat! Premium corrugation! Packing paper included! | Absurd grandeur |
+| `CAT_04_09` | Announcer | And for our runner-up: the Royal Hideaway! Premium corrugation! Packing paper included! | Absurd grandeur |
 | `CAT_04_11` | 7 | Panther. The sphere. |  |
 | `CAT_04_12` | Panther | Yes. Of course. |  |
 | `CAT_04_12b` | 7 | You were looking at the box. | Teasing |
@@ -108,7 +108,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `CAT_06_01` | Panther | The high turn after the market tightens halfway through. |  |
+| `CAT_06_01` | Panther | The climb out of the cardboard quarter tightens halfway up. |  |
 | `CAT_06_02` | 7 | You know the course? |  |
 | `CAT_06_03` | Panther | I know the streets. | Matter-of-fact |
 | `CAT_06_04` | 7 | Going to talk me around it? | Warmly |
@@ -151,9 +151,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_08W_06` | 7 | I think everyone’s happy. | Quietly to Panther |
 | `CAT_08W_07` | Panther | Some of us are still evaluating the distribution. |  |
 | `CAT_08W_08` | 7 | You have a whole saucer. | Gentle laugh |
-| `CAT_08W_09` | Panther | It came furnished. | Dry |
+| `CAT_08W_09` | Panther | A saucer is not a box. | Dry |
 | `CAT_08W_P1` | Steward | The Grand Circuit trophy. Congratulations, champion. |  |
-| `CAT_08W_P2` | Steward | And for our runner-up, the Deluxe Retreat. |  |
+| `CAT_08W_P2` | Steward | And for our runner-up, the Royal Hideaway. |  |
 
 ## CAT_08L — Runner-up outcome
 
@@ -175,7 +175,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_08L_15` | 7 | Yes. I think we can arrange that. | Warmly |
 | `CAT_08L_16` | Panther | Ahem. Are we certain about the paper? | Wistful |
 | `CAT_08L_17` | 7 | We’re certain. | Soft laugh |
-| `CAT_08L_P1` | Steward | Our champion, Duchess! And our runner-up takes home the Deluxe Retreat. |  |
+| `CAT_08L_P1` | Steward | Our champion, Duchess! And our runner-up takes home the Royal Hideaway. |  |
 
 ## CAT_09 — The final memory
 
@@ -186,8 +186,8 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_09_03` | Panther | We did keep it. | Mildly proud |
 | `CAT_09_04` | 7 | In a trophy. |  |
 | `CAT_09_05` | Panther | A very important trophy. | Dignified |
-| `CAT_09_07` | 7 | There was a mark on the container. I’ve seen it before. | Thoughtful |
-| `CAT_09_08` | Panther | We can compare it with the records aboard the ship. | Practical |
+| `CAT_09_07` | 7 | The same mark as on the trophy. On the container, in the memory. | Thoughtful |
+| `CAT_09_08` | Panther | We can compare it with the crystals aboard the ship. | Practical |
 | `CAT_09_09` | 7 | And a tree. Out in a field. Leaning over, with a low branch like this. |  |
 | `CAT_09_10` | Panther | I know that place. |  |
 | `CAT_09_11` | 7 | It’s still here? |  |
@@ -233,9 +233,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 |---|---|---|---|
 | `CAT_12_01` | 7 | There. That mark was on the container. |  |
 | `CAT_12_02` | Panther | In the memory? |  |
-| `CAT_12_03` | 7 | Mm-hmm. And on the first piece. The one I found on the Moon. |  |
+| `CAT_12_03` | 7 | Mm-hmm. The same one as the Moon's piece. I saw it on the screen in the square. |  |
 | `CAT_12_04` | 7 | They belong together. |  |
-| `CAT_12_05` | Panther | The records do, too. Look. |  |
+| `CAT_12_05` | Panther | The crystals do, too. Look. |  |
 | `CAT_12_06` | 7 | That’s where we were. |  |
 | `CAT_12_07` | Panther | Above it. This is farther down. |  |
 | `CAT_12_09` | 7 | All those different places… and they lead back here. | Reflective |

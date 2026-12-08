@@ -58,7 +58,7 @@ namespace Seven
             yield return Shot("qf45_12a_the_diverter_on_its_terrace");
             yield return Wait(0.6f);
             yield return Cutscene(false);
-            StartCoroutine(SayIds("AST_05_P5"));                  // I'll take the stairs. Oh wait. There aren't any.
+            StartCoroutine(SayIds("AST_05_P5"));                  // QF63: No stairs, I'm afraid. The diverter's up on that terrace. Rungs on the west wall.
             StartCoroutine(DivWatch());
             if (Auto || DemoBoot.PlayerSim) StartCoroutine(DivBot(DemoBoot.PlayerSim));
             ShowGuide(L.DivClimb.Base + Vector3.up * 0.4f);

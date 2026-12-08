@@ -95,14 +95,14 @@ never shown in subtitles); cat lines have none.
 | `s10_02_cat` | 10 | CAT | Chicken. But only free-range. |  | 0.45 |
 | `s10_03_cat` | 10 | CAT | I just got you out of a cell. I'm against cages on principle. Chickens included. |  | 1.4 |
 | `s10_04_7` | 10 | 7 | I'll see what we have. | warm, amused | 6.0 |
-| `s10_05_cat` | 10 | CAT | Eat something. It's getting cold. |  | 0.45 |
+| `s10_05_cat` | 10 | CAT | Eat something. You've been staring at that longer than you've been chewing. |  | 0.45 |
 | `s10_06_7` | 10 | 7 | Those others… | quiet, distant | 0.45 |
 | `s10_07_cat` | 10 | CAT | At the door? |  | 0.45 |
 | `s10_08_7` | 10 | 7 | They were just going somewhere. Like it was an ordinary day. | thoughtful, soft | 0.45 |
 | `s10_09_cat` | 10 | CAT | Perhaps it was. |  | 0.45 |
 | `s10_10_7` | 10 | 7 | The walls were whole. Everything was… looked after. | softly, remembering | 0.45 |
 | `s10_11_7` | 10 | 7 | One of them opened the door. I watched where they put their hand. | quiet, careful | 0.45 |
-| `s10_12_cat` | 10 | CAT | Useful. |  | 0.45 |
+| `s10_12_cat` | 10 | CAT | So that's how you knew. |  | 0.45 |
 | `s10_13_7` | 10 | 7 | Yes. | softly | 3.0 |
 | `s10_14_7` | 10 | 7 | But it didn't feel like seeing somewhere new. | hesitant, quiet | 0.45 |
 | `s10_15_cat` | 10 | CAT | What did it feel like? |  | 1.8 |
@@ -118,7 +118,6 @@ never shown in subtitles); cat lines have none.
 | `s10_25_cat` | 10 | CAT | I don't know. But their marking is on it. |  | 0.45 |
 | `s10_26_7` | 10 | 7 | What was it doing on the Moon? | puzzled | 0.45 |
 | `s10_27_cat` | 10 | CAT | We could ask them. |  | 0.45 |
-| `s10_28_7` | 10 | 7 | Maybe they can explain what I saw. | hopeful, quiet | 0.45 |
 | `s10_29_7` | 10 | 7 | Us? | surprised, soft | 0.45 |
 | `s10_30_cat` | 10 | CAT | Unless this was a farewell dinner. |  | 0.45 |
 | `s10_31_7` | 10 | 7 | You were sent to get me out. You did that. | gentle, sincere | 0.45 |
@@ -126,4 +125,5 @@ never shown in subtitles); cat lines have none.
 | `s10_33_7` | 10 | 7 | You could go home. | gentle | 0.45 |
 | `s10_34_cat` | 10 | CAT | I'd like to know what happens next. |  | 2.2 |
 | `s10_35_7` | 10 | 7 | So would I. | warm, quiet | 0.45 |
+| `s10_28_7` | 10 | 7 | Maybe they can explain what I saw. | hopeful, quiet | 0.45 |
 | `s10_36_7` | 10 | 7 | Venus, then. | resolved, warm | 0.45 |

@@ -241,6 +241,9 @@ namespace Seven
             float Gap() => Vector3.Dot(Palm() - plateC, n) - 0.015f;                   // 0 = resting on the plate's face (1.5 cm thick)
             float g0 = Gap(), g = g0;
             for (int k = 0; k < 3 && Mathf.Abs(g) > 0.008f; k++) { tik.RightPos -= n * Mathf.Clamp(g, -0.08f, 0.08f); for (float t = 0f; t < 0.3f; t += Time.deltaTime) yield return null; g = Gap(); }
+            // QF63 (QF62 BIA_10_N1): the relay's own mark flares on the plate under her palm - the mark the archive control will ask for
+            TagGlyphs();
+            if (dev.GlyphKind >= 0) { StartCoroutine(dev.FlareGlyph()); AudioKit.Play("console_select", plateC, 0.55f, 0.02f, AudioKit.Bus.Sfx, 12f); Log($"RELAY MARK (QF63) {tag}: its mark, the {RelayDevice.GlyphNames[dev.GlyphKind]}, flares on the plate at her touch"); }
             RelayTouches++; RelayWorstGap = Mathf.Max(RelayWorstGap, Mathf.Abs(g));
             Log($"RELAY (QF24 10) {tag}: her palm on the resonance plate - gap {g * 100f:+0.0;-0.0} cm (before the correction {g0 * 100f:+0.0;-0.0} cm), palm {Vector3.Distance(Palm(), plateC) * 100f:0} cm from the plate's centre, elbow hinted down by her side");
             yield return Shot($"qf24_10_{tag.Replace(' ', '_')}_her_palm_on_the_resonance_plate");
@@ -255,6 +258,21 @@ namespace Seven
             }
             for (float t = 0f; t < hold; t += Time.deltaTime) yield return null;
             tik.ReleaseAll("the relay touch ends");
+            // QF63: her hand comes away - the mark stays lit on the plate (a close look, so the player can see which one it is)
+            if (dev.GlyphKind >= 0 && dev.GlyphShown)
+            {
+                float away = Vector3.Dot(Seven.transform.position - plateC, side) > 0f ? -1f : 1f;   // QF63 fast loop: from the plate's far side from her (straight out, her hair hid it; on her side, her body filled the frame)
+                Shoot(plateC + n * 0.6f + side * (0.55f * away) + Vector3.up * 0.15f, plateC, 24f, 0.01f);
+                for (float t = 0f; t < 1.0f; t += Time.deltaTime) yield return null;
+                ImageGate.ExpectPoint(dev.GlyphAt + n * 0.02f, $"the {RelayDevice.GlyphNames[dev.GlyphKind]} mark on the relay's plate", 0f, "qf63_");
+                yield return Shot($"qf63_insert_{tag.Replace(' ', '_')}_its_mark_the_{RelayDevice.GlyphNames[dev.GlyphKind]}");
+            }
+        }
+        /// <summary>QF63: the relays' marks, in the order she restores them (the junction, the garden, the passage): ring, wave, triangle.</summary>
+        void TagGlyphs()
+        {
+            var ds = new[] { Dev(Relay1Lamp), Dev(Relay2Lamp), Dev(Relay3Lamp) };
+            for (int i = 0; i < 3; i++) if (ds[i] != null && ds[i].GlyphKind < 0) ds[i].GlyphKind = i;
         }
 
         Vector3 HerHeadB() => Seven.Bone(HumanBodyBones.Head) != null ? Seven.Bone(HumanBodyBones.Head).position : P7 + Vector3.up * 1.6f;

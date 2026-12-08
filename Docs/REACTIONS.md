@@ -132,7 +132,7 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 |---|---|---|---|---|---|
 | `s10_02_cat` | Chicken. But only free-range. | 7 | hm_q | head_tilt | "only free-range": she looks back at him |
 | `s10_03_cat` | I just got you out of a cell. I'm against cag... | 7 | nose_laugh | look_down | the cages joke; she almost smiles |
-| `s10_05_cat` | You're letting it get cold. | 7 | oh | look_down | she notices her fork has stopped |
+| `s10_05_cat` | Eat something. You've been staring at that lo... | 7 | oh | look_down | she notices she has stopped eating |
 | `s10_30_cat` | Unless this was a farewell dinner. | 7 | laugh_soft | look_down | the farewell-dinner joke, before she answers seriously |
 | `s10_36_7` | Venus, then. | cat | purr | tail | he returns to his food, content |
 
@@ -161,7 +161,7 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 
 | after line id | line (short) | who | reaction | cue | why |
 |---|---|---|---|---|---|
-| `VEN_B02_02` | I'm seeing the inside of your ship. | 7 | chuckle | none | he can only see the inside of the ship |
+| `VEN_B02_02` | Only through you, and you keep looking at the... | 7 | chuckle | none | caught looking at the road |
 | `VEN_B02_04` | Tell me when you get back. | 7 | mmhmm | none | she will tell him |
 
 ## VEN_C02 Garden tremor (during VEN_B03)
@@ -188,7 +188,7 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 
 | after line id | line (short) | who | reaction | cue | why |
 |---|---|---|---|---|---|
-| `VEN_B05_03` | You'll have to continue on foot. | 7 | mmhmm | nod | on foot from there |
+| `VEN_B05_03` | After that, follow the call. It will lead you... | 7 | mmhmm | nod | follow the call |
 
 ## VEN_C05 Discover the signal
 
@@ -203,7 +203,6 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 |---|---|---|---|---|---|
 | `VEN_B06_03` | And its unwelcome guest? | 7 | nose_laugh | none | "unwelcome guest": dry |
 | `VEN_B06_04` | Staying put. | Panther | chuckle | none | "Staying put." |
-| `VEN_B06_05` | The others are going home. | Panther | purrhum | none | the creatures are going home |
 
 ## VEN_C08 Return to the guardian
 
@@ -227,9 +226,9 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 
 | after line id | line (short) | who | reaction | cue | why |
 |---|---|---|---|---|---|
-| `VEN_C11_02` | The Moon's record. Venus has its own. | Panther | hm | ears | taking in "Venus has its own." |
+| `VEN_C11_02` | The Moon's crystal. Venus has its own. | Panther | hm | ears | taking in "Venus has its own." |
 | `VEN_C11_08` | I wish I could remember their face. | Panther | purr | none | he settles closer; a low purr in the held silence, comfort not a joke |
-| `VEN_C11_10` | Then we have somewhere else to ask. | 7 | mmhmm | nod | agreeing: somewhere else to ask |
+| `VEN_C11_10` | I have them ready on the map. Whenever you are. | 7 | mmhmm | nod | agreeing: the map is ready |
 
 ---
 

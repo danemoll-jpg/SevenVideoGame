@@ -161,6 +161,11 @@ namespace Seven
             SetZone("Corridor", false);                         // the way back is barred for now (it reopens when the workers are out)
             Shoot(EuropaLayout.ControlSpot + new Vector3(3.5f, 1.9f, 4.5f), new Vector3(-181f, EuropaLayout.BaseY + 1.2f, 479.6f), 56f, 0.01f);
             yield return Wait(1.6f);
+            {   // QF63 (gate): the shot is about the barrier closing the doorway in view - declare it (it was "no subject")
+                var look17 = new Vector3(-181f, EuropaLayout.BaseY + 1.2f, 479.6f); GameObject near = null; float nd = float.MaxValue;
+                if (Barriers != null) foreach (var b in Barriers) if (b != null && b.activeSelf) { float d = (b.transform.position - look17).sqrMagnitude; if (d < nd) { nd = d; near = b; } }
+                if (near != null) { ImageGate.Expect(near.transform, "the security barrier closing the doorway", 0f, "e17_"); Log($"e17 (QF63 gate): subject = the barrier '{near.name}' {Mathf.Sqrt(nd):0.0} m from the shot's centre"); }
+            }
             yield return Shot("e17_security_barriers_close");
             if (alarm != null) StartCoroutine(AudioKit.Fade(alarm, 0f, 3f, true));
             Complete("EUR_08");
@@ -276,13 +281,27 @@ namespace Seven
                 yield return Wait(1.3f);
                 yield return Shot("qf50_12c_the_doorway_clear");
                 yield return Say("EUR_09", 1, 4);                                                // Where are we being taken this time? / Out. / All of us? / All of you.
+                // QF63 (QF62 "objectives after EUR_09_04"): the worker beside her says where the transports are and why the lift is dead,
+                // right before that objective appears (an explicit id: never part of the Say range above)
+                yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_T1"), false);             // The transports are in the north dock. The lift has no power - he cuts it between shifts.
                 yield return Cutscene(false);
                 // gameplay with agency: one worker opens the transport access, she restores power to the evacuation lift
                 Objective("Get everyone to the transports - restore power to the evacuation lift");
-                StartCoroutine(WorkerOpensTransport());
+                bool transportOpen = false;
+                IEnumerator OpenTransport() { yield return WorkerOpensTransport(); transportOpen = true; }
+                StartCoroutine(OpenTransport());
                 yield return Interact(EuropaLayout.LiftPanel + new Vector3(0f, 0f, -0.95f), "Restore power", "the evacuation lift's power", "The lift's power panel is in the transport dock (north wall)");
                 if (BasePanels != null && BasePanels.Length > 1) Glow(BasePanels[1], 1.6f);
                 AudioKit.Play("energy_point", EuropaLayout.LiftPanel, 0.7f);
+                // QF63: the worker who opened the transport access (in the same dock) turns to her and says where the charges are and what
+                // they are for, right before the devices objective; she keeps control (no lock), the crew starts for the transports after it
+                {
+                    var tw = Scree != null && Scree.Length > 2 ? Scree[2] : null;
+                    for (float t0 = Time.time; !transportOpen && Time.time - t0 < 6f;) yield return null;
+                    if (tw != null) { Anim(tw, "idle"); var d = Flat(P7 - tw.position); if (d.sqrMagnitude > 1e-3f) tw.rotation = Quaternion.LookRotation(d); screeSpeaking = tw; }
+                    yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_09_T2"), false);         // The charges for the shafts are in the machinery room. Set one on each connection.
+                    Log($"QF63 EUR_09_T1 / T2: the transports + the lift set up before their objective, the charges before the devices (speaker {(tw != null ? $"{Flat(P7 - tw.position).magnitude:0.0} m from her" : "missing")})");
+                }
                 Log("evacuation lift powered; the workers walk to the transports (away from the extraction machinery)");
                 StartCoroutine(WorkersToTransports());
                 DialogueFraming.Speaker = null;
@@ -805,7 +824,11 @@ namespace Seven
             yield return Say("EUR_13", 8, 8);
             // before she answers: a Cetacean call travels through the water; another answers
             AudioKit.Play("europa_call_deep", EuropaLayout.OpenWaterStop + new Vector3(-80f, -10f, -60f), 0.9f, 0f, AudioKit.Bus.Sfx, 500f);
-            yield return Wait(2.8f);
+            // QF63 (QF62 EUR_13_09): "Listen." right after the first call, before the answer (it came after both calls had ended)
+            yield return Wait(1.4f);
+            float tl = Time.time;
+            yield return Say("EUR_13", 9, 9);                    // Listen.
+            yield return Wait(Mathf.Max(0.3f, 1.4f - (Time.time - tl)));
             AudioKit.Play("europa_call_answer", EuropaLayout.OpenWaterStop + new Vector3(90f, 0f, 40f), 0.8f, 0f, AudioKit.Bus.Sfx, 500f);
             {
                 // QF45 (8): the wide shot's camera stays in the water she can swim in, with a clear line to her
@@ -816,8 +839,7 @@ namespace Seven
             }
             yield return Wait(2.2f);
             yield return Shot("e29_wide_the_ocean_calls");
-            yield return Say("EUR_13", 9, 9);                    // Listen.
-            yield return Wait(3.0f);                             // hold the moment
+            yield return Wait(2.0f);                             // hold the moment (QF63: the calls carry; "Listen." came before the answer)
             MusicSystem.Play("europa_underwater", 4f);
             Complete("EUR_13");
             yield return EscapeHandBack();

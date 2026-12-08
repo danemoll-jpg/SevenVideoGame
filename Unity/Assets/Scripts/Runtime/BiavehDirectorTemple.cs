@@ -190,7 +190,7 @@ namespace Seven
                 _ratGlassShot = true;
                 Shoot(L.OuterBarrier + new Vector3(1.3f, 0f, 0.15f) + Vector3.up * (rh.y - 0.25f), rh, 30f, 0.01f);   // close on him THROUGH the glass, a little low
                 RatKey(true, L.OuterBarrier + new Vector3(1.3f, rh.y, 0.2f), rh);
-                yield return DialogueFraming.Over("Ratwing close up through the viewing window (QF24 19)", SayIds("BIA_09_11a"));   // Fine. But this whole ship remembers everything...
+                yield return DialogueFraming.Over("Ratwing close up through the viewing window (QF24 19)", SayIds("BIA_09_11a"));   // Fine. But this whole ship remembers everything. They'll never let me live this down. (QF63)
                 yield return Shot("qf24_19b_ratwing_through_the_glass");
                 _ratGlassShot = false; RatKey(false); if (RRig != null) RRig.Sneer = false;
                 Log("BIA_09 (QF24 19): the viewing window - 7 and the pane, Ratwing pressed to the glass for BIA_09_11a, back to her");
@@ -252,16 +252,16 @@ namespace Seven
         {
             if (!BiavehState.SceneDone("BIA_10"))
             {
-                // the final routing control, with the symbols learned at the three relays (their three marks, in order)
-                yield return SayIds("BIA_10_N1");                // QF23 (12): the archive opens only to all three districts together...
-                Objective("Repair the final routing control at the archive entrance - the three relay symbols (X)");
-                yield return Interact(L.RoutingView, "Set the three symbols", "the final routing control", "At the archive entrance, north end of the chamber", new[] { L.RoutingView });
+                // the final routing control: the three relays' marks (the glyphs that flared on their plates), in the order she restored them
+                yield return SayIds("BIA_10_N1");                // QF23 (12): ...The control at its entrance takes each relay's mark, in the order you restored them.
+                yield return RoutingKeys();                      // QF63 (QF62 BIA_10_N1): she enters them - ring, wave, triangle
                 yield return Cutscene(true);
-                Seven.Place(L.RoutingView, Vector3.forward); Seven.Touch(L.RoutingControl + Vector3.up * 1.2f);
                 Shoot(L.RoutingControl + new Vector3(1.8f, 1.7f, -2f), L.RoutingControl + Vector3.up * 1.2f, 38f, 0.01f);
-                // the three relays' marks light in turn on the control (the order she restored them)
-                for (int i = 0; i < 3; i++) { RoutingMark(i); AudioKit.Play("console_select", L.RoutingControl, 0.6f); yield return Wait(0.45f); }
+                // done: the three marks flare together, the control's crown lights steady
+                for (int k = 0; k < 3; k++) RelayDevice.GlyphGlow(_keyMats != null ? _keyMats[k] : null, 2.6f);
                 Glow(RoutingLamp, 1.8f); AudioKit.Play("bia_relay_on", L.RoutingControl, 1f, 0f, AudioKit.Bus.Sfx, 80f);
+                yield return Wait(0.5f);
+                for (int k = 0; k < 3; k++) RelayDevice.GlyphGlow(_keyMats != null ? _keyMats[k] : null, 1.2f);
                 yield return Shot("b42_the_routing_control_the_three_symbols_set");
                 // WIDE: stable lights ripple through the distant city; residents move through reopened passages
                 // QF46: the lights are on the western curve of the shell - the old shot looked north, into the side of the transfer
@@ -278,7 +278,7 @@ namespace Seven
                 Seven.Release(); Seven.Lock(true);
                 if (Nela != null) { Nela.gameObject.SetActive(true); Nela.Place(L.TempleDoor + new Vector3(-2.4f, 0f, -4f), Vector3.back); }
                 TwoShot(P7 + Vector3.left * 1.2f, Vector3.right, 3.2f, 1.3f, 1.3f, 44f, 0.01f);
-                yield return Say("BIA_10", 1, 5);                // We can hear one another clearly again. / Everyone...? / Yes. Thank you. Both of you. / You're welcome. / He was particularly invested.
+                yield return Say("BIA_10", 1, 5);                // QF63: Every district can hear the others. Even the quiet ones. / Everyone...? / Yes. Thank you. Both of you. / You're welcome. / He was particularly invested.
                 yield return Wait(1.4f);                         // let the humour settle
                 SetZone("ArchiveDoorZ", true); SetZone("Temple", true);
                 if (ArchiveDoor != null) StartCoroutine(Drop(ArchiveDoor, 0f, 7f, 2f));
@@ -480,12 +480,88 @@ namespace Seven
             }
             f?.StationBeam(false); HideGuide();
         }
-        /// <summary>BIA_10: one of the three relays' marks lights on the routing control.</summary>
-        void RoutingMark(int i)
+        // ---- QF63 (QF62 BIA_10_N1): the archive control takes the relays' marks in the order she restored them --------------------------
+        /// <summary>Left to right on the control's face: which mark each key carries (not the relays' order - she has to know it).</summary>
+        static readonly int[] KeyMark = { 2, 0, 1 };
+        Material[] _keyMats; Vector3[] _keyAt;
+        /// <summary>While she is at the control: the key she has chosen (slot, left to right) and the slot of the mark wanted next; -1 = not at it.</summary>
+        public int RoutingSel { get; private set; } = -1;
+        public int RoutingWantSlot { get; private set; } = -1;
+        static string MarksGoal(int n) => $"Enter the relay marks at the archive control, in order: ring, wave, triangle ({n}/3)";
+        void BuildKeys()
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(g.GetComponent<Collider>()); g.name = "RoutingMark" + i;
-            g.transform.position = L.RoutingControl + Vector3.up * 1.45f + Vector3.right * (i - 1) * 0.28f; g.transform.localScale = Vector3.one * 0.09f;
-            g.GetComponent<Renderer>().sharedMaterial = Markers.Additive(2f);
+            if (_keyMats != null) return;
+            _keyMats = new Material[3]; _keyAt = new Vector3[3];
+            for (int i = 0; i < 3; i++)
+            {
+                // on the pedestal's curved face toward her (r ~0.26 m at this height), each key facing straight out of the surface
+                float x = (i - 1) * 0.16f, r = 0.26f; float z = -Mathf.Sqrt(r * r - x * x);
+                var outN = new Vector3(x, 0f, z).normalized;
+                var at = L.RoutingControl + new Vector3(0f, 1.3f, 0f) + outN * (r + 0.012f);
+                _keyAt[i] = at;
+                RelayDevice.MakeGlyph(KeyMark[i], "RoutingKey" + i, null, at, outN, Vector3.up, 0.045f, out _, out _keyMats[i]);
+                RelayDevice.GlyphGlow(_keyMats[i], 0.35f);
+            }
+        }
+        IEnumerator RoutingKeys()
+        {
+            BuildKeys();
+            Objective(MarksGoal(0));
+            yield return Interact(L.RoutingView, "Use the archive control", "the final routing control", "At the archive entrance, north end of the chamber", new[] { L.RoutingView });
+            Seven.Place(L.RoutingView, Vector3.forward); Seven.Lock(true);
+            var face = L.RoutingControl + new Vector3(0f, 1.3f, -0.2f);
+            Shoot(new Vector3(178.8f, 1.62f, 145.75f), face + Vector3.up * 0.0f, 40f, 0.4f);   // QF63 fast loop: nearly square-on (from her right, the curve hid the triangle), between her and the control
+            ImageGate.ExpectPoint(face + Vector3.back * 0.1f, "the archive control's three marks", 0f, "qf63_bia10");
+            yield return Wait(0.5f);
+            yield return Shot("qf63_bia10_insert_the_three_marks_at_the_archive_control");
+            UI.Hint("Left stick or d-pad: choose a mark", 4f);
+            bool bot = Auto || DemoBoot.PlayerSim;
+            int sel = 1, done = 0, wrong = 0; bool armed = true; float t0 = Time.time, tSel = Time.time;
+            bool[] lit = new bool[3];
+            while (done < 3)
+            {
+                int wantSlot = System.Array.IndexOf(KeyMark, done);
+                RoutingSel = sel; RoutingWantSlot = wantSlot;
+                int dir = 0;
+                float x = Input.Move.ReadValue<Vector2>().x;
+                if (Mathf.Abs(x) < 0.3f) armed = true; else if (armed && Mathf.Abs(x) > 0.6f) { dir = x > 0f ? 1 : -1; armed = false; }
+                foreach (var gp in UnityEngine.InputSystem.Gamepad.all) { if (gp.dpad.left.wasPressedThisFrame) dir = -1; if (gp.dpad.right.wasPressedThisFrame) dir = 1; }
+                if (Auto && Time.time - tSel > 0.5f && sel != wantSlot) dir = wantSlot > sel ? 1 : -1;   // the check run's own choice (no pad)
+                if (dir != 0) { int ns = Mathf.Clamp(sel + dir, 0, 2); if (ns != sel) { sel = ns; tSel = Time.time; AudioKit.Play("console_move", _keyAt[sel], 0.4f, 0.02f, AudioKit.Bus.Sfx, 10f); } }
+                for (int k = 0; k < 3; k++) RelayDevice.GlyphGlow(_keyMats[k], lit[k] ? 1.4f : k == sel ? 0.9f + 0.35f * Mathf.Sin((Time.time - tSel) * 6f) : 0.35f);
+                SetPrompt("Enter the " + RelayDevice.GlyphNames[KeyMark[sel]]);
+                bool press = (Auto && Time.time - tSel > 0.7f && sel == wantSlot) || Input.Interact.WasPressedThisFrame();
+                if (!press && !bot && Time.time - t0 > 150f) { Log("ROUTING MARKS (QF63): 150 s at the control - the rest entered for her (skip)"); while (done < 3) lit[System.Array.IndexOf(KeyMark, done++)] = true; break; }
+                if (press)
+                {
+                    SetPrompt(null);
+                    Seven.Touch(_keyAt[sel]);
+                    if (KeyMark[sel] == done)
+                    {
+                        lit[sel] = true; done++;
+                        RelayDevice.GlyphGlow(_keyMats[sel], 3f);
+                        AudioKit.Play("console_select", _keyAt[sel], 0.7f, 0f, AudioKit.Bus.Sfx, 12f);
+                        Objective(MarksGoal(done));
+                        Log($"ROUTING MARKS (QF63): the {RelayDevice.GlyphNames[KeyMark[sel]]} entered ({done} / 3)");
+                    }
+                    else
+                    {
+                        wrong++;
+                        for (int k = 0; k < 3; k++) { lit[k] = false; RelayDevice.GlyphGlow(_keyMats[k], 0.05f); }
+                        AudioKit.Play("console_move", _keyAt[sel], 0.8f, 0f, AudioKit.Bus.Sfx, 12f);
+                        done = 0; Objective(MarksGoal(0));
+                        UI.Hint("The marks went dark - start again with the ring, the junction's mark", 3.5f);
+                        Log($"ROUTING MARKS (QF63): the {RelayDevice.GlyphNames[KeyMark[sel]]} out of order - the control resets ({wrong}x)");
+                    }
+                    for (float t = 0f; t < 0.55f; t += Time.deltaTime) yield return null;
+                    tSel = Time.time;
+                    continue;
+                }
+                yield return null;
+            }
+            SetPrompt(null); RoutingSel = RoutingWantSlot = -1;
+            for (int k = 0; k < 3; k++) RelayDevice.GlyphGlow(_keyMats[k], 1.4f);
+            Log($"ROUTING MARKS (QF63): ring, wave, triangle entered at the archive control in {Time.time - t0:0.0} s, out of order {wrong}x - the control's done state: the marks lit steady, its crown lit, the archive door opens");
         }
     }
 }

@@ -1,6 +1,6 @@
 # Reference art — 7: The Observer
 
-Concept art by Kyle G. Anderson unless noted. Original file names in brackets.
+Concept art by Kyle G Anderson unless noted. Original file names in brackets.
 Note: some images carry a red "7" logo; the game itself stays strictly monochrome.
 
 **How to use Kyle's character art:** use it for mood, lighting, fog/glow, hair, collar, forehead mark and expression.
@@ -100,7 +100,7 @@ Notes: the "7 Lives" logo (a circled 7 with rays and "LIVES") appears on two of 
 ## More of Kyle's art — 2026-11-17 (also in the gallery)
 - `kyle_command_center.jpg` — dark curved command deck, a big wraparound screen showing a ship, glowing consoles and chairs, a figure in the foreground (mood for ship interiors / bridges)
 - `kyle_city_vehicles.jpg` — sleek hovering vehicles with light slits in a foggy city, light beams, reflections (city traffic mood)
-- `kyle_7_portrait_dark.jpg` / `kyle_7_portrait_light.jpg` — 7's face in swirling fog: glowing forehead dot, choker, star pendant (the light one has the "7 art by Kyle G. Anderson" title card)
+- `kyle_7_portrait_dark.jpg` / `kyle_7_portrait_light.jpg` — 7's face in swirling fog: glowing forehead dot, choker, star pendant (the light one has the "7 art by Kyle G Anderson" title card)
 - `kyle_7_blades_sketch.jpg` — pencil: 7 with arms raised, crossed long curved blades behind her, symbol on the forehead dot, pointed ears
 - `kyle_7_thank_you.jpg` — 7 with bangs and side tails beside a handwritten thank-you note signed "7" (gallery only; shown last)
 

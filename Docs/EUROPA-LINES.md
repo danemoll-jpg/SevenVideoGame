@@ -10,7 +10,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_01_01` | 7 | There’s an ocean under all of this. |  |
 | `EUR_01_02` | Panther | Apparently. |  |
 | `EUR_01_03` | 7 | You don’t sound curious. |  |
-| `EUR_01_04` | Panther | I’m curious from here. |  |
+| `EUR_01_04` | Panther | Curious enough to let you find out. |  |
 | `EUR_01_05` | 7 | There. A way down. |  |
 | `EUR_01_06` | Panther | You said that rather enthusiastically. |  |
 | `EUR_01_07` | 7 | Mm-hmm. | smiling in her voice |
@@ -69,15 +69,15 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | id | who | line | direction |
 | --- | --- | --- | --- |
 | `EUR_05O_01` | 7 | Ha! |  |
-| `EUR_05O_02` | Panther | Are you all right? That looked educational. |  |
+| `EUR_05O_02` | Panther | Was that a racing line or a near-death experience? Either way - educational. |  |
 | `EUR_05O_03` | 7 | Very. |  |
 
 ## EUR_05L — Race: after a loss
 
 | id | who | line | direction |
 | --- | --- | --- | --- |
-| `EUR_05L_01` | 7 | I took that turn too wide. | breathless chuckle |
-| `EUR_05L_02` | Panther | The pillar seemed to agree. |  |
+| `EUR_05L_01` | 7 | They know these currents better than I do. | breathless chuckle |
+| `EUR_05L_02` | Panther | They've had a few more years of practice. |  |
 
 ## EUR_05W — Race: after a win
 
@@ -110,7 +110,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | --- | --- | --- | --- |
 | `EUR_07_01` | 7 | They’re working down here too. |  |
 | `EUR_07_02` | Panther | Can you reach them? |  |
-| `EUR_07_03` | 7 | There’s a service entrance. |  |
+| `EUR_07_03` | 7 | The keeper's tunnel comes out right beside them. |  |
 | `EUR_07_04` | Panther | Find a way out as well. |  |
 | `EUR_07_05` | 7 | I will. |  |
 
@@ -139,7 +139,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_09_06` | 7 | What happens to the base? |  |
 | `EUR_09_07` | Scree worker | This section will not survive. |  |
 | `EUR_09_08` | 7 | Then nobody stays in it. |  |
-| `EUR_09_S1` | Panther | Then count who's in it. There are more of them behind that door. | privately |
+| `EUR_09_S1` | Panther | Then you'll want to know who's in it. There are more of them behind that door. | privately |
 | `EUR_09_S2` | Scree worker | My crew. He locks us in between shifts. |  |
 | `EUR_09_P1` | Panther | They think you're one of his. | privately |
 | `EUR_09_P2` | 7 | It's all right. I'm not with him. | gently, through the window |
@@ -148,6 +148,8 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_09_02` | 7 | Out. | gently |
 | `EUR_09_03` | Scree worker | All of us? |  |
 | `EUR_09_04` | 7 | All of you. |  |
+| `EUR_09_T1` | Scree worker | The transports are in the north dock. The lift has no power - he cuts it between shifts. |  |
+| `EUR_09_T2` | Scree worker | The charges for the shafts are in the machinery room. Set one on each connection. |  |
 
 ## EUR_10 — Preparing the destruction
 
@@ -230,4 +232,4 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_17_03` | 7 | I heard a call in the vision. I knew the answer before it came. |  |
 | `EUR_17_04` | 7 | How could I know that? |  |
 | `EUR_17_05` | Panther | I don’t know. | gently |
-| `EUR_17_06` | 7 | That one I know. | quietly |
+| `EUR_17_06` | 7 | That sound I know. | quietly |

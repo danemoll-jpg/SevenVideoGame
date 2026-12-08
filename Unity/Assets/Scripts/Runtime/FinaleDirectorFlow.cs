@@ -240,11 +240,34 @@ namespace Seven
             Seven.Place(L.Overlook + new Vector3(0f, 0f, -1.6f), Vector3.back);
             if (Cat != null) { Cat.Place(L.Overlook + new Vector3(0.9f, 0f, -1.2f), Vector3.back); }
             TwoShot((P7 + Cat.transform.position) * 0.5f, Vector3.right, 2.4f, 0.8f, 0.7f, 42f, 0.01f);
-            yield return Say("FIN_02", 5, 7);                       // Coming with me this time? / ...within walking distance. / Heh. Come on.
+            yield return Say("FIN_02", 5, 7);                       // Coming with me this time? / It's the one place I already know the way out of. / Heh. Come on.
             if (Cat != null) Cat.Follow();
             Complete("FIN_02");
             yield return Cutscene(false);
             StartCoroutine(CraneCycleCaptures());                   // QF46 (17): -q46cranes
+        }
+
+        /// <summary>QF63 (QF62 FIN_03_07): the worker's "There are marks on the walls like those." points at the crystals - so she holds her
+        /// open crystal case out to him (the one case of RuneTake, every crystal she carries in its place) and the line plays over it.</summary>
+        IEnumerator CrystalsInHerCase()
+        {
+            var fw = Flat(L.WorkerAt - P7).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(Seven.transform.forward).normalized;
+            var r = Vector3.Cross(Vector3.up, fw);
+            var held = P7 + Vector3.up * 1.16f + fw * 0.37f;        // where RuneTake holds the case
+            var box = RuneCase.Make(held, fw, -1, RuneMat(), out _, out int n);
+            var hold = HoldPose.On(Seven.gameObject); hold.Hold(box.transform, true, true, "her crystal case (FIN_03_07)");
+            // from the worker's side, down into the case: her hands, the crystals, her behind them (the first clear line)
+            var cands = new[] { held + fw * 0.62f + r * 0.18f + Vector3.up * 0.48f, held + fw * 0.55f - r * 0.22f + Vector3.up * 0.5f, held + r * 0.55f + Vector3.up * 0.5f, held - r * 0.55f + Vector3.up * 0.5f };
+            var cam = cands[0]; foreach (var c in cands) if (ChapterCamera.ClearLine(c, held) && !RideProbe.Overlap(c, 0.12f, null, null, true)) { cam = c; break; }
+            Shoot(cam, held, 40f, 0.01f);
+            ImageGate.Expect(box.transform, $"the {n} crystals in her open case (FIN_03_07)", 0f, "f05b_");
+            yield return Wait(0.5f);
+            yield return Shot("f05b_insert_the_crystals_in_her_case");
+            Log($"FIN_03_07 (QF63): the worker's \"like those\" over her open crystal case - {n} crystal(s) in it");
+            yield return DialogueFraming.Over("the crystals in her case (QF63, FIN_03_07)", Say("FIN_03", 7, 7));   // This passage is older than the mine. There are marks on the walls like those.
+            hold.Release("the crystal case is put away (FIN_03_07)");
+            foreach (var rr in box.GetComponentsInChildren<Renderer>()) rr.enabled = false;
+            Destroy(box, 1.0f);
         }
 
         // ------------------------------------------------------------------------------------------ FIN_03: the people keeping it running
@@ -268,7 +291,10 @@ namespace Seven
             yield return DialogueFraming.Over("the terminal the worker looks at (QF24 7)", Say("FIN_03", 3, 3));   // That section is sealed.
             yield return Shot("f06_the_terminal_tunnelers_restricted_markings");
             TwoShot((P7 + L.WorkerAt) * 0.5f, new Vector3(-0.54f, 0f, -0.84f), 3.4f, 1.6f, 1.2f, 44f, 0.01f);
-            yield return Say("FIN_03", 4, 12);                      // By Tunneler? ... We'll bring it back.
+            yield return Say("FIN_03", 4, 6);                       // By Tunneler? / He says the foundations are unsafe... / Convenient distinction.
+            yield return CrystalsInHerCase();                       // QF63 (QF62 FIN_03_07): "...marks on the walls like those." over the crystals in her case
+            TwoShot((P7 + L.WorkerAt) * 0.5f, new Vector3(-0.54f, 0f, -0.84f), 3.4f, 1.6f, 1.2f, 44f, 0.01f);
+            yield return Say("FIN_03", 8, 12);                      // Can you get us through? ... We'll bring it back.
             // the junction objective comes from the worker: power through the panel, the rusted lock, the crossing
             Shoot(L.PowerPanel + new Vector3(4f, 2f, 2.4f), L.PowerPanel + Vector3.up * 1.2f, 46f, 0.3f);
             yield return DialogueFraming.Over("the panel she must switch (QF24 7)", SayIds("FIN_03_P1"));   // The power for the old route runs through that panel.
@@ -349,7 +375,11 @@ namespace Seven
             yield return Shot("f11_the_door_from_the_memory_vision_framing");
             HerFaceCloseUp();
             yield return Say("FIN_04", 1, 3);                       // It's just like the door from my first vision. / The one we escaped through? / Its twin. The same hands made both.
-            yield return Say("FIN_04", 5, 6);                       // They weren't surprised to see me. / No.
+            // QF63 (QF62 FIN_04_05): "The marks here." points at the door's marks - back on the lintel marks for her line, then her face
+            Shoot(L.DoorView + new Vector3(0.6f, 0.9f, 3.4f), L.DoorAt + Vector3.up * 3.1f, 44f, 0.01f);
+            yield return DialogueFraming.Over("the marks on the door's lintel (QF63, FIN_04_05)", Say("FIN_04", 5, 5));   // The marks here. I know them. Not from a vision. From before.
+            HerFaceCloseUp();
+            yield return Say("FIN_04", 6, 6);                       // No.
             yield return Cutscene(false);
             // QF40 (4): it opens as Chapter 1's door did - the player touches the round mechanism beside it (never by itself)
             Objective("Touch the mechanism beside the door");
@@ -441,10 +471,10 @@ namespace Seven
             AudioKit.Play("europa_seal_tone", L.PlatformAt + Vector3.up, 0.7f);
             Shoot(L.PlatformAt + new Vector3(2.4f, 2.4f, 4.8f), L.PlatformAt + Vector3.up * 1.0f, 44f, 0.3f);
             ImageGate.Expect(PlatformSurface.transform, "the archive surface lighting");
-            yield return DialogueFraming.Over("the archive surface (the Archive's voice: no figure)", Say("FIN_05", 5, 6));   // Records received. / Observer recognized.
+            yield return DialogueFraming.Over("the archive surface (the Archive's voice: no figure)", Say("FIN_05", 5, 6));   // Memory crystals received. / Observer recognized.
             yield return Shot("f23_the_archive_surface_lights");
             HerFaceCloseUp();
-            yield return Say("FIN_05", 7, 7);                       // Observer?
+            yield return Say("FIN_05", 7, 7);                       // Observer? (answered by the Archive in FIN_06: FIN_06_10a, QF63)
             Complete("FIN_05");
             yield return Cutscene(false);
         }
@@ -522,10 +552,13 @@ namespace Seven
             yield return Say("FIN_06", 7, 8);                       // They're all gone. And I'm still here. / You're here.
             Shoot(L.ChamberC + new Vector3(-6f, 3f, 6f), L.ChamberC + new Vector3(4f, 3.2f, -6f), 54f, 0.6f);
             ImageGate.ExpectPoint(L.ChamberC + Vector3.up * 2.5f, "the display: records and the gaps between them");
-            yield return DialogueFraming.Over("the display (the Archive's voice)", Say("FIN_06", 9, 10));   // Living testimony available. / Permission to preserve and share?
+            // QF63 (QF62 FIN_05_06/07 + FIN_06_11): the Archive says the record is incomplete (her "That's why it's incomplete." needs it) and
+            // answers her "Observer?" from FIN_05; the camera holds on the gaps through her line, then her face
+            yield return DialogueFraming.Over("the display (the Archive's voice)", SayIds("FIN_06_08a", "FIN_06_09", "FIN_06_10", "FIN_06_10a"));   // Record incomplete. / Living testimony available. / Permission to preserve and share? / Observer: witness to every age...
             yield return Shot("f27_the_display_the_gaps");
+            yield return DialogueFraming.Over("the gaps in the display she looks at (QF63, FIN_06_11)", Say("FIN_06", 11, 11));   // That's why it's incomplete.
             HerFaceCloseUp();
-            yield return Say("FIN_06", 11, 14);                     // That's why it's incomplete. ... Someone should.
+            yield return Say("FIN_06", 12, 14);                     // The records tell us what they built... / You remember that part. / Someone should.
             // the player confirms the release (one press) - inside the scene: her hand stays on the archive until her answer (QF30 3)
             Objective("Share it");
             bool yes = false;

@@ -84,7 +84,7 @@ Europa’s people live in the ocean under the ice: vast, slow, and they speak - 
 
 An ancient Cetacean who keeps the settlement and the old routes. Calm, patient; becomes very still when something does not belong.
 
-*From `europa>=8`:* Gave me Europa’s record and asked me to carry it somewhere it can be heard.
+*From `europa>=8`:* Gave me Europa’s crystal and asked me to carry it somewhere it can be heard.
 
 ## Round 15 — Mars (mirror of `Resources/Console/field_guide.json`; no portraits yet)
 
@@ -126,7 +126,7 @@ Keeps the approach to the temple on the east bank. Careful, honest about what bo
 
 `viper` · unlock `mars>=2`
 
-Profits from the division between the two kingdoms; tells each bank the other means to seize the temple. He noticed the records I carry.
+Profits from the division between the two kingdoms; tells each bank the other means to seize the temple. He noticed the crystals I carry.
 
 *From `mars>=6`:* Subdued and contained at the temple approach, left for local custody. “They'll turn on each other again.” That is their choice.
 
@@ -165,7 +165,7 @@ A small wind-up bird; one wing repaired several times with mismatched pieces. Wo
 
 `fin_archive` · unlock `finale>=5`
 
-A round chamber beneath the lunar city, older than the mine: seven sockets round a central platform, walls for showing what it holds. It was built to bring the surviving records together - and to recognise an observer.
+A round chamber beneath the lunar city, older than the mine: seven sockets round a central platform, walls for showing what it holds. It was built to bring the surviving crystals together - and to recognise an observer.
 
 ### The lunar network
 

@@ -773,8 +773,14 @@ namespace Seven
             Shoot(VenusLayout.ParkSpot + new Vector3(9f, 3.2f, -7f), VenusLayout.ParkSpot + new Vector3(-4f, 1.2f, 10f), 52f, 0.01f);
             ImageGate.Expect(Bike.transform, "the bike parked in the quiet temple court", 0f, "qf43_18a");
             yield return UI.Fade(0f, 0.9f);
-            yield return Wait(1.6f);
+            Shoot(VenusLayout.ParkSpot + new Vector3(7.4f, 2.8f, -5.6f), VenusLayout.ParkSpot + new Vector3(-4f, 1.2f, 10f), 52f, 9f);   // a slow drift in while they talk
+            yield return Wait(1.0f);
             yield return Shot("qf43_18a_later_the_quiet_court");
+            // QF63 (4) / QF62: Panther hears how it went (VEN_B06_01-04 had been dead since this warp replaced the return ride) -
+            // her voice and his over the quiet court (a declared voice-over shot: the place she has come back to)
+            _coverage = false;
+            yield return DialogueFraming.Over("VEN_B06 over the quiet temple court after the fight (QF63 4)", Say("VEN_B06", 1, 4, false));   // How's the garden? / Still standing. / And its unwelcome guest? / Staying put.
+            yield return Wait(0.6f);
             yield return UI.Fade(1f, 0.6f);
             Complete("VEN_B06");
             Log("WARP (QF43 18): after C07 straight to the cube chamber (no return ride, no walk through the gardens / the halls); the bike parked at the temple court for the ride to the saucer");
@@ -821,9 +827,7 @@ namespace Seven
             yield return Wait(2.5f);
             yield return SayInGameplay("VEN_B06", 1, 4);      // How's the garden? / Still standing. / And its unwelcome guest? / Staying put.
             yield return Shot("b06_return_ride_calm_basin");
-            // she passes a creature moving calmly beneath the roots
-            yield return Until(() => NearCalmCreature() < 30f || P7.z > 180f || P7.x < 60f, "a calm creature beside the path", 40f);
-            yield return SayInGameplay("VEN_B06", 5, 5);      // The others are going home.
+            // (QF63 4: VEN_B06_05 "The others are going home." retired; this ride is unused since QF43 18 - B06's lines play in WarpToChamber)
             yield return Until(() => P7.x < 46f && P7.z > 190f, "the temple court (B06)", 120f, "Ride back up the maintenance path to the temple court", VenusLayout.ParkSpot, () => PlaceRiding(VenusLayout.ParkSpot + Vector3.right * 4f, 270f));
             _autoRideStop = true; yield return null; _autoRideStop = false;
             if (Bike.Riding) { Bike.ScriptThrottle = -1f; for (float t = 0f; t < 2f && Bike.Speed > 0.5f; t += Time.deltaTime) yield return null; Bike.ScriptThrottle = 0f; Bike.ScriptDriven = false; Bike.Dismount(true); FollowCamera(); }
@@ -851,6 +855,9 @@ namespace Seven
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) { if (Guardian != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 400f * Time.deltaTime); yield return null; }
             yield return Say("VEN_C08", 1, 4);
             yield return Shot("c08_you_came_with_a_question");
+            // QF63 (4) / QF62 VEN_C04_06: "Let us see what ours shows you." was cut off by the attendant - he brings it back (to her;
+            // he turns to the cube after the line)
+            yield return Say("VEN_C08", 5, 5);                                       // The crystal is still waiting for you. Go to it.
             _coverage = false;
             if (Guardian != null) Guardian.Face(VenusLayout.CubeAt);
             Complete("VEN_C08");
@@ -935,9 +942,24 @@ namespace Seven
             if (probe != null) Log(probe.Report());
             Complete("VEN_C09");
             // QF43 (20): like every other rune, she takes the cube she touched - the cage is open; she lifts it out in both hands
-            // (the QF28 hold: palms on its faces, never through it), and the guardian lets her ("Take it with you." ...)
+            // (the QF28 hold: palms on its faces, never through it).
+            // QF63 (4) / QF62: the OFFER comes first - his hand toward the opened cage ("Take it with you."), her refusal, his answer -
+            // and only then, with his nod, does she lift it out (she used to lift it out first, then protest it wasn't hers)
             if (rhc != null) rhc.Stop();
             ik.RightW = 0f; ik.LeftW = 0f;
+            if (Guardian != null) Guardian.Play(Guardian.HasState("point") ? "point" : "lift");   // his hand toward the open cage
+            yield return Say("VEN_C10", 1, 1);                                     // Take it with you.
+            if (Guardian != null) Guardian.Play(Guardian.PostClip);
+            yield return Say("VEN_C10", 2, 2);                                     // It belongs to your temple.
+            if (Guardian != null) Guardian.Face(new Vector3(60f, 0f, 200f));       // he looks toward the gardens
+            _coverage = false;
+            if (Guardian != null) LowOn(Guardian, P7, _side);
+            yield return Say("VEN_C10", 3, 4, false);                              // You saw how close he came. / If this place were lost...
+            yield return Shot("c10_02_he_looks_toward_the_gardens");
+            // he turns back to her and nods: she may take it
+            if (Guardian != null) { Guardian.Face(P7); yield return Wait(0.5f); TwoShot(Guardian, _side, 5.4f); Guardian.Nod(); }
+            yield return Wait(1.2f);
+            if (Guardian != null) Log($"C10 (QF63 4): the offer first (C10_01-04), then his nod ({(Guardian.Nods > 0 ? "nodded" : "NO NOD")}) - only then she lifts the cube out");
             var fwC = Flat(Seven.transform.forward).normalized;
             var heldAt = P7 + Vector3.up * 1.12f + fwC * 0.42f;
             var hold = HoldPose.On(Seven.gameObject);
@@ -955,12 +977,6 @@ namespace Seven
                 yield return Shot("qf43_20_c10_she_lifts_the_cube_out");
             }
             StartCoroutine(KeepCubeAt(heldAt, 30f));
-            yield return Say("VEN_C10", 1, 2);                                     // Take it with you. / It belongs to your temple.
-            if (Guardian != null) Guardian.Face(new Vector3(60f, 0f, 200f));       // he looks toward the gardens
-            _coverage = false;
-            if (Guardian != null) LowOn(Guardian, P7, _side);
-            yield return Say("VEN_C10", 3, 4, false);                              // You saw how close he came. / If this place were lost...
-            yield return Shot("c10_02_he_looks_toward_the_gardens");
             bool first = VenusState.AwardRecord();
             RuneTake.Note("Venus", Cube != null, true, true); _runeHere = true;       // QF45 (9)
             if (Cube != null) { float inHands = RuneSizes.Measure(Cube); RuneSizes.Report("Venus", _cubeSize0, inHands, inHands); }   // QF50 (9): secured with the dodecahedron as it is

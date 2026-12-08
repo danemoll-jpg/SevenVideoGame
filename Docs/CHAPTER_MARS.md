@@ -106,7 +106,7 @@ He orders the crossing secured and leaves.
 
 **PANTHER — privately:** Charming.
 
-**7:** He noticed the records.
+**7:** He noticed the crystals.
 
 **PANTHER:** I noticed him noticing.
 
@@ -184,6 +184,12 @@ The caretaker explains that Viper has disabled the shared approach and uses its 
 
 **CARETAKER:** Some would. Others just want the bridge open.
 
+*(QF63: the caretaker offers to work one control here, so MAR_06_V1's "will work the other control" was set up on screen.)*
+
+**CARETAKER:** I'll take the control on this bank - if someone on yours takes the other.
+
+**7:** I'll find someone.
+
 **OBJECTIVE:** Restore both temple controls.
 
 ---
@@ -250,13 +256,13 @@ from below) are the short way back.
 | MAR_06_D3 | Panther | Three of them. All heading for the worker. | telepathic, quick |
 | MAR_06_D4 | 7 | Not if I can help it. | |
 | MAR_06_D5 | Viper | So you stopped my sentries. You won't stop me. | cold; over the loudspeaker, after the last sentry goes down (QF50 15: was "Every bridge has a weak point." after the first) |
-| MAR_06_D6 | Viper | Enjoy it. Bridges fall. | after the last sentry goes down |
+| MAR_06_D6 | Viper | Enjoy it. Bridges can be closed again. | after the last sentry goes down |
 
 **Hold** (replaces "The far control is ready." / "Tell them to hold." / "They are holding."):
 
 | id | who | line | direction |
 | --- | --- | --- | --- |
-| MAR_06_H1 | Panther | The caretaker's at the far control. They've raised a lamp — they're ready. | telepathic; cut to the far bank: the caretaker at their control raising a lamp |
+| MAR_06_H1 | Panther | The caretaker's at the far control. | telepathic; cut to the far bank: the caretaker at their control raising a lamp |
 | MAR_06_H2 | 7 | The other side is ready. Hold until I say. | to the worker beside her |
 | MAR_06_H3 | Worker | Holding. | hands on the wheel |
 
@@ -320,7 +326,7 @@ the fight starts after MAR_07_05; MAR_07_06 and 07 are the talk after it, so the
 
 | ID | Speaker | Dialogue | Direction |
 |---|---|---|---|
-| MAR_07_P1 | Panther | That old gatehouse. Its gate still drops. | dry, noting it |
+| MAR_07_P1 | Panther | That old gatehouse - its gate still drops. If he ends up under it, it'll hold him. | dry, noting it |
 
 *(At the end she carries the dazed Viper into the bay with telekinesis and the portcullis drops on camera, the lock engaging - closed on every
 side and over the top, room for his body and tail. He tests the bars once, then sits back, contained and alive.)*
@@ -486,6 +492,8 @@ She gives a quiet chuckle and continues toward the saucer.
 
 **PANTHER:** About the bridge?
 
+| MAR_12_02b | 7 | About who took it from whom. Each of them had one piece of the story. | |
+
 She nods, stroking him.
 
 **7:** What if I’m doing that? Taking little pieces and deciding what they mean?
@@ -520,7 +528,7 @@ He settles as she brings up the navigation display.
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| MAR_13U_01 | 7 | Does the record tell us where they went? | studying the navigation display; one hand rests on Panther |
+| MAR_13U_01 | 7 | Does the crystal tell us where they went? | studying the navigation display; one hand rests on Panther |
 | MAR_13U_02 | Panther | Part of the route. Not enough to follow it. | thoughtful |
 | MAR_13U_03 | 7 | So we’re still missing something. | quiet exhale |
 | MAR_13U_04 | Panther | Mm-hmm. We still have the Cetaceans on Europa. Perhaps they remember something the people here lost. | glances toward the display |
@@ -546,7 +554,7 @@ He settles as she brings up the navigation display.
 | MAR_13C_08 | Panther | A Biavian contact. Beyond this solar system. | measured |
 | MAR_13C_09 | 7 | That’s… a little farther than Europa. | breathy laugh |
 | MAR_13C_10 | Panther | I suggest eating before we leave. | matter-of-fact |
-| MAR_13C_11 | 7 | You suggest that before we do anything. | chuckles |
+| MAR_13C_11 | 7 | After. You suggest that before we do anything. | chuckles |
 | MAR_13C_12 | Panther | And yet we keep accomplishing things. | contented hum |
 | MAR_13C_13 | 7 | All right. Veyra. Together? | looks down at him; quieter |
 | MAR_13C_14 | Panther | Mm-hmm. | gently presses his head against her hand |
@@ -573,7 +581,7 @@ Trigger during their **first journey toward Biaveh, after the warp into its syst
 | TRV_AST_04 | 7 | Out here? | leans closer |
 | TRV_AST_05 | Panther | Apparently someone liked their privacy. | dry |
 | TRV_AST_06 | 7 | Can you mark it? | studies the asteroid |
-| TRV_AST_07 | Panther | Already done. We can take a closer look, or continue to the Biavian mothership and return. | looks up at her |
+| TRV_AST_07 | Panther | Already done. We can take a closer look, or go on to Veyra and come back for it. | looks up at her |
 
 **Player choices:**
 

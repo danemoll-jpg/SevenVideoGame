@@ -6,13 +6,13 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `BIA_01_01` | 7 | Is that Biaveh? |  |
-| `BIA_01_02` | Panther | Veyra. The route leads to a Biavian station here. |  |
-| `BIA_01_03` | 7 | That’s the station? |  |
+| `BIA_01_01` | 7 | So that's Veyra. |  |
+| `BIA_01_02` | Panther | Mm-hmm. And that is what the route was pointing at. |  |
+| `BIA_01_03` | 7 | That's the mothership? |  |
 | `BIA_01_04` | Panther | Their mothership. Twenty-six miles across. |  |
 | `BIA_01_05` | 7 | Across? | Quiet, astonished laugh |
 | `BIA_01_06` | Panther | Mm-hmm. |  |
-| `BIA_01_06a` | 7 | I thought their mothership was in the rings of Saturn. |  |
+| `BIA_01_06a` | 7 | The one I knew was in the rings of Saturn. |  |
 | `BIA_01_06b` | Panther | That one is. This is a sister ship. | Matter-of-fact |
 | `BIA_01_06c` | 7 | A sister ship. So… the aunt ship? |  |
 | `BIA_01_06d` | Panther | That was a terrible joke. | A reluctant chuckle first |
@@ -66,7 +66,6 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_04_03` | Nela | Or to make us pay for access to our own knowledge. | Quiet anger |
 | `BIA_04_04` | 7 | Why the relays? |  |
 | `BIA_04_05` | Nela | They carry our thoughts between the districts. He broke them, so each district is alone. We can't warn each other, and we can't close our barriers together. |  |
-| `BIA_04_05b` | Nela | And the archive's memories are spilling through the breaks. You saw what that does to us. | Quiet |
 | `BIA_04_05c` | 7 | So we fix all three, and he has nowhere left to hide. | Firm |
 | `BIA_04_06` | Panther | That sounds promising. | Almost too pleased |
 | `BIA_04_07` | 7 | You’re enjoying this already. | Under her breath, amused |
@@ -95,13 +94,13 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_05_11` | 7 | Mm-hmm. Is your ear doing that little twitch? | Suppressed giggle |
 | `BIA_05_13` | Panther | Repair the relay. | Dignified |
 | `BIA_05_14` | 7 | Thought so. | Quiet laugh |
-| `BIA_05_N1` | Nela | The relay stands at the junction. He jammed its node and cracked it. Lay your hand on its plate and this district will hear us. | Calm, precise |
+| `BIA_05_N1` | Nela | The relay stands at the junction. He jammed its node and cracked it. Lay your hand on its plate, and once its district is whole again, they'll hear us. | Calm, precise |
 
 ## BIA_06 — The interrupted crossing
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `BIA_06_N1` | Nela | That relay also held our bridge in line. Without it the span drifted apart, and our people are stranded on the far side. | Concerned |
+| `BIA_06_N1` | Nela | He cut the cable that held our bridge in line. The span drifted apart, and our people are stranded on the far side. | Concerned |
 | `BIA_06_N2` | Nela | The bridge's service controls are up on the relay housing, above the junction. Bring the segments back together. | Precise |
 | `BIA_06_01` | Resident | Thank you. We thought we might be here all day. |  |
 | `BIA_06_02` | 7 | What are you carrying? |  |
@@ -122,12 +121,12 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_07_N1` | Nela | Careful. This garden is remembering itself. Its relay is leaking the old garden into the new one. | Calm warning |
 | `BIA_07_N2` | Panther | The old layout and the new one don't agree. Look for what's real. | Dry |
 | `BIA_07_N3` | Nela | The second relay is behind the garden wall. Its old door was sealed when the garden was rebuilt. | Precise |
-| `BIA_07_01` | 7 | There used to be a door here. |  |
+| `BIA_07_01` | 7 | I can see it. The old door, right through the wall. |  |
 | `BIA_07_02` | Panther | There’s a seam. Lower down. | Focused |
 | `BIA_07_03` | 7 | Mm. Found it. |  |
 | `BIA_07_04` | Ratwing | Leave it alone. |  |
 | `BIA_07_05` | 7 | You first. |  |
-| `BIA_07_N4` | Panther | There's a service opening above the glass. He can get round through it. The control's beside you. | Quick, low |
+| `BIA_07_N4` | Panther | There's a service opening above the glass. The control's beside you. | Quick, low |
 | `BIA_07_06` | Panther | He’s looking at the upper opening. | Quiet observation |
 | `BIA_07_07` | 7 | Can he get through? |  |
 | `BIA_07_08` | Panther | Yes. Close it now. | Precise |
@@ -144,7 +143,6 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_08_N1` | Nela | The relay beyond this door sits inside the archive's shielding. Nothing reaches through it. Not our sensors, not our thoughts. Not even yours. | Calm |
 | `BIA_08_01` | Panther | I’ll lose you beyond that door. |  |
 | `BIA_08_02` | 7 | Only until I reach the other side. |  |
-| `BIA_08_03` | Panther | Hmm. | pointed, not satisfied |
 | `BIA_08_04` | 7 | I know. I’ll be careful. | Softens |
 | `BIA_08_05` | Panther | I hadn’t said anything. | Gentle protest |
 | `BIA_08_06` | 7 | You did the pause. | Small laugh |
@@ -154,7 +152,6 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_08_08` | 7 | See you on the other side. |  |
 | `BIA_08_N2` | 7 | An airlock. One door at a time. | Quietly, to herself |
 | `BIA_08_N3` | 7 | No power. The coupling's knocked loose… all the way up there. |  |
-| `BIA_08_N4` | Nela | All three. Now we can close on him. | Firm |
 | `BIA_08_09` | 7 | Panther? |  |
 | `BIA_08_10` | Panther | Here. | Immediate |
 | `BIA_08_11` | 7 | Good. | Releases a breath |
@@ -188,7 +185,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_09_09` | 7 | Ready. |  |
 | `BIA_09_10` | Panther | Wait… |  |
 | `BIA_09_11` | Panther | Now. | Sharp and precise |
-| `BIA_09_11a` | Ratwing | Fine. But this whole ship remembers everything. You'll never live this down. And neither will I. |  |
+| `BIA_09_11a` | Ratwing | Fine. But this whole ship remembers everything. They'll never let me live this down. |  |
 | `BIA_09_12` | 7 | Ha! Got him. | Breathless relief |
 | `BIA_09_13` | Panther | Mm. | Deep satisfaction |
 | `BIA_09_14` | 7 | That was a very pleased noise. | Small laugh |
@@ -201,7 +198,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | id | speaker | line | direction |
 |---|---|---|---|
 | `BIA_10_N1` | Nela | The archive opens only to all three districts together. The control at its entrance takes each relay's mark, in the order you restored them. | Calm |
-| `BIA_10_01` | Nela | We can hear one another clearly again. | A relieved breath |
+| `BIA_10_01` | Nela | Every district can hear the others. Even the quiet ones. | A relieved breath |
 | `BIA_10_02` | 7 | Everyone in the closed districts? |  |
 | `BIA_10_03` | Nela | Yes. Thank you. Both of you. |  |
 | `BIA_10_04` | Panther | You’re welcome. |  |

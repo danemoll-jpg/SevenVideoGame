@@ -676,7 +676,7 @@ namespace Seven
             yield return Shot("f52_received_the_scree_at_their_stations");
             yield return Say("FIN_12", 1, 1);                           // We have it. Our records... they're here.
             if (Elder != null) { Shoot(Elder.transform.position + Elder.transform.forward * 2.6f + Vector3.up * 1.5f + Elder.transform.right * 0.8f, Elder.transform.position + Vector3.up * 1.4f, 42f, 0.01f); UsInFrame("the elder at the terminal"); }
-            yield return Say("FIN_12", 2, 2);                           // Send them to the other districts.
+            yield return Say("FIN_12", 2, 2);                           // Send them on. To every world that kept a piece.
             yield return UI.PlaceCardOut(0.5f);
             yield return Received("rec_1_venus", "Venus: the temple receives it", () => Say("FIN_12", 3, 3), null, 2.4f, "Venus");
             yield return Received("rec_2_mars", "Mars: the temple of both kingdoms - the caretaker", () => SayIds("FIN_12_03a"), "mars_vision_stone", 2.4f, "Mars");

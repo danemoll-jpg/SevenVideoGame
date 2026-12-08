@@ -715,7 +715,7 @@ namespace Seven
             _catPose.Eat = 0.45f; _catPose.Chewing = false;
             yield return Wait(0.5f);
             AutoCut = true;
-            yield return Say("s10_05_cat");                       // Eat something. It's getting cold.
+            yield return Say("s10_05_cat");                       // Eat something. You've been staring at that longer than you've been chewing. (QF63 4)
             _catPose.Eat = 1f; _catPose.Chewing = true;
             yield return Say("s10_06_7");                         // Those others...
             // "One of his ears turns toward her."
@@ -735,7 +735,7 @@ namespace Seven
             _ik.LookPos = Shape.transform.position; _ik.LookW = 1f;
             yield return Say("s10_11_7");
             _ik.LookPos = Cat.transform.position + Up * 0.15f;
-            yield return Say("s10_12_cat");                       // Useful.
+            yield return Say("s10_12_cat");                       // So that's how you knew. (QF63 4)
             yield return Say("s10_13_7");                         // Yes.  (A pause.)
             _eating = true; yield return EatMeal(1); _eating = false;   // QF48 (3): a bite between the lines
             yield return Say("s10_14_7");
@@ -796,8 +796,8 @@ namespace Seven
             yield return Say("s10_26_7");                         // What was it doing on the Moon?
             yield return Say("s10_27_cat");                       // We could ask them.
             _ik.RightW = 0f;
-            yield return Say("s10_28_7");                         // Maybe they can explain what I saw. (her eyes)
-            // "She looks from the dodecahedron to him."
+            // "She looks from the dodecahedron to him." (QF63 4 / QF62: "Us?" answers his "We could ask them." straight away;
+            // her "Maybe they can explain what I saw." moved after "So would I.")
             _ik.LookPos = Cat.transform.position + Up * 0.18f;
             yield return Wait(0.5f);
             yield return Say("s10_29_7");                         // Us?
@@ -818,6 +818,8 @@ namespace Seven
             TwoShot(0f);                                          // (She watches him for a moment.)
             yield return Silence(Mathf.Max(Dlg.DefaultGap, Dlg.Bank.Get("s10_34_cat").PauseAfter), "s10_34_cat");
             yield return Say("s10_35_7");                         // So would I.
+            _ik.LookPos = Shape.transform.position; _ik.LookW = 1f;
+            yield return Say("s10_28_7");                         // Maybe they can explain what I saw. (QF63 4: moved here; her eyes)
             // "She sets the dodecahedron down, marking upward."
             AutoCut = false;
             yield return MoveShape(BesidePlate, MarkingUp(), 1.6f);

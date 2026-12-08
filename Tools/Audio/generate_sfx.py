@@ -52,6 +52,7 @@ SFX = [
     ("vision_shimmer", "Soft glassy ethereal shimmer pad, quiet.", 6, True, "during the vision (scene 6)"),
     ("stone_door", "Heavy ancient stone slab sinking into the floor, deep grinding rumble.", 3.5, False, "old wall / ancient passage opens (scenes 4, 6)"),
     ("clamps_release", "Heavy hydraulic docking clamps releasing, hiss and clunk.", 2.5, False, "saucer impound release (scene 7-8)"),
+    ("moon_klaxon", "Distant industrial alarm klaxon blaring in a huge stone mining cavern, a harsh repeating two-tone horn echoing off rock walls far away.", 4, True, "Chapter 1: the impound alarm when the saucer's clamps release (scene 8, QF63 4)"),
     ("saucer_hum", "Smooth low spaceship hover hum, soft and warm.", 6, True, "saucer hovering (outside)"),
     ("tractor_beam", "Soft rising tone of a gentle tractor beam lifting someone, airy and calm.", 5, False, "tractor-beam boarding (scene 8)"),
     ("hatch_iris", "Small mechanical iris hatch sliding shut, smooth metallic whir.", 1.5, False, "saucer hatch closes (scene 8)"),

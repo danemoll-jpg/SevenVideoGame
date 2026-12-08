@@ -16,6 +16,8 @@ namespace Seven
         public Vector3 PostFacing = Vector3.forward;
         public float Range = 8f, HalfAngle = 45f, ScanAngle = 45f, ScanPeriod = 7f;
         public float WalkSpeed = 1.15f, InvestigateTime = 24f;
+        /// <summary>QF63 (4): the walk clip's playback speed (0.75 = the calm walk; the impound alarm's guards hurry at a matching rate).</summary>
+        [System.NonSerialized] public float WalkClipSpeed = 0.75f;
         [Tooltip("State played at the post: idle (guards) or work (workers, loop).")]
         public string PostState = "idle";
         public Transform Eye;
@@ -131,7 +133,7 @@ namespace Seven
             float go = Mathf.InverseLerp(60f, 15f, off);
             if (go <= 0f) { if (State == "walk") Play("idle", 0.2f, 1f, false); return false; }
             transform.position += d.normalized * Mathf.Min(d.magnitude - stopAt + 0.01f, WalkSpeed * go * Time.deltaTime);
-            if (State != "walk") Play("walk", 0.25f, 0.75f, false);
+            if (State != "walk") Play("walk", 0.25f, WalkClipSpeed, false);
             return false;
         }
     }

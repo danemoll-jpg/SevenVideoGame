@@ -355,7 +355,7 @@ namespace Seven
                 if (con != null) con.ShowMap("biaveh", WorldFlags.ContactName + "  ·  beyond this solar system");
                 yield return SayA("AST_11A", 6, 7);                           // Biaveh. And something to eat on the way. / Now that is a plan.
                 yield return ShotV("aa15_biaveh_selected");
-                yield return PickNext("biaveh", "Continue to the Biavian mothership", p => _goNext = p);   // QF38 (5)
+                yield return PickNext("biaveh", $"Continue to the {WorldFlags.ContactName}", p => _goNext = p);   // QF38 (5); QF63: no "mothership" before that chapter
             }
             AsteroidHomeDone = true;
             if (DemoBoot.CaptureDir != null) Cap?.Log($"ASTEROID CHAPTER DONE: {AsteroidState.Summary()}; {WorldFlags.Summary()}");

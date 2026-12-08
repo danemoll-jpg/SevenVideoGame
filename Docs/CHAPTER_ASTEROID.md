@@ -199,8 +199,8 @@ The player retains control while she climbs to safety.
 | AST_06_08 | Panther | Take it. | Quiet. |
 | AST_06_09 | 7 | I’m all right. | Softer, once she has checked herself. |
 | AST_06_10 | Panther | Good. | Audible exhale. |
-| AST_06_11 | 7 | You went very quiet. | Looks toward the distant saucer marker. |
-| AST_06_12 | Panther | So did you. | A beat of silence afterward. |
+| AST_06_11 | 7 | I heard you. I just couldn't answer. | Looks toward the distant saucer marker. *(QF63)* |
+| AST_06_12 | Panther | I noticed. | Dry; a beat of silence afterward. *(QF63)* |
 | AST_06_13 | 7 | I’ll keep talking. | Small, reassuring smile in her voice. |
 | AST_06_14 | Panther | An unusual thing for me to request, but… yes. | Dryness returning gently. |
 | AST_06_15 | 7 | Heh. There you are. | Quiet chuckle; gets to her feet. |
@@ -242,10 +242,9 @@ The player must lure his heavy maintenance tools into three service stations, th
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| AST_07_10 | Panther | The clamp beside you. It’s made for his arm. | Focused. |
-| AST_07_11 | 7 | Yes, I noticed the enormous arm! | Exertion; dodges. |
-| AST_07_12 | Panther | I meant the other enormous arm. | Quick, dry correction. |
-| AST_07_13 | 7 | A little more specific next time! | Breathless laugh after reaching safety. |
+| AST_07_10 | Panther | That one's lit. Bring him to it. | Focused. *(QF63)* |
+| AST_07_11 | 7 | Bring him? He's bringing himself! | Exertion; dodges. *(QF63)* |
+| AST_07_12 | Panther | Then step aside at the last moment. | Quick, dry. *(QF63)* |
 
 After the final clamp engages:
 
@@ -282,7 +281,7 @@ All figures remain indistinct and turned sideways or away. No approach to the ca
 
 | ID | Speaker | Dialogue | Performance / shot |
 |---|---|---|---|
-| AST_08_01 | Panther | You've gone quiet. | Gentle check-in. *(QF51 5: was a second "Seven?", the same words as AST_06_02)* |
+| AST_08_01 | Panther | Seven? What did you see? | Gentle check-in. *(QF63)* |
 | AST_08_02 | 7 | They stopped the line. | Still looking at the mechanism. |
 | AST_08_03 | Panther | What line? | Patient. |
 | AST_08_04 | 7 | All of this. Just to mend a little bird. | A small, disbelieving laugh. |
@@ -317,6 +316,8 @@ If the player skipped the optional bird inspection, replace AST_08_05:
 | AST_09_09 | 7 | Keep what’s left safe. The records. The things they made. | Indicates the surviving archive. |
 | AST_09_10 | Machinist | And the restoration? | Waits. |
 | AST_09_11 | 7 | Start there. | Gentle certainty. |
+| AST_09_12 | Machinist | That crystal was set aside for whoever came asking. Take it. | Even; his head turns to the archive's mechanism. *(QF63)* |
+| AST_09_13 | 7 | Thank you. | Soft. *(QF63)* |
 
 **Gameplay resolution:** 7 sets the facility to preservation mode, keeping essential power and stabilizers active while stopping unnecessary production.
 
@@ -473,7 +474,7 @@ The script's tables plus these, voiced with the existing voices (`Tools/Voice/ma
 | AST_05_P2 | Panther | Security machines. They want to escort you somewhere. | Wry. |
 | AST_05_P3 | 7 | I'll pass. | Under her breath. |
 | AST_05_P4 | Panther | The coolant valve is held by a powered clamp. Your new tool cuts power lines. | Practical. |
-| AST_05_P5 | Panther | I'll take the stairs. Oh wait. There aren't any. | Dry. |
+| AST_05_P5 | Panther | No stairs, I'm afraid. The diverter's up on that terrace. Rungs on the west wall. | Dry. *(QF63)* |
 | AST_07_P1 | Panther | When he overreaches, he's open. Stun him, then hit the glowing couplings. They power his arms. | Focused; what the couplings are for (QF48 10). |
 | AST_07_P2 | Panther | Those clamps held his arms for repairs. Get his arms into them, and he can't fight. | As the fight starts: the three clamps on screen (QF48 10). |
 | AST_07_P3 | 7 | So we hold him still. Nobody gets hurt. | Steady. |

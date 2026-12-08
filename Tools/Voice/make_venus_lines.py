@@ -85,7 +85,7 @@ def main():
                  "VEN_C03_04": "over 7's shoulder toward guardian", "VEN_C03_10": "close view of object between them",
                  "VEN_C04_01": "over 7's shoulder toward cube", "VEN_C04_02": "matching inserts of related markings",
                  "VEN_C04_05": "brief eye close-up", "VEN_C04_07": "falling dust insert",
-                 "VEN_B01_01": "over her shoulder to the distant temple", "VEN_B01_05": "low three-quarter on the bike",
+                 "VEN_B01_01": "over her shoulder to the distant temple",   # QF63 (4): VEN_B01_05 (its "low three-quarter on the bike" cue) cut
                  "VEN_B01_19": "side medium - 7 mounting"}
     for o in out:
         o["cue"] = first_cue.get(o["id"], "")

@@ -234,7 +234,7 @@ namespace Seven
             yield return SayIds("FIN_03_C4");                        // We know you. You freed our people on Europa...
             if (Elder != null) { var e = Elder.transform; Shoot(e.position + e.forward * 1.7f + e.right * 0.5f + Vector3.up * 1.75f, e.position + Vector3.up * 1.65f, 40f, 0.01f); }
             yield return SayIds("FIN_03_C5");                        // Can you free us too?
-            HerFaceCloseUp(); yield return SayIds("FIN_03_C6");      // That's why we came back.
+            HerFaceCloseUp(); yield return SayIds("FIN_03_C6");      // We came for something below. But we won't leave you like this.
             // the others go back to their stations; one keeps watch on the surveillance light (held on the empty walkway now)
             if (Elder != null) Elder.ReturnTo(new Vector3(19f, L.Y, -114.5f), Vector3.left, "work");
             if (ring[2] != null) ring[2].ReturnTo(L.SneakWorkers[0].at, L.SneakWorkers[0].face, "work");
@@ -352,7 +352,7 @@ namespace Seven
             Seven.Place(s0 - to0 * 1.7f + sd0 * 1.1f, Flat(s0 - (s0 - to0 * 1.7f + sd0 * 1.1f)));
             if (Cat != null) { Cat.Place(s0 - to0 * 1.0f - sd0 * 0.85f, sd0 + to0 * 0.4f); Cat.Hold(s0 + Vector3.up * 0.7f, "sit"); }
             Shoot(s0 - to0 * 3.3f - sd0 * 0.9f + Vector3.up * 0.75f, s0 + Vector3.up * 0.5f - to0 * 0.4f, 40f, 0.01f);
-            yield return SayIds("FIN_05_A9");                        // Starting with ours, I'd guess.
+            yield return SayIds("FIN_05_A9");                        // Starting with the Moon's, I'd guess. Where we started.
             if (Cat != null) Cat.Follow();
             Log("QF46 (19): the pedestals wondered about (FIN_05_A1-A9); the placement plays as before - the Moon's first, then round the ring (its mark is the one already lit)");
         }

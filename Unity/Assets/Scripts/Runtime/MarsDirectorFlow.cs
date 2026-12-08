@@ -399,7 +399,7 @@ namespace Seven
             Complete("MAR_03");
             // privately (Panther) - then QF18 (9): the worker tells her about the old route; Panther sees its entrance; the shot
             // of the entrance; only then the objective names it
-            yield return Say("MAR_03", 8, 10);                    // Charming. / He noticed the records. / I noticed him noticing.
+            yield return Say("MAR_03", 8, 10);                    // Charming. / He noticed the crystals. / I noticed him noticing.
             Objective("Find another way across");
             if (Guard != null) Guard.WalkTo(L.GuardAt + new Vector3(-1.5f, 0f, -6.5f), 1.2f);
             // QF50 (14): his walk goes ROUND the stranded transport (MarsFolk.WalkTo is a straight line between two points: it took him
@@ -765,6 +765,7 @@ namespace Seven
             var mid = (P7 + c) * 0.5f; var side = Vector3.Cross(Vector3.up, Flat(c - P7).normalized);
             TwoShot(mid, side, 3.2f, 1.6f, 1.4f, 44f, 0.5f);
             yield return Say("MAR_05", 7, 9);                    // He tells each bank ... / Does either one? / Some would. Others just want the bridge open.
+            yield return Say("MAR_05", 10, 11);                  // QF63 (QF62 MAR_06_V1): I'll take the control on this bank - if someone on yours takes the other. / I'll find someone.
             Complete("MAR_05");
             yield return Cutscene(false);
             Objective("Restore both temple controls - first back to the west bank: the worker at the checkpoint");
@@ -941,7 +942,7 @@ namespace Seven
             StartCoroutine(HornPulse(5.0f));
             // QF50 (15): his answer to what just happened, once every sentry is down (it played after the first: "Every bridge has a weak point.")
             yield return SayIds("MAR_06_D5");                    // So you stopped my sentries. You won't stop me.
-            yield return SayIds("MAR_06_D6");                    // Enjoy it. Bridges fall.
+            yield return SayIds("MAR_06_D6");                    // Enjoy it. Bridges can be closed again. (QF63)
             StartCoroutine(FogThin(0f, 2.5f));
             Log($"protect the repair: {sentries.Count} of Viper's sentries knocked aside (machines - nobody hurt); the control took {wear:0.0} s of attack");
         }
@@ -962,7 +963,7 @@ namespace Seven
                 lamp = new GameObject("CaretakerLamp").AddComponent<Light>(); lamp.type = LightType.Point; lamp.color = Color.white; lamp.range = 10f; lamp.intensity = 0f; lamp.shadows = LightShadows.None;
             }
             Shoot(L.EastControl + new Vector3(-6.5f, 2.6f, -4.5f), L.EastControl + new Vector3(1.6f, 1.9f, 0f), 40f, 0.01f);
-            var say = StartCoroutine(SayIds("MAR_06_H1"));       // The caretaker's at the far control. They've raised a lamp - they're ready.
+            var say = StartCoroutine(SayIds("MAR_06_H1"));       // The caretaker's at the far control. (QF63: the lamp is shown, 7's H2 says it)
             for (float t = 0f; t < 2.2f; t += Time.deltaTime)
             {
                 if (lamp != null && Caretaker != null) { var an = Caretaker.Anim; var hand = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.RightHand) : null; lamp.transform.position = (hand != null ? hand.position : Caretaker.transform.position + Vector3.up * 2.2f) + Vector3.up * 0.15f; lamp.intensity = Mathf.MoveTowards(lamp.intensity, 4f, Time.deltaTime * 4f); }

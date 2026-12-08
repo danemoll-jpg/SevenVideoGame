@@ -24,6 +24,8 @@ namespace Seven.EditorTools
     /// </summary>
     public static partial class FightDemoBuilder
     {
+        /// <summary>QF63 (2): the piece of Kyle's the credits settle on for 7's closing lines (FIN_15): the peak in the sun (dark low centre under the sign-off).</summary>
+        const string ClosingArt = "kyle_7_peak_sun";
         const string FinaleScenePath = "Assets/Scenes/Finale.unity";
 
         static void BuildRound19(AnimatorController sevenCtl, GameObject atmoPrefab, Seven.VoiceBank bank)
@@ -367,13 +369,13 @@ namespace Seven.EditorTools
             StagingMarksCheck();
             d.Visions = visions; d.MeadowGray = meadow; d.MeadowColour = colour;
             d.Memories = Directory.GetFiles(Path.Combine(ProjectRoot, "Assets/Resources/Finale/Memories"), "*.png").OrderBy(x => x).Select(p => (Texture)AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Finale/Memories/" + Path.GetFileName(p))).Where(x => x != null).ToArray();
-            d.KyleArt = Directory.GetFiles(Path.Combine(ProjectRoot, "Assets/Resources/Finale/Kyle"), "*.jpg").Where(p => !p.Contains("thank_you")).OrderBy(x => x).Select(p => (Texture)AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Finale/Kyle/" + Path.GetFileName(p))).Where(x => x != null).ToArray();
-            d.KyleThanks = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Finale/Kyle/kyle_7_thank_you.jpg");
+            d.KyleArt = Directory.GetFiles(Path.Combine(ProjectRoot, "Assets/Resources/Finale/Kyle"), "*.jpg").Where(p => !p.Contains(ClosingArt)).OrderBy(x => x).Select(p => (Texture)AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Finale/Kyle/" + Path.GetFileName(p))).Where(x => x != null).ToArray();
+            d.KyleThanks = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Finale/Kyle/" + ClosingArt + ".jpg");   // QF63 (2): the closing lines settle on this piece (Kyle's "Thank you" art is gone: it was for his YouTube page)
             AddProbe(new Vector3(11.5f, F.Y + 4f, -100f), new Vector3(40f, 14f, 60f), Vector3.zero);
             AddProbe(F.ChamberC + Vector3.up * 5f, new Vector3(32f, 14f, 32f), Vector3.zero);
             QF18SceneChecks("Finale", true);
             EditorSceneManager.SaveScene(scene, FinaleScenePath);
-            Log($"scene saved {FinaleScenePath} (the Moon finale: the city {(city != null ? "in" : "MISSING")}, Tunneler {(tunModel != null ? "Dan's model on his craft" : "MISSING")}, visions {visions.Count(v => v != null)} / 7, the grey meadow {(meadow != null ? "in" : "MISSING")}, the colour master's game copy {(colour != null ? "in" : "MISSING")}, memories {d.Memories.Length}, Kyle's art {d.KyleArt.Length} + the thank-you)");
+            Log($"scene saved {FinaleScenePath} (the Moon finale: the city {(city != null ? "in" : "MISSING")}, Tunneler {(tunModel != null ? "Dan's model on his craft" : "MISSING")}, visions {visions.Count(v => v != null)} / 7, the grey meadow {(meadow != null ? "in" : "MISSING")}, the colour master's game copy {(colour != null ? "in" : "MISSING")}, memories {d.Memories.Length}, Kyle's art {d.KyleArt.Length} + the closing piece {ClosingArt} {(d.KyleThanks != null ? "in" : "MISSING")})");
         }
 
         /// <summary>A district lamp: a lathed post with a soft white globe (white emission; a real light).</summary>

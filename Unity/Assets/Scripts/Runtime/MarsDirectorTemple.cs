@@ -160,7 +160,7 @@ namespace Seven
             ImageGate.ExpectPoint(gc, "the old gatehouse, its portcullis raised", 0f, "qf50_17a");
             yield return Wait(0.5f);
             yield return Shot("qf50_17a_the_old_gatehouse_before_the_fight");
-            yield return DialogueFraming.Over("the old gatehouse (QF50 17)", SayIds("MAR_07_P1"));   // That old gatehouse. Its gate still drops.
+            yield return DialogueFraming.Over("the old gatehouse (QF50 17)", SayIds("MAR_07_P1"));   // That old gatehouse - its gate still drops. If he ends up under it, it'll hold him. (QF63)
             Log("GATEHOUSE (QF50 17): shown before the fight, the gate raised in its slot; Panther: 'That old gatehouse. Its gate still drops.'");
         }
         /// <summary>QF55 (18, Dan: "Viper's entry into the gatehouse jail is awkward"). rc14 (QF50 17) floated his whole lying body

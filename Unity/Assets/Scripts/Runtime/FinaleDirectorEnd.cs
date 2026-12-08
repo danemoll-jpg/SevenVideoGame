@@ -76,7 +76,7 @@ namespace Seven
                 HerFaceCloseUp(); yield return Say("FIN_08", 4, 4);                  // They can answer for themselves.
                 TunnelerCloseUp(); yield return Say("FIN_08", 5, 5);                 // You don't understand what you're interfering with.
                 yield return Shot("f35_closeup_tunneler_speaks");
-                HerFaceCloseUp(); yield return Say("FIN_08", 6, 6);                  // I've seen it. Here. On Europa.
+                HerFaceCloseUp(); yield return Say("FIN_08", 6, 6);                  // I've seen what you do with it. Here. On Europa.
                 KeyOff();
                 FinaleState.CompleteScene("FIN_08_entrance");
             }
@@ -339,7 +339,13 @@ namespace Seven
             var artGo = new GameObject("CreditsArt", typeof(RectTransform)); artGo.transform.SetParent(root, false);
             var art = artGo.AddComponent<RawImage>(); art.raycastTarget = false; var art2Go = new GameObject("CreditsArt2", typeof(RectTransform)); art2Go.transform.SetParent(root, false); var art2 = art2Go.AddComponent<RawImage>(); art2.raycastTarget = false;
             foreach (var g in new[] { artGo, art2Go }) { var r = (RectTransform)g.transform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
-            var shade = new GameObject("CreditsShade", typeof(RectTransform)); shade.transform.SetParent(root, false); { var r = (RectTransform)shade.transform; r.anchorMin = new Vector2(0.62f, 0f); r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; var im = shade.AddComponent<Image>(); im.color = new Color(0f, 0f, 0f, 0.55f); im.raycastTarget = false; }
+            var shade = new GameObject("CreditsShade", typeof(RectTransform)); shade.transform.SetParent(root, false); { var r = (RectTransform)shade.transform; r.anchorMin = new Vector2(0.62f, 0f); r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; var im = shade.AddComponent<Image>(); im.color = BandGrey; im.raycastTarget = false; }
+            // QF63 (3) - Kyle liked the original look: the credits scroll on their own tinted band on the right, the art beside it. rc1-rc10 had it
+            // (a 55 % black shade over full-screen art, so the band read as a darker tint of the picture); QF48 (23) put each piece whole on
+            // black in the left 62 %, and the shade over black vanished. Now the band is its own solid grey (monochrome), with a thin light
+            // edge where it meets the art; the art never sits behind the text.
+            { var eg = new GameObject("CreditsBandEdge", typeof(RectTransform)); eg.transform.SetParent(shade.transform, false); var r = (RectTransform)eg.transform; r.anchorMin = new Vector2(0f, 0f); r.anchorMax = new Vector2(0f, 1f); r.pivot = new Vector2(0f, 0.5f); r.sizeDelta = new Vector2(2f, 0f); r.anchoredPosition = Vector2.zero; var im = eg.AddComponent<Image>(); im.color = new Color(0.55f, 0.55f, 0.55f, 1f); im.raycastTarget = false; }
+            Log($"CREDITS LAYOUT (QF63 3): the art whole in the left {ArtRight * 100f:0} %, the text scrolling on its own grey band ({BandGrey.r:0.00}) on the right {(1f - ArtRight) * 100f:0} %, a light edge between");
             var colGo = new GameObject("CreditsText", typeof(RectTransform)); colGo.transform.SetParent(root, false);
             var col = (RectTransform)colGo.transform; col.anchorMin = col.anchorMax = new Vector2(0.81f, 0f); col.pivot = new Vector2(0.5f, 1f); col.sizeDelta = new Vector2(440f, 2000f);
             var txt = colGo.AddComponent<Text>(); txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); txt.fontSize = 22; txt.alignment = TextAnchor.UpperCenter; txt.color = Color.white; txt.raycastTarget = false; txt.lineSpacing = 1.15f;
@@ -361,7 +367,7 @@ namespace Seven
             float per = arts.Length > 0 ? roll / arts.Length : roll;
             var shots = new HashSet<int>(); var logged = new HashSet<int>(); _artCropped = 0;
             StartCoroutine(UI.Fade(0f, 2.5f, 0f));
-            Log($"CREDITS: credits_theme {track:0.0} s, {arts.Length} of Kyle's pieces at {per:0.0} s each, the text rolls for {roll:0} s, the sign-off at {signAt:0} s on kyle_7_thank_you");
+            Log($"CREDITS: credits_theme {track:0.0} s, {arts.Length} of Kyle's pieces at {per:0.0} s each, the text rolls for {roll:0} s, the sign-off at {signAt:0} s on {(KyleThanks != null ? KyleThanks.name : "(none)")}");
             float skipHold = 0f; int sec = -1; StartCoroutine(CreditsAudit());
             while (Time.time - t0 < roll)
             {
@@ -386,7 +392,7 @@ namespace Seven
                 yield return null;
             }
             Log($"CREDITS ART (QF48 23): {logged.Count} of {arts.Length} pieces shown, each whole in its own area left of the text; cropped or past the area: {_artCropped} - {(_artCropped == 0 ? "PASS" : "FAIL")}");
-            // the last image settles on kyle_7_thank_you; 7 speaks six lines (FIN_15), each fading in, a pause between
+            // the last image settles on Kyle's closing piece (QF63 2: kyle_7_peak_sun, set by the builder; the "Thank you" art is gone); 7 speaks six lines (FIN_15), each fading in, a pause between
             art.color = new Color(1f, 1f, 1f, 0f); colGo.SetActive(false); shade.SetActive(false);
             if (KyleThanks != null) { art2.texture = KyleThanks; Contain(art2, KyleThanks); for (float t = 0f; t < 2.5f; t += Time.deltaTime) { art2.color = new Color(1f, 1f, 1f, t / 2.5f); yield return null; } }
             if (Auto && MusicSystem.Current == "credits_theme") { }   // (the check run moves faster than the music)
@@ -483,6 +489,7 @@ namespace Seven
         // its own area beside the text with even margins: a tall one takes the full height, a wide one the full width. The slow move is
         // the piece growing by a few per cent TO that size, so nothing ever leaves the picture.
         const float ArtRight = 0.62f, ArtMargin = 22f;
+        static readonly Color BandGrey = new Color(0.17f, 0.17f, 0.17f, 1f);   // QF63 (3): the credits' own band
         int _artCropped;
         static Vector2 ArtArea() { float w = 720f * Screen.width / Mathf.Max(1, Screen.height); return new Vector2(w * ArtRight - ArtMargin * 2f, 720f - ArtMargin * 2f); }
         static void Whole(RawImage img, Texture tex, float scale)

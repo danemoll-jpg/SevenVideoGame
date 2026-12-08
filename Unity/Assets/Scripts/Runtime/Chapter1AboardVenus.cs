@@ -138,7 +138,7 @@ namespace Seven
                 yield return null;
             }
             StopCoroutine(walk); Seven.ScriptMove = Vector2.zero; Seven.ScriptDriven = sd; Seven.Frozen = true;
-            yield return SayV("VEN_C11", 2);                                     // The Moon's record. Venus has its own.
+            yield return SayV("VEN_C11", 2);                                     // The Moon's crystal. Venus has its own. (QF63 4)
             yield return SitAtTable();
             // he hops onto the table
             var hop0 = Cat.transform.position; CatClip("jump", 0.1f);
@@ -151,7 +151,7 @@ namespace Seven
             yield return ShotV("c11_03_insert_both_objects");
             // the table-height two-shot
             Cut(TableCentre - TableOut * 2.0f + Up * (TableTopY + 0.32f) + TableAlong * 0.1f, TableCentre + Up * (TableTopY + 0.35f) + TableAlong * 0.1f, 46f);
-            yield return SayV("VEN_C11", 3, 5);                                  // And the others you saw? / less certain / something else
+            yield return SayV("VEN_C11", 3, 5);                                  // And the others you saw? / I didn't ask. There wasn't time... (QF63 4) / something else
             yield return ShotV("c11_04_table_height_two_shot");
             yield return SayV("VEN_C11", 6, 7);                                  // What did you see? / Someone giving me a seed.
             // open-hand insert: her hand open, palm up on the table
@@ -170,7 +170,7 @@ namespace Seven
             CatClip("sit", 0.4f);
             yield return Silence(2.6f, "VEN_C11_08");
             yield return ShotV("c11_06_he_settles_closer_silence");
-            yield return SayV("VEN_C11", 9, 10);                                 // There are other temples. / Then we have somewhere else to ask.
+            yield return SayV("VEN_C11", 9, 10);                                 // Two temples left in their records. Mars and Europa. / I have them ready on the map. Whenever you are. (QF63 4)
             // the wide two-shot for the final pause
             Cut(TableCentre - TableOut * 3.4f + Up * 1.9f + TableAlong * 0.2f, TableCentre + Up * 0.85f, 52f);
             yield return Wait(3.2f);
@@ -488,7 +488,7 @@ namespace Seven
             if (DemoBoot.CaptureDir != null) Cap?.Log($"C11 opens in the pilot's chair (QF12 11): seated {_seated}, hips {Vector3.Distance(Seven.Hips.position, ShipConsole.I.PilotSeat.position):0.000} m from the seat point, Panther on her lap {Cat.Current == CatCompanion.Mode.OnLap} (lap mesh {Cat.LapMeshShown}) from the first frame");
             yield return ShotV("c11_01_opens_in_the_chair_panther_on_her_lap");
             yield return SayV("VEN_C11", 1);                                     // Did they know what it was?
-            yield return SayV("VEN_C11", 2);                                     // The Moon's record. Venus has its own.
+            yield return SayV("VEN_C11", 2);                                     // The Moon's crystal. Venus has its own. (QF63 4)
             _strokeRoutine = StartCoroutine(Stroke()); _stroke = 1f;
             CutPilot("two");
             yield return Wait(0.8f);
@@ -499,7 +499,7 @@ namespace Seven
             yield return Wait(1.0f);
             yield return ShotV("c11_03_insert_both_objects");
             CutPilot("side");
-            yield return SayV("VEN_C11", 3, 5);                                  // And the others you saw? / ...
+            yield return SayV("VEN_C11", 3, 5);                                  // And the others you saw? / I didn't ask. There wasn't time... (QF63 4) / ...
             yield return ShotV("c11_04_side_two_shot");
             yield return SayV("VEN_C11", 6, 7);                                  // What did you see? / Someone giving me a seed.
             // open-hand insert: her right hand open, palm up on the chair's arm (in the chair staging; on the sofa: her face)
@@ -521,7 +521,7 @@ namespace Seven
             Cat.LapNudge(8f);
             yield return Silence(2.6f, "VEN_C11_08");
             yield return ShotV("c11_06_he_settles_closer_silence");
-            yield return SayV("VEN_C11", 9, 10);                                 // There are other temples. / Then we have somewhere else to ask.
+            yield return SayV("VEN_C11", 9, 10);                                 // Two temples left in their records. Mars and Europa. / I have them ready on the map. Whenever you are. (QF63 4)
             bool first = VenusState.CompleteScene("VEN_C11", VenusState.Stage.Complete);
             if (DemoBoot.CaptureDir != null) Cap?.Log($"scene VEN_C11 complete{(first ? "" : " (already)")} in the pilot's chair: {VenusState.CurrentId}");
             // ---- VEN_C13: choosing the next world - straight on (QF16 3: at the console, Panther sitting on it)

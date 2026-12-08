@@ -47,9 +47,12 @@ namespace Seven
         }
         IEnumerator FirstFrameM() { Cap.Log($"first frame aboard (Mars): fade {UI.FadeAlpha:0.00} (1 = black)"); yield return Cap.Shot("ma00_first_frame_aboard"); }
 
-        IEnumerator SayM(string scene, int from, int to = -1, bool holdPause = true)
+        IEnumerator SayM(string scene, int from, int to = -1, bool holdPause = true) => SayMLines(MarsDialogue.Scene(scene, from, to < 0 ? from : to), holdPause);
+        /// <summary>QF63: named lines (MAR_12_02b) by id - never part of a numbered range, so nothing plays twice.</summary>
+        IEnumerator SayMIds(params string[] ids) => SayMLines(MarsDialogue.Ids(ids), true);
+        IEnumerator SayMLines(System.Collections.Generic.List<VoiceBank.Line> ls, bool holdPause)
         {
-            foreach (var l in MarsDialogue.Scene(scene, from, to < 0 ? from : to))
+            foreach (var l in ls)
             {
                 bool talkClip = false;
                 if (!l.IsCat) { _ik.Talk = 1f; if (_seated && _ik.RightW < 0.05f && Seven.HasState("sit_talking")) { talkClip = true; Seven.PlayClip("sit_talking", 0.5f); } }
@@ -143,6 +146,8 @@ namespace Seven
             yield return SayM("MAR_12", 1, 1);                                   // They were both so certain.
             CutPilot("two");
             yield return SayM("MAR_12", 2, 2);                                   // About the bridge?
+            CutPilot("her");                                                     // QF63: her answer on her face (as MAR_12_01), not the two-shot
+            yield return SayMIds("MAR_12_02b");                                  // QF63 (QF62): About who took it from whom. Each of them had one piece of the story.
             yield return Wait(0.5f);                                             // she nods, stroking him
             yield return SayM("MAR_12", 3, 4);                                   // What if I'm doing that? ... / Then keep asking.
             CutPilot("lap");
@@ -171,7 +176,7 @@ namespace Seven
                 if (con != null) con.ShowMap("europa", "Part of a route");
                 yield return Wait(0.6f);
                 yield return ShotV("ma12_display_part_of_a_route");
-                yield return SayM("MAR_13U", 1, 3);                              // Does the record tell us where they went? / Part of the route... / So we're still missing something.
+                yield return SayM("MAR_13U", 1, 3);                              // Does the crystal tell us where they went? / Part of the route... / So we're still missing something.
                 _stroke = 0.6f;
                 yield return SayM("MAR_13U", 4, 4);                              // Mm-hmm. We still have the Cetaceans on Europa...
                 CutPilot("lap");
@@ -266,7 +271,7 @@ namespace Seven
             holo?.Hide();
             CutPilot("two");
             _stroke = 1f;
-            yield return SayM("MAR_13C", 9, 12);                                 // That's... a little farther than Europa. / I suggest eating... / You suggest that... / And yet...
+            yield return SayM("MAR_13C", 9, 12);                                 // That's... a little farther than Europa. / I suggest eating... / After. You suggest that... (QF63) / And yet...
             CutPilot("lap");
             _ik.LookPos = Seven.LapPoint(0.1f); _ik.LookW = 0.8f;
             yield return SayM("MAR_13C", 13, 13);                                // All right. Biaveh. Together?
@@ -350,13 +355,13 @@ namespace Seven
             yield return ShotV("ma17_an_asteroid_with_structures");
             yield return SayM("TRV_AST", 3, 6);                                  // Structures. Machinery... / Out here? / Apparently... / Can you mark it?
             CutPilot("lap");
-            yield return SayM("TRV_AST", 7, 7);                                  // Already done. We can take a closer look, or continue to Biaveh and return.
+            yield return SayM("TRV_AST", 7, 7);                                  // Already done. We can take a closer look, or go on to Veyra and come back for it. (QF63: the button names it from ContactName - no "mothership" before that chapter)
             string pick = null;
             if (con != null)
             {
                 CutPilot("ots");
                 if (Auto) con.ScriptPick = DemoBoot.MarsPick ?? "asteroid";
-                yield return con.ChooseOnStarMap(new[] { "asteroid", "biaveh" }, new[] { "Investigate the asteroid", "Continue to the Biavian mothership" }, p => pick = p);
+                yield return con.ChooseOnStarMap(new[] { "asteroid", "biaveh" }, new[] { "Investigate the asteroid", $"Continue to the {WorldFlags.ContactName}" }, p => pick = p);
             }
             if (pick == null) pick = "asteroid";
             MarsChoice = pick;
@@ -368,7 +373,7 @@ namespace Seven
                 // Round 16: "Investigate the asteroid" - the chapter begins (AST_01 in the pilot's chair)
                 yield return UI.Fade(1f, 1.0f);
                 ShipConsole.StoryLock = false;
-                if (AsteroidState.OwnComplete) { yield return RevisitWorld("asteroid", "The asteroid — visited (its record is aboard)"); yield break; }   // QF23 (24)
+                if (AsteroidState.OwnComplete) { yield return RevisitWorld("asteroid", "The asteroid — visited (its crystal is aboard)"); yield break; }   // QF23 (24)
                 if (AsteroidState.HasProgress) AsteroidState.ContinueOwn(); else AsteroidState.StartFresh();
                 yield break;
             }
@@ -377,7 +382,7 @@ namespace Seven
                 // Round 17: "Continue to the Biavian mothership" - the chapter begins (BIA_01 in the pilot's chair)
                 yield return UI.Fade(1f, 1.0f);
                 ShipConsole.StoryLock = false;
-                if (BiavehState.OwnComplete) { yield return RevisitWorld("biaveh", "The Biavian Mothership — visited (its record is aboard)"); yield break; }   // QF23 (24)
+                if (BiavehState.OwnComplete) { yield return RevisitWorld("biaveh", "The Biavian Mothership — visited (its crystal is aboard)"); yield break; }   // QF23 (24)
                 if (BiavehState.HasProgress) BiavehState.ContinueOwn(); else BiavehState.StartFresh();
                 yield break;
             }

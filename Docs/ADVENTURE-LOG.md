@@ -111,13 +111,13 @@ entry covers the rescue, the beam and the larger interior (checkpoints 7-8) and 
 - **Tunneler again** (`eur_tunneler`, unlock `europa>=4`): Tunneler's drills were closing the migration routes; he had brought Scree workers who could not leave. 7 went into his underwater base.
 - **All of them** (`eur_workers`, unlock `europa>=6`): She opened the holding area. The workers opened doors, showed her the way, and every transport left before the machinery was destroyed.
 - **Out** (`eur_escape`, unlock `europa>=7`): Tunneler escaped in his own craft. The base came down behind her as she raced out into open water - and then the calls could be heard again.
-- **One voice teaching another** (`eur_record`, unlock `europa>=8`): In the temple she saw a young one learning a call, and knew the answer before it came. The keeper gave her Europa's record, a small icosahedron.
+- **One voice teaching another** (`eur_record`, unlock `europa>=8`): In the temple she saw a young one learning a call, and knew the answer before it came. The keeper gave her Europa's crystal, a small icosahedron.
 - **An ordinary sound** (`eur_home`, unlock `europa>=9`): Back aboard, in the pilot's chair with Panther in her lap: he purred, and that was one sound she knew.
 
 ## Round 15 — Mars entries (Log, mirror of `Resources/Console/adventure_log.json`)
 
 - **Lines across a world** (`mar_arrival`, unlock `mars>=1`): Two fortress cities either side of a ravine, and between them a temple older than every wall round it. Both approaches were barricaded.
-- **A small problem with real people** (`mar_crossing`, unlock `mars>=2`): At the checkpoint, water filters waited behind a closed barrier. Viper looked down from his platform - and noticed the records.
+- **A small problem with real people** (`mar_crossing`, unlock `mars>=2`): At the checkpoint, water filters waited behind a closed barrier. Viper looked down from his platform - and noticed the crystals.
 - **The old maintenance route** (`mar_route`, unlock `mars>=3`): Under the main crossing an old route still ran. The supplies went through; on the far bank the caretaker had heard a different story.
 - **The shared door** (`mar_door`, unlock `mars>=4`): Two controls, one on each bank. Both sides have to open it. Or they used to trust each other.
 - **Two controls** (`mar_controls`, unlock `mars>=5`): The worker on one bank, the caretaker on the other, at the same moment. The old bridge aligned.
@@ -144,6 +144,6 @@ entry covers the rescue, the beam and the larger interior (checkpoints 7-8) and 
 - **Back by choice** (`fin_return`, unlock `finale>=1`): Last time all I wanted was to get away from it. This time we parked somewhere without a prison attached.
 - **The people keeping it running** (`fin_scree`, unlock `finale>=3`): A Scree worker repairs Tunneler's equipment in a section he calls unsafe. They opened the old route for us. I said we'd bring something back.
 - **The door I knew** (`fin_door`, unlock `finale>=4`): The door from my first vision. They weren't surprised to see me. I think I belonged here.
-- **Observer** (`fin_witness`, unlock `finale>=5`): Seven records in seven sockets, and the gaps between them. The archive called me the Observer. I was there. I said yes.
+- **Observer** (`fin_witness`, unlock `finale>=5`): Seven crystals in seven sockets, and the gaps between them. The archive called me the Observer. I was there. I said yes.
 - **Eight more** (`fin_panther`, unlock `finale>=6`): He saw it before I did.
 - **Received** (`fin_end`, unlock `finale>=8`): The record is complete, and it isn't mine to keep any more. The Scree have their stations. The worlds have their histories.

@@ -96,7 +96,7 @@ namespace Seven
             ("Venus: the collapse - telekinesis bridge (B03)", "B03"), ("Venus: temple arrival + the guardian (B04 / C03)", "C03"),
             ("Venus: the cube + the tremor (C04)", "C04"), ("Venus: lower gardens + the signal (B05 / C05)", "C05"),
             ("Venus: the way down + the control chamber (C06)", "C06"), ("Venus: the return ride (B06)", "B06"),
-            ("Venus: the record (C08 - C10)", "C09"), ("Venus: the debrief aboard (C11)", "C11"),
+            ("Venus: the crystal (C08 - C10)", "C09"), ("Venus: the debrief aboard (C11)", "C11"),
         };
         static readonly string[] Order = { "C01", "B01", "B02", "B03", "C03", "C04", "C05", "C06", "B06", "C09", "C11" };
         public static void StartAt(string entry)

@@ -11,7 +11,6 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 - `VEN_B01_02` **Cat** (telepathic): You have a vehicle.
 - `VEN_B01_03` **7** (spoken): I know.
 - `VEN_B01_04` **Cat** (telepathic): I’m establishing that my advice is useful.
-- `VEN_B01_05` **Cat** (telepathic): I’ll watch the ship. — *cue: low three-quarter on the bike*
 - `VEN_B01_06` **7** (spoken): By the way, what should I call you?
 - `VEN_B01_07` **Panther** (telepathic): Panther.
 - `VEN_B01_08` **7** (spoken): Panther?
@@ -20,7 +19,7 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 - `VEN_B01_11` **Panther** (telepathic): There. Saved you the trouble.
 - `VEN_B01_12` **7** (spoken): You can do that?
 - `VEN_B01_13` **Panther** (telepathic): Surprise.
-- `VEN_B01_14` **7** (spoken): Hang on. We crawled through a prison drain.
+- `VEN_B01_14` **7** (spoken): Hang on. You got into that prison through a gap I couldn’t fit my arm through.
 - `VEN_B01_15` **Panther** (telepathic): An excellent time to be small.
 - `VEN_B01_16` **7** (spoken): Mm. Fair point.
 - `VEN_B01_17` **7** (spoken): You’re not getting a bigger bowl.
@@ -31,7 +30,7 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 ## VEN_B02 — FIRST RIDE: LET VENUS BE BEAUTIFUL (R11, in-gameplay)
 
 - `VEN_B02_01` **7** (in-gameplay): Are you seeing this?
-- `VEN_B02_02` **Panther** (telepathic): Not from in here. Describe it for me?
+- `VEN_B02_02` **Panther** (telepathic): Only through you, and you keep looking at the road. Describe it for me?
 - `VEN_B02_03` **7** (in-gameplay): The gardens go all the way down.
 - `VEN_B02_04` **Panther** (telepathic): Then I want the full tour when you get back.
 
@@ -47,7 +46,7 @@ Trigger: After 7 agrees to help (end of VEN_C04).
 
 - `VEN_B05_01` **Guardian** (spoken): The lower gardens have a maintenance path. Your vehicle can take you as far as the creatures’ feeding grounds. From there, the way down to the root chambers is on foot.
 - `VEN_B05_02` **7** (spoken): And after that?
-- `VEN_B05_03` **Guardian** (spoken): You’ll have to continue on foot.
+- `VEN_B05_03` **Guardian** (spoken): After that, follow the call. It will lead you to him.
 
 ## VEN_B06 — RETURN RIDE: SHOW WHAT CHANGED (R12, cutscene)
 Trigger: After VEN_C07 (Wormmaster subdued), when 7 returns to her bike.  
@@ -56,7 +55,6 @@ Trigger: After VEN_C07 (Wormmaster subdued), when 7 returns to her bike.
 - `VEN_B06_02` **7** (spoken): Still standing.
 - `VEN_B06_03` **Panther** (telepathic): And its unwelcome guest?
 - `VEN_B06_04` **7** (spoken): Staying put.
-- `VEN_B06_05` **7** (spoken): The others are going home.
 
 ## VEN_B07 — BACK TO THE SAUCER: LET THE MEMORY SETTLE (R12, cutscene)
 Trigger: After VEN_C12 (the two locations — VEN_C10 → VEN_C12 → leave the temple). Keep it quiet: a direct route or a shortcut opened during the chapter, so it  
@@ -172,6 +170,7 @@ Trigger: Interact with guardian after VEN_S06.
 - `VEN_C08_02` **7** (spoken): It will need repairs.
 - `VEN_C08_03` **Guardian** (spoken): Repairs we can make.
 - `VEN_C08_04` **Guardian** (spoken): You came with a question.
+- `VEN_C08_05` **Guardian** (spoken): The crystal is still waiting for you. Go to it.
 
 ## VEN_C09 — RECORD AND PERSONAL MEMORY (R12, cutscene)
 Trigger: Interact with cube after VEN_C08.  
@@ -221,15 +220,15 @@ Trigger: Enter saucer after receiving record (after VEN_B07, the ride back).
 Result: Set VEN_S08_COMPLETE; enable normal destination selection.  
 
 - `VEN_C11_01` **Panther** (telepathic): Did they know what it was?
-- `VEN_C11_02` **7** (spoken): The Moon’s record. Venus has its own.
+- `VEN_C11_02` **7** (spoken): The Moon’s crystal. Venus has its own.
 - `VEN_C11_03` **Panther** (telepathic): And the others you saw?
-- `VEN_C11_04` **7** (spoken): They’re less certain about that.
+- `VEN_C11_04` **7** (spoken): I didn’t ask. There wasn’t time - the ground was coming apart.
 - `VEN_C11_05` **7** (spoken): There was something else. Something the guardian said wasn’t in their record.
 - `VEN_C11_06` **Panther** (telepathic): What did you see?
 - `VEN_C11_07` **7** (spoken): Someone giving me a seed.
 - `VEN_C11_08` **7** (spoken): I wish I could remember their face.
-- `VEN_C11_09` **7** (spoken): There are other temples.
-- `VEN_C11_10` **Panther** (telepathic): Then we have somewhere else to ask.
+- `VEN_C11_09` **7** (spoken): Two temples left in their records. Mars and Europa.
+- `VEN_C11_10` **Panther** (telepathic): I have them ready on the map. Whenever you are.
 
 ## VEN_C13 — CHOOSING THE NEXT WORLD (Dan, 2026-11-19) (R12, cutscene)
 Result: the player chooses Mars or Europa; course set; **the other destination remains available**.  
@@ -254,7 +253,7 @@ Result: the player chooses Mars or Europa; course set; **the other destination r
 - `VEN_C13_18` **Panther** (telepathic): Those too.
 - `VEN_C13_19` **7** (spoken): All right. Where would you go?
 - `VEN_C13_20` **Panther** (telepathic): You’re asking a cat to choose between water and dry land.
-- `VEN_C13_21` **7** (spoken): Fair point.
+- `VEN_C13_21` **7** (spoken): That’s not an answer.
 - `VEN_C13_22` **Panther** (telepathic): Either way, I’m coming with you.
 - `VEN_C13_23` **7** (spoken): Good.
 - `VEN_C13_M1` **7** (spoken): Mars. Let’s start there.

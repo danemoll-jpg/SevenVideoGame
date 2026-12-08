@@ -208,19 +208,19 @@ namespace Seven
             yield return EnterStaging("BIA_01");
             PlaceRecordsOnArmAsteroid();
             _strokeRoutine = StartCoroutine(Stroke()); _stroke = 1f;
-            CutPilot("ots");                                     // QF24 (7): "Is that Biaveh?" over her shoulder at the world she asks about
+            CutPilot("ots");                                     // QF24 (7): "So that's Veyra." (QF63) over her shoulder at the world she names
             yield return DialogueFraming.Over("Veyra through the window, past her shoulder (QF24 7)", SayB("BIA_01", 1, 1));
             CutPilot("two");
-            yield return SayB("BIA_01", 2, 2);                   // Veyra. The route leads to a Biavian station here.
+            yield return SayB("BIA_01", 2, 2);                   // Mm-hmm. And that is what the route was pointing at. (QF63)
             StartCoroutine(HullAway(true, "BIA_01", "ba02h"));
             WindowOnTheAsteroid();
             yield return ShotV("ba03_the_window_veyra_the_white_mothership");
-            yield return SayB("BIA_01", 3, 4);                   // That's the station? / Their mothership. Twenty-six miles across.
+            yield return SayB("BIA_01", 3, 4);                   // That's the mothership? (QF63) / Their mothership. Twenty-six miles across.
             OpenSpaceOnTheShip();
             for (float t = 0f; t < 8f && Director.Reveal != null && Director.Reveal.Progress < 0.99f; t += Time.deltaTime) yield return null;   // the dissolve has finished
             yield return ShotV("ba03b_open_space_round_the_chair_veyras_rings");
             CutPilot("lap");
-            yield return SayB("BIA_01", 5, 6);                   // Across? / Mm-hmm. / (QF23 2) I thought their mothership was in the rings of Saturn. / That one is. This is a sister ship. / A sister ship. So… the aunt ship? / That was a terrible joke.
+            yield return SayB("BIA_01", 5, 6);                   // Across? / Mm-hmm. / (QF23 2) The one I knew was in the rings of Saturn. (QF63) / That one is. This is a sister ship. / A sister ship. So… the aunt ship? / That was a terrible joke.
             // the three things moving round it
             Win(false);
             for (float t = 0f; t < 2.6f; t += Time.deltaTime) { ExteriorTick(); Cut(_veyra.EggPos - toEgg * 1900f + side * 500f + n * 160f, _veyra.EggPos, 40f); yield return null; }

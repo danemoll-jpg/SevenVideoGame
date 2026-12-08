@@ -65,20 +65,25 @@ namespace Seven
             Complete("CAT_08");
         }
         bool _race, _practice; int _raceLines;
+        int _sec1Crashes; bool _sec1Seen, _praised;                       // QF63: CAT_07_06 only after a clean section 1
         IEnumerator AutoRace() { while (_race) { Race.Autopilot(AutoLose && !_practice); yield return null; } Bike.ScriptSteer = 0f; Bike.ScriptThrottle = 0f; }
         /// <summary>Panther's race lines, tied to where she is and whether she leads (telepathic; the race camera stays on her).</summary>
         void RaceMoment(string m)
         {
             if (Race.Practice)
             {
-                if (m == "section:0" && CattalusState.Practices <= 1) StartCoroutine(SayIds("CAT_06_01"));      // the tip: the high turn after the market
+                if (m == "section:0" && CattalusState.Practices <= 1) StartCoroutine(SayIds("CAT_06_01"));      // the tip: the climb out of the cardboard quarter
                 return;
             }
             switch (m)
             {
-                case "start": StartCoroutine(SayIds("CAT_07_02", "CAT_07_03")); break;          // All right. Here we go. / Smoothly off the line.
-                case "section:1": StartCoroutine(SayIds("CAT_07_04", "CAT_07_05", "CAT_07_06")); break;   // Tight turn ahead... / I'm remembering! / Excellent.
-                case "section:2": StartCoroutine(SayIds("CAT_07_07", "CAT_07_08")); break;      // Oh, that's a view! / Admire it afterward.
+                case "start": _sec1Seen = false; _praised = false; StartCoroutine(SayIds("CAT_07_02", "CAT_07_03")); break;          // All right. Here we go. / Smoothly off the line.
+                case "section:1": _sec1Crashes = Race.Crashes; _sec1Seen = true; StartCoroutine(SayIds("CAT_07_04", "CAT_07_05")); break;   // Tight turn ahead... / I'm remembering!
+                case "section:2":
+                    // QF63 (QF62): "Excellent. Keep that up." only once section 1 (the climb out of the cardboard quarter) is cleared with no crash
+                    if (_sec1Seen && !_praised && Race.Crashes == _sec1Crashes) { _praised = true; StartCoroutine(SayIds("CAT_07_06", "CAT_07_07", "CAT_07_08")); }
+                    else StartCoroutine(SayIds("CAT_07_07", "CAT_07_08"));        // Oh, that's a view! / Admire it afterward.
+                    break;
                 case "lead": StartCoroutine(SayIds("CAT_07_09", "CAT_07_10", "CAT_07_11")); break;
                 case "behind": StartCoroutine(SayIds("CAT_07_12", "CAT_07_13")); break;
                 case "duchess_finished": case "finished": if (_raceLines++ == 0) StartCoroutine(SayIds("CAT_07_CALL3")); break;
@@ -279,7 +284,7 @@ namespace Seven
             HerFaceCloseUp();
             yield return Say("CAT_09", 1, 5);                     // Seven? / They were given this... / We did keep it. / In a trophy. / A very important trophy.
             yield return Wait(1.2f);                             // CAT_09_06: a small laugh, then she studies the sphere again
-            yield return Say("CAT_09", 7, 8);                     // There was a mark on the container... / We can compare it with the records...
+            yield return Say("CAT_09", 7, 8);                     // The same mark as on the trophy... / We can compare it with the crystals...
             // she traces the tree's shape in the air
             // QF28 (5): the sphere rests in her LEFT palm (cupped under it) while the right hand traces the shape
             if (Sphere != null) { var lp = held - r * 0.04f - Vector3.up * 0.02f; for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { Sphere.position = Vector3.Lerp(held, lp, Mathf.SmoothStep(0f, 1f, t)); yield return null; } hold.Hold(Sphere, true, false, "the sphere (left palm)", RuneSizes.SphereR); }

@@ -607,7 +607,7 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
 ## Kyle's art gallery (TV on the saucer) — how to add or change art
 - The art lives in `Art/Gallery/` (Git LFS) with `Art/Gallery/gallery.json`: one line per image, in display order:
   `{ "file": "kyle_new_piece.jpg", "title": "Short plain title", "include": true }`. `include` is required
-  (`false` hides a piece without deleting it). The credit line ("Art by Kyle G. Anderson") is the `credit` field at the top.
+  (`false` hides a piece without deleting it). The credit line ("Art by Kyle G Anderson") is the `credit` field at the top.
 - **Add a piece:** copy the .jpg/.png into `Art/Gallery/`, add its line to `gallery.json` where it should appear
   (watch the commas), then **Build everything** (above). The builder copies `gallery.json` + every included image into
   `Unity/Assets/StreamingAssets/Gallery/` and so into the exe's `SevenDemo_Data/StreamingAssets/Gallery/`.
@@ -661,6 +661,18 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF63 (2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`) PUBLISHED, Latest + `starter-2029` - Dan's answers on the story sweep (QF62 applied,
+68 lines re-voiced, "crystal" everywhere, "Kyle G Anderson"), the credits' grey band on the right again, 7's closing lines over
+`kyle_7_peak_sun.jpg` (the "Thank you" piece gone). Status, where each changed line plays and "QF64: leftovers from QF63's checks" in `TODO.md`.**
+Rules learned:
+- `Tools/Voice/line_text_match.py <ids> --out <txt>` transcribes re-voiced lines (faster-whisper small.en via ffmpeg) against their subtitles.
+- A `HoldPose` hold is let go after ~1 s when the game counts the moment as player control (an objective already up): set
+  `QF30Watch.HoldAllowed = true` around a scripted hold inside a talk, and false after.
+- From Git Bash, `Tools/Run-Check.ps1` needs `-Exe` given explicitly (`$PSScriptRoot` is empty there).
+- Never run two check runs at once (the shared `seven_test_*` keys): whole-game A and B run one after the other (~1 h).
+- A gate run with `-stopafter` only covers the shots it reaches: when a round moves a chapter's timing, new shots enter the gate. Fix them
+  (`ViewPick`, a declared subject); never add them to the baseline.
+- If a script says "Python was not found", the Windows Store alias is ahead on PATH: put `C:\Users\danmo\AppData\Local\Python\bin` first.
 **QF61 (2026-12-08): 1.1.0-rc21 (build 2028, `game-2028`) PUBLISHED, Latest + `starter-2028` - the Wormmaster's own track (`venus_wormmaster`, intro +
 seamless loop from `Tools/Music/make_gc_loops.py`, which now also takes story songs), the Asteroid Foundry race's own `gc_asteroid`, the credits' music
 list; the story sweep is "QF62: story sweep findings" in `TODO.md` (for Dan to pick). Status in `TODO.md`.**

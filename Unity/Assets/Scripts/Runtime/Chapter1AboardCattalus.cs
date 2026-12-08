@@ -238,11 +238,11 @@ namespace Seven
             NavHand(true); CutPilot("ots");
             var holo = HoloDisplay.Get();
             yield return holo.MarksAlign(RecordSet.Collected().Count);
-            yield return DialogueFraming.Over("the records' marks on the hologram (QF24 7)", SayC("CAT_12", 1, 3));   // There. That mark was on the container. / In the memory? / Mm-hmm. And on the first piece...
+            yield return DialogueFraming.Over("the records' marks on the hologram (QF24 7)", SayC("CAT_12", 1, 3));   // There. That mark was on the container. / In the memory? / Mm-hmm. The same one as the Moon's piece...
             yield return holo.MarksJoin();                      // the markings align; the fragments join into one structure
             yield return ShotV("ca11_the_marks_align_into_one_structure");
             CutPilot("two");
-            yield return SayC("CAT_12", 4, 5);                   // They belong together. / The records do, too. Look.
+            yield return SayC("CAT_12", 4, 5);                   // They belong together. / The crystals do, too. Look.
             // the lunar interior: the city and the escape routes; below them a chamber resolves
             holo.Show("moon", 1.15f, 900f);
             holo.Mark(new Vector3(0f, -180f, 0f), 40f, "a chamber below the lunar city", true);

@@ -24,7 +24,7 @@ The saucer crosses an immense pale ice field. Fractures wind beneath it like bra
 
 **7:** You don’t sound curious.
 
-**PANTHER:** I’m curious from here.
+**PANTHER:** Curious enough to let you find out.
 
 She laughs softly and strokes his back.
 
@@ -93,6 +93,9 @@ Light filters through the ceiling. Long curtains of bubbles rise through fractur
 Far below, vast shapes move slowly through the water.
 
 Allow the player to ride without interruption.
+
+*(QF63: the Cetacean's pass and its deep call start first and the camera cuts to it; the four lines below play over the creature
+passing beneath the bike - `DialogueFraming.Over` - never over an empty shot.)*
 
 **7 — softly:** Oh…
 
@@ -188,15 +191,17 @@ No important historical reward requires winning here. Cattalus remains the requi
 
 **7:** Ha!
 
-**PANTHER:** Are you all right? That looked educational.
+**PANTHER:** Was that a racing line or a near-death experience? Either way - educational.
 
 **7:** Very.
 
 **AFTER A LOSS**
 
-**7 — breathless chuckle:** I took that turn too wide.
+*(QF63: any first race she doesn't win - second place or out of time; nothing here assumes a crash.)*
 
-**PANTHER:** The pillar seemed to agree.
+**7 — breathless chuckle:** They know these currents better than I do.
+
+**PANTHER:** They've had a few more years of practice.
 
 **AFTER A WIN**
 
@@ -252,7 +257,7 @@ A pause.
 
 **KEEPER:** Not through his doors. There is an old service tunnel below the shelf. His machines forgot it; we did not. Follow me.
 
-*(QF45 4: the keeper says it facing her, then leads her to the tunnel's mouth; the camera shows the mouth as they reach it. "Service tunnel", not "intake pipe": the real way in is the service tunnel to the access bay, and 7 names the service entrance in EUR_07_03.)*
+*(QF45 4: the keeper says it facing her, then leads her to the tunnel's mouth; the camera shows the mouth as they reach it. "Service tunnel", not "intake pipe": the real way in is the service tunnel to the access bay, and 7 places the keeper's tunnel beside the workers in EUR_07_03.)*
 
 **OBJECTIVE:** Investigate Tunneler’s underwater base.
 
@@ -272,7 +277,7 @@ Show Scree workers laboring near equipment. Their movements establish fatigue an
 
 **PANTHER:** Can you reach them?
 
-**7:** There’s a service entrance.
+**7:** The keeper's tunnel comes out right beside them.
 
 **PANTHER:** Find a way out as well.
 
@@ -357,7 +362,7 @@ The worker indicates an isolated machinery section and the evacuation passages (
 
 **7 [EUR_09_08]:** Then nobody stays in it.
 
-**PANTHER [EUR_09_S1] — privately:** Then count who's in it. There are more of them behind that door.
+**PANTHER [EUR_09_S1] — privately:** Then you'll want to know who's in it. There are more of them behind that door.
 
 The camera finds the barred door of the worker pen down the room.
 
@@ -387,6 +392,12 @@ The worker looks toward the others.
 **7 [EUR_09_04]:** All of you.
 
 Keep this moment simple.
+
+*(QF63: the two worker lines below set up the objectives; each plays right before the objective it explains.)*
+
+**SCREE WORKER [EUR_09_T1]:** The transports are in the north dock. The lift has no power - he cuts it between shifts.
+
+**SCREE WORKER [EUR_09_T2]:** The charges for the shafts are in the machinery room. Set one on each connection.
 
 **GAMEPLAY**
 
@@ -564,13 +575,13 @@ Her gaze softens. No complex facial performance is required.
 
 Before she answers, a Cetacean call travels through the water.
 
+**7 — softly:** Listen.
+
 Another answers.
 
 **WIDE — THE OCEAN**
 
 With the machinery silent, the calls carry across the open space.
-
-**7 — softly:** Listen.
 
 Hold the moment.
 
@@ -686,7 +697,7 @@ He begins to purr.
 
 She looks down at him, listening.
 
-**7 — quietly:** That one I know.
+**7 — quietly:** That sound I know.
 
 Her hand resumes its movement.
 

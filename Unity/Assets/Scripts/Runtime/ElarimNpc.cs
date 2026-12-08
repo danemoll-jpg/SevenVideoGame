@@ -97,6 +97,23 @@ namespace Seven
             WalkMatch();
             RelaxArms();
             CalmSway(hips);
+            NodPass();
+        }
+
+        // ---- QF63 (4): a single slow nod (VEN_C10: he lets her take the cube) - the head dips and comes back over 1.1 s, after the clip
+        float _nodT = -1f;
+        public int Nods { get; private set; }
+        public void Nod() { _nodT = 0f; Nods++; }
+        void NodPass()
+        {
+            if (_nodT < 0f) return;
+            _nodT += Time.deltaTime;
+            float k = _nodT / 1.1f;
+            if (k >= 1f) { _nodT = -1f; return; }
+            var head = _anim.GetBoneTransform(HumanBodyBones.Head); var neck = _anim.GetBoneTransform(HumanBodyBones.Neck);
+            float a = Mathf.Sin(k * Mathf.PI) * 15f;
+            if (neck != null) neck.rotation = Quaternion.AngleAxis(a * 0.4f, transform.right) * neck.rotation;
+            if (head != null) head.rotation = Quaternion.AngleAxis(a * 0.6f, transform.right) * head.rotation;
         }
 
         // ---- QF14 (7): Dan's walk_v2 is Mixamo's "Catwalk Walk Forward". Measured in Blender: hip sway 3.0 % of his height

@@ -132,6 +132,17 @@ namespace Seven
                 var seven = d.Seven.transform.position;
                 // stage three (BIA_09): X at the barrier only once Panther has said "Now." (he is inside the compartment)
                 if (d.Prompt == "Seal the compartment") { _stick = Vector2.zero; if (d.SaidNow && _phase == 0) { Press(X); _xs++; Log("X - sealed after Panther's 'Now.'"); yield return WaitR(1f); } continue; }
+                // QF63: the archive control - the d-pad to the mark wanted next (ring, wave, triangle: the order the relays were restored), then X
+                if (d.RoutingSel >= 0 && d.RoutingWantSlot >= 0)
+                {
+                    _stick = Vector2.zero; _rt = 0f;
+                    if (_phase == 0 && _presses.Count == 0)
+                    {
+                        if (d.RoutingSel != d.RoutingWantSlot) { Press(d.RoutingSel < d.RoutingWantSlot ? GamepadButton.DpadRight : GamepadButton.DpadLeft); Log("d-pad - to the next relay mark"); }
+                        else { Press(X); _xs++; Log($"X at '{d.Prompt}'"); }
+                    }
+                    yield return WaitR(0.6f); continue;
+                }
                 // the prompt: X (interact), RT (telekinesis), RB (draw the blades); never "Look" (run 5 skips the optional bird)
                 if (!string.IsNullOrEmpty(d.Prompt) && d.Prompt != "Look")
                 {

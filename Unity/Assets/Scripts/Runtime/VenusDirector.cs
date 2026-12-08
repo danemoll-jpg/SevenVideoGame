@@ -378,8 +378,8 @@ namespace Seven
             // Panther: large and lying beside the ramp after B01; aboard (hidden) before C01
             if (Cat != null)
             {
-                Cat.gameObject.SetActive(c01);
-                if (b01) { Cat.transform.localScale = Vector3.one * PantherScale; Cat.Place(VenusLayout.PantherLie, Vector3.forward); Cat.Scripted("lie_down"); }
+                // QF63 (4): after B01 he has gone back aboard by the beam (on screen) - no longer left large lying by the ship
+                Cat.gameObject.SetActive(c01 && !b01);
             }
             Vector3 at; Vector3 face = Vector3.forward;
             if (!c01) at = VenusLayout.StepOut;
@@ -609,7 +609,8 @@ namespace Seven
             yield return Wait(0.9f);
             ImageGate.Expect(Bike.transform, "her hand in the bike's grip", 0f, "v07b_");   // QF26 (2)
             yield return Shot("v07b_b01_insert_hand_in_the_grip");
-            yield return Say("VEN_B01", 5, 5, false);                      // "I'll watch the ship."
+            // QF63 (4): VEN_B01_05 "I'll watch the ship." cut - the same exchange closes the scene (B01_19 / 20)
+            yield return Wait(0.4f);
             // 7 starts to mount the hover bike, then pauses - and turns to him
             ik.LeftW = 0f; ik.LookW = 0f;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { if (Cat != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Cat.transform.position - P7)), 260f * Time.deltaTime); yield return null; }
@@ -667,7 +668,7 @@ namespace Seven
             yield return Shot("v12_b01_looks_at_his_paws");
             ik.LookPos = CatAt(0.6f);
             FrameAll(0.9f, 15f, 0.01f, catT);
-            yield return Say("VEN_B01", 14, 14, false);                    // "Hang on. We crawled through a prison drain."
+            yield return Say("VEN_B01", 14, 14, false);                    // "Hang on. You got into that prison through a gap I couldn't fit my arm through." (QF63 4)
             FrameAll(1.0f, -60f, 0.01f, catT);
             yield return Say("VEN_B01", 15, 15, false);                    // "An excellent time to be small." - mildly
             yield return Shot("v11_b01_an_excellent_time_to_be_small");
@@ -711,6 +712,11 @@ namespace Seven
             yield return Shot("v15_b01_he_lies_down_large");
             yield return Say("VEN_B01", 20, 20, false);                    // "I intend to." - quietly assured
             yield return Shot("v16_b01_i_intend_to_mounted");
+            // QF63 (4) / QF62 VEN_B02_02: he goes back aboard ON SCREEN (he used to be made "back inside" off screen) - the ship's
+            // beam opens, and as she looks back he gets up and pads into it, shrinking back to his usual size, and floats up
+            var sbP = SaucerBeam; bool catAboard = Cat != null && sbP != null;
+            _catBeamOpen = false; _catAtBeam = false;
+            if (catAboard) { StartCoroutine(OpenBeamForPanther(sbP)); StartCoroutine(PantherToBeam()); }
             // the bike rises with a low hum; one last look back at him before she rides toward the gardens
             AudioKit.Play("bike_liftoff", Bike.transform.position, 0.8f);
             if (catT != null) { ik.enabled = true; ik.LookPos = CatAt(1.0f); ik.LookW = 0.9f; }
@@ -719,6 +725,7 @@ namespace Seven
             yield return Shot("v17_b01_one_last_look");
             ik.LookW = 0f;
             _measurePanther = false;
+            if (catAboard) yield return PantherAboard(sbP);
             var rg = Seven.RideGaps;
             Log($"bike grips (QF10, palm centre to grip): left {rg.x:0.000} m, right {rg.y:0.000} m; feet to the side panels: left {rg.z:0.000} m, right {rg.w:0.000} m; hips to the saddle {Seven.RideHipsGap:0.000} m; ride state '{(Seven.State ?? "-")}'");
             Log($"bike sound (0h): hum loop {(Bike.HasHum ? "playing" : "MISSING")}, hum level {Bike.HumLevel:0.00}, whoosh level {Bike.WhooshLevel:0.00} (riding, standing)");
@@ -928,6 +935,7 @@ namespace Seven
         {
             Cat.Scripted("stretch");
             var s0 = Cat.transform.localScale.x;
+            _pantherSmall = s0;                                            // QF63 (4): his usual size, for going back aboard
             yield return Wait(0.8f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)       // uniform, smooth, grounded (the clip grounds every frame)
             {
@@ -937,6 +945,47 @@ namespace Seven
                 yield return null;
             }
             Log($"Panther: stretched and grew to x{PantherScale} (uniform), stays large; label 'Panther' from VEN_B01_07");
+        }
+
+        // ---- QF63 (4) / QF62 VEN_B02_02: Panther goes back aboard on screen at the end of B01 (he was put "back inside" off screen)
+        float _pantherSmall = -1f; bool _catBeamOpen, _catAtBeam;
+        IEnumerator OpenBeamForPanther(SaucerBeam sb) { yield return sb.Open(true); _catBeamOpen = true; }
+        /// <summary>He gets up and pads to the beam's foot, shrinking smoothly back to his usual size on the way (the step grows
+        /// with his size, so the walk keeps its pace), grounded every frame.</summary>
+        IEnumerator PantherToBeam()
+        {
+            var foot = VenusLayout.BeamFoot;
+            float big = Cat.transform.localScale.x, small = _pantherSmall > 0f ? _pantherSmall : 1f;
+            float d0 = Mathf.Max(0.5f, Flat(Cat.transform.position - foot).magnitude);
+            yield return Wait(0.3f);
+            Cat.Scripted("walk");
+            for (float t0 = Time.time; Flat(Cat.transform.position - foot).magnitude > 0.2f && Time.time - t0 < 8f;)
+            {
+                var d = Flat(foot - Cat.transform.position);
+                float k = Mathf.Clamp01(1f - d.magnitude / d0);
+                float s = Mathf.Lerp(big, small, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k * 1.15f)));
+                Cat.transform.localScale = Vector3.one * s;
+                var p = Cat.transform.position + d.normalized * Mathf.Min(d.magnitude, 1.05f * s * Time.deltaTime);
+                p.y = Ground.Height(p.x, p.z); Cat.transform.position = p;
+                if (d.sqrMagnitude > 1e-4f) Cat.transform.rotation = Quaternion.RotateTowards(Cat.transform.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime);
+                yield return null;
+            }
+            Cat.transform.localScale = Vector3.one * small;
+            _catAtBeam = true;
+        }
+        /// <summary>The beam shot (BeamUp's framing): him padding into the light, shrinking; then the beam lifts him in and closes.</summary>
+        IEnumerator PantherAboard(SaucerBeam sb)
+        {
+            var foot = VenusLayout.BeamFoot;
+            Shoot(foot + new Vector3(9.5f, 2.0f, 6.5f), foot + new Vector3(0f, 1.4f, 0f), 46f, 0.01f);
+            ImageGate.Expect(Cat.transform, "Panther padding into the ship's beam, shrinking back to his size", 0f, "qf63_b01");
+            yield return Wait(0.5f);
+            yield return Shot("qf63_b01_panther_pads_into_the_beam");
+            for (float t = 0f; (!_catAtBeam || !_catBeamOpen) && t < 9f; t += Time.deltaTime) yield return null;
+            Cat.Floating();
+            yield return sb.Rise(Cat.transform, 2.8f, -60f);                // hidden at the top: he is aboard
+            StartCoroutine(sb.Open(false));
+            Log($"PANTHER ABOARD (QF63 4): he padded into the beam shrinking to x{Cat.transform.localScale.x:0.00} (usual size) and the beam took him in on screen (VEN_B02_02 'Only through you...')");
         }
 
         IEnumerator TeachRiding()

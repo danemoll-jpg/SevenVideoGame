@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace Seven
 {
     [Serializable] public class GalleryEntry { public string file; public string title; public bool include = true; }
-    [Serializable] public class GalleryFile { public string credit = "Art by Kyle G. Anderson"; public GalleryEntry[] images; }
+    [Serializable] public class GalleryFile { public string credit = "Art by Kyle G Anderson"; public GalleryEntry[] images; }
 
     /// <summary>
     /// Round 5: Kyle's art gallery TV on the saucer. At start it reads StreamingAssets/Gallery/gallery.json and loads
@@ -47,7 +47,7 @@ namespace Seven
 
         public class Item { public string File, Title; public Texture2D Tex; public float Aspect, AvgLum; public Vector2Int Size; }
         public readonly List<Item> Items = new List<Item>();
-        public string Credit { get; private set; } = "Art by Kyle G. Anderson";
+        public string Credit { get; private set; } = "Art by Kyle G Anderson";
         public bool Loaded { get; private set; }
         public int IncludedInJson { get; private set; }
         public float LoadSeconds { get; private set; }

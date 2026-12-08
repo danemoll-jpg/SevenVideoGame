@@ -35,6 +35,7 @@ namespace Seven
             SetZone("Bridge", bridge); PlaceSegments(bridge ? 1f : 0f);
             if (EchoBridge != null) EchoBridge.SetNow(false); if (EchoBerth != null) EchoBerth.SetNow(false); if (EchoGarden != null) EchoGarden.SetNow(false);
             Glow(Relay1Lamp, r1 ? 1.8f : 0.15f); Glow(Relay2Lamp, r2 ? 1.8f : 0.15f); Glow(Relay3Lamp, r3 ? 1.8f : 0.15f);
+            TagGlyphs();                                            // QF63: each relay's mark (ring, wave, triangle)
             Dev(Relay1Lamp)?.Set(r1); Dev(Relay2Lamp)?.Set(r2); Dev(Relay3Lamp)?.Set(r3);   // QF24 (10): the devices' broken / restored look
             Lights(DistrictLights1, r1); Lights(DistrictLights2, r2); Lights(DistrictLights3, r3);
             Off(PartitionA, r1 ? Vector3.zero : new Vector3(0f, 26f, 0f)); Off(PartitionC, r3 ? Vector3.zero : new Vector3(0f, 26f, 0f));       // QF46 (4)
@@ -248,7 +249,7 @@ namespace Seven
             yield return Shot("b08_three_relays_light_on_the_display");
             TwoShot((P7 + L.NelaAt) * 0.5f, Vector3.Cross(Vector3.up, Flat(L.NelaAt - P7).normalized), 3.0f, 1.3f, 1.3f, 44f, 0.4f);
             if (Nela != null) Nela.Face(P7);
-            yield return SayIds("BIA_04_05b", "BIA_04_05c");     // And the archive's memories are spilling through the breaks... / So we fix all three, and he has nowhere left to hide.
+            yield return SayIds("BIA_04_05c");                   // So we fix all three, and he has nowhere left to hide. (QF63: BIA_04_05b cut - BIA_03_07 already said it)
             yield return Say("BIA_04", 6, 7);                    // That sounds promising. / You're enjoying this already.
             yield return Cutaway("b09_aboard_his_ear_flicks", AboardCut.Mood.Twitch, "ears", 1.8f, "BIA_04_08");   // I appreciate a well-defined problem.
             TwoShot((P7 + L.NelaAt) * 0.5f, Vector3.Cross(Vector3.up, Flat(L.NelaAt - P7).normalized), 2.8f, 1.3f, 1.3f, 42f, 0.4f);
@@ -402,7 +403,7 @@ namespace Seven
                 yield return Cutaway("b13_aboard_his_ear_twitches_then_still", AboardCut.Mood.Twitch, "ears", 2.6f);
                 yield return Cutaway("b13b_aboard_composed_repair_the_relay", AboardCut.Mood.Composed, "him", 0.4f, "BIA_05_13");   // Repair the relay. (sits up straight)
                 yield return Say("BIA_05", 14, 14);              // Thought so.
-                yield return SayIds("BIA_05_N1");                // QF23 (12): what's wrong + what she'll do - the relay is in the cabinet, he tore its coupling loose
+                yield return SayIds("BIA_05_N1");                // QF23 (12): what's wrong + what she'll do; QF63: "...once its district is whole again, they'll hear us." (they do only after the bridge)
                 Complete("BIA_05");
                 yield return Cutscene(false);
             }
@@ -428,7 +429,7 @@ namespace Seven
                 if (EchoBridge != null) EchoBridge.Set(true);
                 yield return Wait(1.4f);
                 ImageGate.ExpectPoint(BridgeSegments != null && BridgeSegments.Length > 1 && BridgeSegments[1] != null ? BridgeSegments[1].position + Vector3.up * 0.5f : new Vector3(170f, 0f, 0f), "the bridge out of line", 0f, "b15_"); yield return Shot("b15_the_bridge_out_of_line_the_echo_of_an_old_span");
-                yield return SayIds("BIA_06_N1");                // QF23 (12, 13a): that relay held the bridge in line - our people are stranded
+                yield return SayIds("BIA_06_N1");                // QF63: He cut the cable that held our bridge in line (the cable his swoop cut in BIA_05) - our people are stranded
                 Shoot(new Vector3(150f, 2f, 4f), L.FarSide + new Vector3(3f, 1.2f, -0.6f), 13f, 0.01f);       // (QF46: a long lens - they were specks)
                 if (Crossers != null && Crossers.Length > 0 && Crossers[0] != null) Crossers[0].Play(Crossers[0].HasState("wave") ? "wave" : "idle", 0.3f);
                 yield return Wait(1.2f);
@@ -539,7 +540,7 @@ namespace Seven
             yield return Shot("b20_the_overlapping_garden_a_remembered_doorway");
             while (Dlg.Busy) yield return null;
             yield return SayIds("BIA_07_N3");                    // QF23 (12): the second relay is behind the garden wall - its old door was sealed
-            yield return Say("BIA_07", 1, 1);                    // There used to be a door here. (the echo shows where it was)
+            yield return Say("BIA_07", 1, 1);                    // QF63: I can see it. The old door, right through the wall. (the echo shows where it was)
             Shoot(P7 + new Vector3(1.6f, 1.2f, -1.4f), L.SeamAt, 36f, 0.5f);
             yield return Say("BIA_07", 2, 2);                    // There's a seam. Lower down.
             yield return Shot("b21_the_seam_lower_down");
@@ -576,7 +577,7 @@ namespace Seven
             // QF23 (15b): set the threat up - the service opening above the glass (a beat on it), the control beside her (lit)
             Shoot(P7 + new Vector3(-1.6f, 1.3f, -2.8f), L.UpperOpening, 40f, 0.5f);
             Glow(OpeningLamp, 1.4f);
-            var line = StartCoroutine(SayIds("BIA_07_N4"));       // There's a service opening above the glass... The control's beside you.
+            var line = StartCoroutine(SayIds("BIA_07_N4"));       // There's a service opening above the glass. The control's beside you. (QF63: no longer answers BIA_07_07 before she asks)
             yield return Wait(1.6f);
             yield return Shot("b24_the_upper_opening");
             Shoot(L.OpeningControl + new Vector3(-1.6f, 1.4f, -1.8f), L.OpeningControl + Vector3.up * 1.0f, 36f, 0.4f);
@@ -642,7 +643,11 @@ namespace Seven
             TwoShot(L.PassageDoor + new Vector3(3f, 0f, 0f), Vector3.forward, 3.4f, 1.3f, 1.3f, 44f, 0.01f);
             yield return Shot("b27_the_shielded_passage_the_bike_parked");
             yield return SayIds("BIA_08_N1");                    // QF23 (16a): the relay sits inside the archive's shielding - nothing reaches through it
-            yield return Say("BIA_08", 1, 5);                    // I'll lose you beyond that door. / Only until... / Hmm. (QF51 5) / I know. I'll be careful. / I hadn't said anything.
+            yield return Say("BIA_08", 1, 2);                    // I'll lose you beyond that door. / Only until I reach the other side.
+            // QF63 (Dan): BIA_08_03 is a silent beat - his long look at her, no word (it was "Hmm."), so "You did the pause." is true
+            yield return Cutaway("b28a_aboard_his_long_look_no_word", AboardCut.Mood.Watch, "him", 1.5f);
+            Log("BIA_08_03 (QF63): the pause - Panther's long look at her aboard, 1.5 s, no line");
+            yield return Say("BIA_08", 4, 5);                    // I know. I'll be careful. / I hadn't said anything.
             yield return SayIds("BIA_08_06");                    // You did the pause.
             yield return Cutaway("b28_aboard_my_paws_he_lifts_one", AboardCut.Mood.Paws, "him", 1.2f, "BIA_08_06a");   // My... paws? (looks down at his front paws, lifts one)
             yield return SayIds("BIA_08_06b");                   // Pause. The silence. (a laugh she can't hold in)
@@ -684,7 +689,7 @@ namespace Seven
             yield return Wait(0.3f);
             if (EchoRelay3 != null) EchoRelay3.Set(false, false);
             StartCoroutine(DistrictBack(DistrictLights3, L.Relay3At));
-            yield return DialogueFraming.Over("the third relay and its district coming back (QF46 4)", SayIds("BIA_08_N4"));   // All three. Now we can close on him.
+            yield return Wait(2.2f);                             // QF63: BIA_08_N4 cut - the relay's lights, the district and the barrier say it
             ImageGate.ExpectPoint(L.Relay3At + Vector3.up * 1.2f, "the third relay", 0f, "q46_4"); yield return Shot("q46_4_relay_3_the_memory_fades_the_lights_return");
             if (PartitionC != null)
             {

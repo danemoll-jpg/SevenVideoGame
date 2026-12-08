@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-214 sounds.
+215 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -34,6 +34,7 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `vision_shimmer` | Soft glassy ethereal shimmer pad, quiet. | 6 | yes | during the vision (scene 6) |
 | `stone_door` | Heavy ancient stone slab sinking into the floor, deep grinding rumble. | 3.5 |  | old wall / ancient passage opens (scenes 4, 6) |
 | `clamps_release` | Heavy hydraulic docking clamps releasing, hiss and clunk. | 2.5 |  | saucer impound release (scene 7-8) |
+| `moon_klaxon` | Distant industrial alarm klaxon blaring in a huge stone mining cavern, a harsh repeating two-tone horn echoing off rock walls far away. | 4 | yes | Chapter 1: the impound alarm when the saucer's clamps release (scene 8, QF63 4) |
 | `saucer_hum` | Smooth low spaceship hover hum, soft and warm. | 6 | yes | saucer hovering (outside) |
 | `tractor_beam` | Soft rising tone of a gentle tractor beam lifting someone, airy and calm. | 5 |  | tractor-beam boarding (scene 8) |
 | `hatch_iris` | Small mechanical iris hatch sliding shut, smooth metallic whir. | 1.5 |  | saucer hatch closes (scene 8) |

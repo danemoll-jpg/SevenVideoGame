@@ -85,7 +85,7 @@ Panther accompanies her physically.
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
 | FIN_02_05 | 7 | Coming with me this time? | Looks down as he steps beside her. |
-| FIN_02_06 | Panther | You’ve finally found somewhere within walking distance. | Tail raised. |
+| FIN_02_06 | Panther | It’s the one place I already know the way out of. | Tail raised. *(QF63: was "You’ve finally found somewhere within walking distance.")* |
 | FIN_02_07 | 7 | Heh. Come on. | Starts down the passage. |
 
 No ominous farewell to the saucer.
@@ -119,7 +119,7 @@ one keeps watch on the surveillance fixture.
 | FIN_03_C3 | 7 | We’re not here to hurt anyone. | Calm; open hands. |
 | FIN_03_C4 | Scree Worker | We know you. You freed our people on Europa. They came home and told us. | Recognition, quiet wonder. Steps closer, lowers the tool. |
 | FIN_03_C5 | Second Scree Voice | Can you free us too? | Quiet, uncertain. |
-| FIN_03_C6 | 7 | That’s why we came back. | Warm, sincere. |
+| FIN_03_C6 | 7 | We came for something below. But we won’t leave you like this. | Warm, sincere. *(QF63: was "That’s why we came back.")* |
 
 ### The junction
 
@@ -137,7 +137,7 @@ The worker studies the map.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| FIN_03_07 | Scree Worker | This passage is older than the mine. There are marks on the walls like those. | Indicates the crystals. |
+| FIN_03_07 | Scree Worker | This passage is older than the mine. There are marks on the walls like those. | Indicates the crystals. *(QF63: the shot cuts to the crystals in her case on this line)* |
 | FIN_03_08 | 7 | Can you get us through? | Open, respectful. |
 | FIN_03_09 | Scree Worker | I can open the service route. The inner door has never answered us. | Returns to the terminal. |
 | FIN_03_10 | 7 | Thank you. | Sincere. |
@@ -173,7 +173,7 @@ the engravings light, the leaves part with the Chapter 1 door's own sound). Buil
 | FIN_04_02 | Panther | The one we escaped through? | Looks up. (QF40 4, proposed) |
 | FIN_04_03 | 7 | Its twin. The same hands made both. | Steps closer. (QF40 4, proposed) |
 | FIN_04_04 | — | — | (QF40 4: the memory sound is dropped; the door parts with Chapter 1's own door sound.) |
-| FIN_04_05 | 7 | They weren’t surprised to see me. | Her hand hovers beside the marking. |
+| FIN_04_05 | 7 | The marks here. I know them. Not from a vision. From before. | Her hand hovers beside the marking. *(QF63: replaces the line written for the cut FIN_03_01)* |
 | FIN_04_06 | Panther | No. | Patient. |
 | FIN_04_07 | 7 | I think I belonged here. | Touches the door. |
 
@@ -220,7 +220,7 @@ what really plays. FIN_05_P1 ("One for every place we've been.") is cut, because
 | FIN_05_A6 | 7 | They’re the same places we found them. Every one. | Quiet wonder; takes out the crystals. |
 | FIN_05_A7 | Panther | Then they’re meant to come home. | Soft, warm. |
 | FIN_05_A8 | 7 | Not all at once, though. Look: the marks. They go in order. | Thoughtful, quiet; the marks round the bases. |
-| FIN_05_A9 | Panther | Starting with ours, I’d guess. | Soft, warm; looks at the Moon's, already lit. |
+| FIN_05_A9 | Panther | Starting with the Moon’s, I’d guess. Where we started. | Soft, warm; looks at the Moon's, already lit. *(QF63: was "Starting with ours, I’d guess.")* |
 
 ### Crystal placement
 
@@ -290,9 +290,11 @@ The display distinguishes surviving records from the memories now returning thro
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
+| FIN_06_08a | Archive | Record incomplete. | Restrained. *(QF63: sets up FIN_06_11; the camera holds on the gaps)* |
 | FIN_06_09 | Archive | Living testimony available. | Restrained. |
 | FIN_06_10 | Archive | Permission to preserve and share? | Waits. |
-| FIN_06_11 | 7 | That’s why it’s incomplete. | Looks at the gaps. |
+| FIN_06_10a | Archive | Observer: witness to every age. Testimony withheld until all crystals returned. | Restrained. *(QF63: answers FIN_05_07 "Observer?")* |
+| FIN_06_11 | 7 | That’s why it’s incomplete. | Looks at the gaps. *(QF63: over the held shot of the gaps)* |
 | FIN_06_12 | 7 | The records tell us what they built. But not everything it meant to them. | Watches the workshop fragment. |
 | FIN_06_13 | Panther | You remember that part. | Softly. |
 | FIN_06_14 | 7 | Someone should. | Her hand settles firmly on the surface. |
@@ -374,7 +376,7 @@ The public release has begun, but the complete historical record is still being 
 | FIN_08_03 | Tunnler | Those workers answer to me. | Glances toward the active terminals. |
 | FIN_08_04 | 7 | They can answer for themselves. | Firm. |
 | FIN_08_05 | Tunnler | You don’t understand what you’re interfering with. | Advances. |
-| FIN_08_06 | 7 | I’ve seen it. Here. On Europa. | Holds her ground. |
+| FIN_08_06 | 7 | I’ve seen what you do with it. Here. On Europa. | Holds her ground. *(QF63: was "I’ve seen it. Here. On Europa.")* |
 
 ### Short playable confrontation
 
@@ -547,7 +549,7 @@ The Scree work stations are connected. Workers shut down the exploitative mining
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
 | FIN_12_01 | Scree Worker | We have it. Our records… they’re here. | Quiet wonder. |
-| FIN_12_02 | Second Scree Voice | Send them to the other districts. | Purposeful. |
+| FIN_12_02 | Second Scree Voice | Send them on. To every world that kept a piece. | Purposeful. *(QF63: was "Send them to the other districts.")* |
 
 ### Venus
 
@@ -580,7 +582,7 @@ The memory structures illuminate.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| FIN_12_06 | Biavian Guide | We hear you, Seven. | Warm and quiet. |
+| FIN_12_06 | Biavian Guide | Your memory is ours to keep now, Seven. | Warm and quiet. *(QF63: was "We hear you, Seven.")* |
 
 ### Cattalus
 

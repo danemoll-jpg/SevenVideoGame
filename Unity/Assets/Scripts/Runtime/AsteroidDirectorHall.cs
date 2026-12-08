@@ -208,9 +208,9 @@ namespace Seven
                 yield return Say("AST_06", 6, 8);                  // Are you hurt? / Just... give me a second. / Take it.
                 yield return Wait(1.2f);
                 Seven.Release(); Seven.Lock(true);
-                yield return Say("AST_06", 9, 11);                 // I'm all right. / Good. / You went very quiet.
+                yield return Say("AST_06", 9, 11);                 // I'm all right. / Good. / I heard you. I just couldn't answer. (QF63)
                 Shoot(P7 + new Vector3(1.2f, 1.6f, 2.2f), P7 + new Vector3(8f, 3f, -6f), 44f, 0.8f);   // she looks toward the distant saucer marker
-                yield return Say("AST_06", 12, 12);                // So did you.
+                yield return Say("AST_06", 12, 12);                // I noticed. (QF63)
                 yield return Wait(1.2f);                           // a beat of silence
                 TwoShot(P7 + Vector3.up * 0.2f, Vector3.forward, 2.6f, 1.1f, 1.2f, 42f, 0.5f);
                 yield return Say("AST_06", 13, 15);                // I'll keep talking. / An unusual thing... / Heh. There you are.
@@ -372,7 +372,7 @@ namespace Seven
             yield return Cap.Shot("qf45_16_stunned_the_coupling_burns_player_view");
             if (t != null) { var d = Flat(t.forward).normalized; if (d.sqrMagnitude < 0.1f) d = -Machinist.transform.forward; ImageGate.ExpectSide("qf45_16_the_coupling", t, "the lit coupling"); yield return Cap.ShotFrom("qf45_16_the_coupling_from_her_side", t.position + d * 4.5f + Vector3.up * 0.3f, t.position, 46f); }
         }
-        /// <summary>QF45 (13): the clamps' moments. The "enormous arm" exchange plays as the first station lights - about something on
+        /// <summary>QF45 (13): the clamps' moments. The "That one's lit" exchange (QF63) plays as the first station lights - about something on
         /// screen; the second half as his arm slams in beside her.</summary>
         void ClampMoment(string what, int i)
         {
@@ -385,7 +385,7 @@ namespace Seven
             yield return Wait(0.5f);
             if (st != null && st.Grip != null) LineTarget.Check("AST_07_10", "the lit clamp station", st.Grip, true);
             if (DemoBoot.CaptureDir != null && Cap != null && st != null) { ImageGate.ExpectSide("qf45_13_the_first", st.transform, "the lit station"); StartCoroutine(Cap.ShotFrom("qf45_13_the_first_station_lights", st.StandAt(8f) + Vector3.up * 2.6f + Vector3.Cross(Vector3.up, st.Front) * 3f, st.transform.position + Vector3.up * 2f, 50f)); }
-            yield return SayIds("AST_07_10", "AST_07_11", "AST_07_12", "AST_07_13");   // The clamp beside you... / ...the enormous arm! / I meant the other enormous arm. / A little more specific next time!
+            yield return SayIds("AST_07_10", "AST_07_11", "AST_07_12");   // QF63: That one's lit. Bring him to it. / Bring him? He's bringing himself! / Then step aside at the last moment. (AST_07_13 cut)
         }
         /// <summary>The final action: her takedown engages the maintenance cradle - he is immobilized, not destroyed.</summary>
         IEnumerator CradleEnd()
@@ -481,7 +481,7 @@ namespace Seven
             ImageGate.ExpectPoint(L.RuneAt, "the rune still in the archive, its rings closed round it", 0f, "qf48_17");
             yield return Shot("qf48_17_the_rune_stays_the_rings_close");
             Shoot(P7 + new Vector3(-0.4f, 1.7f, 1.9f), L.RuneAt + Vector3.up * 0.2f, 44f, 0.5f);
-            yield return Say("AST_08", 1, 4);                    // You've gone quiet. (QF51 5) / They stopped the line. / What line? / All of this. Just to mend a little bird.
+            yield return Say("AST_08", 1, 4);                    // Seven? What did you see? (QF63) / They stopped the line. / What line? / All of this. Just to mend a little bird.
             if (AsteroidState.BirdSeen) yield return Say("AST_08", 5, 6);                       // The one you found? / I think so.
             else yield return SayIds("AST_08_05S", "AST_08_05T");                               // A bird? / A toy. Someone loved it.
             Seven.transform.rotation = Quaternion.LookRotation(Vector3.right);                 // she looks back toward the workshop passage
@@ -597,6 +597,11 @@ namespace Seven
             yield return Line("AST_09_09");                      // Keep what's left safe. The records. The things they made.
             yield return Line("AST_09_10");                      // And the restoration?
             yield return Line("AST_09_11");                      // Start there.
+            // QF63: the caretaker she just asked to guard the records gives her the archive's own crystal - his head turns to the mechanism
+            { var runeAt = Rune != null ? Rune.position : L.RuneAt; if (MRig != null) MRig.LookAt = runeAt; LineTarget.Check("AST_09_12", "the crystal in the archive's mechanism", runeAt, true); }
+            yield return Line("AST_09_12");                      // That crystal was set aside for whoever came asking. Take it.
+            if (MRig != null) MRig.LookAt = HerHead;
+            yield return Line("AST_09_13");                      // Thank you.
             Complete("AST_09_lines");
             _talkCalm = false;
             Log(ClampSummary());

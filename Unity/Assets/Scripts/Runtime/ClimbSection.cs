@@ -52,7 +52,7 @@ namespace Seven
                 IdA = "CLB_AST_A", LineA = "That junction's lever is jammed. Its control cab is up on the stalled gantry - you'll have to climb to it.", IdB = "CLB_AST_B", LineB = "It's turning. Back on the bike." },
             new Spec { Scene = "Biaveh", Layout = "Seven.BiavehLayout", Theme = "the relay housing", Seed = new Vector3(138f, 0f, -9f), View = new Vector3(170f, 0f, 0f), Radius = 8f,
                 Lever = true, LeverLabel = "Swing the segments into line", Avoid = 2.5f, FrontMargin = 2.0f,
-                IdA = "CLB_BIA_A", LineA = "The alignment controls are up on the relay housing. Climb up - Nela's people can't reach them now.", IdB = "CLB_BIA_B", LineB = "The span's coming together. Nicely done." },
+                IdA = "CLB_BIA_A", LineA = "Hand over hand, then. I'll watch from somewhere comfortable.", IdB = "CLB_BIA_B", LineB = "The span's coming together. Nicely done." },
             new Spec { Scene = "Finale", Layout = "Seven.FinaleLayout", Theme = "the old route's retaining wall", Seed = new Vector3(4f, -10f, -100f), View = new Vector3(16f, -150f, -700f), Radius = 40f,
                 IdA = "CLB_FIN_A", LineA = "The old route is above that wall. After you.", IdB = "CLB_FIN_B", LineB = "Nice reach." },
         };

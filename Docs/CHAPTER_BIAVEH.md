@@ -58,13 +58,13 @@ Three smaller orbs move around it on distinct orbital paths. One crosses the for
 
 | ID | Speaker | Dialogue | Direction |
 |---|---|---|---|
-| BIA_01_01 | 7 | Is that Biaveh? | Looks toward the planet. |
-| BIA_01_02 | Panther | Veyra. The route leads to a Biavian station here. | Checks the navigation display. |
-| BIA_01_03 | 7 | That’s the station? | The egg-shaped vessel comes fully into view. |
+| BIA_01_01 | 7 | So that's Veyra. | Looks toward the planet. *(QF63)* |
+| BIA_01_02 | Panther | Mm-hmm. And that is what the route was pointing at. | Checks the navigation display. *(QF63)* |
+| BIA_01_03 | 7 | That's the mothership? | The egg-shaped vessel comes fully into view. |
 | BIA_01_04 | Panther | Their mothership. Twenty-six miles across. | Looks up from the display. |
 | BIA_01_05 | 7 | Across? | Quiet, astonished laugh. |
 | BIA_01_06 | Panther | Mm-hmm. | Watches the approaching silhouette. |
-| BIA_01_06a | 7 | I thought their mothership was in the rings of Saturn. | Studies it; puzzled. *(Dan, 2026-11-21)* |
+| BIA_01_06a | 7 | The one I knew was in the rings of Saturn. | Studies it; puzzled. *(Dan, 2026-11-21; QF63)* |
 | BIA_01_06b | Panther | That one is. This is a sister ship. | Matter-of-fact. |
 | BIA_01_06c | 7 | A sister ship. So… the aunt ship? | Deadpan, looking down at him. |
 | BIA_01_06d | Panther | That was a terrible joke. | A reluctant chuckle first. |
@@ -178,7 +178,6 @@ Three communication relays surround the protected archive. Ratwing has damaged t
 | BIA_04_03 | Guide | Or to make us pay for access to our own knowledge. | Quiet anger. |
 | BIA_04_04 | 7 | Why the relays? | Studies the three relays. *(QF46 4: was "And if we reconnect the districts?")* |
 | BIA_04_05 | Guide | They carry our thoughts between the districts. He broke them, so each district is alone. We can't warn each other, and we can't close our barriers together. | Three routes illuminate. *(QF46 4: was "We can coordinate our barriers...")* |
-| BIA_04_05b | Guide | And the archive's memories are spilling through the breaks. You saw what that does to us. | Quiet. *(QF46 4, new)* |
 | BIA_04_05c | 7 | So we fix all three, and he has nowhere left to hide. | Firm. *(QF46 4, new)* |
 | BIA_04_06 | Panther | That sounds promising. | Almost too pleased. |
 | BIA_04_07 | 7 | You’re enjoying this already. | Under her breath; amused. |
@@ -232,7 +231,7 @@ He unfolds his wings, lets go and drops, swoops past the junction severing a loc
 | BIA_05_12 | — | — | Cut close on his head: his ear twitches, twice. Then he holds it still. |
 | BIA_05_13 | Panther | Repair the relay. | Dignified. |
 | BIA_05_14 | 7 | Thought so. | Quiet laugh; approaches the controls. |
-| BIA_05_N1 | Guide | The relay stands at the junction. He jammed its node and cracked it. Lay your hand on its plate and this district will hear us. | Calm, precise. *(QF23, new - Dan to review)* *(QF24 10: rewritten for the redesigned relay - was "The relay is in that cabinet...")* |
+| BIA_05_N1 | Guide | The relay stands at the junction. He jammed its node and cracked it. Lay your hand on its plate, and once its district is whole again, they'll hear us. | Calm, precise. *(QF23, new - Dan to review)* *(QF24 10: rewritten for the redesigned relay - was "The relay is in that cabinet...")* |
 
 **Gameplay:** a brief pursuit is optional for a better view of Ratwing’s escape route, but repairing the relay is the required objective.
 
@@ -248,7 +247,7 @@ As the bridge settles, waiting residents cross. One struggles with a container o
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| BIA_06_N1 | Guide | That relay also held our bridge in line. Without it the span drifted apart, and our people are stranded on the far side. | Concerned. *(QF23, new - Dan to review)* |
+| BIA_06_N1 | Guide | He cut the cable that held our bridge in line. The span drifted apart, and our people are stranded on the far side. | Concerned. *(QF23, new - Dan to review)* |
 | BIA_06_N2 | Guide | The bridge's service controls are up on the relay housing, above the junction. Bring the segments back together. | Precise. *(QF23, new - Dan to review)* |
 | BIA_06_01 | Resident | Thank you. We thought we might be here all day. | Adjusts the container. |
 | BIA_06_02 | 7 | What are you carrying? | Looks at the overflowing tray (the camera shows the tray). *(QF24 11: replaces "Are those all yours?")* |
@@ -280,7 +279,7 @@ At the second relay, an old garden overlays the current one. A remembered doorwa
 | BIA_07_N1 | Guide | Careful. This garden is remembering itself. Its relay is leaking the old garden into the new one. | Calm warning. *(QF55 23: now a reminder - BIA_03_07 explains it)* |
 | BIA_07_N2 | Panther | The old layout and the new one don't agree. Look for what's real. | Dry. *(QF23, Dan's proposed line)* |
 | BIA_07_N3 | Guide | The second relay is behind the garden wall. Its old door was sealed when the garden was rebuilt. | Precise. *(QF23, new - Dan to review)* |
-| BIA_07_01 | 7 | There used to be a door here. | Studies the wall. |
+| BIA_07_01 | 7 | I can see it. The old door, right through the wall. | Studies the wall. *(QF63)* |
 | BIA_07_02 | Panther | There’s a seam. Lower down. | Focused. |
 | BIA_07_03 | 7 | Mm. Found it. | Kneels beside the release. |
 
@@ -290,7 +289,7 @@ As she reconnects the relay, Ratwing returns. He lands beyond a glass partition 
 |---|---|---|---|
 | BIA_07_04 | Ratwing | Leave it alone. | A sharp strike against the partition. |
 | BIA_07_05 | 7 | You first. | Keeps working; glances toward him. |
-| BIA_07_N4 | Panther | There's a service opening above the glass. He can get round through it. The control's beside you. | Quick, low. *(QF23, Dan's proposed line)* |
+| BIA_07_N4 | Panther | There's a service opening above the glass. The control's beside you. | Quick, low. *(QF23, Dan's proposed line)* |
 | BIA_07_06 | Panther | He’s looking at the upper opening. | Quiet observation. |
 | BIA_07_07 | 7 | Can he get through? | Hand poised over the controls. |
 | BIA_07_08 | Panther | Yes. Close it now. | Precise. |
@@ -320,7 +319,7 @@ The third relay lies beyond a shielded passage that blocks external communicatio
 | BIA_08_N1 | Guide | The relay beyond this door sits inside the archive's shielding. Nothing reaches through it. Not our sensors, not our thoughts. Not even yours. | Calm. *(QF23, Dan's proposed line)* |
 | BIA_08_01 | Panther | I’ll lose you beyond that door. | His attention shifts from Ratwing’s marker to hers. |
 | BIA_08_02 | 7 | Only until I reach the other side. | Checks the route. |
-| BIA_08_03 | Panther | Hmm. | A pause; pointed, not satisfied. *(QF51 5: was a second "Mm-hmm.", the same words as BIA_07_12)* |
+| BIA_08_03 | — | — | His long look at her (~1.5 s, a cut to him aboard), pointed, not satisfied - no word. *(QF63, Dan: a silent beat, so "You did the pause." is true)* |
 | BIA_08_04 | 7 | I know. I’ll be careful. | Softens. |
 | BIA_08_05 | Panther | I hadn’t said anything. | Gentle protest. |
 | BIA_08_06 | 7 | You did the pause. | Small laugh. |
@@ -330,7 +329,7 @@ The third relay lies beyond a shielded passage that blocks external communicatio
 | BIA_08_08 | 7 | See you on the other side. | Opens the door. |
 | BIA_08_N2 | 7 | An airlock. One door at a time. | Quietly, to herself. *(QF23, new - Dan to review)* |
 | BIA_08_N3 | 7 | No power. The coupling's knocked loose… all the way up there. | To herself; looks up. *(QF46 7: was "No power. Its coupling's on the floor.")* |
-| BIA_08_N4 | Guide | All three. Now we can close on him. | Firm. Out of the restored relay itself (it carries the districts' thoughts); Panther's private link still can't reach her until she is out. *(QF46 4, new)* |
+| BIA_08_N4 | — | — | *(QF63: cut - a third announcement of the same reconnection; the relay's lights and the barrier closing show it)* |
 
 **Gameplay:** a quiet, careful climb, alone *(QF46 7)*. The airlock is a tall shielded chamber; the outer door seals behind her. The inner door has no power: its coupling has been knocked loose high up where the conduit runs in. Up the conduit brackets → a shimmy along the narrow ledge → a jump to the hanging service frame → up beside the coupling, which she pushes home by hand: a heavy clunk, the light runs down the conduit and the inner door cycles open below. Down again by a controlled hang and drop. A fall lands her on the chamber floor, unhurt. The absence of Panther’s voice is noticeable, but this is not a horror sequence.
 
@@ -419,7 +418,7 @@ camera holds on him inside: he strikes the barrier, tests the other exit, then l
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| BIA_09_11a | Ratwing | Fine. But this whole ship remembers everything. You'll never live this down. And neither will I. | To the glass - sulky, still smug. *(QF24 19, new - Dan to confirm)* |
+| BIA_09_11a | Ratwing | Fine. But this whole ship remembers everything. They'll never let me live this down. | To the glass - sulky, still smug. *(QF24 19, new - Dan to confirm)* |
 | BIA_09_12 | 7 | Ha! Got him. | Breathless relief; lowers her shoulders. |
 | BIA_09_13 | Panther | Mm. | Deep satisfaction. |
 | BIA_09_14 | 7 | That was a very pleased noise. | Small laugh. |
@@ -441,8 +440,8 @@ Historical memories return to the archive. The living network clears.
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| BIA_10_N1 | Guide | The archive opens only to all three districts together. The control at its entrance takes each relay's mark, in the order you restored them. | Calm. *(QF23, new - Dan to review)* |
-| BIA_10_01 | Guide | We can hear one another clearly again. | A relieved breath. |
+| BIA_10_N1 | Guide | The archive opens only to all three districts together. The control at its entrance takes each relay's mark, in the order you restored them. | Calm. *(QF23, new - Dan to review)* *(QF63: each relay's mark is a glyph that flares on its plate at her touch - ring, wave, triangle; she enters them in that order at the control)* |
+| BIA_10_01 | Guide | Every district can hear the others. Even the quiet ones. | A relieved breath. *(QF63)* |
 | BIA_10_02 | 7 | Everyone in the closed districts? | Still holding the control. |
 | BIA_10_03 | Guide | Yes. Thank you. Both of you. | Looks toward her communicator. |
 | BIA_10_04 | Panther | You’re welcome. | Warm beneath his formality. |

@@ -187,8 +187,7 @@ hatch closes and the hull is seamless again (the saucer looks normal). VEN_B07 d
 Low three-quarter on the bike: 7 approaches and slides her hands into the recessed grips. The underside vents hum,
 lifting the bike gently. (The cat comes down in the beam with her and stays visible by the ship for the rest of the scene.)
 
-VEN_B01_05 | Cat, telepathic  
-“I’ll watch the ship.”
+*(QF63 4 / QF62: VEN_B01_05 “I’ll watch the ship.” cut - the same exchange plays at the end of the scene, VEN_B01_19 / 20.)*
 
 7 starts to mount the hover bike, then pauses. **(Rewritten by Dan, 2026-11-19 — delivery directions are part of the
 script: use them for the voice takes, e.g. ElevenLabs v3 tags, and the reactions.)**
@@ -229,7 +228,9 @@ VEN_B01_13 | Panther, telepathic — dry, pleased with himself
 She looks him over, taking in his enormous paws.
 
 VEN_B01_14 | 7  
-“Hang on. We crawled through a prison drain.”
+“Hang on. You got into that prison through a gap I couldn’t fit my arm through.”
+
+*(QF63 4 / QF62: was “Hang on. We crawled through a prison drain.” - that never happened: they left through the old wall.)*
 
 VEN_B01_15 | Panther, telepathic — mildly  
 “An excellent time to be small.”
@@ -258,9 +259,10 @@ so he lies beside the ship / under its beam.)*
 VEN_B01_20 | Panther, telepathic — quietly assured  
 “I intend to.”
 
-The hover bike rises with a low hum. She gives him one last look before riding toward the gardens. Return control to the
-player, riding. (Panther stays large by the ship while she rides off; by VEN_B02 he is back inside at normal size, off
-screen.)
+The hover bike rises with a low hum. She gives him one last look before riding toward the gardens. **(QF63 4 / QF62: shown,
+no longer off screen)** As she looks back he gets up and pads into the ship's beam, shrinking back to his usual size as he
+goes, and the beam lifts him aboard; the hatch closes. Return control to the player, riding. From here he is aboard,
+telepathic (VEN_B02 “Only through you…”).
 
 **Panther changes size (Dan, 2026-11-18):** from a normal house cat up to elephant size. This scene is the first time
 7 (and the player) sees it. Growth / shrinking is a smooth, continuous scale during a natural feline motion (a stretch),
@@ -286,9 +288,10 @@ VEN_B02_01 | 7
 “Are you seeing this?”
 
 VEN_B02_02 | Cat, telepathic — warm  
-“Not from in here. Describe it for me?”
+“Only through you, and you keep looking at the road. Describe it for me?”
 
-*(QF55 7, Dan: was “I’m seeing the inside of your ship.” - read as attitude)*
+*(QF55 7, Dan: was “I’m seeing the inside of your ship.” - read as attitude; QF63 4 / QF62: then “Not from in here. Describe it
+for me?” - but later he describes what she sees, so he sees through her, just not where she isn't looking)*
 
 VEN_B02_03 | 7  
 “The gardens go all the way down.”
@@ -339,7 +342,9 @@ VEN_B05_02 | 7
 “And after that?”
 
 VEN_B05_03 | Guardian  
-“You’ll have to continue on foot.”
+“After that, follow the call. It will lead you to him.”
+
+*(QF63 4 / QF62: was “You’ll have to continue on foot.” - B05_01 had just said so; the call = the pulse she sees in VEN_C05.)*
 
 The player returns to the parked bike. The second ride tests the basics: narrower passages with room to brake and turn;
 damaged sections that need an alternate route; slow-moving workers and creatures to give way to; safe observation points
@@ -366,10 +371,8 @@ VEN_B06_03 | Cat, telepathic
 VEN_B06_04 | 7  
 “Staying put.”
 
-She passes a creature moving calmly beneath the roots.
-
-VEN_B06_05 | 7  
-“The others are going home.”
+*(QF63 4 / QF62: since QF43 18 there is no return ride (`WarpToChamber`): VEN_B06_01-04 play over its "later: the quiet temple
+court" shot, so Panther still hears that the Wormmaster is caged. VEN_B06_05 “The others are going home.” retired.)*
 
 Allow the rest of the ride to breathe. At the temple, park again → VEN_C08, VEN_C09, VEN_C10 as written.
 
@@ -729,6 +732,11 @@ VEN_C08_03 | Guardian
 VEN_C08_04 | Guardian  
 “You came with a question.”
 
+VEN_C08_05 | Guardian  
+“The crystal is still waiting for you. Go to it.”
+
+*(QF63 4 / QF62: brings back VEN_C04_06 “Let us see what ours shows you.”, cut off by the attendant; "crystal" = the object, QF63 1.)*
+
 Move or guide the player to the cube.
 
 SCENE VEN_C09 — RECORD AND PERSONAL MEMORY
@@ -779,6 +787,9 @@ Result: Award Venus record once; set VEN_S07_RECORD_RECEIVED.
 *(QF43 20: like every other crystal, she takes the cube she touched: after the vision the cage opens and she lifts the cube out. On
 revisits the cage stands empty and open, a soft glow where the cube sat.)*
 
+*(QF63 4 / QF62: the offer comes first - his hand toward the opened cage on 01, her refusal, his answer (03 / 04) - and only then,
+with his nod, does she lift the cube out. She used to lift it out before it was offered, then protest it wasn't hers.)*
+
 VEN_C10_01 | Guardian
 “Take it with you.”
 
@@ -793,6 +804,8 @@ VEN_C10_03 | Guardian
 VEN_C10_04 | Guardian
 “If this place were lost, I would want someone to carry it. And to know we had been here.”
 
+He nods; she lifts the cube out of the open cage.
+
 Insert: 7 secures the cube beside the dodecahedron.
 
 Return control.
@@ -803,6 +816,9 @@ Placement: right after VEN_C10 (the guardian gives 7 the cube) and before she le
 Result: **Mars and Europa become available in the saucer's navigation** (the star map).
 
 7 secures the cube beside the dodecahedron, then pauses.
+
+*(QF63 4 / QF62: an insert first - her hands, the dodecahedron on one palm and the cube in the other, side by side - and the line
+over it, so "these" are on screen.)*
 
 VEN_C12_01 | 7  
 “These came from different worlds. Were your temples connected?”
@@ -907,13 +923,17 @@ VEN_C11_01 | Cat, telepathic
 “Did they know what it was?”
 
 VEN_C11_02 | 7
-“The Moon’s record. Venus has its own.”
+“The Moon’s crystal. Venus has its own.”
+
+*(QF63 1 + 4: "crystal" for the object, was “The Moon’s record.”)*
 
 VEN_C11_03 | Cat, telepathic
 “And the others you saw?”
 
 VEN_C11_04 | 7
-“They’re less certain about that.”
+“I didn’t ask. There wasn’t time - the ground was coming apart.”
+
+*(QF63 4 / QF62: was “They’re less certain about that.” - the guardian never spoke about them on screen.)*
 
 VEN_C11_05 | 7
 “There was something else. Something the guardian said wasn’t in their record.”
@@ -932,10 +952,13 @@ VEN_C11_08 | 7
 Cat settles closer. Hold the silence.
 
 VEN_C11_09 | 7
-“There are other temples.”
+“Two temples left in their records. Mars and Europa.”
 
 VEN_C11_10 | Cat, telepathic
-“Then we have somewhere else to ask.”
+“I have them ready on the map. Whenever you are.”
+
+*(QF63 4 / QF62: were “There are other temples.” / “Then we have somewhere else to ask.” - in C12 Panther had already received the
+two destinations.)*
 
 → Continue straight into **VEN_C13** (choosing the next world). Do not invent new destination lore beyond what VEN_C12 / C13 say.
 
@@ -1024,7 +1047,9 @@ VEN_C13_20 | Panther, telepathic
 “You’re asking a cat to choose between water and dry land.”
 
 VEN_C13_21 | 7 — laughing softly  
-“Fair point.”
+“That’s not an answer.”
+
+*(QF63 4 / QF62: was “Fair point.” - the same concession as VEN_B01_16.)*
 
 VEN_C13_22 | Panther, telepathic — warmer  
 “Either way, I’m coming with you.”

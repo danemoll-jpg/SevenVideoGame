@@ -35,7 +35,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_03_06` | 7 | Historical. |  |
 | `MAR_03_07` | Viper | History is precisely the problem. | a dry, dismissive laugh |
 | `MAR_03_08` | Panther | Charming. | privately |
-| `MAR_03_09` | 7 | He noticed the records. |  |
+| `MAR_03_09` | 7 | He noticed the crystals. |  |
 | `MAR_03_10` | Panther | I noticed him noticing. |  |
 | `MAR_03_11` | Worker | There's an old maintenance route under the crossing. The builders used it. | quietly |
 | `MAR_03_12` | 7 | Can the transport get through? |  |
@@ -66,6 +66,8 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_05_07` | Caretaker | He tells each bank the other intends to seize the temple. |  |
 | `MAR_05_08` | 7 | Does either one? |  |
 | `MAR_05_09` | Caretaker | Some would. Others just want the bridge open. |  |
+| `MAR_05_10` | Caretaker | I'll take the control on this bank - if someone on yours takes the other. |  |
+| `MAR_05_11` | 7 | I'll find someone. |  |
 
 ## MAR_06 — Two controls — a playable cooperation sequence
 
@@ -84,8 +86,8 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_06_D3` | Panther | Three of them. All heading for the worker. | quick |
 | `MAR_06_D4` | 7 | Not if I can help it. |  |
 | `MAR_06_D5` | Viper | So you stopped my sentries. You won't stop me. | cold |
-| `MAR_06_D6` | Viper | Enjoy it. Bridges fall. |  |
-| `MAR_06_H1` | Panther | The caretaker's at the far control. They've raised a lamp — they're ready. |  |
+| `MAR_06_D6` | Viper | Enjoy it. Bridges can be closed again. |  |
+| `MAR_06_H1` | Panther | The caretaker's at the far control. |  |
 | `MAR_06_H2` | 7 | The other side is ready. Hold until I say. |  |
 | `MAR_06_H3` | Worker | Holding. |  |
 | `MAR_06_H4` | 7 | That section's stuck. Let me fix it. | quick and practical |
@@ -103,7 +105,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_07_05` | Viper | That is what concerns me. |  |
 | `MAR_07_P0` | Panther | Those three pylons are holding his platform up out of reach. Cut them, and he has to come down to you. | quick |
 | `MAR_07_P0b` | 7 | Then let's bring him down. |  |
-| `MAR_07_P1` | Panther | That old gatehouse. Its gate still drops. | dry |
+| `MAR_07_P1` | Panther | That old gatehouse - its gate still drops. If he ends up under it, it'll hold him. | dry |
 | `MAR_07_06` | Viper | They’ll turn on each other again. |  |
 | `MAR_07_06b` | 7 | You're not from either side. You just profit while they stay apart. | quiet |
 | `MAR_07_07` | 7 | That’s their choice. You don’t get to make it for them. |  |
@@ -157,6 +159,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 |---|---|---|---|
 | `MAR_12_01` | 7 | They were both so certain. |  |
 | `MAR_12_02` | Panther | About the bridge? |  |
+| `MAR_12_02b` | 7 | About who took it from whom. Each of them had one piece of the story. |  |
 | `MAR_12_03` | 7 | What if I’m doing that? Taking little pieces and deciding what they mean? |  |
 | `MAR_12_04` | Panther | Then keep asking. | gently |
 | `MAR_12_05` | 7 | And if I get it wrong? |  |
@@ -171,7 +174,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 
 | id | speaker | line | direction |
 |---|---|---|---|
-| `MAR_13U_01` | 7 | Does the record tell us where they went? |  |
+| `MAR_13U_01` | 7 | Does the crystal tell us where they went? |  |
 | `MAR_13U_02` | Panther | Part of the route. Not enough to follow it. | thoughtful |
 | `MAR_13U_03` | 7 | So we’re still missing something. | quiet exhale |
 | `MAR_13U_04` | Panther | Mm-hmm. We still have the Cetaceans on Europa. Perhaps they remember something the people here lost. |  |
@@ -195,7 +198,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_13C_08` | Panther | A Biavian contact. Beyond this solar system. | measured |
 | `MAR_13C_09` | 7 | That’s… a little farther than Europa. | breathy laugh |
 | `MAR_13C_10` | Panther | I suggest eating before we leave. | matter-of-fact |
-| `MAR_13C_11` | 7 | You suggest that before we do anything. | chuckles |
+| `MAR_13C_11` | 7 | After. You suggest that before we do anything. | chuckles |
 | `MAR_13C_12` | Panther | And yet we keep accomplishing things. | contented hum |
 | `MAR_13C_13` | 7 | All right. Veyra. Together? | quieter |
 | `MAR_13C_14` | Panther | Mm-hmm. |  |
@@ -218,5 +221,5 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `TRV_AST_04` | 7 | Out here? |  |
 | `TRV_AST_05` | Panther | Apparently someone liked their privacy. | dry |
 | `TRV_AST_06` | 7 | Can you mark it? |  |
-| `TRV_AST_07` | Panther | Already done. We can take a closer look, or continue to the Biavian mothership and return. |  |
+| `TRV_AST_07` | Panther | Already done. We can take a closer look, or go on to Veyra and come back for it. |  |
 

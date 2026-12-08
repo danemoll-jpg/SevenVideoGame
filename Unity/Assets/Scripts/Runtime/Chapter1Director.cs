@@ -2512,6 +2512,7 @@ namespace Seven
                 foreach (var r in RimGlow) Glow(r, Mathf.Lerp(0.9f, 3.2f, tt / total));
                 yield return null;
             }
+            yield return ImpoundAlarm();                                // QF63 (4): the release is noticed - "Get aboard!" has a reason
             if (SaucerUnderLight != null) SaucerUnderLight.intensity = 3f;
             _saucerHum = AudioKit.Loop("saucer_hum", Saucer, null, 0.9f, AudioKit.Bus.Sfx, 3f, 45f);
             // The saucer lifts a little and hovers; the iris hatch opens and a soft cone of light shines down.
@@ -2530,6 +2531,75 @@ namespace Seven
                 if (!Auto) yield return Shot("qf12_02_beam_on_player_view");
             }
             if (Auto) Cap.Log("saucer released: clamps open, rim glow up, hovering, iris open, tractor beam on (no ramp)");
+        }
+
+        // ------------------------------------------------------------------------------------------ QF63 (4): the impound alarm
+        AudioSource _klaxon;
+        static readonly Vector3[] AlarmFrom = { new Vector3(13.6f, 0f, -41.6f), new Vector3(18.9f, 0f, -41.7f) };
+        static readonly Vector3[] AlarmTo = { new Vector3(13.0f, 0f, -47.0f), new Vector3(19.7f, 0f, -47.3f) };
+
+        /// <summary>QF63 (4) / QF62 s08_01 + s08_05: "Get aboard!" / "Get in!" had nothing chasing them. When the clamps open a klaxon
+        /// sounds through the cavern and two Scree guards (the hall guard and a gate guard, lamps in hand) hurry onto the terrace edge
+        /// above the bay, far off - a short cut from the bay floor up to them, then back to the saucer. They stop at the edge and stay
+        /// there (nonlethal, never in the way of the beam or the hold). Placed while the camera is on the clamps (behind it).</summary>
+        IEnumerator ImpoundAlarm()
+        {
+            _klaxon = AudioKit.Loop("moon_klaxon", null, new Vector3(16.5f, MoonLayout.Lower + 5f, -52f), 0.6f, AudioKit.Bus.Sfx, 14f, 150f);
+            var runners = new List<ScreeGuard>();
+            if (Guard != null) runners.Add(Guard);
+            if (GateGuards != null && GateGuards.Length > 0 && GateGuards[0] != null) runners.Add(GateGuards[0]);
+            for (int i = 0; i < runners.Count; i++)
+            {
+                var g = runners[i];
+                g.Stand();
+                g.UseGround = true; g.WalkSpeed = 2.3f; g.WalkClipSpeed = 1.45f;   // hurrying: the walk clip played to match its pace
+                var p = AlarmFrom[i]; p.y = Ground.Height(p.x, p.z);
+                g.transform.position = p; g.transform.rotation = Quaternion.LookRotation(Flat(AlarmTo[i] - AlarmFrom[i]));
+            }
+            if (runners.Count == 0) yield break;
+            StartCoroutine(AlarmRun(runners));
+            // the cut: from the bay floor up to the terrace edge (the first candidate with a clear line to both of them)
+            var look = new Vector3(16.4f, MoonLayout.Lower + 1.0f, -45.6f);
+            var cands = new[]
+            {
+                new Vector3(14.0f, MoonLayout.Bay + 1.7f, -66.0f), new Vector3(10.0f, MoonLayout.Bay + 1.8f, -64.5f),
+                new Vector3(17.5f, MoonLayout.Bay + 1.6f, -68.5f), new Vector3(8.0f, MoonLayout.Bay + 2.4f, -70.0f),
+                MoonLayout.Lever + new Vector3(-2.0f, 1.4f, 3.0f),
+            };
+            var pick = cands[0]; string how = "fallback";
+            foreach (var c in cands)
+            {
+                bool ok = true;
+                for (int i = 0; i < runners.Count && ok; i++)
+                {
+                    var head = AlarmTo[i]; head.y = Ground.Height(head.x, head.z) + 1.5f;
+                    ok = ChapterCamera.ClearLine(c, head);
+                }
+                if (ok) { pick = c; how = "clear"; break; }
+            }
+            var p0 = Cam.ShotPos; var l0 = Cam.ShotLook;
+            Cam.Shot(pick, look, 0f, true, 34f);
+            if (Auto || DemoBoot.CaptureDir != null) Cap?.Log($"IMPOUND ALARM (QF63 4): klaxon on, {runners.Count} Scree onto the terrace edge; cut from {pick} ({how})");
+            yield return Wait(2.8f);
+            Cam.Shot(p0, l0, 0f, true, 52f);
+        }
+
+        IEnumerator AlarmRun(List<ScreeGuard> runners)
+        {
+            var done = new bool[runners.Count];
+            for (float t = 0f; t < 9f; t += Time.deltaTime)
+            {
+                bool all = true;
+                for (int i = 0; i < runners.Count; i++)
+                {
+                    if (done[i] || runners[i] == null) continue;
+                    if (runners[i].StepTo(AlarmTo[i], 0.1f)) { done[i] = true; runners[i].Stand(); }
+                    else all = false;
+                }
+                if (all) yield break;
+                yield return null;
+            }
+            foreach (var g in runners) if (g != null) g.Stand();
         }
 
         bool _hovering;
@@ -2633,6 +2703,7 @@ namespace Seven
             Burst(MoonLayout.SaucerCentre + Vector3.up * 0.3f, 160, 4f);
             AudioKit.Play("liftoff", null, 0.9f);
             if (_saucerHum != null) StartCoroutine(AudioKit.Fade(_saucerHum, 0f, 3f, true));
+            if (_klaxon != null) StartCoroutine(AudioKit.Fade(_klaxon, 0f, 4f, true));   // QF63 (4): the alarm falls away behind them
             var s0 = Saucer.position;
             float dur = 7.5f;
             bool shot1 = false, shot2 = false;

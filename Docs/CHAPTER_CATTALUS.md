@@ -180,7 +180,7 @@ The advertisement reveals the runner-up prize: an elaborate empty cardboard retr
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| CAT_04_09 | Announcer | And for our runner-up: the Deluxe Retreat! Premium corrugation! Packing paper included! | Absurd grandeur. |
+| CAT_04_09 | Announcer | And for our runner-up: the Royal Hideaway! Premium corrugation! Packing paper included! | Absurd grandeur. |
 | CAT_04_10 | — | — | Panther’s eyes follow the rotating box. |
 | CAT_04_11 | 7 | Panther. The sphere. | Gently recalls his attention. |
 | CAT_04_12 | Panther | Yes. Of course. | Clears his throat. |
@@ -234,7 +234,7 @@ Do not explain the later trade yet.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| CAT_06_01 | Panther | The high turn after the market tightens halfway through. | Watches her checks. |
+| CAT_06_01 | Panther | The climb out of the cardboard quarter tightens halfway up. | Watches her checks. *(QF63: was "The high turn after the market tightens halfway through." - the course has no market)* |
 | CAT_06_02 | 7 | You know the course? | Looks up. |
 | CAT_06_03 | Panther | I know the streets. | Matter-of-fact. |
 | CAT_06_04 | 7 | Going to talk me around it? | Warmly. |
@@ -271,9 +271,9 @@ The course should reward learning and clean riding. Avoid random unavoidable obs
 | CAT_07_01 | Announcer | Racers ready! | Starting lights activate. |
 | CAT_07_02 | 7 | All right. Here we go. | Excited breath. |
 | CAT_07_03 | Panther | Smoothly off the line. | Calm guidance. |
-| CAT_07_04 | Panther | Tight turn ahead. Remember what I said. | Before the market bend. |
+| CAT_07_04 | Panther | Tight turn ahead. Remember what I said. | Before the climb out of the cardboard quarter. |
 | CAT_07_05 | 7 | I’m remembering! | Laughs as she banks. |
-| CAT_07_06 | Panther | Excellent. Keep that up. | Warmly, a little dry. |
+| CAT_07_06 | Panther | Excellent. Keep that up. | Warmly, a little dry. *(QF63: only once section 1 is cleared with no crash)* |
 | CAT_07_07 | 7 | Oh, that’s a view! | Reaches the heights. |
 | CAT_07_08 | Panther | Admire it afterward. | Affectionately firm. |
 
@@ -323,7 +323,7 @@ The former champion receives the cardboard retreat and promptly climbs inside.
 | CAT_08W_06 | 7 | I think everyone’s happy. | Quietly to Panther. |
 | CAT_08W_07 | Panther | Some of us are still evaluating the distribution. | Eyes the box. |
 | CAT_08W_08 | 7 | You have a whole saucer. | Gentle laugh. |
-| CAT_08W_09 | Panther | It came furnished. | Dry. |
+| CAT_08W_09 | Panther | A saucer is not a box. | Dry. *(QF63: was "It came furnished.")* |
 
 **Award:** championship title and trophy containing the sphere crystal.
 
@@ -419,8 +419,8 @@ The vision shows the original trust. The steward’s account establishes that th
 | CAT_09_04 | 7 | In a trophy. | Looks down at him. |
 | CAT_09_05 | Panther | A very important trophy. | Dignified. |
 | CAT_09_06 | — | — | She gives a small laugh, then studies the sphere again. |
-| CAT_09_07 | 7 | There was a mark on the container. I’ve seen it before. | Thoughtful; not yet certain of the connection. |
-| CAT_09_08 | Panther | We can compare it with the records aboard the ship. | Practical. |
+| CAT_09_07 | 7 | The same mark as on the trophy. On the container, in the memory. | Thoughtful. *(QF63: CAT_04's match cut already made the connection)* |
+| CAT_09_08 | Panther | We can compare it with the crystals aboard the ship. | Practical. |
 | CAT_09_09 | 7 | And a tree. Out in a field. Leaning over, with a low branch like this. | Traces its shape in the air. |
 | CAT_09_10 | Panther | I know that place. | Ears lift. |
 | CAT_09_11 | 7 | It’s still here? | Looks up. |
@@ -590,14 +590,14 @@ For the first time, the missing information can resolve.
 |---|---|---|---|
 | CAT_12_01 | 7 | There. That mark was on the container. | Indicates a symbol from the sphere’s record. |
 | CAT_12_02 | Panther | In the memory? | Looks toward the display. |
-| CAT_12_03 | 7 | Mm-hmm. And on the first piece. The one I found on the Moon. | Brings the dodecahedron’s record forward. |
+| CAT_12_03 | 7 | Mm-hmm. The same one as the Moon's piece. I saw it on the screen in the square. | Brings the dodecahedron’s record forward. |
 
 **Insert:** the markings align. Separate fragments join into one structure.
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
 | CAT_12_04 | 7 | They belong together. | Fingers pause over the controls. |
-| CAT_12_05 | Panther | The records do, too. Look. | Leans forward. |
+| CAT_12_05 | Panther | The crystals do, too. Look. | Leans forward. |
 
 The lunar interior appears: the city and familiar escape routes. Beneath them, a chamber resolves where earlier records had been incomplete.
 
@@ -755,7 +755,7 @@ Give the player time to explore, laugh, race and sit with the characters. The em
   awarded once.
 - **Race camera:** `ChapterCamera.RaceMode` (Europa) for steady, readable framing.
 - **Practice lap:** optional, no opponent, the same gates; Panther's lines from CAT_06 play as tips on the first practice only.
-- Panther's lines are tied to course positions (the market bend, the heights) and to whether she's leading or behind.
+- Panther's lines are tied to course positions (the climb out of the cardboard quarter, the heights) and to whether she's leading or behind.
 
 ### The vision and the meadow cinematic
 - **Vision 7 (CAT_09):** `Art/Video/vision_07_cattalus.mp4` (grayscale, about 12 s), Dan generates it; a temporary in-engine
@@ -797,7 +797,7 @@ noted). Race call-outs (`_CALL`) may repeat (a restart, a second crash).
 | CAT_07_CALL2 | Announcer | And they're off! | The lights go green. |
 | CAT_07_CALL3 | Announcer | Over the line! What a finish! | Either racer finishes first. |
 | CAT_08W_P1 | Steward | The Grand Circuit trophy. Congratulations, champion. | Presents the trophy with its sphere. |
-| CAT_08W_P2 | Steward | And for our runner-up, the Deluxe Retreat. | Slides the box toward Duchess. |
-| CAT_08L_P1 | Steward | Our champion, Duchess! And our runner-up takes home the Deluxe Retreat. | Presents both prizes. |
+| CAT_08W_P2 | Steward | And for our runner-up, the Royal Hideaway. | Slides the box toward Duchess. |
+| CAT_08L_P1 | Steward | Our champion, Duchess! And our runner-up takes home the Royal Hideaway. | Presents both prizes. |
 | CAT_09_P1 | Panther | Not out here, with everyone watching. Over there, behind the planters. We can look at it properly. | Low, quiet. After the trophy: why she goes to the quiet corner (QF46 12). |
 | CAT_09_P2 | 7 | Away from prying eyes. Got it. | Playful (QF46 12). |

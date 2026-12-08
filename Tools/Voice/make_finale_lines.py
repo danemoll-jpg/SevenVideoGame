@@ -73,7 +73,7 @@ EXTRA = [
     ("FIN_11_06b", "Archive", "Continue?", "Softer"),
     ("FIN_12_03a", "Caretaker", "Both kingdoms can read it now. The same record, on both sides of the crossing.", "Quiet wonder"),
     ("FIN_12_03b", "Keeper", "We hear it. We will carry it in our songs.", "Slow, calm"),
-    ("FIN_12_06a", "Juniper", "Oh... Panther. You went all the way.", "Quiet, moved"),
+    ("FIN_12_06a", "Juniper", "Oh... Panther. You stayed with her to the end.", "Quiet, moved"),   # QF63: was "You went all the way."
 ]
 # QF30 (15): the exact v3 performance for lines that need more than one tag (the subtitle text stays the plain line)
 TAGGED = {"FIN_10_08b": "[broken, disbelieving] Panther, no! [crying] [soft sobs] [shaky breath]",

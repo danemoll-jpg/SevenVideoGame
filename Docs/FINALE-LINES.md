@@ -23,7 +23,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_02_03` | 7 | Even knowing what’s underneath it. |  |
 | `FIN_02_04` | Panther | Especially worth looking after, then. | Gentle |
 | `FIN_02_05` | 7 | Coming with me this time? |  |
-| `FIN_02_06` | Panther | You’ve finally found somewhere within walking distance. |  |
+| `FIN_02_06` | Panther | It’s the one place I already know the way out of. |  |
 | `FIN_02_07` | 7 | Heh. Come on. |  |
 
 ## FIN_03 — The people keeping it running
@@ -46,7 +46,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_03_C3` | 7 | We’re not here to hurt anyone. | Calm |
 | `FIN_03_C4` | Scree worker | We know you. You freed our people on Europa. They came home and told us. | Recognition, quiet wonder |
 | `FIN_03_C5` | Scree elder | Can you free us too? | Quiet, uncertain |
-| `FIN_03_C6` | 7 | That’s why we came back. | Warm, sincere |
+| `FIN_03_C6` | 7 | We came for something below. But we won’t leave you like this. | Warm, sincere |
 | `FIN_03_P1` | Scree worker | The power for the old route runs through that panel. Switch it back. | Tired, practical |
 | `FIN_03_P2` | Scree worker | The gate lock rusted shut years ago. We were never strong enough to lift it. | Bitter, tired |
 | `FIN_03_P3` | Panther | Narrow walkway. Watch the edge. | Dry, gentle |
@@ -60,7 +60,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_04_01` | 7 | It's just like the door from my first vision. | Quiet recognition |
 | `FIN_04_02` | Panther | The one we escaped through? |  |
 | `FIN_04_03` | 7 | Its twin. The same hands made both. |  |
-| `FIN_04_05` | 7 | They weren’t surprised to see me. |  |
+| `FIN_04_05` | 7 | The marks here. I know them. Not from a vision. From before. |  |
 | `FIN_04_06` | Panther | No. | Patient |
 | `FIN_04_07` | 7 | I think I belonged here. |  |
 
@@ -86,7 +86,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_05_A6` | 7 | They’re the same places we found them. Every one. | Quiet wonder |
 | `FIN_05_A7` | Panther | Then they’re meant to come home. | Soft, warm |
 | `FIN_05_A8` | 7 | Not all at once, though. Look: the marks. They go in order. | Thoughtful, quiet |
-| `FIN_05_A9` | Panther | Starting with ours, I’d guess. | Soft, warm |
+| `FIN_05_A9` | Panther | Starting with the Moon’s, I’d guess. Where we started. | Soft, warm |
 
 ## FIN_06 — She was there
 
@@ -99,8 +99,10 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_06_05` | 7 | I knew them. |  |
 | `FIN_06_07` | 7 | They’re all gone. And I’m still here. | Quietly |
 | `FIN_06_08` | Panther | You’re here. | Simple reassurance |
+| `FIN_06_08a` | Archive | Record incomplete. | Restrained |
 | `FIN_06_09` | Archive | Living testimony available. | Restrained |
 | `FIN_06_10` | Archive | Permission to preserve and share? |  |
+| `FIN_06_10a` | Archive | Observer: witness to every age. Testimony withheld until all crystals returned. | Restrained |
 | `FIN_06_11` | 7 | That’s why it’s incomplete. |  |
 | `FIN_06_12` | 7 | The records tell us what they built. But not everything it meant to them. |  |
 | `FIN_06_13` | Panther | You remember that part. | Softly |
@@ -130,7 +132,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_08_03` | Tunneler | Those workers answer to me. |  |
 | `FIN_08_04` | 7 | They can answer for themselves. | Firm |
 | `FIN_08_05` | Tunneler | You don’t understand what you’re interfering with. |  |
-| `FIN_08_06` | 7 | I’ve seen it. Here. On Europa. |  |
+| `FIN_08_06` | 7 | I’ve seen what you do with it. Here. On Europa. |  |
 | `FIN_08_P0` | Panther | The side bay. Of course it’s the side bay. | Dry, urgent |
 | `FIN_08_P1` | Panther | The drill - move! | Urgent |
 | `FIN_08_P2` | Panther | He's going for the platform! | Urgent |
@@ -172,14 +174,14 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | id | speaker | line | direction |
 |---|---|---|---|
 | `FIN_12_01` | Scree worker | We have it. Our records… they’re here. | Quiet wonder |
-| `FIN_12_02` | Scree elder | Send them to the other districts. | Purposeful |
+| `FIN_12_02` | Scree elder | Send them on. To every world that kept a piece. | Purposeful |
 | `FIN_12_03` | Guardian | Received. We will keep it open. | Calm commitment |
 | `FIN_12_03a` | Caretaker | Both kingdoms can read it now. The same record, on both sides of the crossing. | Quiet wonder |
 | `FIN_12_03b` | Keeper | We hear it. We will carry it in our songs. | Slow, calm |
 | `FIN_12_04` | Machinist | Preservation record complete. | A small pause |
 | `FIN_12_05` | Machinist | Public access enabled. | Deliberate |
-| `FIN_12_06` | Nela | We hear you, Seven. | Warm and quiet |
-| `FIN_12_06a` | Juniper | Oh... Panther. You went all the way. | Quiet, moved |
+| `FIN_12_06` | Nela | Your memory is ours to keep now, Seven. | Warm and quiet |
+| `FIN_12_06a` | Juniper | Oh... Panther. You stayed with her to the end. | Quiet, moved |
 | `FIN_12_07` | Archive | Record complete. | Softly |
 | `FIN_12_08` | Archive | All connected archives have received it. |  |
 

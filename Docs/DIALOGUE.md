@@ -283,6 +283,9 @@ THE CLAMPS ROUND THE SAUCER
 ## 8  Boarding and escaping — rewritten (QF40 11, Dan chose A, 2026-11-27)
 
 **Situation:** the saucer is free and hovering; they board by its underside beam. The guards are coming: urgent pace.
+(QF63 4: shown - as the clamps release a klaxon sounds through the cavern and two Scree guards with lamps hurry onto the
+terrace edge above the bay, far off: a short cut up to them, then back to the saucer. The klaxon keeps going until liftoff.
+`Chapter1Director.ImpoundAlarm`, SFX `moon_klaxon`.)
 
 **7:** Get aboard!
 
@@ -334,15 +337,15 @@ She almost smiles, then returns to the refrigerator.
 
 **7:** I’ll see what we have.
 
-7 sits at the table with a plate and utensils. Opposite her, Cat stands over a bowl, eating with considerable attention.
+7 sits at the table with a sandwich on a plate (QF48 3). Opposite her, Cat stands over a bowl, eating with considerable attention.
 
 For a while, neither speaks.
 
 7 takes a few bites. Her eyes wander toward the dodecahedron she has placed beside her plate.
 
-Cat notices her fork has stopped.
+Cat notices she has stopped eating: the sandwich is down, her hands rest on the table (QF48 3: a sandwich, not a plate with a fork).
 
-**CAT:** Eat something. It’s getting cold.
+**CAT:** Eat something. You’ve been staring at that longer than you’ve been chewing.
 
 **7:** Those others…
 
@@ -362,7 +365,9 @@ She glances down at the object.
 
 **7:** One of them opened the door. I watched where they put their hand.
 
-**CAT:** Useful.
+**CAT:** So that’s how you knew.
+
+(QF63 4: he was beside her when she opened the door that way, s06_08.)
 
 **7:** Yes.
 
@@ -410,37 +415,42 @@ She studies the object.
 
 **CAT:** We could ask them.
 
-**7:** Maybe they can explain what I saw.
-
 She looks from the dodecahedron to him.
 
-**7:** Us?
+(QF63 4: "Us?" answers his "We could ask them." directly; her "Maybe they can explain what I saw." moved after "So would I.".
+The lines below keep their old ids, so they are given explicitly.)
+
+**7 [s10_29]:** Us?
 
 Cat glances toward his bowl.
 
-**CAT:** Unless this was a farewell dinner.
+**CAT [s10_30]:** Unless this was a farewell dinner.
 
-**7:** You were sent to get me out. You did that.
+**7 [s10_31]:** You were sent to get me out. You did that.
 
-**CAT:** I did.
+**CAT [s10_32]:** I did.
 
-**7:** You could go home.
+**7 [s10_33]:** You could go home.
 
 He settles beside the bowl.
 
-**CAT:** I’d like to know what happens next.
+**CAT [s10_34]:** I’d like to know what happens next.
 
 She watches him for a moment.
 
-**7:** So would I.
+**7 [s10_35]:** So would I.
+
+She looks back at the dodecahedron.
+
+**7 [s10_28]:** Maybe they can explain what I saw.
 
 She sets the dodecahedron down, marking upward.
 
-**7:** Venus, then.
+**7 [s10_36]:** Venus, then.
 
 Cat returns to his food.
 
-7 picks up her fork. This time, she eats.
+7 picks up her sandwich. This time, she eats.
 
 END SCENE
 
