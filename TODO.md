@@ -19,14 +19,14 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
    - **Tunneler:** "A massive heavy mining hover rig with a huge spiral drill cone on the front, thick armored plating, rivets, exhaust
      stacks, caterpillar-style side skirts, an industrial operator saddle behind the drill, glowing hover thrusters underneath, brutal
      and slow-looking"
-   - **The Scree:** "An insect-inspired hover bike built for a rider with four arms, with **four separate handlebar grips** (two upper
+   - **The Scree:** "A rugged, hard-working miners' utility hover bike (NOT insect-shaped) for a rider with four arms, with **four separate handlebar grips** (two upper
      handlebars and two lower handlebars, one pair above the other), a long segmented abdomen-like body, thin leg-like struts, compound-eye
      headlights, chitin-style armor plates, glowing hover pads"
-   - **Viper:** "An aggressive serpent-themed hover bike, long and low with a snake-head prow and fangs, scaled armor panels, a sweeping
+   - **Viper:** "An intimidating armored hover bike for a desert border warlord (NOT snake-shaped), angular wedge armor, a banner pole, spiked guards, scaled armor panels, a sweeping
      tail fin like a rattlesnake tail, a predatory forward-leaning riding position, glowing slit-eye headlights"
    - **Nela:** "A graceful alien hover skimmer, smooth organic curves like a seed pod or a manta ray, a single open seat, soft glowing
      lines across the hull, light and elegant, made by a calm advanced civilization"
-   - **Ratwing:** "A bat-winged hover jet bike for a sly rat-like pilot, folded leathery-looking wing panels on both sides, a pointed nose,
+   - **Ratwing:** "A smuggler's getaway hover jet built from stolen parts with a locked cargo pod (NOT bat-winged), for a sly thief, folded leathery-looking wing panels on both sides, a pointed nose,
      a cramped open cockpit, mismatched scavenged parts bolted on, cheeky and fast-looking, glowing engine at the back"
    - **Panther (new racer, below):** "A tiny sleek hover pod for a black cat, shaped like a luxurious round cat bed with a cushion inside,
      small sporty tail fins, a little curved windscreen, two glowing hover rings underneath, elegant and slightly absurd"
@@ -57,6 +57,12 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
      past it). Panther's "The side bay. Of course it's the side bay." still fits.
    - Any other place he's shown travelling (a screen, the trailer re-cuts later) can use it too. Check scale against Tunneler (he fits
      the seat), the boarding / climbing-down moves (no clipping, `BOSS END MOVE`-style: moved only by something on screen).
+6. **The Wormmaster joins the Grand Circuit** (Dan), with his own vehicle (art: `Art/Reference/vehicles/wormmaster_sled.png` when Dan
+   sends it): an underground beast-tamer's heavy hover sled with pulse-emitter dishes (his control devices), not worm-shaped. Stats:
+   heavy and strong in bumps, slow to start, good top speed. Voice (his own voice), proposed: select "Come and race me yourself." ·
+   pass: "Out of my tunnel." · passed: "You'll come back down eventually." · hit_other: "Stay down." · got_hit: "Insolent." · lead:
+   "Everything follows me in the end." · final_lap: "One more lap. Then you're mine." · win: "They always come when I call." The
+   Announcer: "And the Wormmaster takes the lead!" / "The Wormmaster wins!". Roster, AI, stats bars, HUD icon, RACING_MODE.md.
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 
