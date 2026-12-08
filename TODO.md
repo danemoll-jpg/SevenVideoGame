@@ -1,5 +1,21 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF61: Dan's two new songs + the credits' music list (Dan, 2026-12-08) — to do
+Dan made both in Suno; chat saved them in `Unity/Assets/Audio/Music/`:
+1. **`venus_wormmaster.mp3` ("The Wormmaster", 2026-12-08):** the Wormmaster fight now plays it through `MusicSystem.BossTrack` (QF48 6's hook
+   prefers it over the Venus Gardens stand-in, QF50 6): from his first attack after "Come and do it yourself." to the holding cell
+   closing, then back to `venus_underground`. Check it starts at a good point (skip a quiet intro if needed), sits under the dialogue,
+   and loops cleanly if the fight runs long. Venus Gardens no longer plays in the story.
+2. **`gc_asteroid.mp3` ("Asteroid Foundry", 2026-12-08):** the Asteroid Foundry race's own track (a Cover of `asteroid_city`). Regenerate
+   `gc_asteroid_intro.ogg` / `gc_asteroid_loop.ogg` from it the same way the other gc_* tracks were made (they were cut from
+   `asteroid_city` before), so the race plays it.
+3. **The credits' music list** (done by chat in `Resources/Finale/credits.txt`): "Venus Gardens" in the story list replaced by **"The
+   Wormmaster"** (after "Venus Underground"), and a new **"the Grand Circuit"** sub-list after "Closing Credits": Grand Circuit Menu, Cattalus
+   Grand Circuit, Lunar Loop, Venus Gardens, Mars Canyon, Europa Under-Ice, Asteroid Foundry, The Mothership. Check the roll still fits
+   the credits music (it ends with the music; slow the roll slightly if needed) and every name is right against MUSIC.md.
+4. Update `Docs/MUSIC.md` (both tracks made, where they play). Then the next rc (fast loop on Venus and the asteroid race, one full build,
+   whole-game run A, the release gate; the "Install artwork" rule: new starter + GameHub card).
+
 ## QF60 (Grand Circuit polish) — in plain words (Code, 2026-12-06): 1.1.0-rc20 (build 2027, `game-2027`, Latest) + starter-2027
 
 **Round time: about 2 h 50 min** (≈02:00 → 04:50, incl. ~1 h of release proof running unattended), **1 full build** (+ five Grand Circuit-only builds in the fast loop).
