@@ -1,8 +1,10 @@
 # Active Development Plan — 7: The Observer
 
 ## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — to do
-Generate with the **Meshy API** (`MESHY_API_KEY` in the Windows environment; never print it or write it to the repo, logs or chat), or use
-the GLBs Dan drops into `Art/Source/vehicles/` if he makes them himself with the same prompts. Workflow for every model: text-to-3D
+Generate with the **Meshy API** (`MESHY_API_KEY` in the Windows environment; never print it or write it to the repo, logs or chat).
+**Dan supplies the art:** reference images in `Art/Reference/vehicles/` (one per vehicle / creature, named for it, e.g.
+`scree_bike.png`, `panther_pod.png`). Use Meshy **image-to-3D** from each image (the text below as the prompt / guidance where the
+API takes one); for anything without an image yet, wait for it (or use text-to-3D only if Dan says so). Workflow for every model: text-to-3D
 **preview** (4 variants where the API allows), pick the one closest to the brief, **refine** (texture), download GLB; then **show Dan**: a
 turntable capture of each chosen model in-game (monochrome grade, next to its rider) in `Docs/Previews/qf64/` with a contact sheet, and
 **swap them in only after Dan approves** (until then the current vehicles stay). Every vehicle: correct scale, the rider sits / stands
