@@ -87,8 +87,8 @@ ITEMS_QF63 = [
     ('4', r'LINE VEN_B05_03', "", '"After that, follow the call. It will lead you to him."'),
     ('4', r'LINE VEN_B06_01', "", 'B06 "How\'s the garden?" exchange, now over the quiet court after the fight'),
     ('1', r'LINE VEN_C08_05', "", 'the guardian: "The crystal is still waiting for you. Go to it."'),
-    ('4', r'C10 \\(QF63', "", 'C10: his offer first, then his nod, then she lifts the cube out'),
-    ('4', r'C12 \\(QF63', "", 'C12: both crystals in her hands for "These came from different worlds."'),
+    ('4', r'C10 \(QF63', "", 'C10: his offer first, then his nod, then she lifts the cube out'),
+    ('4', r'C12 \(QF63', "", 'C12: both crystals in her hands for "These came from different worlds."'),
     ('1', r'LINE VEN_C11_02', "", '"The Moon\'s crystal. Venus has its own." + C11_04 / 09 / 10 (the debrief)'),
     ('4', r'LINE VEN_C13_21', "", '"That\'s not an answer." (was a second "Fair point.")'),
     ('4', r'LINE EUR_01_04', "", '"Curious enough to let you find out."'),
@@ -113,7 +113,7 @@ ITEMS_QF63 = [
     ('4', r'LINE BIA_06_N1', "", '"He cut the cable that held our bridge in line..."'),
     ('4', r'LINE CLB_BIA_A', "", 'Panther: "Hand over hand, then. I\'ll watch from somewhere comfortable."'),
     ('4', r'LINE BIA_07_01', "", '"I can see it. The old door, right through the wall." + BIA_07_N4'),
-    ('4', r'BIA_08_03 \\(QF63', "", 'the pause: Panther\'s long silent look (no "Hmm."), then "You did the pause."'),
+    ('4', r'BIA_08_03 \(QF63', "", 'the pause: Panther\'s long silent look (no "Hmm."), then "You did the pause."'),
     ('4', r'RELAY MARK', "", "each relay's mark (ring / wave / triangle) flares under her palm"),
     ('4', r'LINE BIA_09_11a', "", 'Ratwing: "...They\'ll never let me live this down."'),
     ('4', r'ROUTING MARKS', "", 'the archive control: the three marks entered in order'),
@@ -163,6 +163,9 @@ def main():
         out.append((name, seconds(mp4))); print("%s: picture %.1f s, sound %.1f s -> %s" % (name, sv, sa, mp4))
         if not keep and abs(sv - sa) < 2.0:
             os.remove(v); os.remove(wav)
+    if not out:  # already muxed by an earlier run: list the finished files
+        for m in sorted(glob.glob(os.path.join(d, "[0-9]*.mp4"))):
+            out.append((os.path.basename(m)[:-4], seconds(m)))
     marks = []
     p = os.path.join(d, "marks.txt")
     if os.path.exists(p):

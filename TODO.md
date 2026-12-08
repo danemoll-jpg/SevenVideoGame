@@ -1,6 +1,137 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF63: Dan's answers on the story sweep + Kyle's credits notes (Dan, 2026-12-08) — to do (items 1–5)
+## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
+
+**Round time: about 7 h 50 min** (09:35 → 17:25, incl. ~2 h 50 min of proof, gate and playthrough running unattended), **1 full build**
+(+ 6 player-only builds: 5 while fixing, 1 for the gate fix below - runtime code only, the full build's assets unchanged).
+New starter: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2029/Seven-Starter-1.1.0-rc22.zip` (the GameHub card
+points at it, pushed; the zip has the install artwork in its `Seven` folder and the update ships the `Artwork` folder). Every earlier release is
+untouched.
+
+- **Item 1 (decisions):** "Kyle G Anderson" everywhere it's shown (gallery credit line, `GalleryTV` default, credits, docs); "crystal" for the
+  object in every line, subtitle, console Log / Field Guide entry and star-map label where it meant the object (MAR_03_09, MAR_13U_01,
+  MAR_13C, VEN_C11_02, CAT_09_08, CAT_12_05, the Log's "Seven crystals in seven sockets" ...); "record" stays only for the history; the music
+  list says "The Biavian Mothership"; the duplicate "MUSIC / produced by Dan Moll with Suno" at the top is gone (the line under the music list
+  stays).
+- **Item 2 (the "Thank you" art):** `kyle_7_thank_you.jpg` is out of the gallery (35 pieces) and the credits (file deleted). 7's closing lines
+  now settle on **`kyle_7_peak_sun.jpg`** (the peak in the sun): its dark, quiet lower half sits under the text and reads well. Not
+  `kyle_7_portrait_light.jpg`: it has "Kyle G. Anderson" (with the dot) painted into the picture, which would clash with item 1.
+- **Item 3 (the credits layout):** the art on the left (62 % of the width), the scrolling text on its own solid grey band on the right (38 %,
+  grey 0.17 with a thin light edge), never over the art; timing, music list and closing lines unchanged (`CREDITS LAYOUT (QF63 3)` in every
+  run). **Which release had it:** rc1-rc10 (builds 1900-2017) showed the art full-screen with a 55 % dark shade on the right where the text
+  scrolled; QF48 23 (rc11, build 2018) put the art whole on black and the band disappeared. Captures: the finale check run
+  `Builds/QF63/fin7/` (`f70c_credits_card_t00` ... and the sign-off).
+- **Item 4 (the story sweep):** every QF62 finding applied as proposed (first option where there were two), except the two you kept:
+  - **BIA_08_03** is now a silent beat (Panther's long look at her aboard, 1.5 s, no "Hmm."), then "You did the pause." and the paws joke as
+    before (`BIA_08_03 (QF63)` in the runs).
+  - **CAT_10_07 / 08 / 10** (the meadow) unchanged.
+  - **One deviation:** the runner-up prize is renamed instead of the ad (CAT_04_09 / CAT_08W_P2 / CAT_08L_P1: "the Royal Hideaway"): the Box
+    Deluxe ad's video shows a "BOX DELUXE" sign, so renaming the ad would have left its picture saying the old name.
+  - **New staging** where a line needed something on screen: the Moon's clamps release with a klaxon and two Scree onto the terrace (so "Get
+    aboard!" has a reason); Panther pads into the beam on Venus and goes aboard on screen; B06's "How's the garden?" exchange plays over the
+    quiet court after the fight; C10's offer comes first, then the guardian nods, then she lifts the cube out; C12 shows both crystals in her
+    hands for "These came from different worlds."; EUR_03's lines play over the huge Cetacean passing under the bike; a Scree worker briefs
+    the transports, the lift and the charges in Europa's base (EUR_09_T1 / T2, new); the Mothership's relays each flare their mark (ring /
+    wave / triangle) under her palm, and the archive control takes the three marks in order; FIN_03_07 plays over the crystals in her case;
+    the Archive's new "Record incomplete." / "Observer: witness to every age..." set up "Record complete." later.
+  - **Re-voiced:** 68 lines, each with its character's voice (`--only <ids> --force`); new lines written in the speaker's voice: VEN_C08_05,
+    MAR_05_10 / 11, MAR_12_02b, AST_09_12 / 13, EUR_09_T1 / T2, BIA_01_06a, BIA_09_11a, FIN_06_08a / 10a, FIN_12_06a; cut: VEN_B01_05,
+    VEN_B06_05, AST_07_13, BIA_04_05b, BIA_08_N4 (and their audio). **LINE TEXT MATCH:** all 68 transcribed (faster-whisper) against their
+    subtitles: 68 OK (`Docs/Previews/qf63/line_text_match_*.txt`; BIA_01_01's "Veyra" is heard as "Vera" by the transcriber, said right).
+    `DUPLICATE LINES` PASS, `RUNE WORD` 0, voice overlap 0 in every run.
+  - **Where each change plays:** the playthrough README (below) lists every one by file and time; the main ones are in the list after this.
+- **Proof:** one full build; whole-game runs A (Mars → Europa, Asteroid → Mothership, the race won) and B (Europa → Mars, Mothership →
+  Asteroid, the race lost on purpose) from new saves: **both PASS** (9 / 9 pieces, 0 soft-locks, the credits rolled, 0 shots failing that
+  never failed before). They ran one after the other, not at the same time: every check run shares the same `seven_test_*` save keys, and two
+  at once overwrite each other (seen in QF53). Release image gate `gate_1.1.0-rc22.txt`: **PASS**, honestly on the second try:
+  - the first gate failed on two Europa shots that the shorter europa gate run had never reached before (QF63's lines moved the timing):
+    `e06` (the huge Cetacean, one flat fog tone, range 0.26) and `e17` (the barriers closing, "no subject"). Both failed the same way in rc21's
+    whole-game runs, so nothing got worse, but the baseline may not grow: fixed for real - e06's framing is now picked like the gate measures
+    it (`ViewPick`: the creature large on the left, the settlement and the other Cetaceans behind it, range 0.40), e17 declares the barrier
+    it shows as its subject. Re-gated on the rebuilt player: PASS (europa 3 failures, all baseline).
+  - (the first gate's scoring also stopped on "Python was not found": the Store alias had moved ahead of Python on PATH in that shell.)
+- **The playthrough video (item 5):** `Builds/Playthrough/rc22/` (not in git; rc21's deleted): 8 chapter files, 2 h 03 min in all (Chapter 1 11:48, Venus 16:01, Europa 11:58, Mars 15:32, the mothership 18:28, the asteroid 15:07, Cattalus 13:42 - the race won -, the finale + credits 20:35), with `README.txt` listing where each QF63 change plays.
+- **What to check on the Deck:** watch the playthrough with its README; in play: the clamps' alarm, Panther boarding on Venus, the C12
+  hands, the Mothership's relay marks, the credits' band and the peak-in-the-sun ending.
+
+### QF63: where the changed lines play (the rc22 playthrough)
+```
+    item 4   01_chapter1.mp4 at 8:58                   Panther: "Eat something. You've been staring at that longer than you've been chewing." (the galley)
+    item 4   01_chapter1.mp4 at 9:29                   "So that's how you knew." (was "Useful.")
+    item 4   01_chapter1.mp4 at 10:36                  the galley's new order: "We could ask them." -> "Us?" ... "Maybe they can explain what I saw." later
+    item 4   01_chapter1.mp4 at 7:08                   the clamps release: a klaxon and two Scree on the terrace, so "Get aboard!" has a reason
+    item 4   02_venus.mp4 at 1:39                      "You got into that prison through a gap I couldn't fit my arm through." (B01_05 cut)
+    item 4   02_venus.mp4 at 2:19                      Panther pads into the beam, shrinking, and goes aboard on screen
+    item 4   02_venus.mp4 at ~2:19 (in the beam-up)     "Only through you, and you keep looking at the road."
+    item 4   02_venus.mp4 at 5:10                      "After that, follow the call. It will lead you to him."
+    item 4   02_venus.mp4 at 9:56                      B06 "How's the garden?" exchange, now over the quiet court after the fight
+    item 1   02_venus.mp4 at 10:18                     the guardian: "The crystal is still waiting for you. Go to it."
+    item 4   02_venus.mp4 at 11:24                     C10: his offer first, then his nod, then she lifts the cube out
+    item 4   02_venus.mp4 at 11:31                     C12: both crystals in her hands for "These came from different worlds."
+    item 1   02_venus.mp4 at 13:41                     "The Moon's crystal. Venus has its own." + C11_04 / 09 / 10 (the debrief)
+    item 4   02_venus.mp4 at 15:24                     "That's not an answer." (was a second "Fair point.")
+    item 4   03_europa.mp4 at 0:13                     "Curious enough to let you find out."
+    item 4   03_europa.mp4 at 1:27                     "Oh..." etc. now over the huge Cetacean passing under the bike
+    item 4   03_europa.mp4 at 4:09                     "The keeper's tunnel comes out right beside them."
+    item 4   03_europa.mp4 at 5:35                     "Then you'll want to know who's in it."
+    item 4   03_europa.mp4 at 6:05                     Scree worker: the transports, the lift (sets up the objective)
+    item 4   03_europa.mp4 at 6:25                     Scree worker: the charges (sets up the devices objective)
+    item 4   03_europa.mp4 at 8:41                     "Listen." now between the call and its answer
+    item 4   03_europa.mp4 at 11:19                    "That sound I know."
+    item 1   04_mars.mp4 at 2:20                       "He noticed the crystals."
+    item 4   04_mars.mp4 at 4:36                       the caretaker offers the far control + 7 "I'll find someone."
+    item 4   04_mars.mp4 at 8:03                       "The caretaker's at the far control."
+    item 4   04_mars.mp4 at 8:00                       Viper: "Enjoy it. Bridges can be closed again."
+    item 4   04_mars.mp4 at 9:10                       "...If he ends up under it, it'll hold him."
+    item 4   04_mars.mp4 at 13:31                      "About who took it from whom. Each of them had one piece of the story."
+    item 1   (not in this order: Europa was done first)  "Does the crystal tell us where they went?" (only when Europa isn't done yet)
+    item 4   04_mars.mp4 at 14:34                      "After. You suggest that before we do anything."
+    item 4   04_mars.mp4 at 15:24                      "...or go on to Veyra and come back for it." + the button "Continue to the Biavian contact - Veyra"
+    item 4   05_mothership.mp4 at 0:12                 "So that's Veyra." / "That's the mothership?" / "The one I knew was in the rings of Saturn."
+    item 4   05_mothership.mp4 at 5:36                 "...once its district is whole again, they'll hear us." (BIA_04_05b cut)
+    item 4   05_mothership.mp4 at 5:57                 "He cut the cable that held our bridge in line..."
+    item 4   05_mothership.mp4 at 6:13                 Panther: "Hand over hand, then. I'll watch from somewhere comfortable."
+    item 4   05_mothership.mp4 at 8:06                 "I can see it. The old door, right through the wall." + BIA_07_N4
+    item 4   05_mothership.mp4 at 9:33                 the pause: Panther's long silent look (no "Hmm."), then "You did the pause."
+    item 4   05_mothership.mp4 at 5:50                 each relay's mark (ring / wave / triangle) flares under her palm
+    item 4   05_mothership.mp4 at 13:42                Ratwing: "...They'll never let me live this down."
+    item 4   05_mothership.mp4 at 14:22                the archive control: the three marks entered in order
+    item 4   05_mothership.mp4 at 14:29                Nela: "Every district can hear the others. Even the quiet ones." (BIA_08_N4 cut)
+    item 4   06_asteroid.mp4 at 7:02                   "No stairs, I'm afraid. The diverter's up on that terrace."
+    item 4   06_asteroid.mp4 at 6:43                   "I heard you. I just couldn't answer." / "I noticed."
+    item 4   06_asteroid.mp4 at 8:50                   "That one's lit. Bring him to it." / "He's bringing himself!" / "Then step aside..."
+    item 4   06_asteroid.mp4 at 11:19                  "Seven? What did you see?"
+    item 4   06_asteroid.mp4 at 12:19                  the Machinist: "That crystal was set aside for whoever came asking. Take it." / "Thank you."
+    item 4   07_cattalus.mp4 at 3:59                   the runner-up prize is now "the Royal Hideaway" (no clash with the Box Deluxe ad)
+    item 4   07_cattalus.mp4 at 5:41                   "The climb out of the cardboard quarter tightens halfway up."
+    item 4   07_cattalus.mp4 at 6:46                   "Excellent. Keep that up." only after a clean first section
+    item 4   07_cattalus.mp4 at 8:21                   "A saucer is not a box."
+    item 4   07_cattalus.mp4 at 9:35                   "The same mark as on the trophy..." / "...the crystals aboard the ship."
+    item 4   07_cattalus.mp4 at 12:39                  "The same one as the Moon's piece..." / "The crystals do, too."
+    item 4   08_finale_and_credits.mp4 at 1:32         "It's the one place I already know the way out of."
+    item 4   08_finale_and_credits.mp4 at 3:14         "We came for something below. But we won't leave you like this."
+    item 4   08_finale_and_credits.mp4 at 3:37         "There are marks on the walls like those." now over the crystals in her case
+    item 4   08_finale_and_credits.mp4 at 4:34         "The marks here. I know them. Not from a vision. From before."
+    item 4   08_finale_and_credits.mp4 at 5:39         "Starting with the Moon's, I'd guess. Where we started."
+    item 4   08_finale_and_credits.mp4 at 7:23         the Archive: "Record incomplete." ... "Observer: witness to every age..." (FIN_06_10a)
+    item 4   08_finale_and_credits.mp4 at 9:16         "I've seen what you do with it. Here. On Europa."
+    item 4   08_finale_and_credits.mp4 at 14:11        "Send them on. To every world that kept a piece." + Nela / Juniper's new lines
+    item 3   08_finale_and_credits.mp4 at 17:04        the credits: the text on its own grey band on the right, the art beside it
+    item 2   08_finale_and_credits.mp4 at 19:38        7's closing lines over Kyle's "peak in the sun" (the "Thank you" art is gone)
+```
+
+## QF64: leftovers from QF63's checks
+- Two voice lines are more than 2 LU from their speaker's level after the re-voicing (one Panther, one 7; `voice_levels.json` evens them out
+  in play) - say if you hear either.
+- The asteroid's check run `-astcp 8` logs "SOFT-LOCK? preservation mode 60s" (its autopilot waits; seen before QF63 in the trailer runs; the
+  whole-game runs and the player are fine).
+- `DOOR SWEEP (QF46 8)` Europa `Door_Holding`: a Scree worker 8.7 cm into the door's path in one frame (both runs; also before QF63).
+- `SEAT CONTACT (QF46 9)` Saucer: 7's crouch_idle knee 18.6 cm over the carpet in the asteroid reunion (also before QF63).
+- Whole-game runs A and B can't run at the same time (shared test save keys): the proof takes ~1 h instead of ~30 min.
+- Branch-only lines (CAT_07_06 needs a clean first race section; MAR_13U_01 only when Europa isn't done) are checked by their conditions, not
+  heard in both runs.
+
+## Quick fix QF63: Dan's answers on the story sweep + Kyle's credits notes (Dan, 2026-12-08) — done (rc22, above)
 1. **Decisions on QF62's open questions** (Dan):
    - Kyle's name: use it **the way Kyle wrote it** everywhere (credits, gallery, trailers, docs): "Kyle G Anderson" (no dot), as he gave
      it; the gallery's "Kyle G. Anderson" changes to match.
