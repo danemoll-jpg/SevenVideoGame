@@ -3,7 +3,8 @@
 ## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — to do
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,
 `nela_skimmer.png`, `ratwing_jet.png`, `panther_pod.png`, `wormmaster_sled.png`, `mars_tandem.png` (the Bridge Crew), `venus_flyer.png`.
-Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Ten racers so far (item 9 adds three more: wait for their art).
+Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Item 9's three are in too: `elarim_glider.png`, `cetacean_aquarium.png` (the tank is drawn empty: the young whale swims inside it in
+the game), `machinist_rig.png`. **All 13 racers' art is ready: go.**
 Generate with the **Meshy API** (`MESHY_API_KEY` in the Windows environment; never print it or write it to the repo, logs or chat).
 **Dan supplies the art:** reference images in `Art/Reference/vehicles/` (one per vehicle / creature, named for it, e.g.
 `scree_bike.png`, `panther_pod.png`). Use Meshy **image-to-3D** from each image (the text below as the prompt / guidance where the
