@@ -35,9 +35,13 @@ namespace Seven
             Cam = _cam; _cam.nearClipPlane = 0.05f; _cam.fieldOfView = 30f; _cam.depth = depth + 1f; _cam.rect = View;
             var ud = _cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>() ?? _cam.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             ud.renderPostProcessing = true;
+            if (PlaythroughRecorder.Target != null) _cam.targetTexture = PlaythroughRecorder.Target;   // QF65: a recording sees the close-up window too (the screen draws it anyway)
             // the key light: soft, white, from above and to one side of the lens
             _key = new GameObject("BossKey").AddComponent<Light>(); _key.transform.SetParent(transform, false);
             _key.type = LightType.Spot; _key.color = Color.white; _key.intensity = 9f; _key.range = 5f; _key.spotAngle = 48f; _key.shadows = LightShadows.None;
+            // QF65: the key light lights his face for the close-up only - on in that camera's render, off for every player's view (it lit an
+            // oval of road round him in the race view)
+            _key.enabled = false; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += KeyOn; UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += KeyOff;
             // the frame: a thin white border round the window, a dark band behind it
             _frame = new GameObject("BossFrame").AddComponent<Canvas>(); _frame.transform.SetParent(transform, false);
             _frame.renderMode = RenderMode.ScreenSpaceOverlay; _frame.sortingOrder = 400;
@@ -86,6 +90,8 @@ namespace Seven
             if (GcGame.I == null || !GcGame.I.Paused) Time.timeScale = _before;
             Destroy(gameObject);
         }
-        void OnDestroy() { if (Active) { Active = false; if (GcGame.I == null || !GcGame.I.Paused) Time.timeScale = _before; } }
+        void KeyOn(UnityEngine.Rendering.ScriptableRenderContext c, Camera cam) { if (_key != null) _key.enabled = cam == _cam; }
+        void KeyOff(UnityEngine.Rendering.ScriptableRenderContext c, Camera cam) { if (_key != null) _key.enabled = false; }
+        void OnDestroy() { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= KeyOn; UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= KeyOff; if (Active) { Active = false; if (GcGame.I == null || !GcGame.I.Paused) Time.timeScale = _before; } }
     }
 }

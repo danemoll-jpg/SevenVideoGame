@@ -232,8 +232,14 @@ person pov should be from within the aquarium not above it"; then push, and a vi
   it, pushed). The proof: both whole-game runs played every piece (9 / 9, 0 soft-locks, credits; run B PASS). Run A marked itself FAIL only
   because its bot hit one toy and lost the Cattalus race by 0.7 s; the race replayed on its own was won by 4.6 s with no crash. The release
   gate PASS. The round took about 7 hours and used 1 full build (plus 5 small scene builds while fixing).
+- **Playthrough video (rc24):** `Builds/Playthrough/rc24/` (git-ignored): the whole game in 8 MP4s, 2 h 01 min (01_chapter1 11:47 ...
+  08_finale_and_credits 19:11), `README.txt` lists where the QF65 story changes are (Europa 7:20 the rig bores the dock wall; finale
+  8:55 the rig drills in). `grand_circuit/mars_race_13_racers.mp4` (3:10) = one Mars race with all 13 racers on the grid (the racers' fixes; Viper's boss
+  beat at 1:06, its close-up window now drawn into recordings too: `PlaythroughRecorder.Target`).
 
 ## QF66: leftovers from QF65's checks
+- **Fixed after rc24, in the next release:** the boss beat's key light lit an oval of road round Viper in the player's own view (seen in
+  the race recording). It now lights only the close-up camera's render (`GcBossBeat.KeyOn / KeyOff`). rc24 as published still has the oval.
 - **One crash, not reproduced:** the mothership's gate run crashed inside Unity's player (native, no script in the stack) 2.6 s into BIA_01,
   on the exterior shot of the mothership. The same scene ran clean six more times on the same build (whole-game A and B, the gate re-run,
   three short runs). Dump + log kept in `Builds/QF65/crash_bia01/`. Watch for it.

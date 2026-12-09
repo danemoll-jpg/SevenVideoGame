@@ -140,7 +140,12 @@ ITEMS_QF63 = [
     ('3', r'CREDITS LAYOUT', "", 'the credits: the text on its own grey band on the right, the art beside it'),
     ('2', r'LINE FIN_15_01', "", '7\'s closing lines over Kyle\'s "peak in the sun" (the "Thank you" art is gone)'),
 ]
-ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63}
+# QF65: the story parts of QF65 (the racers' fixes are in the Grand Circuit, not this recording)
+ITEMS_QF65 = [
+    ("4", r"EUR_11 \(QF64 5\)", "03_", "the Tunneler's rig bores into the dock's ice wall: the dark ribbed bore left behind, no intact wall in front of it"),
+    ("4", r"FIN_08 \(QF64 5\)", "08_", "the Tunneler drills in on his rig (its work lamps on); his mining craft for the fight"),
+]
+ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65}
 
 
 def seconds(f):

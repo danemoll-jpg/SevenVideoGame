@@ -81,6 +81,8 @@ namespace Seven
 
         /// <summary>The camera's target (ChapterCapture's, at the recording's size).</summary>
         public static void Source(RenderTexture rt) { if (_i != null) _i._src = rt; }
+        /// <summary>QF65: the recording's frame, for a second camera that draws a window over the player's view (the Grand Circuit's boss beat).</summary>
+        public static RenderTexture Target => _i != null ? _i._src : null;
 
         IEnumerator Frames()
         {
