@@ -72,6 +72,9 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
    "Not sorry." · got_hit: (Worker) "Hey!" · lead: (Caretaker) "Look at us. Leading." · final_lap: (Worker) "Last lap. Don't argue." /
    (Caretaker) "I never argue." · win: (both) "We did it!". The Announcer: "And the Bridge Crew take the lead!" / "The Bridge Crew win!".
    Roster, AI, stats bars, HUD icon, RACING_MODE.md.
+8. **Viper's "being passed" line** (Dan: a villain needs one): **Viper (`passed`):** "Do you have any idea who you're passing?" (outraged,
+   pompous). Add it to his `passed` set (alongside / replacing "Hmph. Temporary."), voiced with Viper, and let it play first the first
+   time he's overtaken in a race so players hear it.
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 
