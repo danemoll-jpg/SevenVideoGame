@@ -180,8 +180,7 @@ reference + 8 turntable angles, greyscale, beside its rider at true size; `<name
     - A cut: he has stepped down onto his mining craft, which followed it up the bore. That craft then breaks the chime curtain as before,
       and the fight is unchanged.
     - The rig stays parked beside the breach, as solid ground obstacles.
-    - **Decision for Dan:** he still fights from his mining craft (the boss fight is built round it: the rig settling flush, her stepping
-      onto its edge). Making him fight on foot beside the rig would be a boss rework: say if you want it.
+    - **Decided (Dan, 2026-12-09): keep his craft.** He still fights from his mining craft, not on foot beside the rig.
 - **Checks (fast loop):**
   - Grand Circuit proofs: 13 racers on Venus + Mars and Venus + Europa, 26/26 finished, image gate 0 failed.
   - Venus VEN_C01: gate 46 shots, 0 failed.
