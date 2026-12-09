@@ -1,5 +1,14 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF67: Viper's line without the "boss moment" (Dan, 2026-12-09) — to do
+1. **Remove the "boss beat"** (`GcBossBeat`, QF65): no slow-down, no close-up window, no music drop, no key light (so the light-oval fix
+   isn't needed either). Dan didn't want a boss moment; he wanted **the line delivered in the same dramatic tone** Viper uses for his speeches
+   before the Mars fight. So: keep QF65's **re-voiced take** (his story voice, the dramatic read) and play it as a normal race line the
+   first time a player overtakes him (one at a time, the race at full speed, no other changes). If the take isn't as dramatic as his
+   pre-fight lines, re-voice it to match them (the same voice settings / delivery as MAR_07's speech).
+2. Publish the next rc (racing mode only: fast loop, one full build, whole-game run A, the release gate, the "Install artwork" rule). No
+   race recording (the new standing rule); no walkthrough video needed for this small change.
+
 ## (done) Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — Dan approved the models; swapped in, rc23 (status below)
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,
 `nela_skimmer.png`, `ratwing_jet.png`, `panther_pod.png`, `wormmaster_sled.png`, `mars_tandem.png` (the Bridge Crew), `venus_flyer.png`.

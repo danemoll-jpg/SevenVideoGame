@@ -46,6 +46,10 @@ Every release also publishes a matching **starter** (`starter-<build>`, never La
 The launcher copies these into the install folder on every update if they're missing or changed. A release isn't done until the
 starter zip and the installed folder both contain them (check it in the release step).
 
+## Recordings — STANDING RULE (Dan, 2026-12-09)
+Record **only the game walkthrough** (the story playthrough, one MP4 per chapter) when a round asks for a video. **Never record Grand
+Circuit races** (no race videos, no racer-select clips) unless Dan asks for one by name.
+
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
   console's pages. **Never** text describing what the player is supposed to be seeing. **One deliberate exception (QF50 20, Kyle / Dan):**
