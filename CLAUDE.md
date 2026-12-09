@@ -667,6 +667,9 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF68 (2026-12-09): 1.1.0-rc26 (build 2033, `game-2033`) PUBLISHED, Latest + `starter-2033` - no captions in Grand Circuit races (the voices
+still play), the finish bar in `GcHud` (lap ticks, chequered flag, her marker, the rivals' dots, the distance left). Check `-gcqf68`. Status in `TODO.md`.**
+Rule (Dan): **race HUD text is only what a driver can take in at a glance** - never captions of the racers' or the announcer's lines.
 **QF67 (2026-12-09): 1.1.0-rc25 (build 2032, `game-2032`) PUBLISHED, Latest + `starter-2032` - Viper's race line a normal line again
 (QF65's boss beat removed, `GcBossBeat` gone), 8 racers per race with the track's home-world racer (`GcStats.Home`, `GcSave.Field`, the
 title page's "Racers per race" 6 / 8 / 13), Normal re-tuned for 8 (AI pace 0.925-0.96). Status in `TODO.md`.**

@@ -43,6 +43,7 @@ namespace Seven
             if (GcBoot.Shortcuts) yield return ShortcutRun();
             if (GcBoot.ResetTest) yield return ResetRun();
             if (GcBoot.CamTest) yield return CamRun();
+            if (GcBoot.QF68) yield return QF68Run();   // QF68: no captions in a race, the finish bar
             if (GcBoot.QF65) yield return QF65Run();   // QF65: the Cetacean's view in its tank + Viper's boss beat
             if (GcBoot.SelectClip) yield return SelectClipRun();
             if (GcBoot.Record) yield return RecordRun();

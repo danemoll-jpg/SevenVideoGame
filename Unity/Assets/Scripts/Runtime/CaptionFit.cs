@@ -208,7 +208,7 @@ namespace Seven
                 foreach (var path in new[] { System.IO.Path.Combine(Application.dataPath, "Audio/Voice/voice_lines.json"), System.IO.Path.Combine(Application.dataPath, "../../../Assets/Audio/Voice/voice_lines.json") })
                     if (System.IO.File.Exists(path)) { var j = JsonUtility.FromJson<JFile>(System.IO.File.ReadAllText(path)); if (j?.lines != null) ch1.AddRange(j.lines); break; }
             if (ch1.Count > 0) sources.Insert(0, new KeyValuePair<string, JLine[]>("Chapter 1 (voice_lines)", ch1.ToArray()));
-            JLine[] gc = null; { var ta = Resources.Load<TextAsset>("GrandCircuit/gc_lines"); if (ta != null) gc = JsonUtility.FromJson<JFile>(ta.text)?.lines; }
+            JLine[] gc = null;   // QF68 (Dan): Grand Circuit races show no captions any more - nothing to lay out
 
             var sb = new StringBuilder(); misfits = 0; int total = 0;
             var sizes = new[] { new Vector2(1280f, 800f), new Vector2(1920f, 1080f) };
@@ -227,17 +227,6 @@ namespace Seven
                         n++; if (b.Lines <= 1) l1++; else if (b.Lines == 2) l2++; else l3++; worst = Mathf.Max(worst, ex);
                         if (b.W > canvasW - 16f) why = (why == null ? "" : why + ", ") + "wider than the screen";
                         if (why != null) { bad++; if (badList.Count < 40) badList.Add($"{src.Key} {l.id}: {why} (\"{Short(l.text)}\")"); }
-                    }
-                if (gc != null)
-                    foreach (var l in gc)
-                    {
-                        if (l == null || string.IsNullOrEmpty(l.text)) continue;
-                        string s = $"{NameOf(l)}: {l.text}";
-                        var t = FitText(font, GcHud.SubSize, FontStyle.Normal, s, Mathf.Max(200f, canvasW * MaxFrac - 2f * GcHud.SubPadX), canvasW * WideFrac - 2f * GcHud.SubPadX, scale, out int lines);
-                        var b = new Box { TextW = t.x, TextH = t.y, Lines = lines, W = t.x + 2f * GcHud.SubPadX, H = t.y + 2f * GcHud.SubPadY };
-                        string why = Verify(font, null, 0, s, GcHud.SubSize, FontStyle.Normal, b, scale, out float ex, GcHud.SubPadX, GcHud.SubPadY, GcHud.SubPadY);
-                        n++; if (lines <= 1) l1++; else if (lines == 2) l2++; else l3++; worst = Mathf.Max(worst, ex);
-                        if (why != null) { bad++; if (badList.Count < 40) badList.Add($"GrandCircuit {l.id}: {why} (\"{Short(s)}\")"); }
                     }
                 total += n; misfits += bad;
                 sb.AppendLine($"CAPTION FIT (QF55 17) self-test {scr.x:0}x{scr.y:0}: {n} lines laid out (1 line {l1}, 2 lines {l2}, 3+ lines {l3}), misfits {bad} (must be 0), most extra padding {worst:0} px");

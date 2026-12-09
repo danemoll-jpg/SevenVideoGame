@@ -1,5 +1,26 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF68: no captions in a race, a finish indicator (Dan, 2026-12-09)
+1. **No captions in Grand Circuit races** (Dan: impossible to read while driving, they get in the way). The racers' and the
+   announcer's lines still play; nothing is written on screen.
+2. **Show how close you are to the finish**: an indicator in the race HUD.
+3. Publish the next rc (racing only: one full build, whole-game run A, the release gate, the install artwork).
+
+## QF68 — in plain words (Code, 2026-12-09): 1.1.0-rc26 (build 2033)
+- **No captions in a race.** The racers' chatter and the announcer still speak; nothing is written on screen any more (`GcHud`: the
+  subtitle box is gone; the caption-fit self-test no longer lays out race lines). The short top-centre notes ("Final lap", "Shortcut",
+  "Slick!") stay - say if those should go too.
+- **The finish bar** (bottom centre, where the captions were): one line for the whole race, with a tick at each lap, a chequered flag at
+  its right end, her marker (a white diamond) riding along it as she goes, the other racers as small outlined grey dots, and the distance
+  left beside the flag ("4.6 km", "910 m"). In split screen each half has its own. Check `-gcqf68`: `GC CAPTIONS (QF68)` (5 lines played,
+  0 frames with a caption) and `GC FINISH BAR (QF68)` (100 % at the finish, never jumps back).
+- **Published:** 1.1.0-rc26 (build 2033, `game-2033`, Latest) + `starter-2033` (the artwork in the zip's `Seven/` folder and the build's
+  `Artwork`; the GameHub card points at it, pushed). The proof: one full build (+ 1 race-scene rebuild while tuning the dots), whole-game
+  run A PASS (9 / 9 pieces, 0 soft-locks, the race won, the credits; 26 min), the release gate PASS. The round took about 2 hours.
+
+## QF69: leftovers from QF68's checks
+- None.
+
 ## Quick fix QF67: Viper's line without the "boss moment" (Dan, 2026-12-09) — done, rc25 (status below)
 1. **Remove the "boss beat"** (`GcBossBeat`, QF65): no slow-down, no close-up window, no music drop, no key light (so the light-oval fix
    isn't needed either). Dan didn't want a boss moment; he wanted **the line delivered in the same dramatic tone** Viper uses for his speeches

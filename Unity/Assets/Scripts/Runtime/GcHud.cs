@@ -4,11 +4,12 @@ using UnityEngine.UI;
 namespace Seven
 {
     /// <summary>Round 20: one player's HUD on that player's camera (Screen Space - Camera: it fills that camera's viewport, so split
-    /// screen gets one per half): position, lap, race time, speed, the held pickup with its button, the countdown, the finish card.
+    /// screen gets one per half): position, lap, race time, speed, the held pickup with its button, the countdown, the finish card,
+    /// the finish bar (QF68). No captions in a race (QF68, Dan): the voices play, nothing is written.
     /// Monochrome, every text on a soft dark panel with a shadow (ChapterUI's rule). Controller buttons only.</summary>
     public class GcHud : MonoBehaviour
     {
-        public GcGame Game; public GcRacer R; Text _pos, _lap, _time, _speed, _item, _center, _note, _subs, _warn; Image _itemBox, _icon, _fade; int _players; float _fadeT;
+        public GcGame Game; public GcRacer R; Text _pos, _lap, _time, _speed, _item, _center, _note, _warn, _toGo; Image _itemBox, _icon, _fade; int _players; float _fadeT;
         float _noteUntil; Font _font;
         public static GcHud Make(Camera cam, GcGame game, GcRacer r, int players)
         {
@@ -46,23 +47,92 @@ namespace Seven
             // QF53 (8): a short fade while a racer is put back on the track
             { var fg = new GameObject("ResetFade", typeof(RectTransform)); fg.transform.SetParent(transform, false); fg.transform.SetAsFirstSibling(); var frt = (RectTransform)fg.transform; frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero; _fade = fg.AddComponent<Image>(); _fade.color = new Color(0f, 0f, 0f, 0f); _fade.raycastTarget = false; }
             _center = T("Center", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), 72, TextAnchor.MiddleCenter, new Vector2(520f, 110f));
-            _subs = T("Subtitle", new Vector2(0.5f, 0f), new Vector2(0f, 76f), SubSize, TextAnchor.MiddleCenter, new Vector2(640f, 38f));
-            _subs.horizontalOverflow = HorizontalWrapMode.Wrap; _subs.verticalOverflow = VerticalWrapMode.Overflow;   // QF55 (17): FitSubtitle sizes the box
+            BuildFinishBar();   // QF68 (Dan): no captions in a race - the bottom centre shows how far it is to the finish
             _note = T("Note", new Vector2(0.5f, 1f), new Vector2(0f, -16f), 22, TextAnchor.MiddleCenter, new Vector2(460f, 38f));
         }
-        // ---- QF55 (17): the race subtitle's box fits its caption (CaptionFit: wraps at ~70 % of this player's view, even padding)
-        public const int SubSize = 22; public const float SubPadX = 18f, SubPadY = 8f;
-        string _subFitText; float _subFitW = -1f, _subFitScale = -1f;
-        void FitSubtitle()
+        // ---- QF68 (Dan): race captions are gone (unreadable while driving). In their place, bottom centre: how close she is to the
+        // finish - one line for the whole race (lap marks on it, the chequered finish at its right end), her marker riding along it,
+        // the other racers as small grey dots, and the distance left beside the flag.
+        public const float BarLen = 460f, BarX0 = -290f;
+        RectTransform _barFill, _me; readonly System.Collections.Generic.List<RectTransform> _dots = new System.Collections.Generic.List<RectTransform>();
+        RectTransform _barRoot; int _ticksFor = -1; readonly System.Collections.Generic.List<GameObject> _ticks = new System.Collections.Generic.List<GameObject>();
+        public float BarFraction { get; private set; } public float MetresToGo { get; private set; }
+        static Sprite _checker;
+        RectTransform Box(string name, Transform parent, Vector2 pos, Vector2 size, Color c, Vector2 pivot)
         {
-            float cw = ((RectTransform)transform).rect.width, scale = Mathf.Max(0.01f, _subs.pixelsPerUnit);
-            if (cw < 10f) cw = 1280f;
-            if (_subs.text == _subFitText && Mathf.Abs(cw - _subFitW) < 0.5f && Mathf.Abs(scale - _subFitScale) < 0.001f) return;
-            _subFitText = _subs.text; _subFitW = cw; _subFitScale = scale;
-            var t = CaptionFit.FitText(_font, SubSize, _subs.fontStyle, _subs.text, Mathf.Max(200f, cw * CaptionFit.MaxFrac - 2f * SubPadX), cw * CaptionFit.WideFrac - 2f * SubPadX, scale, out _);
-            ((RectTransform)_subs.transform.parent).sizeDelta = new Vector2(t.x + 2f * SubPadX, t.y + 2f * SubPadY);
-            var tr = (RectTransform)_subs.transform; tr.offsetMin = new Vector2(SubPadX, SubPadY); tr.offsetMax = new Vector2(-SubPadX, -SubPadY);
+            var g = new GameObject(name, typeof(RectTransform)); g.transform.SetParent(parent, false);
+            var rt = (RectTransform)g.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.pivot = pivot; rt.anchoredPosition = pos; rt.sizeDelta = size;
+            var im = g.AddComponent<Image>(); im.color = c; im.raycastTarget = false; return rt;
         }
+        void BuildFinishBar()
+        {
+            var root = new GameObject("FinishBar", typeof(RectTransform)); root.transform.SetParent(transform, false);
+            _barRoot = (RectTransform)root.transform; _barRoot.anchorMin = _barRoot.anchorMax = _barRoot.pivot = new Vector2(0.5f, 0f);
+            _barRoot.anchoredPosition = new Vector2(0f, 18f); _barRoot.sizeDelta = new Vector2(620f, 42f);
+            var bg = root.AddComponent<Image>(); bg.color = new Color(0f, 0f, 0f, 0.58f);   // a little darker than the other panels: the white track lines run behind it bg.raycastTarget = false;
+            Box("Track", root.transform, new Vector2(BarX0, 0f), new Vector2(BarLen, 4f), new Color(0.45f, 0.45f, 0.45f, 0.9f), new Vector2(0f, 0.5f));
+            _barFill = Box("Done", root.transform, new Vector2(BarX0, 0f), new Vector2(0f, 4f), new Color(0.95f, 0.95f, 0.95f, 1f), new Vector2(0f, 0.5f));
+            // the finish: a small chequered flag square at the line's end
+            if (_checker == null)
+            {
+                var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) tex.SetPixel(x, y, ((x + y) & 1) == 0 ? Color.white : new Color(0.08f, 0.08f, 0.08f, 1f));
+                tex.Apply(); _checker = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+            }
+            Box("FlagPole", root.transform, new Vector2(BarX0 + BarLen, -11f), new Vector2(2f, 24f), new Color(0.9f, 0.9f, 0.9f, 1f), new Vector2(0.5f, 0f));
+            var flag = Box("Flag", root.transform, new Vector2(BarX0 + BarLen + 1f, 13f), new Vector2(18f, 14f), Color.white, new Vector2(0f, 1f));
+            flag.GetComponent<Image>().sprite = _checker;
+            _toGo = T("ToGo", new Vector2(0.5f, 0f), new Vector2(0f, 0f), 20, TextAnchor.MiddleRight, new Vector2(96f, 30f), false);
+            var tg = (RectTransform)_toGo.transform.parent; tg.SetParent(root.transform, false); tg.anchorMin = tg.anchorMax = new Vector2(0.5f, 0.5f);
+            tg.pivot = new Vector2(1f, 0.5f); tg.anchoredPosition = new Vector2(306f, 0f);
+            // her marker: a white diamond with a dark rim, above the dots
+            var rim = Box("Me", root.transform, new Vector2(BarX0, 0f), new Vector2(16f, 16f), new Color(0f, 0f, 0f, 0.85f), new Vector2(0.5f, 0.5f));
+            rim.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Box("Fill", rim, Vector2.zero, new Vector2(11f, 11f), Color.white, new Vector2(0.5f, 0.5f));
+            _me = rim;
+        }
+        void EnsureTicks(int laps)
+        {
+            if (_ticksFor == laps) return; _ticksFor = laps;
+            foreach (var g in _ticks) Destroy(g); _ticks.Clear();
+            for (int k = 1; k < laps; k++)
+            {
+                var t = Box("LapMark" + k, _barRoot, new Vector2(BarX0 + BarLen * k / laps, 0f), new Vector2(2f, 12f), new Color(0.7f, 0.7f, 0.7f, 0.9f), new Vector2(0.5f, 0.5f));
+                t.SetSiblingIndex(2); _ticks.Add(t.gameObject);
+            }
+        }
+        float RaceFraction(GcRacer r, float total)
+        {
+            if (r.Finished) return 1f;
+            return Mathf.Clamp01(r.Distance / total);
+        }
+        void UpdateFinishBar()
+        {
+            int laps = Mathf.Max(1, Game.Laps); float total = Mathf.Max(1f, Game.Track.Length * laps);
+            EnsureTicks(laps);
+            float f = RaceFraction(R, total); BarFraction = f; MetresToGo = R.Finished ? 0f : Mathf.Max(0f, total - Mathf.Max(0f, R.Distance));
+            _barFill.sizeDelta = new Vector2(BarLen * f, 4f);
+            _me.anchoredPosition = new Vector2(BarX0 + BarLen * f, 0f);
+            float m = MetresToGo;
+            _toGo.text = R.Finished ? "" : m >= 1000f ? $"{m / 1000f:0.0} km" : $"{Mathf.CeilToInt(m / 10f) * 10} m";
+            // the others: small grey dots (drawn under her marker)
+            int n = 0;
+            foreach (var o in Game.Racers)
+            {
+                if (o == R) continue;
+                if (n >= _dots.Count) { var d = Box("Rival", _barRoot, Vector2.zero, new Vector2(9f, 9f), new Color(0.78f, 0.78f, 0.78f, 1f), new Vector2(0.5f, 0.5f)); var ol = d.gameObject.AddComponent<Outline>(); ol.effectColor = new Color(0f, 0f, 0f, 0.9f); ol.effectDistance = new Vector2(1.5f, -1.5f); _dots.Add(d); }
+                var dot = _dots[n++]; dot.gameObject.SetActive(true);
+                dot.anchoredPosition = new Vector2(BarX0 + BarLen * RaceFraction(o, total), 0f);
+                dot.SetSiblingIndex(_me.GetSiblingIndex());   // just under her marker
+            }
+            for (int i = n; i < _dots.Count; i++) _dots[i].gameObject.SetActive(false);
+            _me.SetAsLastSibling();
+            // check runs: the marker only moves forward (a reset puts it back a little), and reaches the flag at the finish
+            if (Game.Running && f + 0.02f < _barMax) _barBack++;
+            _barMax = Mathf.Max(_barMax, f);
+            if (R.Finished && !_barLogged) { _barLogged = true; GcGame.Log($"GC FINISH BAR (QF68): {R.Label} reached {_barMax * 100f:0}% at the finish, {_barBack} frames behind its furthest point (resets), race captions drawn 0"); }
+        }
+        float _barMax; int _barBack; bool _barLogged;
         void OnEvent(GcRacer r, string e)
         {
             if (e == "lap" && r.Lap > 1 && r.Lap <= Game.Laps) Note(r.Lap == Game.Laps ? "Final lap" : $"Lap {r.Lap}   {GcGame.Fmt(r.LastLap)}", 2.5f);
@@ -102,8 +172,7 @@ namespace Seven
             if (_fadeT > 0f) _fadeT = Mathf.Max(0f, _fadeT - Time.deltaTime); _fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(_fadeT / 0.2f) * 0.85f);
             string c = Game.Countdown > 0 ? Game.Countdown.ToString() : Game.Countdown == 0 ? "GO" : R.Finished && !trial ? $"{Ord(R.Place)} place" : R.Finished ? GcGame.Fmt(R.FinishTime) : R.RespawnT > 0f ? "" : "";
             _center.text = c; _center.transform.parent.gameObject.SetActive(c.Length > 0);
-            bool sub = Time.time < GcVoice.SubtitleUntil && GcVoice.LastSubtitle != null; _subs.text = sub ? GcVoice.LastSubtitle : ""; _subs.transform.parent.gameObject.SetActive(sub);
-            if (sub) { FitSubtitle(); CaptionFit.Check("race subtitle", (RectTransform)_subs.transform.parent, _subs); }
+            UpdateFinishBar();
             bool note = Time.time < _noteUntil; _note.transform.parent.gameObject.SetActive(note);
         }
     }
