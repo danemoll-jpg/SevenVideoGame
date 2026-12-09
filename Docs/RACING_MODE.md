@@ -257,7 +257,14 @@ run on that level; tuning without a build: `-gcnormal` / `-gceasy paceLo,paceHi,
     finish and the winner played).
 
 ## QF65
-- **Viper's boss beat:** the first time a player overtakes Viper, `GcBossBeat` slows the race to 0.35 for his line (GC_V_PASSED_WHO), with a framed
-  low-angle, key-lit close-up of his face at the top of the screen and the music ducked; AI overtakes never use it.
+- **Viper's line (QF67, replaces QF65's boss beat):** the first time a player overtakes Viper in a race he says GC_V_PASSED_WHO ("Do you
+  have any idea... who you're passing?", his story voice and the same delivery as MAR_07's speech) as a normal race line: one at a time, the
+  race at full speed, no close-up. AI overtakes never use it (`GcVoice.Say(..., first: true)`, logged `Viper's first-pass line N`).
 - **The Cetacean's cockpit view** is inside its tank (`GcTankSwimmer.EyeInTank`).
 - **Engines:** `GcEngineAudio` on every racer (not the showroom): `bike_hum` for 7, `gc_engine_light / heavy / drill / jet / aquarium` for the rest.
+
+## QF67
+- **Racers per race:** `GcSave.Field` (6 / 8 / 13, humans included; 8 by default), the title page's "Racers per race" row. The track's
+  home-world racer (`GcStats.Home`) always races there, in a random AI slot; the rest a fresh random mix each race (check runs: seeded).
+  `-gcfield n` still overrides it in check runs. Log `GC FIELD SIZE (QF67)`.
+- **Normal** = AI pace 0.925-0.96 (was 0.915-0.95): with 8 racers the test drivers win 62 / 48 % (human-like / casual).

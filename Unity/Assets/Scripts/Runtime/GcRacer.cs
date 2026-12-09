@@ -39,6 +39,15 @@ namespace Seven
         public static readonly string[] Retired = { "Juniper" };
         /// <summary>QF64: how many race at once - picked from the 13 (the players' racers + AI drawn for each race; one of each, never twice).</summary>
         public const int FieldSize = 8;
+        /// <summary>QF67: the "Racers per race" choices on the Grand Circuit menu (humans included; 13 = everyone).</summary>
+        public static readonly int[] FieldChoices = { 6, 8, 13 };
+        /// <summary>QF67 (Dan): each track's home-world racers - one of them races there every time (the first one a player didn't take).</summary>
+        public static string[] Home(string track) => track switch
+        {
+            "cattalus" => new[] { "Duchess" }, "lunar" => new[] { "Tunneler", "Scree" }, "venus" => new[] { "Wormmaster" },
+            "mars" => new[] { "Bridge Crew", "Viper" }, "europa" => new[] { "Cetacean" }, "asteroid" => new[] { "Machinist" },
+            "biaveh" => new[] { "Nela", "Ratwing" }, _ => new string[0]
+        };
         /// <summary>The racer's key in gc_lines.json (speaker, lead_ / win_ / pass_ events): 7 = "seven", else the name in lower case,
         /// spaces as underscores ("bridge_crew").</summary>
         public string VoiceKey => this == Seven ? "seven" : Racer.ToLowerInvariant().Replace(' ', '_');

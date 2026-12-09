@@ -56,7 +56,8 @@ namespace Seven
                     _items.Add(("Single race", () => { GcGame.NextMode = GcGame.Mode.Race; GcSave.LastMode = 0; Players = 1; Pads[1] = null; Show(Page.Join); }, null));
                     _items.Add(("Time trial", () => { GcGame.NextMode = GcGame.Mode.TimeTrial; GcSave.LastMode = 1; Players = 1; Pads[1] = null; Show(Page.Racer); }, null));
                     _items.Add((DiffLabel, () => { GcDifficulty.Step(1, true); Relabel(2, DiffLabel); }, d => { GcDifficulty.Step(d); Relabel(2, DiffLabel); }));   // QF59 (3)
-                    _items.Add((SplitLabel, () => { GcGame.SideBySide = !GcGame.SideBySide; Relabel(3, SplitLabel); }, d => { GcGame.SideBySide = !GcGame.SideBySide; Relabel(3, SplitLabel); }));
+                    _items.Add((FieldLabel, () => { GcSave.StepField(1); Relabel(3, FieldLabel); }, d => { GcSave.StepField(d); Relabel(3, FieldLabel); }));   // QF67
+                    _items.Add((SplitLabel, () => { GcGame.SideBySide = !GcGame.SideBySide; Relabel(4, SplitLabel); }, d => { GcGame.SideBySide = !GcGame.SideBySide; Relabel(4, SplitLabel); }));
                     _items.Add(("Best times", () => Show(Page.Records), null));
                     _items.Add(("Controls", () => Show(Page.Controls), null));   // QF53 (8)
                     _items.Add(("Back to the main menu", () => { GcSave.Save(); SceneManager.LoadScene(DemoMenu.SceneName); }, null));
@@ -96,6 +97,7 @@ namespace Seven
             AudioKit.Play("menu_move", null, 0.4f);
         }
         static string DiffLabel => "Difficulty:  " + GcDifficulty.NameNow;
+        static string FieldLabel => "Racers per race:  " + (GcSave.Field >= GcStats.All.Length ? $"all {GcStats.All.Length}" : GcSave.Field.ToString());
         static string SplitLabel => "Split screen:  " + (GcGame.SideBySide ? "side by side" : "top / bottom");
         static string TrackLabel(int k) { var id = GcTrack.Ids[k]; float b = GcSave.Best(id, GcGame.NextMode == GcGame.Mode.TimeTrial); return GcTrack.Names[k] + (b > 0f ? "    best " + GcGame.Fmt(b) : ""); }
         bool AllLocked() { for (int i = 0; i < Players; i++) if (!_locked[i]) return false; return true; }
@@ -166,7 +168,7 @@ namespace Seven
         }
         string Hint => Current == Page.Join ? "Player 2: press A on your controller to join  ·  B on that controller to leave  ·  A = continue  ·  B = back"
                      : Current == Page.Racer ? (Players > 1 ? "Each player: left / right to choose, A to lock in  ·  B = back" : "Left / right to choose  ·  A = ready  ·  B = back")
-                     : Current == Page.Title ? "Up / down + A  ·  left / right changes the difficulty or the split-screen layout" : "Up / down + A  ·  B = back";
+                     : Current == Page.Title ? "Up / down + A  ·  left / right changes the difficulty, the racers per race or the split-screen layout" : "Up / down + A  ·  B = back";
         void Refresh()
         {
             for (int i = 0; i < _rows.Count; i++) { bool s = i == _sel; _bars[i].color = s ? new Color(0.92f, 0.92f, 0.92f, 0.92f) : new Color(0f, 0f, 0f, 0.45f); _rows[i].color = s ? new Color(0.06f, 0.06f, 0.06f) : new Color(0.95f, 0.95f, 0.95f); }

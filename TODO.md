@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF67: Viper's line without the "boss moment" (Dan, 2026-12-09) — to do
+## Quick fix QF67: Viper's line without the "boss moment" (Dan, 2026-12-09) — done, rc25 (status below)
 1. **Remove the "boss beat"** (`GcBossBeat`, QF65): no slow-down, no close-up window, no music drop, no key light (so the light-oval fix
    isn't needed either). Dan didn't want a boss moment; he wanted **the line delivered in the same dramatic tone** Viper uses for his speeches
    before the Mars fight. So: keep QF65's **re-voiced take** (his story voice, the dramatic read) and play it as a normal race line the
@@ -13,6 +13,31 @@
    setting** (6 / 8 / all 13) on the Grand Circuit menu, saved. Re-check the difficulty tuning (QF59 3: Normal = wins about half) with 8.
 3. Publish the next rc (racing mode only: fast loop, one full build, whole-game run A, the release gate, the "Install artwork" rule). No
    race recording (the new standing rule); no walkthrough video needed for this small change.
+
+## QF67 — in plain words (Code, 2026-12-09): 1.1.0-rc25 (build 2032)
+- **Viper's line is a normal race line again.** The QF65 "boss beat" is gone completely (`GcBossBeat` deleted): no slow-down, no close-up
+  window, no music drop, no key light (so the light-oval fix found in rc24's race recording isn't needed). The first time a player overtakes
+  Viper in a race he says "Do you have any idea... who you're passing?" like any other line (one at a time, the race at full speed; AI
+  overtakes never use it). The take is QF65's: his story voice, the same model and settings as his MAR_07 speech before the Mars fight
+  (no direction tag either), so it is the same delivery - kept, not re-voiced. Check `-gcqf65`: `GC VIPER LINE (QF67)`, time scale 1.00.
+- **8 racers per race by default, humans included** (one player = 1 + 7 AI; split screen = 2 + 6). The track's **home-world racer** always
+  races there (Cattalus Duchess, the Moon the Tunneler or the Scree, Venus the Wormmaster, Mars the Bridge Crew or Viper, Europa the
+  Cetacean, the asteroid the Machinist, the mothership Nela or Ratwing), put into a random AI slot; the rest a random mix that changes
+  every race (check runs keep a seeded order). New **"Racers per race: 6 / 8 / all 13"** row on the Grand Circuit title page (left / right),
+  saved. Logged per race: `GC FIELD SIZE (QF67)` (every track, 8 and 6: the home racer in the field every time).
+- **Normal re-tuned for 8:** measured at 71 / 86 % wins (human-like / casual test driver) - too easy, partly because the first version
+  put the home racer in the strongest AI slot (often a slow heavy one); fixed, and Normal's AI pace raised 0.915-0.95 -> 0.925-0.96:
+  62 / 48 % wins over 21 races each (median gap to the best AI -0.2 / 0.0 s) - "about half" again (QF60: 61 / 47 %).
+- **New standing rule (CLAUDE.md):** walkthrough videos are the story only; never record races.
+- **Published:** 1.1.0-rc25 (build 2032, `game-2032`, Latest) + `starter-2032` (the artwork checked in the zip's `Seven/` folder and the
+  build's `Artwork`; the GameHub card points at it, pushed). The proof: one full build (+ 2 Grand Circuit rebuilds while tuning), whole-game
+  run A PASS (9 / 9 pieces, 0 soft-locks, the race won, the credits; 29 min), the release gate PASS. The round took about 4 hours.
+
+## QF68: leftovers from QF67's checks
+- The `-gcqf65` check's Cetacean cockpit shot fails the gate's subject test when no racer happens to be near the lens (the picture is
+  fine: range 0.57, edges 12 %); a check-run shot, not in the release gate.
+- In that check's 13-racer race the player led from the start and never passed Viper; the line was proven by the overtake's own call
+  (the test hook). In QF65's race a natural pass played it.
 
 ## (done) Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — Dan approved the models; swapped in, rc23 (status below)
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,

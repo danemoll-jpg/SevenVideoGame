@@ -119,6 +119,8 @@ namespace Seven
         static int _fieldNo;
         /// <summary>QF64: a check run's field size (0 = GcStats.FieldSize; -gcfield n).</summary>
         public static int FieldOverride;
+        /// <summary>QF67: the last field's home-world racer(s), for the logs.</summary>
+        public static string HomeRacer = "";
         public void SpawnField(int[] humanRacers, int[] pads, int fieldSize, bool ghosts = false)
         {
             foreach (var r in Racers) if (r != null) Destroy(r.gameObject);
@@ -132,8 +134,25 @@ namespace Seven
             }
             // QF64: 13 racers, FieldSize (8) at once - the AI drawn for each race from the racers no player took (one of each, never twice);
             // a seeded shuffle (the track + a race count), so a check run's fields are the same every run and every racer gets its turn
-            var free = Enumerable.Range(0, n).Where(k => !taken[k]).ToList(); var rng = new System.Random(7919 * (_fieldNo++ + 1) + 31 * GcTrack.IndexOf(NextTrack));
+            // QF67: in play the mix changes every race (a fresh seed); check runs keep the seeded order so their fields repeat
+            var free = Enumerable.Range(0, n).Where(k => !taken[k]).ToList();
+            var rng = DemoBoot.Deterministic ? new System.Random(7919 * (_fieldNo++ + 1) + 31 * GcTrack.IndexOf(NextTrack)) : new System.Random(System.Environment.TickCount ^ (++_fieldNo * 7919));
             for (int k = free.Count - 1; k > 0; k--) { int j = rng.Next(k + 1); (free[k], free[j]) = (free[j], free[k]); }
+            // QF67 (Dan): the track's home-world racer always races there (unless a player took one already) - put into a random AI slot of
+            // this field (never always the first: the draw's order sets the AI's skill, and the first slot is the field's strongest)
+            var home = GcStats.Home(NextTrack).Select(h => System.Array.FindIndex(GcStats.All, x => x.Racer == h)).Where(k => k >= 0).ToList();
+            bool homeIn = home.Any(k => taken[k]);   // a player is racing as one of them
+            if (!homeIn && home.Count > 0)
+            {
+                var cand = home.Where(k => !taken[k]).ToList();
+                int slots = Mathf.Max(1, Mathf.Min(fieldSize, n) - picks.Count);
+                if (cand.Count > 0 && !cand.Any(k => free.IndexOf(k) < slots))
+                {
+                    int pick = cand[rng.Next(cand.Count)], at = rng.Next(Mathf.Min(slots, free.Count)), was = free.IndexOf(pick);
+                    (free[at], free[was]) = (free[was], free[at]);
+                }
+            }
+            HomeRacer = GcStats.Home(NextTrack).Length == 0 ? "none" : string.Join(" / ", GcStats.Home(NextTrack));
             foreach (var k in free) { if (picks.Count >= fieldSize) break; taken[k] = true; picks.Add((k, false, -1)); }
             // humans start at the back of the grid (a race to win, not a lead to keep)
             var order = picks.Where(p => !p.human).Concat(picks.Where(p => p.human)).ToList();
@@ -151,6 +170,8 @@ namespace Seven
             Humans.Sort((a, b) => a.PadIndex.CompareTo(b.PadIndex));
             var who = Racers.Select(x => x.Label).ToList();
             Log($"GC FIELD (R21, difficulty {GcDifficulty.NameNow}): {string.Join(", ", Racers.Select(x => x.Label + (x.Human ? " (player)" : $" (AI, skill {x.AI.Skill:0.00}, pace {x.AI.Pace:0.000})")))}{(who.Distinct().Count() != who.Count ? " - DUPLICATE RACER" : " - one of each")}");
+            var homes = GcStats.Home(NextTrack); bool homeRaces = homes.Length == 0 || Racers.Any(x => homes.Contains(x.Stats.Racer));
+            Log($"GC FIELD SIZE (QF67) {NextTrack}: {Racers.Count} racers ({Humans.Count} player(s) + {Racers.Count - Humans.Count} AI; setting {GcSave.Field}), home racer {HomeRacer}: {(homeRaces ? "in the field" : "MISSING")}");
         }
         /// <summary>Round 21 (the AI tuned against a human-like driver, TODO.md): the AI drivers' skill by their order - the first AI is
         /// the quick one, the next a little slower (a human-like driver races them, neither lapping them nor lapped).
@@ -198,7 +219,7 @@ namespace Seven
             Over = false; Running = false; Paused = false;
             BuildTrack(NextTrack);
             bool trial = NextMode == Mode.TimeTrial;
-            SpawnField(NextRacers, NextPads, trial ? 1 : FieldOverride > 0 ? FieldOverride : GcStats.FieldSize);   // QF64: 8 of the 13 race at once
+            SpawnField(NextRacers, NextPads, trial ? 1 : FieldOverride > 0 ? FieldOverride : GcSave.Field);   // QF67: the menu's Racers per race (6 / 8 / 13, humans included; 8 by default)
             { var pp = _trackRoot.Find("PickupPads"); if (pp != null) pp.gameObject.SetActive(!trial); }   // QF53: no pickups in Time Trial
             QF53RaceStart();
             GcVoice.Reset(); GcVoice.Preload(this);   // QF55 (33): every line this field can say is loaded at the grid

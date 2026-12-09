@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace Seven
 {
-    /// <summary>QF65 check run (-gcqf65): the young Cetacean's cockpit view from inside its tank, then Viper's boss beat ("Do you have any idea...
-    /// who you're passing?") when the player overtakes him - every racer in the field so he is in it; the player's bot drives the race, and if
-    /// it has not passed him in 70 s the beat is started by the test hook (logged as forced).</summary>
+    /// <summary>QF65 check run (-gcqf65): the young Cetacean's cockpit view from inside its tank, then (QF67) Viper's "Do you have any idea...
+    /// who you're passing?" as a normal race line when the player overtakes him - every racer in the field so he is in it.</summary>
     public partial class GcCaptureRun
     {
         IEnumerator QF65Run()
@@ -24,22 +23,17 @@ namespace Seven
             yield return Shot("gc_qf65_cetacean_cockpit_in_its_tank", null, "the race through the aquarium's glass", cams); shots++;
             var sw = h.Visual != null ? h.Visual.GetComponentInChildren<GcTankSwimmer>() : null;
             Log($"GC CETACEAN VIEW (QF65): the cockpit lens {(sw != null ? $"inside its tank, {Vector3.Distance(cams[0].transform.position, sw.transform.position):0.00} m from its body centre" : "NO SWIMMER FOUND")}");
-            // Viper's beat: the player passing him (natural), else forced after 70 s
+            // QF67: Viper's line - a normal race line the first time the player overtakes him (no slow-down, no close-up)
+            float t0 = Time.time; int lines0 = GcVoice.FirstPlayed;
+            while (GcVoice.FirstPlayed == lines0 && Game.Results == null && !Game.Over) yield return null;   // the whole race (3 laps)
+            bool natural = GcVoice.FirstPlayed > lines0, forced = false;
             var viper = Game.Racers.FirstOrDefault(r => r.Stats != null && r.Stats.Racer == "Viper");
-            float t0 = Time.time; bool forced = false;
-            while (!GcBossBeat.Active && GcBossBeat.Played == 0 && Time.time - t0 < 70f && !Game.Over) yield return null;
-            if (!GcBossBeat.Active && GcBossBeat.Played == 0 && viper != null) { forced = true; GcVoice.TestBossBeat(viper, h); }
-            if (GcBossBeat.Active)
+            if (!natural && viper != null)
             {
-                float u0 = Time.unscaledTime; while (Time.unscaledTime - u0 < 0.9f) yield return null;
-                var all = cams.Concat(new[] { GcBossBeat.Cam }).ToArray();
-                yield return Shot("gc_qf65_viper_boss_beat", null, "Viper's close-up over the race", all);   // (his close-up is in its own window: the gate's subject test looks through the player's lens) shots++;
-                Log($"GC BOSS BEAT TEST (QF65): {(forced ? "forced by the test hook (the bot had not passed him)" : "the player passed him")}, time scale under the line {Time.timeScale:0.00}");
-                while (GcBossBeat.Active) yield return null;
-                yield return null;
-                Log($"GC BOSS BEAT TEST (QF65): after the beat the time scale is {Time.timeScale:0.00} (must be 1)");
+                // the player never passed him: the same call the overtake makes (GcVoice.Tick), once the voice is free
+                float w0 = Time.unscaledTime; while (!(forced = GcVoice.Say(viper, "passed", false, true)) && Time.unscaledTime - w0 < 15f) yield return null;
             }
-            else Log("GC BOSS BEAT TEST (QF65): NO BEAT - Viper not in the field?");
+            Log($"GC VIPER LINE (QF67): {(natural ? "played the first time the player passed him" : forced ? "the player never passed him - played by the test hook (the overtake's own call)" : "NOT PLAYED")}, time scale {Time.timeScale:0.00} (must be 1), boss beat gone");
             StopCoroutine(drive); _want[0] = default; while (Game.Results == null && !Game.Over) { Game.Over = true; yield return null; }
             yield return null; Game.Results = null; Game.Quit(); yield return null;
             GcGame.LapsOverride = 0; GcGame.FieldOverride = 0; GcSave.SetCam(0, 0);

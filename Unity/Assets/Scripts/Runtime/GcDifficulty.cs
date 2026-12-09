@@ -27,7 +27,9 @@ namespace Seven
         static readonly Tuning HardT = new Tuning { PaceLo = 0.95f, PaceHi = 1.00f, MistakeMin = 0f, MistakeMax = 0f, BandBehind = 0.05f, BandAhead = 0.05f, HelpPlayer = 0f, GentlePickups = false };
         // QF59 (3) measured with -gcdifftest (14 races per driver, 3 laps, every track): pace 0.92-0.955 = the drivers won 36 / 50 %, 0.91-0.945 =
         // 79 / 79 %; Normal sits between (erring easy: a person on a Steam Deck drives less well than the test drivers). Easy 0.88-0.92 = 93-100 %.
-        static readonly Tuning NormalT = new Tuning { PaceLo = 0.915f, PaceHi = 0.95f, MistakeMin = 14f, MistakeMax = 26f, BandBehind = 0.02f, BandAhead = 0.03f, HelpPlayer = 0.02f, GentlePickups = true };
+        // QF67: re-measured with 8 racers (21 races per driver): 0.915-0.95 = 71 / 86 % wins (too easy), 0.92-0.955 = 43 / 67 %, 0.925-0.96 =
+        // 62 / 48 % (human-like / casual; the median gap to the best AI -0.2 / 0.0 s) - "about half" again
+        static readonly Tuning NormalT = new Tuning { PaceLo = 0.925f, PaceHi = 0.96f, MistakeMin = 14f, MistakeMax = 26f, BandBehind = 0.02f, BandAhead = 0.03f, HelpPlayer = 0.02f, GentlePickups = true };
         static readonly Tuning EasyT = new Tuning { PaceLo = 0.88f, PaceHi = 0.92f, MistakeMin = 9f, MistakeMax = 18f, BandBehind = 0.01f, BandAhead = 0.03f, HelpPlayer = 0.04f, GentlePickups = true, NoSeekerOnPlayer = true };
         public static Tuning Of(GcLevel l) { Read(); return OfRaw(l); }
         static Tuning OfRaw(GcLevel l) => l == GcLevel.Hard ? HardT : l == GcLevel.Easy ? EasyT : NormalT;

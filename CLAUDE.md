@@ -30,6 +30,8 @@ QF46 / QF48 take 15+ hours.
   round still broken; or an image-gate result that's new or worse than the last release. Everything else the checks flag is
   **reported**, not chased: one line each under "QF<next>: leftovers from QF<n>'s checks" in TODO.md, for Dan to triage.
 - Say in the plain-words summary how long the round took and how many full builds it used.
+- **Walkthrough videos show the story only (Dan, 2026-12-09):** a playthrough recording (`Run-Playthrough.ps1`) is the story walkthrough;
+  never record Grand Circuit races for it (no `-gcrecord` clips). Record one only when Dan asks for a walkthrough.
 
 ## Install artwork — STANDING RULE (Dan, 2026-12-04; every release from now on)
 Whoever installs the game (the starter zip, and every launcher update) gets the real artwork **in the main `Seven` folder**, next to
@@ -665,6 +667,11 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF67 (2026-12-09): 1.1.0-rc25 (build 2032, `game-2032`) PUBLISHED, Latest + `starter-2032` - Viper's race line a normal line again
+(QF65's boss beat removed, `GcBossBeat` gone), 8 racers per race with the track's home-world racer (`GcStats.Home`, `GcSave.Field`, the
+title page's "Racers per race" 6 / 8 / 13), Normal re-tuned for 8 (AI pace 0.925-0.96). Status in `TODO.md`.**
+Rule learned: the field's draw order sets the AI's skill (the first slot is the strongest) - anything forced into the field goes into a random
+slot, never first. A racing-only change still gets run A + the gate, but they don't have to be long: run A took 29 min.
 **QF65 (2026-12-09): 1.1.0-rc24 (build 2031, `game-2031`) PUBLISHED, Latest + `starter-2031` - the racers fixed (the Bridge Crew under their canopy,
 the Tunneler facing his drill, the Wormmaster in his throne: `qf64_points.json` + `GcVehicles` scales), Viper's boss beat when a player passes him
 (`GcBossBeat`: slow motion, a framed close-up, his re-voiced line), the Cetacean's cockpit lens in its tank (`GcTankSwimmer.EyeInTank`), engine

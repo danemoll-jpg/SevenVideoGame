@@ -116,6 +116,17 @@ namespace Seven
             PlayerPrefs.Save();
         }
         /// <summary>QF53 (9): each player's race camera (0 far chase, 1 close chase, 2 cockpit), saved per player.</summary>
+        /// <summary>QF67: racers per race (6 / 8 / 13, humans included), saved; 8 when never set.</summary>
+        public static int Field
+        {
+            get { int f = PlayerPrefs.GetInt(K("field"), GcStats.FieldSize); return System.Array.IndexOf(GcStats.FieldChoices, f) >= 0 ? f : GcStats.FieldSize; }
+            set { PlayerPrefs.SetInt(K("field"), value); PlayerPrefs.Save(); }
+        }
+        public static void StepField(int dir)
+        {
+            var c = GcStats.FieldChoices; int i = System.Array.IndexOf(c, Field); if (i < 0) i = 1;
+            Field = c[((i + dir) % c.Length + c.Length) % c.Length];
+        }
         public static int Cam(int player) => Mathf.Clamp(PlayerPrefs.GetInt(K($"cam_p{player}"), 0), 0, 2);
         public static void SetCam(int player, int mode) { PlayerPrefs.SetInt(K($"cam_p{player}"), mode); PlayerPrefs.Save(); }
         public static float Best(string track, bool trial) => PlayerPrefs.GetFloat(K($"best_{(trial ? "trial" : "race")}_{track}"), -1f);
