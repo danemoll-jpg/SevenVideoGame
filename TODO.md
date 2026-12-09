@@ -3,7 +3,7 @@
 ## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — to do
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,
 `nela_skimmer.png`, `ratwing_jet.png`, `panther_pod.png`, `wormmaster_sled.png`, `mars_tandem.png` (the Bridge Crew), `venus_flyer.png`.
-Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Ten racers in all. Every image is ready: go.
+Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Ten racers so far (item 9 adds three more: wait for their art).
 Generate with the **Meshy API** (`MESHY_API_KEY` in the Windows environment; never print it or write it to the repo, logs or chat).
 **Dan supplies the art:** reference images in `Art/Reference/vehicles/` (one per vehicle / creature, named for it, e.g.
 `scree_bike.png`, `panther_pod.png`). Use Meshy **image-to-3D** from each image (the text below as the prompt / guidance where the
@@ -78,6 +78,19 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
 8. **Viper's "being passed" line** (Dan: a villain needs one): **Viper (`passed`):** "Do you have any idea who you're passing?" (outraged,
    pompous). Add it to his `passed` set (alongside / replacing "Hmph. Temporary."), voiced with Viper, and let it play first the first
    time he's overtaken in a race so players hear it.
+9. **Three more racers so every world is represented** (Dan; not Juniper). Art in `Art/Reference/vehicles/` when Dan sends it (the same
+   Meshy preview / approval step):
+   - **An Elarim** (Venus; the Guardian's attendant) on a **garden glider** grown from living vines, petals and polished wood
+     (`elarim_glider.png`). Graceful, good handling, light. Voice: the attendant's.
+   - **A young Cetacean** (Europa) racing in a **hover aquarium**: a big glass tank of water on a hover chassis, the whale swimming inside,
+     steering with its fins (`cetacean_aquarium.png`). Heavy, wins bumps, steady top speed, sloshes on turns. Voice: a younger Cetacean
+     (deep, playful; the Keeper's family, not the Keeper).
+   - **The Machinist** (the asteroid) back in the roster, in a **walking repair rig / converted factory cart** (`machinist_rig.png`).
+     Slow off the line, tough, wins bumps. Voice: the Machinist's.
+   - Each gets stats, AI, stat bars, a HUD icon, a select quote and trash-talk lines (proposed, in their voice, in keeping with each:
+     the Elarim calm and gracious, the Cetacean playful and slow-spoken, the Machinist literal and procedural), Announcer lines ("And
+     the Machinist takes the lead!" etc.), RACING_MODE.md. That makes **13 racers**; check the grid, the select screen and split screen
+     still read well with 13 (the field per race can stay smaller and be picked from the 13: say how many race at once).
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 
