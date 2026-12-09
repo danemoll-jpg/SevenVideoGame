@@ -6,7 +6,12 @@
    before the Mars fight. So: keep QF65's **re-voiced take** (his story voice, the dramatic read) and play it as a normal race line the
    first time a player overtakes him (one at a time, the race at full speed, no other changes). If the take isn't as dramatic as his
    pre-fight lines, re-voice it to match them (the same voice settings / delivery as MAR_07's speech).
-2. Publish the next rc (racing mode only: fast loop, one full build, whole-game run A, the release gate, the "Install artwork" rule). No
+2. **Fewer racers per race** (Dan: all 13 at once is too many). Today every race has one of each racer (13). Make it **8 per race** by
+   default: the player(s) plus AI picked per race, always including the **home-world racer** of that track when there is one (the
+   Wormmaster on Venus, the Bridge Crew or Viper on Mars, the Cetacean on Europa, the Machinist on the asteroid, Nela or Ratwing on the
+   mothership, Duchess on Cattalus, Tunneler or the Scree on the Moon), the rest a random mix that changes each race. A **"Racers per race"
+   setting** (6 / 8 / all 13) on the Grand Circuit menu, saved. Re-check the difficulty tuning (QF59 3: Normal = wins about half) with 8.
+3. Publish the next rc (racing mode only: fast loop, one full build, whole-game run A, the release gate, the "Install artwork" rule). No
    race recording (the new standing rule); no walkthrough video needed for this small change.
 
 ## (done) Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — Dan approved the models; swapped in, rc23 (status below)
