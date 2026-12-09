@@ -263,6 +263,12 @@ SFX = [
     ("cat_voc_purr_1", "A small cat purring softly and contentedly at close range for a moment, then fading. No meow.", 3, False, "QF46 (13): resting city cats close by (pool)"),
     # QF51 (2): BIA_02 on exterior shots - the breath-held joke kept in the audio (her quick breath in as the saucer goes for the iris)
     ("seven_breath_hold", "A grown woman's single quick, nervous breath in through the mouth, then she holds it - silence. Close, quiet, no words, no gasp of fear, no exhale.", 1.0, False, "QF51 (2): 7 holds her breath as the saucer slips through the mothership's iris (heard over the exterior shot)"),
+    # QF65 (Dan): the Grand Circuit's engines - one loop per kind of vehicle, pitched per vehicle and by speed (GcEngineAudio)
+    ("gc_engine_light", "Light agile hover racer engine, a smooth rising electric whine over a soft airy hum, steady, futuristic, no combustion.", 5, True, "Grand Circuit: skimmer, glider, pod, Duchess's racer (loop)"),
+    ("gc_engine_heavy", "Heavy armoured hover sled engine, deep throbbing low rumble with a metallic drone and soft pulsing thrusters, steady.", 5, True, "Grand Circuit: the Wormmaster's sled, the Machinist's rig, the Bridge Crew's tandem (loop)"),
+    ("gc_engine_drill", "Heavy mining machine engine with a large drill spinning: a grinding mechanical whirr over a deep diesel-like motor hum, steady.", 5, True, "Grand Circuit: the Tunneler's drill rig (loop)"),
+    ("gc_engine_jet", "Small fast hover jet engine, a smooth high turbine whine with a soft roaring exhaust, steady, futuristic.", 5, True, "Grand Circuit: Ratwing's jet, Viper's and the Scree's bikes (loop)"),
+    ("gc_engine_aquarium", "Low soft hover engine hum with water sloshing and gentle bubbles in a glass tank, steady.", 5, True, "Grand Circuit: the Cetacean's aquarium (loop)"),
 ]
 
 

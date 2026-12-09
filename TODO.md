@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — Dan approved the models; swapped in, rc23 (status below)
+## (done) Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — Dan approved the models; swapped in, rc23 (status below)
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,
 `nela_skimmer.png`, `ratwing_jet.png`, `panther_pod.png`, `wormmaster_sled.png`, `mars_tandem.png` (the Bridge Crew), `venus_flyer.png`.
 Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Item 9's three are in too: `elarim_glider.png`, `cetacean_aquarium.png` (the tank is drawn empty: the young whale swims inside it in
@@ -198,7 +198,53 @@ reference + 8 turntable angles, greyscale, beside its rider at true size; `<name
   - Grand Circuit (Mars, 13 racers): RIDE POSE has every rider on their grips except the Wormmaster (below).
 - **Round:** one long session after Dan's approval: 5 scene / Grand Circuit builds + 1 full build. The whole-game runs took about 54 min.
 
-## QF65: leftovers from QF64's checks
+## Quick fix QF65 (Dan, 2026-12-09): the races + QF64's leftovers + Viper's line
+Dan, after rc23: "The Bridge Crew heads stick out of the top of their vehicle, Tunneler seems to be facing the opposite way ... and
+Wormmaster seems to be standing awkward"; "I wanted the three things you called out addressed as well" (the engine sounds, the
+finale's borderline shot, the Europa bore; plus the Wormmaster's grips); "I am not happy with the 'Do you have any idea who you
+passed?' line in the race. It should be more dramatic just like it is when the bosses are talking before a fight"; "Cetacean first
+person pov should be from within the aquarium not above it"; then push, and a video walkthrough.
+
+## QF65 — in plain words (Code, 2026-12-09): 1.1.0-rc24 (build 2031)
+- **The Bridge Crew:** their heads stuck up through the tandem's canopy. The tandem is now 1.3x bigger (it was built small for them),
+  the crew are 0.9x and lean into the ride; both heads are under the roof bars. The Caretaker's hands sit on the rear handlebar.
+- **The Tunneler faces his drill:** he kept the facing of his old round rig, so on the new one he stood with his back to the drill. He
+  now faces the cone, as in Europa and the finale.
+- **The Wormmaster sits in his throne:** his seat point was on the step in front of the throne, so he half-stood there. He now sits on the
+  cushion (sled 1.2x, his size), feet on the cabin floor, his hands forward on the consoles. His palms still end ~40 cm short of the
+  consoles (his arms are short for that body): listed below.
+- **Viper's line is a boss moment now** (`GcBossBeat`): the first time a player overtakes Viper in a race, the race slows to a third, a framed
+  close-up of his face opens at the top of the screen (a low angle, a white key light, his hood up, as his close-ups before the Mars fight),
+  the music drops, and he says it in his own voice from the story ("Do you have any idea... who you're passing?": re-voiced, it had been a
+  comic "outraged, pompous" read). Then the race runs on at full speed. AI overtakes never use it up. Logs `GC BOSS BEAT (QF65)`.
+- **The young Cetacean's cockpit view is inside its tank:** the lens at its head, under the water, looking out through the aquarium's glass
+  (`GcTankSwimmer.EyeInTank`); it used to be a point 1.7 m over the tank.
+- **Engine sounds:** every vehicle has its own engine (`GcEngineAudio`): five new loops (light hover whine, heavy rumble, drill motor, jet,
+  aquarium hum with bubbling water; 7 keeps the story bike's hum), pitched per vehicle (big and heavy = lower) and rising with speed; the
+  player's own engine is close, the rest heard as they pass. Under the music and voices.
+- **The Europa bore is a real hole:** the ice wall was whole and the tunnel sat behind it, so only the ring showed. The wall now swaps
+  (behind the spray) for one built round the opening, and the tunnel behind is ribbed by the drill and dark; the back of his rig is seen
+  going in.
+- **The finale's break-through shot:** the rig has white work lamps while it bores (a flood over the cone, a lamp over him); the shot's tonal
+  range is 0.38 now (it was 0.27 in rc23's run B).
+
+- **Published:** 1.1.0-rc24 (build 2031, `game-2031`, Latest) + `starter-2031` (the artwork checked in the zip; the GameHub card points at
+  it, pushed). The proof: both whole-game runs played every piece (9 / 9, 0 soft-locks, credits; run B PASS). Run A marked itself FAIL only
+  because its bot hit one toy and lost the Cattalus race by 0.7 s; the race replayed on its own was won by 4.6 s with no crash. The release
+  gate PASS. The round took about 7 hours and used 1 full build (plus 5 small scene builds while fixing).
+
+## QF66: leftovers from QF65's checks
+- **One crash, not reproduced:** the mothership's gate run crashed inside Unity's player (native, no script in the stack) 2.6 s into BIA_01,
+  on the exterior shot of the mothership. The same scene ran clean six more times on the same build (whole-game A and B, the gate re-run,
+  three short runs). Dump + log kept in `Builds/QF65/crash_bia01/`. Watch for it.
+- GC RIDE POSE: the Wormmaster's palms end ~40 cm short of his throne's consoles (his arms are short for his body); he sits right and rests
+  his hands forward. A console moved closer to him, or a hand-rest pose, would close it.
+- Whole-game image checks: 19 shots failed in one or both runs that passed in rc23. All are boss-fight action captures that land at a
+  slightly different moment each run (Viper / the Machinist / the Wormmaster side views, two dodges), the Europa chase's side frames and
+  the C05 device push-in. QF65 changed none of those scenes. The release gate (fixed shots) passed.
+- The Cattalus race in whole-game run A: the bot hit a toy at 1746 m while leading and lost by 0.7 s. The win path itself works.
+
+## QF65: leftovers from QF64's checks (handled in QF65 above, except the Seeker)
 - BLOB PROPS (runtime, Grand Circuit): the Seeker pickup (a 1.1 m glowing ball) reads as a "smooth ball". It was already flagged in rc14's
   gate run, not new.
 - Grand Circuit engine sounds (Dan's swap item "its own engine sound pitch"): there are no engine sounds in the Grand Circuit at all yet;

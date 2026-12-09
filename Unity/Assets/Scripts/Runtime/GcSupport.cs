@@ -12,7 +12,7 @@ namespace Seven
     /// Test runs keep their own save keys (never the player's).</summary>
     public static class GcBoot
     {
-        static bool _read; static bool _camtest, _qf53, _cuts, _resets, _select, _rec; static string _splitTrack, _recTrack; static int _races = 3; static bool _diff; static string _diffList; static bool _unlocked, _proof, _split, _menu, _trial, _side, _quick, _players, _playersAll, _music; static float _speed = 1f; static string _only;
+        static bool _read; static bool _qf65; static bool _camtest, _qf53, _cuts, _resets, _select, _rec; static string _splitTrack, _recTrack; static int _races = 3; static bool _diff; static string _diffList; static bool _unlocked, _proof, _split, _menu, _trial, _side, _quick, _players, _playersAll, _music; static float _speed = 1f; static string _only;
         static void Read()
         {
             if (_read) return; _read = true;
@@ -40,6 +40,7 @@ namespace Seven
                 if (a[i] == "-gcdifflist" && i + 1 < a.Length) _diffList = a[i + 1];
                 if (a[i] == "-gcresettest") _resets = true;
                 if (a[i] == "-gccamtest") _camtest = true;
+                if (a[i] == "-gcqf65") _qf65 = true;
                 if (a[i] == "-gcselectclip") _select = true;
                 if (a[i] == "-gcrecord" && i + 1 < a.Length) { _rec = true; _recTrack = a[i + 1]; }
                 if (a[i] == "-gcsplittrack" && i + 1 < a.Length) _splitTrack = a[i + 1];
@@ -65,6 +66,7 @@ namespace Seven
         public static bool QF53 { get { Read(); return _qf53 && DemoBoot.CaptureDir != null; } }
         public static int Races { get { Read(); return Mathf.Clamp(_races, 1, 10); } }
         public static bool Shortcuts { get { Read(); return _cuts && DemoBoot.CaptureDir != null; } }
+        public static bool QF65 { get { Read(); return _qf65 && DemoBoot.CaptureDir != null; } }
         public static bool CamTest { get { Read(); return _camtest && DemoBoot.CaptureDir != null; } }
         public static bool ResetTest { get { Read(); return _resets && DemoBoot.CaptureDir != null; } }
         public static bool SelectClip { get { Read(); return _select && DemoBoot.CaptureDir != null; } }
@@ -74,7 +76,7 @@ namespace Seven
         /// <summary>QF59 (3): -gcdifftest = the difficulty measured (GcCaptureRunQF59.cs); -gcdifflist easy,normal,hard = which levels.</summary>
         public static bool DiffTest { get { Read(); return _diff && DemoBoot.CaptureDir != null; } }
         public static GcLevel[] DiffList { get { Read(); var l = (string.IsNullOrEmpty(_diffList) ? "hard,normal,easy" : _diffList).Split(',').Select(x => x.Trim().ToLowerInvariant()).Select(x => x.StartsWith("e") ? GcLevel.Easy : x.StartsWith("h") ? GcLevel.Hard : GcLevel.Normal).Distinct().ToArray(); return l; } }
-        public static bool Any => DiffTest || Proof || Split || MenuShots || Trial || Players || MusicTest || QF53 || Shortcuts || ResetTest || CamTest || SelectClip || Record;
+        public static bool Any => QF65 || DiffTest || Proof || Split || MenuShots || Trial || Players || MusicTest || QF53 || Shortcuts || ResetTest || CamTest || SelectClip || Record;
         public static float Speed => DemoBoot.TestSpeed;
     }
 

@@ -139,6 +139,7 @@ namespace Seven
                 var glow = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(glow.GetComponent<Collider>()); glow.name = "HoverGlow"; glow.transform.SetParent(root, false);
                 glow.transform.localPosition = new Vector3(0f, -0.4f, 0f); glow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); glow.transform.localScale = new Vector3(gw, gl, 1f);
                 glow.GetComponent<Renderer>().sharedMaterial = g.HoverMat; glow.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                root.gameObject.AddComponent<GcEngineAudio>().Racer = racer;   // QF65 (Dan): its own engine sound
             }
             return root;
         }
@@ -180,7 +181,8 @@ namespace Seven
                     var old = clone(g.RigTpl, "OldRig"); var tun = old != null ? Deep(old.transform, "Tunneler") : null; var stand = Deep(vt, "Stand");
                     if (tun != null && stand != null)
                     {
-                        var rot = tun.rotation; tun.SetParent(stand, true); tun.localPosition = Vector3.zero; tun.rotation = rot;
+                        // QF65 (Dan): he faces his drill - the old rig's turn had him at the levers backwards
+                        tun.SetParent(stand, true); tun.localPosition = Vector3.zero; tun.rotation = Quaternion.LookRotation(vt.forward, vt.up);
                         // standing at the levers he is brought to TunnelerStand tall (the old rig's scale made him twice the rig's height)
                         var trs = tun.GetComponentsInChildren<Renderer>(true);
                         if (trs.Length > 0) { var b = trs[0].bounds; foreach (var rr in trs) b.Encapsulate(rr.bounds); float h = vt.InverseTransformVector(Vector3.up * b.size.y).magnitude; if (h > 0.3f) tun.localScale *= TunnelerStand / h; }
@@ -191,12 +193,15 @@ namespace Seven
                 case 3: Humanoid(g.NelaTpl, "Nela", H(3) / SevenHeight, 12f, ""); break;
                 case 4: Humanoid(g.ViperTpl, "Viper", H(4) / SevenHeight, 20f, ""); break;
                 case 5: Humanoid(g.ScreeTpl, "Scree", H(5) / SevenHeight, 30f, ""); break;
-                case 8: Humanoid(g.WormmasterTpl, "Wormmaster", H(8) / SevenHeight, 20f, ""); break;
+                // QF65 (Dan): seated back in his throne (not standing on its step), the sled brought up to his size, hands on the side consoles
+                case 8: vt.localScale *= WormSledScale; Humanoid(g.WormmasterTpl, "Wormmaster", H(8) / SevenHeight, 4f, ""); break;
                 case 10: Humanoid(g.ElarimTpl, "Elarim", H(10) / SevenHeight, 8f, ""); break;
                 case 12: Humanoid(g.MachinistTpl, "Machinist", H(12) / SevenHeight, 8f, ""); break;
                 case 9:
-                    Humanoid(g.WorkerTpl, "Worker", H(9) / SevenHeight, 12f, "");
-                    Humanoid(g.CaretakerTpl, "Caretaker", H(9) * 1.05f / SevenHeight, 8f, "2");
+                    // QF65 (Dan): their heads stood out through the canopy - the tandem up to their size, the crew leaning into the ride
+                    vt.localScale *= TandemScale;
+                    Humanoid(g.WorkerTpl, "Worker", H(9) * CrewScale / SevenHeight, 24f, "");
+                    Humanoid(g.CaretakerTpl, "Caretaker", H(9) * 1.05f * CrewScale / SevenHeight, 20f, "2");
                     break;
                 case 6:
                 {
@@ -225,6 +230,8 @@ namespace Seven
         /// <summary>QF64: the young Cetacean's size in Dan's aquarium (its tank is 1.28 m across inside: the 2.0 m whale's 1.44 m flippers
         /// at 0.75 = 1.08 m, clear of the glass with its lean).</summary>
         public const float WhaleInTank = 0.75f;
+        /// <summary>QF65: the Wormmaster's sled at his 2.3 m size; the Bridge Crew's tandem and the crew sized so their heads clear its canopy.</summary>
+        public const float WormSledScale = 1.2f, TandemScale = 1.3f, CrewScale = 0.9f;
         /// <summary>QF64: the Tunneler's height standing at his own rig's levers.</summary>
         public const float TunnelerStand = 2.1f;
 

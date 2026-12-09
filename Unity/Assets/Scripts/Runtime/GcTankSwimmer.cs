@@ -29,5 +29,30 @@ namespace Seven
             if (Water != null) Water.localRotation = _waterHome * Quaternion.Euler(0f, 0f, _slosh);
         }
         public float Slosh => _slosh;
+        /// <summary>QF65 (Dan): the cockpit view's eye - inside the tank at its head (a little back from its nose, under the water line and
+        /// inside the glass), so the race is seen through the water and the aquarium's front. Measured from its drawn body.</summary>
+        public Vector3 EyeInTank()
+        {
+            if (_noseLocal == null)
+            {
+                float zMax = 0f, yMid = 0f; bool any = false;
+                foreach (var rr in GetComponentsInChildren<Renderer>())
+                {
+                    var b = rr.bounds;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                        var l = transform.InverseTransformPoint(c); if (!any || l.z > zMax) zMax = l.z; yMid += l.y; any = true;
+                    }
+                }
+                if (!any) return transform.position;
+                _noseLocal = new Vector3(0f, 0f, zMax);
+            }
+            var root = transform.parent != null ? transform.parent : transform;   // the tank (not the bobbing body: the view stays steady)
+            var nose = transform.TransformPoint(_noseLocal.Value);
+            var back = root.forward * (Mathf.Abs(_noseLocal.Value.z) * transform.lossyScale.z * 0.35f);
+            return root.TransformPoint(root.InverseTransformPoint(nose - back)) + root.up * 0.05f;
+        }
+        Vector3? _noseLocal;
     }
 }

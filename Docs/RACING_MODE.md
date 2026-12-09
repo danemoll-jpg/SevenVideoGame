@@ -164,7 +164,7 @@ default**. Only the Grand Circuit: the story's Cattalus race is untouched. Every
 track and a race count: a check run's fields repeat, every racer gets turns; `-gcfield n` sets the size in a check run). Their own
 vehicles - Dan's references in `Art/Reference/vehicles/`, made with Meshy image-to-3D (`Tools/Model/meshy_image_to_3d.py` ->
 `Art/Source/qf64/`), previews in `Docs/Previews/qf64/` - replace the stand-ins only after Dan approves them.)
-**QF64 part 2 (rc23):** Dan approved them: every racer except 7 (her bike) and Duchess (her racer) now drives their own Meshy vehicle - `Tools/Blender/qf64_export.py` -> `Art/Export/qf64/`, built by `FightDemoBuilderGrandCircuitQF64Own.cs` (rider points `Tools/Model/qf64_points.json`); the Tunneler's drill cone spins with his speed (`GcDrillSpin`). No engine sounds yet in the mode.
+**QF64 part 2 (rc23):** Dan approved them: every racer except 7 (her bike) and Duchess (her racer) now drives their own Meshy vehicle - `Tools/Blender/qf64_export.py` -> `Art/Export/qf64/`, built by `FightDemoBuilderGrandCircuitQF64Own.cs` (rider points `Tools/Model/qf64_points.json`); the Tunneler's drill cone spins with his speed (`GcDrillSpin`). Engine sounds (QF65): `GcEngineAudio`, one loop per vehicle kind, pitched by size and speed in the mode.
 **Lines (QF64):** each new racer has select / start / pass / passed / hit_other / got_hit / lead / final_lap / win lines in their story
 voice (Panther "cat", the Wormmaster "wormmaster", the Bridge Crew = "marsworker" + "caretaker" trading halves in one clip, an Elarim
 "Attendant", a young Cetacean the designed "CetaceanYoung", the Machinist "machinist") and the announcer's lead_ / win_ calls. Viper's
@@ -255,3 +255,9 @@ run on that level; tuning without a build: `-gcnormal` / `-gceasy paceLo,paceHi,
     plays after him, other chatter is skipped). Loaded at the grid with the field's lines (`GC VOICE LOAD`).
   - Log per race: `GC ANNOUNCER (QF60 2) <track>: N calls - by event; queued, dropped stale, over another line (0) - PASS` (intro, go,
     finish and the winner played).
+
+## QF65
+- **Viper's boss beat:** the first time a player overtakes Viper, `GcBossBeat` slows the race to 0.35 for his line (GC_V_PASSED_WHO), with a framed
+  low-angle, key-lit close-up of his face at the top of the screen and the music ducked; AI overtakes never use it.
+- **The Cetacean's cockpit view** is inside its tank (`GcTankSwimmer.EyeInTank`).
+- **Engines:** `GcEngineAudio` on every racer (not the showroom): `bike_hum` for 7, `gc_engine_light / heavy / drill / jet / aquarium` for the rest.

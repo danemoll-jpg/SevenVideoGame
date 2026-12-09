@@ -14,7 +14,7 @@ namespace Seven
         /// Check runs' observer cameras (Player &lt; 0) keep the old chase.</summary>
         public int Mode, Player = -1; public bool LookBack;
         public static readonly string[] ModeNames = { "far chase", "close chase", "cockpit" };
-        Transform _eye; float _halfLen = -1f;
+        Transform _eye; float _halfLen = -1f; GcTankSwimmer _swimmer; bool _swimLooked;
         Camera _cam; Vector3 _pos; Quaternion _rot; Vector3 _upS = Vector3.up; float _fov, _shake; float _kick; bool _snapNext;
         public float LastFov => _fov;
         void Awake() { _cam = GetComponent<Camera>(); }
@@ -35,9 +35,10 @@ namespace Seven
             {
                 // the cockpit: just in front of the rider's eyes (the head stays behind the lens), the nose and the hands below the view
                 var eye = Eye(); var vf = Vector3.ProjectOnPlane(t.forward, up).normalized; if (vf.sqrMagnitude < 0.01f) vf = fwd;
-                p = eye + vf * 0.28f + up * 0.06f;
+                // QF65 (Dan): the young Cetacean sees from inside its tank - the lens at its head, under the water, through the glass
+                p = _swimmer != null ? eye : eye + vf * 0.28f + up * 0.06f;
                 var look = LookBack ? -vf : Vector3.Slerp(vf, fwd, 0.35f);
-                r = Quaternion.LookRotation(look * 10f - up * (LookBack ? 0.4f : 2.4f), up);
+                r = Quaternion.LookRotation(look * 10f - up * (LookBack ? 0.4f : _swimmer != null ? 0.5f : 2.4f), up);
                 return;
             }
             float back = mode == 1 ? Mathf.Max(HalfLen() + 3.0f, 4.6f) : mode == 0 ? 8.6f : Back; float upH = mode == 1 ? 1.35f : mode == 0 ? 3.0f : Up, ahead = mode == 1 ? 10f : LookAhead;
@@ -50,6 +51,8 @@ namespace Seven
         /// Ratwing), else a point above the seat.</summary>
         Vector3 Eye()
         {
+            if (_swimmer == null && !_swimLooked && Target.Visual != null) { _swimLooked = true; _swimmer = Target.Visual.GetComponentInChildren<GcTankSwimmer>(); }
+            if (_swimmer != null) return _swimmer.EyeInTank();
             if (_eye == null && Target.Visual != null)
             {
                 foreach (var an in Target.Visual.GetComponentsInChildren<Animator>()) if (an.isHuman) { _eye = an.GetBoneTransform(HumanBodyBones.Head); if (_eye != null) break; }

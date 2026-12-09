@@ -85,11 +85,10 @@ namespace Seven
                 if (_racerNext.TryGetValue(r, out var rn) && Time.time < rn) return false;
                 if (_evNext.TryGetValue(Key(r) + "|" + ev, out var en) && Time.time < en) return false;
             }
-            var sp = Key(r); var opts = _bank.lines.Where(l => l.speaker == sp && l.@event == ev).ToList();
+            // QF65: a line marked "first" is a boss beat (BossBeat below) - never picked as ordinary chatter
+            var sp = Key(r); var opts = _bank.lines.Where(l => l.speaker == sp && l.@event == ev && !l.first).ToList();
             if (opts.Count == 0) return false;
-            // QF64 (8): a line marked "first" plays the first time its event comes in a race (Viper's first overtaken), then the rest at random
-            var firstLine = opts.Find(l => l.first && !_firstDone.Contains(l.id));
-            var pick = firstLine ?? opts[Random.Range(0, opts.Count)]; if (pick.first) _firstDone.Add(pick.id);
+            var pick = opts[Random.Range(0, opts.Count)];
             var clip = ClipOf(pick.id);
             if (clip != null) { var s = Src(); s.Stop(); s.clip = clip; s.Play(); MusicSystem.DuckFor(clip.length + 0.3f); }
             float len = clip != null ? clip.length : 2.2f;
@@ -98,6 +97,26 @@ namespace Seven
             Played++; string evKey = ev.StartsWith("pass_") ? "pass_<rival>" : ev;
             _byEvent[evKey] = (_byEvent.TryGetValue(evKey, out var a) ? a : 0) + 1; _bySpeaker[Name(sp)] = (_bySpeaker.TryGetValue(Name(sp), out var b) ? b : 0) + 1;
             GcGame.Log($"GC VOICE (R20/QF55): {pick.id} [{ev}] '{pick.text}' ({(clip != null ? $"{clip.length:0.0} s, {clip.loadState}" : "subtitle only - NO AUDIO")})");
+            return true;
+        }
+        /// <summary>QF65 (Dan): Viper's "Do you have any idea who you're passing?" played like a boss before his fight (GcBossBeat: the race
+        /// slows, his framed close-up, the music under him) - once a race, only when a player overtakes him; it takes the voice from any chatter.</summary>
+        /// <summary>QF65 check runs only: start the beat as if `by` had just passed `boss`.</summary>
+        public static bool TestBossBeat(GcRacer boss, GcRacer by) => BossBeat(boss, by);
+        static bool BossBeat(GcRacer boss, GcRacer by)
+        {
+            Load(); var sp = Key(boss);
+            var line = _bank.lines.FirstOrDefault(l => l.speaker == sp && l.@event == "passed" && l.first && !_firstDone.Contains(l.id));
+            if (line == null || GcBossBeat.Active) return false;
+            _firstDone.Add(line.id);
+            var clip = ClipOf(line.id); var s = Src(); s.Stop();
+            if (clip != null) { s.clip = clip; s.Play(); }
+            float len = clip != null ? clip.length : 2.4f;
+            LastSubtitle = $"{Name(sp)}: {line.text}"; SubtitleUntil = Time.time + (len + 0.6f) * 0.4f;   // game time runs slow under it
+            _gapUntil = Time.time + len + Gap; _racerNext[boss] = Time.time + len + PerRacer;
+            Played++; _byEvent["boss_beat"] = (_byEvent.TryGetValue("boss_beat", out var a) ? a : 0) + 1;
+            GcBossBeat.Play(boss, by, clip);
+            GcGame.Log($"GC VOICE (QF65): {line.id} [boss beat] '{line.text}' ({(clip != null ? $"{clip.length:0.0} s" : "NO AUDIO")})");
             return true;
         }
         static bool Has(GcRacer r, string ev) { Load(); var sp = Key(r); foreach (var l in _bank.lines) if (l.speaker == sp && l.@event == ev) return true; return false; }
@@ -144,6 +163,7 @@ namespace Seven
                 var p = g.Racers.Find(x => x != r && x.Place == r.Place + 1 && was.TryGetValue(x, out int xb) && xb < before);
                 if (p == null || Mathf.Abs(p.Distance - r.Distance) > 25f) continue;
                 if (!Near(g, r) && !Near(g, p)) continue;
+                if (r.Human && !p.Human && BossBeat(p, r)) continue;   // QF65: a player overtaking Viper the first time = his boss beat
                 string rival = "pass_" + Key(p);
                 var tries = new List<System.Func<bool>>();
                 if (Has(r, rival)) tries.Add(() => Say(r, rival));
@@ -158,7 +178,7 @@ namespace Seven
         {
             string ev = string.Join(", ", _byEvent.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}"));
             string sp = string.Join(", ", _bySpeaker.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}"));
-            return $"GC LINES (QF55 33/35) {g.Track.Name}: {Played} lines played - by event: {(ev.Length > 0 ? ev : "none")}; by racer: {(sp.Length > 0 ? sp : "none")}";
+            return $"GC LINES (QF55 33/35) {g.Track.Name}: {Played} lines played - by event: {(ev.Length > 0 ? ev : "none")}; by racer: {(sp.Length > 0 ? sp : "none")}; GC ENGINES (QF65): {GcEngineAudio.Made} engine loops made, boss beats {GcBossBeat.Played}";
         }
         // ---- QF53 (7): the racer select's quotes (event "select"), in each racer's own voice, on their own source (never cut by a race line)
         static AudioSource _q;

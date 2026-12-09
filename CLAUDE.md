@@ -661,6 +661,13 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF65 (2026-12-09): 1.1.0-rc24 (build 2031, `game-2031`) PUBLISHED, Latest + `starter-2031` - the racers fixed (the Bridge Crew under their canopy,
+the Tunneler facing his drill, the Wormmaster in his throne: `qf64_points.json` + `GcVehicles` scales), Viper's boss beat when a player passes him
+(`GcBossBeat`: slow motion, a framed close-up, his re-voiced line), the Cetacean's cockpit lens in its tank (`GcTankSwimmer.EyeInTank`), engine
+sounds (`GcEngineAudio`, five `gc_engine_*` loops), Europa's bore (the intact wall swapped, `EuropaDirector.TunnelerIceWall`; `Strata(..., clipX)`),
+the rig's work lamps (`TunnelerDrillRig.WorkLamps`). Check `-gcqf65`. Status + "QF66: leftovers" in `TODO.md`.**
+Rule learned: finding a scene object by name at runtime (`Transform.Find`) silently fails when the builder parented it elsewhere: wire it to the
+director at build time and log whether it was found.
 **QF64 (2026-12-08): 1.1.0-rc23 (build 2030, `game-2030`) PUBLISHED, Latest + `starter-2030` - Dan approved the 12 Meshy models: every Grand Circuit
 racer but 7 / Duchess drives their own vehicle (`Tools/Blender/qf64_export.py` -> `Art/Export/qf64/`, rider points `Tools/Model/qf64_points.json`
 + grids `Tools/Model/qf64_grid.py`, builder `FightDemoBuilderGrandCircuitQF64Own.cs` / `GcOwnVehicle`, the drill cone `GcDrillSpin`); 13 racers,

@@ -272,14 +272,16 @@ namespace Seven
                 // the wall it bores into: the ice across the dock's north end; the bore appears at the nose's height as it reaches it
                 float wallZ = dk.z + EuropaLayout.TunnelerIceZ; var nose = drig.Nose != null ? drig.Nose.position : rp + north * drig.Length * 0.5f;
                 var boreAt = new Vector3(nose.x, nose.y, wallZ);
+                // QF65: the bore (and the wall round its opening) moves to the nose's height; the whole wall stays put
                 if (TunnelerBore != null) TunnelerBore.position = boreAt + Vector3.back * 0.02f;
+                var intactWall = TunnelerIceWall;   // (its cracks are its child)
                 var end = rp + north * (wallZ - rp.z + drig.Length * 1.05f);
                 Shoot(camAt, Vector3.Lerp(rp, boreAt, 0.6f) + Vector3.up * 1.2f, 52f, 0.01f);   // back across the window: the rig, the ice ahead of it
                 ImageGate.Expect(TunnelerCraft, "his drill rig boring into the ice wall", 0f, "qf64_05b");
                 bool shot = false;
                 IEnumerator ShotMid() { yield return Wait(1.6f); if (!shot) { shot = true; yield return Shot("qf64_05b_the_rig_bores_into_the_ice"); } }
                 StartCoroutine(ShotMid());
-                yield return drig.Bore(rp, end, 4.2f, 0.9f, 0f, wallZ - rp.z, () => { if (TunnelerBore != null) TunnelerBore.gameObject.SetActive(true); ThrowDebris(boreAt, 9f, 10); });
+                yield return drig.Bore(rp, end, 4.2f, 0.9f, 0f, wallZ - rp.z, () => { if (TunnelerBore != null) TunnelerBore.gameObject.SetActive(true); if (intactWall != null) intactWall.SetActive(false); ThrowDebris(boreAt, 9f, 10); });
                 yield return Wait(0.6f);
                 ImageGate.ExpectPoint(boreAt + Vector3.back * 0.3f, "the bore his rig left in the ice", 0f, "qf64_05c");
                 yield return Shot("qf64_05c_the_bore_in_the_ice");
@@ -287,7 +289,7 @@ namespace Seven
                 AudioKit.Play("barrier_close", EuropaLayout.WindowSpot, 0.8f, 0f, AudioKit.Bus.Sfx, 40f);
                 if (WindowShutter != null) StartCoroutine(Drop(WindowShutter));
                 yield return Wait(1.2f);
-                Log($"EUR_11 (QF64 5): he boarded his drill rig on screen and it bored away into the dock's ice wall ({drig.Length:0.0} m rig, the bore at the nose's height); the dock empty");
+                Log($"EUR_11 (QF64 5): he boarded his drill rig on screen and it bored away into the dock's ice wall ({drig.Length:0.0} m rig, the bore at the nose's height); the dock empty; QF65: the intact wall {(intactWall == null ? "NOT WIRED" : intactWall.activeSelf ? "STILL SHOWN" : "swapped for the bored one")}");
             }
             else
             {

@@ -58,8 +58,9 @@ namespace Seven.EditorTools
         /// replaces the smooth noisy ellipsoids ("Lump") that read as dark potatoes hanging in the air (Dan's QF40 8 screenshot).
         /// faceSign = the direction the face looks along z. Blocks whose centre is between skipX0..skipX1 are left out.</summary>
         static void Strata(List<Vector3> v, List<int> t, List<Vector3> cv, List<int> ct, float x0, float x1, float y0, float y1,
-            float faceZ, float depth, int faceSign, int seed, float skipX0 = 1e9f, float skipX1 = -1e9f, bool rubble = true)
+            float faceZ, float depth, int faceSign, int seed, float skipX0 = 1e9f, float skipX1 = -1e9f, bool rubble = true, bool clipX = false)
         {
+            // QF65: clipX = every block cut at x0 / x1 (a face built round an opening: no block overhangs into it)
             var rnd = new System.Random(seed);
             float y = y0;
             while (y < y1 - 0.2f)
@@ -68,7 +69,8 @@ namespace Seven.EditorTools
                 float x = x0 - (float)rnd.NextDouble() * 1.2f;
                 while (x < x1)
                 {
-                    float w = 1.4f + (float)rnd.NextDouble() * 2.6f, cx = x + w * 0.5f;
+                    float w = 1.4f + (float)rnd.NextDouble() * 2.6f, cx = x + w * 0.5f, xn = x + w;
+                    if (clipX) { float a0 = Mathf.Max(x, x0), a1 = Mathf.Min(xn, x1); if (a1 - a0 < 0.3f) { x = xn; continue; } w = a1 - a0; cx = (a0 + a1) * 0.5f; }
                     if (cx < skipX0 || cx > skipX1)
                     {
                         float set = (float)rnd.NextDouble() * 0.55f, d = depth - set;
@@ -76,7 +78,7 @@ namespace Seven.EditorTools
                         MBox(v, t, new Vector3(cx, y + h * 0.5f, cz), new Vector3(w - 0.06f, h - 0.04f, d), ((float)rnd.NextDouble() - 0.5f) * 4f, 0.03f);
                         if (rnd.NextDouble() < 0.5) AddBox(cv, ct, new Vector3(cx, y + h - 0.02f, faceZ - faceSign * (set - 0.03f)), new Vector3(w * 0.8f, 0.035f, 0.05f));
                     }
-                    x += w;
+                    x = xn;
                 }
                 y += h;
             }
