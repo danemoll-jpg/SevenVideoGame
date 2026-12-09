@@ -16,11 +16,11 @@ namespace Seven
         public RenderTexture Rt { get; private set; }
         public int Racer = -1;
         Camera _cam; Transform _table, _vehicle, _world; GcGame _game; float _spin;
-        static readonly string[] World = { "the Moon", "Cattalus", "Europa", "the mothership", "Mars", "the Moon's prison", "the mothership's dark" };
+        static readonly string[] World = { "the Moon", "Cattalus", "Europa", "the mothership", "Mars", "the Moon's prison", "the mothership's dark", "the saucer", "Venus's depths", "Mars's bridge", "Venus's gardens", "Europa's sea", "the asteroid" };   // QF64: + Panther, the Wormmaster, the Bridge Crew, an Elarim, a young Cetacean, the Machinist
         // per racer: background tone, rim segments, pillar count, pillar height
-        static readonly float[] Tone = { 0.10f, 0.30f, 0.16f, 0.24f, 0.20f, 0.08f, 0.05f };
-        static readonly int[] Rim = { 24, 12, 40, 6, 16, 8, 3 };
-        static readonly int[] Pillars = { 6, 9, 5, 7, 4, 8, 3 };
+        static readonly float[] Tone = { 0.10f, 0.30f, 0.16f, 0.24f, 0.20f, 0.08f, 0.05f, 0.13f, 0.06f, 0.22f, 0.27f, 0.15f, 0.11f };
+        static readonly int[] Rim = { 24, 12, 40, 6, 16, 8, 3, 20, 10, 14, 18, 36, 12 };
+        static readonly int[] Pillars = { 6, 9, 5, 7, 4, 8, 3, 6, 4, 5, 7, 5, 6 };
 
         public static GcShowroom Make(GcGame g, int player, int w, int h)
         {
@@ -66,7 +66,7 @@ namespace Seven
                 float a = Mathf.Lerp(-70f, 70f, Pillars[k] == 1 ? 0.5f : i / (Pillars[k] - 1f)) * Mathf.Deg2Rad; float hgt = 6f + (i % 2) * 2.5f;
                 var col = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(col.GetComponent<Collider>()); col.name = "LightPillar"; col.transform.SetParent(_world, false);
                 col.transform.localPosition = new Vector3(Mathf.Sin(a) * 14f, hgt * 0.5f - 0.4f, Mathf.Cos(a) * 14f); col.transform.localScale = new Vector3(0.35f, hgt * 0.5f, 0.35f);
-                col.GetComponent<Renderer>().sharedMaterial = k == 1 || k == 3 ? _game.GlowSoft : _game.Glow; col.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                col.GetComponent<Renderer>().sharedMaterial = k == 1 || k == 3 || k == 10 ? _game.GlowSoft : _game.Glow; col.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             // the racer on the vehicle, as in a race (the turntable turns it)
             var holder = new GameObject("RacerOnVehicle").transform; holder.SetParent(_table, false); holder.localPosition = new Vector3(0f, 0.25f, 0f);

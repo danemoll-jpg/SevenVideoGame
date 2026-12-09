@@ -21,6 +21,7 @@ namespace Seven
             {
                 if (a[i] == "-racingunlocked") _unlocked = true;
                 if (a[i] == "-gcproof") _proof = true;
+                if (a[i] == "-gcfield" && i + 1 < a.Length && int.TryParse(a[i + 1], out var gf)) GcGame.FieldOverride = gf;   // QF64: how many race at once in a check run
                 if (a[i] == "-gcsplit") _split = true;
                 if (a[i] == "-gcmenu") _menu = true;
                 if (a[i] == "-gctrial") _trial = true;

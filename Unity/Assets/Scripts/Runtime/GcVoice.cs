@@ -19,23 +19,23 @@ namespace Seven
     ///    human (or the humans), so it's about what the player sees. `GC LINES` per race: played by event and racer.</summary>
     public static partial class GcVoice
     {
-        [System.Serializable] class Line { public string id, speaker, voice, @event, direction, text; }
+        [System.Serializable] class Line { public string id, speaker, voice, @event, direction, text; public bool first; }   // QF64: first = the event's first line of a race (Viper's "Do you have any idea who you're passing?")
         [System.Serializable] class Bank { public string note; public Line[] lines; }
         static Bank _bank; static AudioSource _src; static readonly Dictionary<GcRacer, int> _place = new Dictionary<GcRacer, int>();
         static readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         static readonly Dictionary<GcRacer, float> _racerNext = new Dictionary<GcRacer, float>();
         static readonly Dictionary<string, float> _evNext = new Dictionary<string, float>();
         static readonly Dictionary<string, int> _byEvent = new Dictionary<string, int>(), _bySpeaker = new Dictionary<string, int>();
-        static float _gapUntil; static GcRacer _leader; static float _raceT0;
+        static float _gapUntil; static GcRacer _leader; static float _raceT0; static readonly HashSet<string> _firstDone = new HashSet<string>();
         public static int Played; public static string LastSubtitle; public static float SubtitleUntil;
         public const float Gap = 2.5f, PerRacer = 14f, SameEvent = 35f;
         static void Load() { if (_bank != null) return; var ta = Resources.Load<TextAsset>("GrandCircuit/gc_lines"); _bank = ta != null ? JsonUtility.FromJson<Bank>(ta.text) : new Bank { lines = new Line[0] }; }
         // Round 22: every racer of the roster speaks in their own story voice (the speaker key = the racer's name in lower case, 7 = "seven")
-        static string Key(GcRacer r) => r.Stats == GcStats.Seven ? "seven" : r.Stats.Racer.ToLowerInvariant();
-        static string Name(string sp) { if (sp == Announcer) return "Announcer"; foreach (var st in GcStats.All) if ((st == GcStats.Seven ? "seven" : st.Racer.ToLowerInvariant()) == sp) return st.Racer; return "7"; }
+        static string Key(GcRacer r) => r.Stats.VoiceKey;   // QF64: "bridge_crew"
+        static string Name(string sp) { if (sp == Announcer) return "Announcer"; foreach (var st in GcStats.All) if (st.VoiceKey == sp) return st.Racer; return "7"; }
         public static void Reset()
         {
-            _place.Clear(); _racerNext.Clear(); _evNext.Clear(); _byEvent.Clear(); _bySpeaker.Clear();
+            _place.Clear(); _racerNext.Clear(); _evNext.Clear(); _byEvent.Clear(); _bySpeaker.Clear(); _firstDone.Clear();
             Played = 0; _gapUntil = 0f; _leader = null; _raceT0 = Time.time; if (_src != null) _src.Stop();
         }
         static AudioClip ClipOf(string id)
@@ -87,7 +87,9 @@ namespace Seven
             }
             var sp = Key(r); var opts = _bank.lines.Where(l => l.speaker == sp && l.@event == ev).ToList();
             if (opts.Count == 0) return false;
-            var pick = opts[Random.Range(0, opts.Count)];
+            // QF64 (8): a line marked "first" plays the first time its event comes in a race (Viper's first overtaken), then the rest at random
+            var firstLine = opts.Find(l => l.first && !_firstDone.Contains(l.id));
+            var pick = firstLine ?? opts[Random.Range(0, opts.Count)]; if (pick.first) _firstDone.Add(pick.id);
             var clip = ClipOf(pick.id);
             if (clip != null) { var s = Src(); s.Stop(); s.clip = clip; s.Play(); MusicSystem.DuckFor(clip.length + 0.3f); }
             float len = clip != null ? clip.length : 2.2f;
@@ -160,7 +162,7 @@ namespace Seven
         }
         // ---- QF53 (7): the racer select's quotes (event "select"), in each racer's own voice, on their own source (never cut by a race line)
         static AudioSource _q;
-        static string KeyOf(int racer) { var st = GcStats.Of(racer); return st == GcStats.Seven ? "seven" : st.Racer.ToLowerInvariant(); }
+        static string KeyOf(int racer) => GcStats.Of(racer).VoiceKey;
         static Line QuoteLine(int racer) { Load(); var k = KeyOf(racer); foreach (var l in _bank.lines) if (l.speaker == k && l.@event == "select") return l; return null; }
         public static string Quote(int racer) => QuoteLine(racer)?.text ?? "";
         public static int QuotesSpoken;

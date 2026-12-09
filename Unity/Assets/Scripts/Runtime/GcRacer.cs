@@ -23,9 +23,25 @@ namespace Seven
         public static readonly GcStats Scree = new GcStats { Racer = "Scree", Vehicle = "the Scrambler jet", Top = 51.6f, Accel = 17.5f, Handling = 1.06f, Weight = 0.9f, Grip = 1.05f };
         // P3 (3): Ratwing 53.2 / 14.5 won 5 of 7 races as the player (average 1.7) - still the fastest at the top
         public static readonly GcStats Ratwing = new GcStats { Racer = "Ratwing", Vehicle = "the Jetstream jet", Top = 52.3f, Accel = 13.8f, Handling = 0.88f, Weight = 0.6f, Grip = 0.85f };
-        public static readonly GcStats[] All = { Seven, Duchess, Tunneler, Nela, Viper, Scree, Ratwing };
-        /// <summary>QF37: racers that left the roster (a saved pick / best time / ghost of theirs falls back to 7).</summary>
-        public static readonly string[] Retired = { "Machinist", "Juniper" };
+        // QF64 (Dan: Panther joins; the Wormmaster, the Bridge Crew, an Elarim, a young Cetacean and the Machinist so every world races):
+        // Panther light, quick, the best handling, loses bumps, an average top speed; the Wormmaster heavy and strong in bumps, slow to
+        // start, a good top speed; the Bridge Crew (the Worker + the Caretaker on one tandem) balanced, good acceleration, slightly heavy;
+        // an Elarim graceful, good handling, light; a young Cetacean in a hover aquarium heavy, wins bumps, a steady top speed; the
+        // Machinist slow off the line, tough, wins bumps.
+        public static readonly GcStats Panther = new GcStats { Racer = "Panther", Vehicle = "his hover pod", Top = 51.8f, Accel = 17.2f, Handling = 1.1f, Weight = 0.55f, Grip = 1.05f };
+        public static readonly GcStats Wormmaster = new GcStats { Racer = "Wormmaster", Vehicle = "his pulse sled", Top = 52.4f, Accel = 11.5f, Handling = 0.86f, Weight = 1.6f, Grip = 1.05f };
+        public static readonly GcStats BridgeCrew = new GcStats { Racer = "Bridge Crew", Vehicle = "their tandem", Top = 51.7f, Accel = 16.5f, Handling = 0.98f, Weight = 1.2f, Grip = 1.0f };
+        public static readonly GcStats Elarim = new GcStats { Racer = "Elarim", Vehicle = "a garden glider", Top = 51.6f, Accel = 15.5f, Handling = 1.08f, Weight = 0.7f, Grip = 1.08f };
+        public static readonly GcStats Cetacean = new GcStats { Racer = "Cetacean", Vehicle = "a hover aquarium", Top = 52.0f, Accel = 12.5f, Handling = 0.88f, Weight = 1.65f, Grip = 0.95f };
+        public static readonly GcStats Machinist = new GcStats { Racer = "Machinist", Vehicle = "his repair rig", Top = 52.1f, Accel = 11.0f, Handling = 0.84f, Weight = 1.75f, Grip = 1.1f };
+        public static readonly GcStats[] All = { Seven, Duchess, Tunneler, Nela, Viper, Scree, Ratwing, Panther, Wormmaster, BridgeCrew, Elarim, Cetacean, Machinist };
+        /// <summary>QF37: racers that left the roster (a saved pick / best time / ghost of theirs falls back to 7). QF64: the Machinist is back.</summary>
+        public static readonly string[] Retired = { "Juniper" };
+        /// <summary>QF64: how many race at once - picked from the 13 (the players' racers + AI drawn for each race; one of each, never twice).</summary>
+        public const int FieldSize = 8;
+        /// <summary>The racer's key in gc_lines.json (speaker, lead_ / win_ / pass_ events): 7 = "seven", else the name in lower case,
+        /// spaces as underscores ("bridge_crew").</summary>
+        public string VoiceKey => this == Seven ? "seven" : Racer.ToLowerInvariant().Replace(' ', '_');
         /// <summary>QF60 (1): the largest value of each stat in the field - the racer-select bars run from 0 to these (honest: a 2 % gap looks like 2 %).</summary>
         public static float MaxTop => Mx(x => x.Top); public static float MaxAccel => Mx(x => x.Accel); public static float MaxHandling => Mx(x => x.Handling); public static float MaxWeight => Mx(x => x.Weight);
         static float Mx(System.Func<GcStats, float> f) { float m = 0f; foreach (var x in All) m = Mathf.Max(m, f(x)); return m; }

@@ -66,7 +66,7 @@ namespace Seven
                 {
                     var r = res.Where(x => x.lv == lv && x.casual == casual).ToList(); if (r.Count == 0) continue;
                     string per = string.Join(", ", tracks.Select(t => { var q = r.Where(x => x.track == t).ToList(); return $"{t} {q.Count(x => x.place == 1)}/{q.Count} avg {q.Average(x => x.place):0.0}"; }));
-                    Log($"GC DIFFICULTY SUMMARY (QF59 3): {GcDifficulty.Name(lv)}, {(casual ? "casual" : "human-like")} driver: {r.Count} races, wins {r.Count(x => x.place == 1)} ({r.Count(x => x.place == 1) * 100f / r.Count:0} %), top 3 {r.Count(x => x.place <= 3) * 100f / r.Count:0} %, average place {r.Average(x => x.place):0.00} of {GcStats.All.Length}, DNF {r.Count(x => x.dnf)}, falls {r.Sum(x => x.falls)}, median vs the best AI {Median(margins.Where(x => x.lv == lv && x.casual == casual).Select(x => x.m)):+0.0;-0.0} s; per track: {per}");
+                    Log($"GC DIFFICULTY SUMMARY (QF59 3): {GcDifficulty.Name(lv)}, {(casual ? "casual" : "human-like")} driver: {r.Count} races, wins {r.Count(x => x.place == 1)} ({r.Count(x => x.place == 1) * 100f / r.Count:0} %), top 3 {r.Count(x => x.place <= 3) * 100f / r.Count:0} %, average place {r.Average(x => x.place):0.00} of {GcStats.FieldSize}, DNF {r.Count(x => x.dnf)}, falls {r.Sum(x => x.falls)}, median vs the best AI {Median(margins.Where(x => x.lv == lv && x.casual == casual).Select(x => x.m)):+0.0;-0.0} s; per track: {per}");
                 }
             Log($"GC DIFFICULTY (QF59 3): all {res.Count} races - AI mistakes {aiMistakes}, Bolts / Seekers held back from the player {spared}, Bolts / Seekers that hit the player {boltsOnPlayer} / {seekersOnPlayer}; {Time.realtimeSinceStartup - realT0:0} s real time");
         }

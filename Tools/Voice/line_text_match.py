@@ -14,7 +14,7 @@ A = os.path.join(repo, "Unity", "Assets")
 def texts():
     t = {}
     for l in json.load(open(os.path.join(A, "Audio/Voice/voice_lines.json"), encoding="utf-8"))["lines"]: t[l["id"]] = l["text"]
-    for f in glob.glob(os.path.join(A, "Resources/*/*_dialogue.json")):
+    for f in glob.glob(os.path.join(A, "Resources/*/*_dialogue.json")) + [os.path.join(A, "Resources/GrandCircuit/gc_lines.json")]:   # QF64: the Grand Circuit's lines too
         d = json.load(open(f, encoding="utf-8")); lines = d["lines"] if isinstance(d, dict) else d
         for l in lines:
             if "id" in l and "text" in l: t[l["id"]] = l["text"]

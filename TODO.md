@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — to do
+## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — previews ready, waiting for Dan (status below)
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,
 `nela_skimmer.png`, `ratwing_jet.png`, `panther_pod.png`, `wormmaster_sled.png`, `mars_tandem.png` (the Bridge Crew), `venus_flyer.png`.
 Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Item 9's three are in too: `elarim_glider.png`, `cetacean_aquarium.png` (the tank is drawn empty: the young whale swims inside it in
@@ -92,6 +92,67 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
      the Elarim calm and gracious, the Cetacean playful and slow-spoken, the Machinist literal and procedural), Announcer lines ("And
      the Machinist takes the lead!" etc.), RACING_MODE.md. That makes **13 racers**; check the grid, the select screen and split screen
      still read well with 13 (the field per race can stay smaller and be picked from the 13: say how many race at once).
+
+## QF64 — in plain words (Code, 2026-12-08): previews ready, WAITING FOR DAN'S APPROVAL (nothing published, no Meshy model in the game yet)
+**Look at:** `Docs/Previews/qf64/qf64_contact_sheet.png` (all 12 models), then each `Docs/Previews/qf64/<name>/<name>_sheet.png` (Dan's
+reference + 8 turntable angles, greyscale, beside its rider at true size; `<name>_sizes.txt` = the sizes used).
+- **Meshy (items 1, 3, 6, 7, 9):** all 12 images went through Meshy image-to-3D (`python Tools/Model/meshy_image_to_3d.py [--only n]
+  [--force]`, each item's text as the texture guidance; the key is read from the environment and never printed or saved) ->
+  `Art/Source/qf64/<name>/<name>_meshy.glb` (Git LFS) + Meshy's thumbnail + `task.json`. Turntables: `F:\blender\blender.exe --background
+  --factory-startup --python Tools/Blender/qf64_turntables.py -- <repo> [names]`; sheets `python Tools/Model/qf64_sheets.py`.
+  Things to look at:
+  - The Tunneler: 2.6 m tall beside a 5.2 m rig, so he looks big for it. Scale it up or him down when it goes in.
+  - The aquarium: Meshy makes the glass opaque, so the game would give it a real glass material (as the stand-in has). The whale on the
+    sheet is the game's young Cetacean, shown lying beside it for size.
+  - The Venus flyer (item 3) needs a rig (wing flap / glide) after approval. VEN_C01_05-08 are NOT restored yet; they wait for it.
+- **Duchess (item 1):** the Grand Circuit already uses her real racer, `Art/Source/cat_racer/cat_racer_v1.glb`, not a code-built stand-in
+  (build log: "Duchess's racer #8 1.60 x 0.96 x 2.55 m").
+- **Six new racers, in the game now on stand-in vehicles (items 2, 6, 7, 9):** Panther, the Wormmaster, the Bridge Crew, an Elarim, a young
+  Cetacean and the Machinist. That makes **13 racers; 8 race at once**: 7 is always in, plus 7 picked from the rest by a seeded shuffle per
+  race (`GcStats.FieldSize`; `-gcfield n` for tests). Juniper stays retired.
+  - The stand-ins until the Meshy models are approved:
+    - Panther: in a small copy of Duchess's racer (0.72 size), sitting up.
+    - The humanoid racers: on the Scrambler jet, sized to each rider.
+    - The Bridge Crew: on a stretched tandem Scrambler, the Worker steering and the Caretaker behind him, both seated with hands on.
+    - The Cetacean: in a code-built hover aquarium, a glass tank on a dark chassis with the whale swimming inside (`GcTankSwimmer`:
+      bobs, leans into turns, the water sloshes).
+    - The Wormmaster: seated with no hand holds (his arms are 43 cm short of the Scrambler's bar). His own sled fixes that.
+  - Stats are in `GcStats`; the table is in `Docs/RACING_MODE.md`.
+    - Panther: light, quick, great handling, loses bumps.
+    - Wormmaster: heavy, slow start, good top speed.
+    - Bridge Crew: balanced, good acceleration.
+    - Elarim: light, good handling.
+    - Cetacean: heavy, wins bumps.
+    - Machinist: slowest off the line, toughest.
+  - The racer select has a page for each (turntable, stat bars, spoken quote). The records page fits 13 (three rows per track). There are
+    no racer HUD icons in the Grand Circuit: the HUD names racers, and its only icons are the pickups'.
+- **Lines (items 2, 6-9):** 67 new lines in `gc_lines.json`, voiced (`Resources/GcVoice/`), transcribed against their text
+  (`Docs/Previews/qf64/line_text_match_qf64.txt`: 60 OK; the other 7 are the transcriber's spellings: "7", "Worm Master", "Elarim").
+  - Panther: Panther's own voice.
+  - The Wormmaster: his voice.
+  - The Bridge Crew: the Worker's and Caretaker's voices, trading lines; "We did it!" is both at once.
+  - The Elarim: the Attendant's voice.
+  - The Cetacean: a new designed voice, "CetaceanYoung" (deep, playful; previews in `Docs/Previews/qf55/voices/`).
+  - The Machinist: his voice.
+  - The Announcer's lead / win calls for all six. "Panther wins!" came out garbled twice, so it is "It's Panther! Panther wins!".
+  - **Viper (item 8):** "Do you have any idea who you're passing?" is added to his `passed` set and always plays the first time he's
+    overtaken in a race (`first` in `gc_lines.json`, `GcVoice`).
+- **Checks (Grand Circuit only, 3 Grand Circuit builds, no full build):**
+  - 13-racer proof, Venus + Mars: every racer finished 3 laps, 0 falls. Voice load: every clip loaded.
+  - 8-racer proof, Lunar + Europa: 16/16 finished, 0 falls. Image gate: 32 shots, 0 failed. The Cetacean's and Machinist's side shots
+    had filmed from inside the Lunar start tunnel's wall: the side camera now flips to the road side.
+  - Menu pages: 19 shots, 0 failed. RIDE POSE: no hands off. BLOB PROPS (build): PASS.
+- **Waiting on Dan:**
+  - Approve (or reject) each model.
+  - Then: swap them in (scale, ride pose + hand IK on each one's handles, no clipping, hover glow, its own engine sound pitch; the Grand
+    Circuit has no engine sounds yet, so that comes with the swap).
+  - Item 3 (flyers + VEN_C01_05-08), item 5 (the Tunneler's rig in Europa and the finale), then item 4 (publish).
+- Round so far: one session, not timed exactly; 3 Grand-Circuit-only builds, 0 full builds.
+
+## QF65: leftovers from QF64's checks
+- BLOB PROPS (runtime, Grand Circuit): the Seeker pickup (a 1.1 m glowing ball) reads as a "smooth ball". It was already flagged in rc14's
+  gate run, not new.
+- The Wormmaster on the stand-in Scrambler sits very upright (his worm body rises straight off the seat); his own sled will settle it.
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 

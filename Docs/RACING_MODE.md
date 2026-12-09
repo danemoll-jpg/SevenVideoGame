@@ -98,6 +98,9 @@ once and spoken in the racer's voice once it rests on them for 0.7 s (never repe
 - 7: "Try to keep up. Panther's timing me." · Duchess: "I race for the box, darling. The trophy is just packaging." · Tunneler: "Out of
   my way. I dig through what I can't drive around." · Nela: "I know every route in the shell. Do you?" · Viper: "First place is just
   another border. I own this one." · a Scree: "No shifts today. Today, we race." · Ratwing: "Everything has a price. Second place is yours."
+  · QF64: Panther: "Finally. A vehicle with a cushion." · the Wormmaster: "Come and race me yourself." · the Bridge Crew: (Worker) "We
+  built the bridge." / (Caretaker) "Together. Mostly." · an Elarim: "The garden grew this for me. It knows the way." · a young Cetacean:
+  "Mother says no splashing. I will try." · the Machinist: "Vehicle inspected. Seat adjusted. Racing may commence."
 Lines: `gc_lines.json` event `select` (GC_*_SELECT), voiced by `Tools/Voice/generate_gc_voices.py` (the Scree = "screeworker").
 **Honest stat bars (QF60 1, Dan):** each bar runs from 0 to the field's largest value of that stat in 20 steps (`GcStats.MaxTop` ...),
 never from the field's min to its max (that made a 2 % top-speed gap look like half a bar); top speed also shows its km/h.
@@ -150,7 +153,21 @@ default**. Only the Grand Circuit: the story's Cattalus race is untouched. Every
 | **Viper** (Round 22) | the Scrambler jet, astride | aggressive |
 | **a Scree** (QF37) | the Scrambler jet, astride | nimble, quick off the line |
 | **Ratwing** (QF37) | the Jetstream jet (Dan's ShiftStorm model), in the open cockpit | fastest at the top, light, loses bumps |
-(QF37: the Machinist and Juniper, Round 22's racers, left the roster at Dan's call. Seven racers, one of each per race.)
+| **Panther** (QF64) | his hover pod: a cat bed with fins (for now a smaller copy of Duchess's racer) | light, quick, the best handling, loses bumps, an average top speed |
+| **the Wormmaster** (QF64) | his pulse sled (for now the Scrambler jet, upright) | heavy, strong in bumps, slow to start, a good top speed |
+| **the Bridge Crew** (QF64) | their tandem: the Worker steers, the Caretaker behind works the boost (for now the Scrambler stretched to two saddles) | balanced, good acceleration, slightly heavy |
+| **an Elarim** (QF64) | a garden glider (for now the Scrambler jet, upright) | graceful, good handling, light |
+| **a young Cetacean** (QF64) | a hover aquarium: it swims in a glass tank, leans into turns, the water sloshes (a code-built tank for now) | heavy, wins bumps, a steady top speed |
+| **the Machinist** (QF64, back) | his repair rig (for now the Scrambler jet, upright, 2.6 m) | slow off the line, tough, wins bumps |
+(QF37: the Machinist and Juniper, Round 22's racers, left the roster at Dan's call. QF64: the Machinist is back and five more join -
+**13 racers, 8 race at once** (`GcStats.FieldSize`): the players' racers + AI drawn for each race from the rest (a seeded shuffle of the
+track and a race count: a check run's fields repeat, every racer gets turns; `-gcfield n` sets the size in a check run). Their own
+vehicles - Dan's references in `Art/Reference/vehicles/`, made with Meshy image-to-3D (`Tools/Model/meshy_image_to_3d.py` ->
+`Art/Source/qf64/`), previews in `Docs/Previews/qf64/` - replace the stand-ins only after Dan approves them.)
+**Lines (QF64):** each new racer has select / start / pass / passed / hit_other / got_hit / lead / final_lap / win lines in their story
+voice (Panther "cat", the Wormmaster "wormmaster", the Bridge Crew = "marsworker" + "caretaker" trading halves in one clip, an Elarim
+"Attendant", a young Cetacean the designed "CetaceanYoung", the Machinist "machinist") and the announcer's lead_ / win_ calls. Viper's
+"Do you have any idea who you're passing?" (GC_V_PASSED_WHO, `first`) plays the first time he is overtaken in a race.
 Vehicles for new racers are built in code in their world's style (no new character models needed; riders sit in / on them).
 Ride poses, hands on controls and contact rules from the main game apply.
 

@@ -42,25 +42,69 @@ namespace Seven
                     }
                     break;
                 }
-                case 3: case 4: case 5:
+                case 3: case 4: case 5: case 8: case 10: case 12:
                 {
                     // Round 22 / QF37: Nela, Viper, a Scree astride the Scrambler jet - the bike sized to its rider (7's bike reach x the
                     // rider's height against hers), the rider in the same riding pose as 7 (GcSevenRider: hips on the saddle, palms on
-                    // the grips, feet on the wing roots)
-                    var tpl = racer == 3 ? g.NelaTpl : racer == 4 ? g.ViperTpl : g.ScreeTpl;   // QF37: slot 5 = a Scree
-                    float h = racer < g.RiderHeight.Length && g.RiderHeight[racer] > 0.5f ? g.RiderHeight[racer] : 1.75f, k = h / SevenHeight;
-                    var bike = Clone(g.ScramblerTpl, "Scrambler"); if (bike != null) bike.transform.localScale = Vector3.one * ScramblerFit * k;
-                    var rider = Clone(tpl, GcStats.Of(racer).Racer);
-                    if (bike != null && rider != null)
+                    // the grips, feet on the wing roots). QF64: the Wormmaster, an Elarim and the Machinist on it too, upright - until Dan
+                    // approves their own Meshy vehicles (Docs/Previews/qf64), which replace the Scrambler for each of them
+                    var tpl = racer == 3 ? g.NelaTpl : racer == 4 ? g.ViperTpl : racer == 5 ? g.ScreeTpl : racer == 8 ? g.WormmasterTpl : racer == 10 ? g.ElarimTpl : g.MachinistTpl;
+                    bool upright = racer >= 8;
+                    var sb = Astride(g, racer, tpl, root, Clone, "sitting_idle", upright ? 14f : 18f, out _);
+                    // the Wormmaster's arms don't reach the Scrambler's bar (43 cm short in the first check run): his hands rest in his lap
+                    // on the stand-in, never stretched at the grips - his own sled (Dan's OK) puts the controls in his reach
+                    if (racer == 8 && sb != null) foreach (var rd in sb.transform.parent.GetComponentsInChildren<GcSevenRider>(true)) { rd.GripL = null; rd.GripR = null; }
+                    break;
+                }
+                case 7:
+                {
+                    // QF64 (2): Panther, small, curled in a cat-bed racer - for now a smaller copy of Duchess's racer #8 (his own pod after Dan's OK)
+                    var car = Clone(g.RacerTpl, "PantherPod");
+                    var cat = Clone(g.PantherTpl, "Panther");
+                    if (car != null) car.transform.localScale = Vector3.one * PantherPodScale;
+                    if (car != null && cat != null)
                     {
-                        var an = rider.GetComponentInChildren<Animator>();
+                        var seat = Deep(car.transform, "DuchessSeat");
+                        if (seat != null) { cat.transform.SetParent(seat, false); cat.transform.localPosition = Vector3.zero; cat.transform.localRotation = Quaternion.identity; cat.transform.localScale = Vector3.one * (1f / PantherPodScale) * PantherSize; }
+                        cat.AddComponent<GcCatRider>();
+                    }
+                    break;
+                }
+                case 9:
+                {
+                    // QF64 (7): the Bridge Crew - the Worker steers at the front, the Caretaker rides behind her (hands on the saddle's sides,
+                    // working the boost) on one machine: for now the Scrambler jet stretched to two seats (their tandem after Dan's OK)
+                    var bike = Astride(g, racer, g.WorkerTpl, root, Clone, "sitting_idle", 16f, out var seat);
+                    var back = Clone(g.CaretakerTpl, "Caretaker");
+                    if (bike != null && seat != null && back != null)
+                    {
+                        float k = bike.transform.localScale.x / ScramblerFit;
+                        bike.transform.localScale = new Vector3(bike.transform.localScale.x, bike.transform.localScale.y, bike.transform.localScale.z * TandemStretch);
+                        Transform Pt(string n, Vector3 world) { var x = new GameObject(n).transform; x.SetParent(seat.parent, true); x.position = world; x.rotation = seat.rotation; return x; }
+                        var fw = seat.forward; var up = seat.up; var rt = seat.right;
+                        var s2 = Pt("Seat2", seat.position - fw * TandemGap * k + up * 0.06f * k);
+                        var an = back.GetComponentInChildren<Animator>();
                         if (an != null)
                         {
-                            var rd = an.gameObject.AddComponent<GcSevenRider>(); rd.K = k; rd.Who = GcStats.Of(racer).Racer; rd.KneeWidth = 0.24f; rd.Tuck = 18f; rd.Pose = "sitting_idle";   // upright on the saddle, leaning in a little (7's racing tuck curled the Machinist's long spine out of sight)
-                            rd.Seat = Deep(bike.transform, "Seat"); rd.GripL = Deep(bike.transform, "GripL"); rd.GripR = Deep(bike.transform, "GripR"); rd.FootL = Deep(bike.transform, "FootL"); rd.FootR = Deep(bike.transform, "FootR");
-                            rd.Root = rider.transform;
-                            var sr = rider.GetComponentInChildren<ScreeRig>(); if (sr != null) sr.Brace = 1f;   // the Scree's lower arms forward along the tank
+                            var rd = an.gameObject.AddComponent<GcSevenRider>(); rd.K = k; rd.Who = "the Caretaker"; rd.KneeWidth = 0.26f; rd.Tuck = 8f; rd.Pose = "sitting_idle";
+                            rd.Seat = s2; rd.GripL = Pt("Grip2L", s2.position - rt * 0.26f * k + fw * 0.12f * k + up * 0.04f * k); rd.GripR = Pt("Grip2R", s2.position + rt * 0.26f * k + fw * 0.12f * k + up * 0.04f * k);
+                            rd.FootL = Pt("Foot2L", s2.position + (fw * 0.22f - up * 0.16f - rt * 0.36f) * k); rd.FootR = Pt("Foot2R", s2.position + (fw * 0.22f - up * 0.16f + rt * 0.36f) * k);
+                            rd.Root = back.transform;
                         }
+                    }
+                    break;
+                }
+                case 11:
+                {
+                    // QF64 (9): a young Cetacean swimming inside a glass tank on a hover chassis, steering with its fins (GcTankSwimmer: it leans
+                    // into the turns, the water sloshes) - the code-built tank stands in for Dan's hover aquarium until he approves it
+                    var tank = Clone(g.TankTpl, "HoverAquarium");
+                    var whale = Clone(g.CetaceanTpl, "YoungCetacean");
+                    if (tank != null && whale != null)
+                    {
+                        var inside = Deep(tank.transform, "SwimSpace");
+                        if (inside != null) { whale.transform.SetParent(inside, false); whale.transform.localPosition = Vector3.zero; whale.transform.localRotation = Quaternion.identity; }
+                        var sw = whale.GetComponent<GcTankSwimmer>() ?? whale.AddComponent<GcTankSwimmer>(); sw.Water = Deep(tank.transform, "Water");
                     }
                     break;
                 }
@@ -98,6 +142,31 @@ namespace Seven
         /// (the model's own size: a 7-sized rider reaches its grips 0.66 m from the hips sitting a little taller than on her bike;
         /// 1.2x, 7's bike's reach, made every rider look small, flat on an oversized tank).</summary>
         public const float SevenHeight = 1.75f, ScramblerFit = 1.0f;
+        /// <summary>QF64: Panther's stand-in pod (Duchess's racer at this size) and his size in it; the Bridge Crew's tandem stand-in (the
+        /// Scrambler stretched, the Caretaker's saddle this far behind the Worker's, x the rider scale).</summary>
+        public const float PantherPodScale = 0.72f, PantherSize = 1.05f, TandemStretch = 1.35f, TandemGap = 0.62f;
+
+        /// <summary>A rider astride the Scrambler jet sized to them (Round 22's rule): returns the bike, its saddle.</summary>
+        static GameObject Astride(GcGame g, int racer, GameObject tpl, Transform root, System.Func<GameObject, string, GameObject> clone, string pose, float tuck, out Transform seat)
+        {
+            seat = null;
+            float h = racer < g.RiderHeight.Length && g.RiderHeight[racer] > 0.5f ? g.RiderHeight[racer] : 1.75f, k = h / SevenHeight;
+            var bike = clone(g.ScramblerTpl, "Scrambler"); if (bike != null) bike.transform.localScale = Vector3.one * ScramblerFit * k;
+            var rider = clone(tpl, GcStats.Of(racer).Racer);
+            if (bike == null) return null;
+            seat = Deep(bike.transform, "Seat");
+            if (rider == null) return bike;
+            var an = rider.GetComponentInChildren<Animator>();
+            if (an != null && an.avatar != null && an.avatar.isHuman)
+            {
+                var rd = an.gameObject.AddComponent<GcSevenRider>(); rd.K = k; rd.Who = GcStats.Of(racer).Racer; rd.KneeWidth = 0.24f; rd.Tuck = tuck; rd.Pose = pose;   // upright on the saddle, leaning in a little (7's racing tuck curled the Machinist's long spine out of sight)
+                rd.Seat = seat; rd.GripL = Deep(bike.transform, "GripL"); rd.GripR = Deep(bike.transform, "GripR"); rd.FootL = Deep(bike.transform, "FootL"); rd.FootR = Deep(bike.transform, "FootR");
+                rd.Root = rider.transform;
+                var sr = rider.GetComponentInChildren<ScreeRig>(); if (sr != null) sr.Brace = 1f;   // the Scree's lower arms forward along the tank
+            }
+            else if (seat != null) { rider.transform.SetParent(seat, true); rider.transform.localPosition = Vector3.zero; rider.transform.localRotation = Quaternion.identity; }   // a generic rig (the Wormmaster if his avatar isn't human): standing on the saddle
+            return bike;
+        }
         public static Transform Deep(Transform t, string name) { foreach (var c in t.GetComponentsInChildren<Transform>(true)) if (c.name == name) return c; return null; }
     }
 }

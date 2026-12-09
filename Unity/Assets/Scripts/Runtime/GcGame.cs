@@ -22,7 +22,8 @@ namespace Seven
         public GameObject BikeTpl, RacerTpl, RigTpl, SevenTpl, DuchessTpl;
         /// <summary>Round 22: Dan's ShiftStorm jets (monochrome, glowing accents) and their riders; RiderHeight = each racer's standing
         /// height as built (m, by racer index), which sizes the Scrambler jet to its rider and the riding pose's offsets.</summary>
-        public GameObject ScramblerTpl, JetTpl, NelaTpl, ViperTpl, ScreeTpl, RatwingTpl;   // QF37: the Scree + Ratwing (were the Machinist + Juniper)
+        public GameObject ScramblerTpl, JetTpl, NelaTpl, ViperTpl, ScreeTpl, RatwingTpl;
+        public GameObject PantherTpl, WormmasterTpl, WorkerTpl, CaretakerTpl, ElarimTpl, CetaceanTpl, MachinistTpl, TankTpl;   // QF64: the new racers (their vehicles stand in until Dan approves the Meshy models)   // QF37: the Scree + Ratwing (were the Machinist + Juniper)
         public float[] RiderHeight = new float[0];
         public Material Road, Under, Wall, Glow, GlowSoft, Pad, Frame, Trail, Shield, Wave, PickupMat, GhostMat; [System.NonSerialized] public Material HoverMat;
         /// <summary>Round 21: one world set + atmosphere + lowest point per track, in <see cref="GcTrack.Ids"/> order (one shown at a time).</summary>
@@ -113,6 +114,9 @@ namespace Seven
 
         /// <summary>Round 21 (Dan: no duplicate racers): the field is ONE of each racer - the humans' choices first (a racer already taken
         /// goes to the next free one), the AI fills the rest; on a staggered grid just behind the line.</summary>
+        static int _fieldNo;
+        /// <summary>QF64: a check run's field size (0 = GcStats.FieldSize; -gcfield n).</summary>
+        public static int FieldOverride;
         public void SpawnField(int[] humanRacers, int[] pads, int fieldSize, bool ghosts = false)
         {
             foreach (var r in Racers) if (r != null) Destroy(r.gameObject);
@@ -124,7 +128,11 @@ namespace Seven
                 int want = Mathf.Clamp(humanRacers[i], 0, n - 1); for (int k = 0; k < n && taken[want]; k++) want = (want + 1) % n;
                 taken[want] = true; picks.Add((want, true, pads != null && i < pads.Length ? pads[i] : -1));
             }
-            for (int k = 0; k < n && picks.Count < fieldSize; k++) if (!taken[k]) { taken[k] = true; picks.Add((k, false, -1)); }
+            // QF64: 13 racers, FieldSize (8) at once - the AI drawn for each race from the racers no player took (one of each, never twice);
+            // a seeded shuffle (the track + a race count), so a check run's fields are the same every run and every racer gets its turn
+            var free = Enumerable.Range(0, n).Where(k => !taken[k]).ToList(); var rng = new System.Random(7919 * (_fieldNo++ + 1) + 31 * GcTrack.IndexOf(NextTrack));
+            for (int k = free.Count - 1; k > 0; k--) { int j = rng.Next(k + 1); (free[k], free[j]) = (free[j], free[k]); }
+            foreach (var k in free) { if (picks.Count >= fieldSize) break; taken[k] = true; picks.Add((k, false, -1)); }
             // humans start at the back of the grid (a race to win, not a lead to keep)
             var order = picks.Where(p => !p.human).Concat(picks.Where(p => p.human)).ToList();
             for (int i = 0; i < order.Count; i++)
@@ -188,7 +196,7 @@ namespace Seven
             Over = false; Running = false; Paused = false;
             BuildTrack(NextTrack);
             bool trial = NextMode == Mode.TimeTrial;
-            SpawnField(NextRacers, NextPads, trial ? 1 : GcStats.All.Length);
+            SpawnField(NextRacers, NextPads, trial ? 1 : FieldOverride > 0 ? FieldOverride : GcStats.FieldSize);   // QF64: 8 of the 13 race at once
             { var pp = _trackRoot.Find("PickupPads"); if (pp != null) pp.gameObject.SetActive(!trial); }   // QF53: no pickups in Time Trial
             QF53RaceStart();
             GcVoice.Reset(); GcVoice.Preload(this);   // QF55 (33): every line this field can say is loaded at the grid

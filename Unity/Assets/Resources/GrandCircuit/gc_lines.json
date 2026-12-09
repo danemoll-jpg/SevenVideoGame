@@ -1,5 +1,5 @@
 {
- "note": "Round 20 + Round 22 (Grand Circuit; Round 22 = Nela, Viper; QF37 = a Scree, Ratwing (they replace the Machinist and Juniper)): proposed short taunts / cheers in the racers' existing voices (Code, for Dan). Event = when it may play (one line at a time, never more than one every 8 s). QF53 (7): event 'select' = the racer select's quote (spoken once per highlight). QF55 (33/35): the trash talk - pass_<racer> (overtaking that rival), passed, hit_other, got_hit, lead, final_lap (an AI leader / runner-up); one line at a time, a cooldown per racer, never over another line. QF60 (2): the Cat-a-tron's sports announcer (speaker 'announcer', voice 'TeedOff Barker', the story's Announcer) in every race: intro_<track>, ready, go, lead_<racer>, hit, seeker_leader, slick, comet, wall, reset, shortcut, press, lap2, final_lap, finish, win_<racer>, whisker; GC_ANN_READY / _OFF / _FINISH are the story race's takes (CAT_07_01 / CALL2 / CALL3).",
+ "note": "Round 20 + Round 22 (Grand Circuit; Round 22 = Nela, Viper; QF37 = a Scree, Ratwing (they replace the Machinist and Juniper)): proposed short taunts / cheers in the racers' existing voices (Code, for Dan). Event = when it may play (one line at a time, never more than one every 8 s). QF53 (7): event 'select' = the racer select's quote (spoken once per highlight). QF55 (33/35): the trash talk - pass_<racer> (overtaking that rival), passed, hit_other, got_hit, lead, final_lap (an AI leader / runner-up); one line at a time, a cooldown per racer, never over another line. QF60 (2): the Cat-a-tron's sports announcer (speaker 'announcer', voice 'TeedOff Barker', the story's Announcer) in every race: intro_<track>, ready, go, lead_<racer>, hit, seeker_leader, slick, comet, wall, reset, shortcut, press, lap2, final_lap, finish, win_<racer>, whisker; GC_ANN_READY / _OFF / _FINISH are the story race's takes (CAT_07_01 / CALL2 / CALL3). QF64: Panther, the Wormmaster, the Bridge Crew (the Worker + the Caretaker trading lines: 'parts' = each half in its own voice, joined into one clip), an Elarim (the attendant's voice), a young Cetacean (the designed voice 'CetaceanYoung') and the Machinist join (13 racers); Viper's GC_V_PASSED_WHO ('first': true = it plays the first time he is overtaken in a race).",
  "lines": [
   {
    "id": "GC_7_START",
@@ -944,6 +944,642 @@
    "event": "whisker",
    "direction": "excited sports announcer",
    "text": "By a whisker!"
+  },
+  {
+   "id": "GC_P_SELECT",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "select",
+   "direction": "",
+   "text": "Finally. A vehicle with a cushion."
+  },
+  {
+   "id": "GC_P_START",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "start",
+   "direction": "",
+   "text": "Cushion secured. Proceed."
+  },
+  {
+   "id": "GC_P_PASS_7",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "pass_seven",
+   "direction": "",
+   "text": "Do keep up, Seven."
+  },
+  {
+   "id": "GC_P_PASSED",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "passed",
+   "direction": "",
+   "text": "That was rude, and I will remember it."
+  },
+  {
+   "id": "GC_P_HITOTHER",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Nothing personal. Mostly."
+  },
+  {
+   "id": "GC_P_GOTHIT",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "got_hit",
+   "direction": "",
+   "text": "My fur."
+  },
+  {
+   "id": "GC_P_LEAD",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "lead",
+   "direction": "",
+   "text": "As expected."
+  },
+  {
+   "id": "GC_P_FINAL",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "final_lap",
+   "direction": "",
+   "text": "One more lap. Then dinner."
+  },
+  {
+   "id": "GC_P_WIN",
+   "speaker": "panther",
+   "voice": "cat",
+   "event": "win",
+   "direction": "",
+   "text": "Was there ever any doubt?"
+  },
+  {
+   "id": "GC_W_SELECT",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "select",
+   "direction": "",
+   "text": "Come and race me yourself."
+  },
+  {
+   "id": "GC_W_START",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "start",
+   "direction": "",
+   "text": "Down we go."
+  },
+  {
+   "id": "GC_W_PASS",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "pass",
+   "direction": "",
+   "text": "Out of my tunnel."
+  },
+  {
+   "id": "GC_W_PASSED",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "passed",
+   "direction": "",
+   "text": "You'll come back down eventually."
+  },
+  {
+   "id": "GC_W_HITOTHER",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Stay down."
+  },
+  {
+   "id": "GC_W_GOTHIT",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Insolent."
+  },
+  {
+   "id": "GC_W_LEAD",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "lead",
+   "direction": "",
+   "text": "Everything follows me in the end."
+  },
+  {
+   "id": "GC_W_FINAL",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "final_lap",
+   "direction": "",
+   "text": "One more lap. Then you're mine."
+  },
+  {
+   "id": "GC_W_WIN",
+   "speaker": "wormmaster",
+   "voice": "wormmaster",
+   "event": "win",
+   "direction": "",
+   "text": "They always come when I call."
+  },
+  {
+   "id": "GC_BC_SELECT",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "select",
+   "direction": "",
+   "text": "We built the bridge. / Together. Mostly.",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "We built the bridge."
+    },
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "Together. Mostly."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_START",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "start",
+   "direction": "",
+   "text": "Hold on! / I am holding on.",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "Hold on!"
+    },
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "I am holding on."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_PASS",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "pass",
+   "direction": "",
+   "text": "Coming through! / Excuse us.",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "Coming through!"
+    },
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "Excuse us."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_PASSED",
+   "speaker": "bridge_crew",
+   "voice": "caretaker",
+   "event": "passed",
+   "direction": "",
+   "text": "You pedal faster. / There are no pedals.",
+   "parts": [
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "You pedal faster."
+    },
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "There are no pedals."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_HITOTHER",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Sorry! / Not sorry.",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "Sorry!"
+    },
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "Not sorry."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_GOTHIT",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Hey!",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "Hey!"
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_LEAD",
+   "speaker": "bridge_crew",
+   "voice": "caretaker",
+   "event": "lead",
+   "direction": "",
+   "text": "Look at us. Leading.",
+   "parts": [
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "Look at us. Leading."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_FINAL",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Last lap. Don't argue. / I never argue.",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "Last lap. Don't argue."
+    },
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "I never argue."
+    }
+   ]
+  },
+  {
+   "id": "GC_BC_WIN",
+   "speaker": "bridge_crew",
+   "voice": "marsworker",
+   "event": "win",
+   "direction": "",
+   "text": "We did it!",
+   "parts": [
+    {
+     "voice": "marsworker",
+     "speaker": "worker",
+     "text": "We did it!"
+    },
+    {
+     "voice": "caretaker",
+     "speaker": "caretaker",
+     "text": "We did it!"
+    }
+   ],
+   "together": true
+  },
+  {
+   "id": "GC_E_SELECT",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "select",
+   "direction": "",
+   "text": "The garden grew this for me. It knows the way."
+  },
+  {
+   "id": "GC_E_START",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "start",
+   "direction": "",
+   "text": "Let us see what the wind allows."
+  },
+  {
+   "id": "GC_E_PASS",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "pass",
+   "direction": "",
+   "text": "Forgive me. The path opened."
+  },
+  {
+   "id": "GC_E_PASSED",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "passed",
+   "direction": "",
+   "text": "Well flown. Go gently."
+  },
+  {
+   "id": "GC_E_HITOTHER",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "hit_other",
+   "direction": "",
+   "text": "I am sorry. It had to be done."
+  },
+  {
+   "id": "GC_E_GOTHIT",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Ah. The garden forgives."
+  },
+  {
+   "id": "GC_E_LEAD",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "lead",
+   "direction": "",
+   "text": "The light is ahead of us. How lovely."
+  },
+  {
+   "id": "GC_E_FINAL",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "final_lap",
+   "direction": "",
+   "text": "One more turn of the season."
+  },
+  {
+   "id": "GC_E_WIN",
+   "speaker": "elarim",
+   "voice": "Attendant",
+   "event": "win",
+   "direction": "",
+   "text": "Everything that grows, arrives."
+  },
+  {
+   "id": "GC_C_SELECT",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "select",
+   "direction": "",
+   "text": "Mother says no splashing. I will try."
+  },
+  {
+   "id": "GC_C_START",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "start",
+   "direction": "",
+   "text": "The water says go."
+  },
+  {
+   "id": "GC_C_PASS",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "pass",
+   "direction": "",
+   "text": "Coming through... with bubbles."
+  },
+  {
+   "id": "GC_C_PASSED",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "passed",
+   "direction": "",
+   "text": "Oh. You are quick. For a small one."
+  },
+  {
+   "id": "GC_C_HITOTHER",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Oops. That was my tail."
+  },
+  {
+   "id": "GC_C_GOTHIT",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Hey. You made a wave."
+  },
+  {
+   "id": "GC_C_LEAD",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "lead",
+   "direction": "",
+   "text": "I am first? I am first!"
+  },
+  {
+   "id": "GC_C_FINAL",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "final_lap",
+   "direction": "",
+   "text": "One more lap. Then I want to swim for real."
+  },
+  {
+   "id": "GC_C_WIN",
+   "speaker": "cetacean",
+   "voice": "CetaceanYoung",
+   "event": "win",
+   "direction": "",
+   "text": "I won! Can we go again?"
+  },
+  {
+   "id": "GC_M_SELECT",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "select",
+   "direction": "",
+   "text": "Vehicle inspected. Seat adjusted. Racing may commence."
+  },
+  {
+   "id": "GC_M_START",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "start",
+   "direction": "",
+   "text": "All systems nominal. Proceeding."
+  },
+  {
+   "id": "GC_M_PASS",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "pass",
+   "direction": "",
+   "text": "Overtake complete."
+  },
+  {
+   "id": "GC_M_PASSED",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "passed",
+   "direction": "",
+   "text": "Noted. Recalculating."
+  },
+  {
+   "id": "GC_M_HITOTHER",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "hit_other",
+   "direction": "",
+   "text": "Contact was within tolerance."
+  },
+  {
+   "id": "GC_M_GOTHIT",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "got_hit",
+   "direction": "",
+   "text": "Damage logged. Repair scheduled."
+  },
+  {
+   "id": "GC_M_LEAD",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "lead",
+   "direction": "",
+   "text": "Position one. As per schedule."
+  },
+  {
+   "id": "GC_M_FINAL",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "final_lap",
+   "direction": "",
+   "text": "Final lap. Shutdown after the line."
+  },
+  {
+   "id": "GC_M_WIN",
+   "speaker": "machinist",
+   "voice": "machinist",
+   "event": "win",
+   "direction": "",
+   "text": "Result recorded. First place."
+  },
+  {
+   "id": "GC_V_PASSED_WHO",
+   "speaker": "viper",
+   "voice": "Viper",
+   "event": "passed",
+   "direction": "outraged, pompous",
+   "text": "Do you have any idea who you're passing?",
+   "first": true
+  },
+  {
+   "id": "GC_ANN_LEAD_PANTHER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_panther",
+   "direction": "excited sports announcer",
+   "text": "And Panther takes the lead!"
+  },
+  {
+   "id": "GC_ANN_WIN_PANTHER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_panther",
+   "direction": "excited sports announcer",
+   "text": "It's Panther! Panther wins!"
+  },
+  {
+   "id": "GC_ANN_LEAD_WORMMASTER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_wormmaster",
+   "direction": "excited sports announcer",
+   "text": "And the Wormmaster takes the lead!"
+  },
+  {
+   "id": "GC_ANN_WIN_WORMMASTER",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_wormmaster",
+   "direction": "excited sports announcer",
+   "text": "The Wormmaster wins!"
+  },
+  {
+   "id": "GC_ANN_LEAD_BRIDGE_CREW",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_bridge_crew",
+   "direction": "excited sports announcer",
+   "text": "And the Bridge Crew take the lead!"
+  },
+  {
+   "id": "GC_ANN_WIN_BRIDGE_CREW",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_bridge_crew",
+   "direction": "excited sports announcer",
+   "text": "The Bridge Crew win!"
+  },
+  {
+   "id": "GC_ANN_LEAD_ELARIM",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_elarim",
+   "direction": "excited sports announcer",
+   "text": "And the Elarim takes the lead!"
+  },
+  {
+   "id": "GC_ANN_WIN_ELARIM",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_elarim",
+   "direction": "excited sports announcer",
+   "text": "The Elarim wins!"
+  },
+  {
+   "id": "GC_ANN_LEAD_CETACEAN",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_cetacean",
+   "direction": "excited sports announcer",
+   "text": "And the young Cetacean takes the lead!"
+  },
+  {
+   "id": "GC_ANN_WIN_CETACEAN",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_cetacean",
+   "direction": "excited sports announcer",
+   "text": "The young Cetacean wins!"
+  },
+  {
+   "id": "GC_ANN_LEAD_MACHINIST",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "lead_machinist",
+   "direction": "excited sports announcer",
+   "text": "And the Machinist takes the lead!"
+  },
+  {
+   "id": "GC_ANN_WIN_MACHINIST",
+   "speaker": "announcer",
+   "voice": "TeedOff Barker",
+   "event": "win_machinist",
+   "direction": "excited sports announcer",
+   "text": "The Machinist wins!"
   }
  ]
 }

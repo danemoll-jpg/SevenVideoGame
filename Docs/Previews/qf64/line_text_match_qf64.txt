@@ -1,0 +1,68 @@
+LINE TEXT MATCH: id | subtitle | transcript (faster-whisper small.en) | similarity
+GC_P_SELECT | Finally. A vehicle with a cushion. | Finally, a vehicle with a cushion. | 1.00 | OK
+GC_P_START | Cushion secured. Proceed. | Cushion secured. Proceed. | 1.00 | OK
+GC_P_PASS_7 | Do keep up, Seven. | Do keep up 7. | 0.75 | CHECK
+GC_P_PASSED | That was rude, and I will remember it. | That was rude, and I will remember it. | 1.00 | OK
+GC_P_HITOTHER | Nothing personal. Mostly. | nothing personal, mostly. | 1.00 | OK
+GC_P_GOTHIT | My fur. | my fur. | 1.00 | OK
+GC_P_LEAD | As expected. | as expected. | 1.00 | OK
+GC_P_FINAL | One more lap. Then dinner. | One more lap than dinner. | 0.80 | CHECK
+GC_P_WIN | Was there ever any doubt? | Was there ever any doubt? | 1.00 | OK
+GC_W_SELECT | Come and race me yourself. | Come and race me yourself! | 1.00 | OK
+GC_W_START | Down we go. | Down we go. | 1.00 | OK
+GC_W_PASS | Out of my tunnel. | Out of my tunnel. | 1.00 | OK
+GC_W_PASSED | You'll come back down eventually. | you'll come back down eventually. | 1.00 | OK
+GC_W_HITOTHER | Stay down. | Stay down. | 1.00 | OK
+GC_W_GOTHIT | Insolent. | Insolent. | 1.00 | OK
+GC_W_LEAD | Everything follows me in the end. | Everything follows me in the end. | 1.00 | OK
+GC_W_FINAL | One more lap. Then you're mine. | One more lap, then you're mine. | 1.00 | OK
+GC_W_WIN | They always come when I call. | They always come when I call. | 1.00 | OK
+GC_BC_SELECT | We built the bridge. / Together. Mostly. | We built the bridge. Together. Mostly. | 1.00 | OK
+GC_BC_START | Hold on! / I am holding on. | Hold on! I am holding on. | 1.00 | OK
+GC_BC_PASS | Coming through! / Excuse us. | coming through excuse us | 1.00 | OK
+GC_BC_PASSED | You pedal faster. / There are no pedals. | You pedal faster. There are no pedals. | 1.00 | OK
+GC_BC_HITOTHER | Sorry! / Not sorry. | Sorry. Not sorry. | 1.00 | OK
+GC_BC_GOTHIT | Hey! | Hey! | 1.00 | OK
+GC_BC_LEAD | Look at us. Leading. | Look at us, leading. | 1.00 | OK
+GC_BC_FINAL | Last lap. Don't argue. / I never argue. | Last lap, don't argue. I never argue. | 1.00 | OK
+GC_BC_WIN | We did it! | We did it. | 1.00 | OK
+GC_E_SELECT | The garden grew this for me. It knows the way. | The garden grew this for me, it knows the way. | 1.00 | OK
+GC_E_START | Let us see what the wind allows. | Let us see what the wind allows. | 1.00 | OK
+GC_E_PASS | Forgive me. The path opened. | Forgive me, the path opened. | 1.00 | OK
+GC_E_PASSED | Well flown. Go gently. | Well Flown, Go Gently | 1.00 | OK
+GC_E_HITOTHER | I am sorry. It had to be done. | I am sorry. It had to be done. | 1.00 | OK
+GC_E_GOTHIT | Ah. The garden forgives. | Ah, the garden forgives. | 1.00 | OK
+GC_E_LEAD | The light is ahead of us. How lovely. | The light is ahead of us. How lovely. | 1.00 | OK
+GC_E_FINAL | One more turn of the season. | One more turn of the season. | 1.00 | OK
+GC_E_WIN | Everything that grows, arrives. | Everything that grows arrives. | 1.00 | OK
+GC_C_SELECT | Mother says no splashing. I will try. | mother says no splashing I will try | 1.00 | OK
+GC_C_START | The water says go. | The water says go. | 1.00 | OK
+GC_C_PASS | Coming through... with bubbles. | Coming through, with bubbles! | 1.00 | OK
+GC_C_PASSED | Oh. You are quick. For a small one. | Oh, you are quick! For a small one! | 1.00 | OK
+GC_C_HITOTHER | Oops. That was my tail. | That was my tail! | 0.89 | OK
+GC_C_GOTHIT | Hey. You made a wave. | Hey, you made a wave | 1.00 | OK
+GC_C_LEAD | I am first? I am first! | I am first! I am first! | 1.00 | OK
+GC_C_FINAL | One more lap. Then I want to swim for real. | One more lap then I want to swim for real | 1.00 | OK
+GC_C_WIN | I won! Can we go again? | I won! Can we go again? | 1.00 | OK
+GC_M_SELECT | Vehicle inspected. Seat adjusted. Racing may commence. | Vehicle inspected. Seat adjusted. Racing may commence. | 1.00 | OK
+GC_M_START | All systems nominal. Proceeding. | All systems nominal, proceeding. | 1.00 | OK
+GC_M_PASS | Overtake complete. | Overtake complete. | 1.00 | OK
+GC_M_PASSED | Noted. Recalculating. | Noted. Recalculating. | 1.00 | OK
+GC_M_HITOTHER | Contact was within tolerance. | Contact was within tolerance. | 1.00 | OK
+GC_M_GOTHIT | Damage logged. Repair scheduled. | Damage logged, repair scheduled. | 1.00 | OK
+GC_M_LEAD | Position one. As per schedule. | Position one as per schedule. | 1.00 | OK
+GC_M_FINAL | Final lap. Shutdown after the line. | Final lap shut down after the line | 0.77 | CHECK
+GC_M_WIN | Result recorded. First place. | Result recorded. First place. | 1.00 | OK
+GC_V_PASSED_WHO | Do you have any idea who you're passing? | Do you have any idea who you're passing? | 1.00 | OK
+GC_ANN_LEAD_PANTHER | And Panther takes the lead! | And Panther takes the lead! | 1.00 | OK
+GC_ANN_WIN_PANTHER | It's Panther! Panther wins! | It's Panther! Panther wins! | 1.00 | OK
+GC_ANN_LEAD_WORMMASTER | And the Wormmaster takes the lead! | And the Worm Master takes the lead! | 0.77 | CHECK
+GC_ANN_WIN_WORMMASTER | The Wormmaster wins! | The Worm Master wins! | 0.57 | CHECK
+GC_ANN_LEAD_BRIDGE_CREW | And the Bridge Crew take the lead! | And the bridge crew take the lead! | 1.00 | OK
+GC_ANN_WIN_BRIDGE_CREW | The Bridge Crew win! | The bridge crew win! | 1.00 | OK
+GC_ANN_LEAD_ELARIM | And the Elarim takes the lead! | And the Alarum takes the lead! | 0.83 | CHECK
+GC_ANN_WIN_ELARIM | The Elarim wins! | The L.O.R.M wins! | 0.44 | CHECK
+GC_ANN_LEAD_CETACEAN | And the young Cetacean takes the lead! | And the young cetacean takes the lead! | 1.00 | OK
+GC_ANN_WIN_CETACEAN | The young Cetacean wins! | The young cetacean wins! | 1.00 | OK
+GC_ANN_LEAD_MACHINIST | And the Machinist takes the lead! | And the machinist takes the lead! | 1.00 | OK
+GC_ANN_WIN_MACHINIST | The Machinist wins! | THE MACHINIST WINS! | 1.00 | OK
