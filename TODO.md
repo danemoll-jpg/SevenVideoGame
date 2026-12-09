@@ -63,6 +63,15 @@ its own engine sound pitch, consistent with the game's monochrome look. Keep 7's
    pass: "Out of my tunnel." · passed: "You'll come back down eventually." · hit_other: "Stay down." · got_hit: "Insolent." · lead:
    "Everything follows me in the end." · final_lap: "One more lap. Then you're mine." · win: "They always come when I call." The
    Announcer: "And the Wormmaster takes the lead!" / "The Wormmaster wins!". Roster, AI, stats bars, HUD icon, RACING_MODE.md.
+7. **The Mars lizard people join the Grand Circuit** (Dan). Proposed (use unless Dan changes it): **"The Bridge Crew"**: the Worker and
+   the Caretaker from the two kingdoms **riding one tandem hover bike together** (the chapter's payoff: both sides, one machine). Art:
+   `Art/Reference/vehicles/mars_tandem.png` when Dan sends it. Both riders seated (front steers, back works the boost), both
+   animating. Stats: balanced, good acceleration, slightly heavy. Voices: the Worker's and Caretaker's existing voices, trading lines,
+   proposed: select (Worker) "We built the bridge." / (Caretaker) "Together. Mostly." · pass: (Worker) "Coming through!" / (Caretaker)
+   "Excuse us." · passed: (Caretaker) "You pedal faster." / (Worker) "There are no pedals." · hit_other: (Worker) "Sorry!" (Caretaker)
+   "Not sorry." · got_hit: (Worker) "Hey!" · lead: (Caretaker) "Look at us. Leading." · final_lap: (Worker) "Last lap. Don't argue." /
+   (Caretaker) "I never argue." · win: (both) "We did it!". The Announcer: "And the Bridge Crew take the lead!" / "The Bridge Crew win!".
+   Roster, AI, stats bars, HUD icon, RACING_MODE.md.
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 
