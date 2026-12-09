@@ -67,6 +67,8 @@ namespace Seven
         public static readonly Vector3 MachineDoor = new Vector3(-170f, BaseY, 488f);
         public static readonly Vector3[] DeviceSpots = { new Vector3(-163f, BaseY, 482.6f), new Vector3(-155f, BaseY, 497.4f), new Vector3(-151.6f, BaseY, 486f) };
         public static readonly Vector3 WindowSpot = new Vector3(-181f, BaseY, 503.5f);       // section 11: the sealed observation window
+        /// <summary>QF64 (5): the ice wall across his dock's north end (z from TunnelerDock) that his drill rig bores into.</summary>
+        public const float TunnelerIceZ = 7.4f;
         public static readonly Vector3 TunnelerDock = new Vector3(-181f, BaseY - 1f, 514f);  // his craft, beyond the glass
         public static readonly Vector3 HoldingScreeAt = new Vector3(-196.5f, BaseY, 490.5f);   // the worker who steps to the threshold
         /// <summary>QF50 (13): the maintenance terminal in the control room's west corner (Console_ControlD's foot) - the lone worker's.</summary>

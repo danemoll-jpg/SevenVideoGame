@@ -772,7 +772,7 @@ namespace Seven.EditorTools
             for (int i = 0; i < 5; i++)
             {
                 var fv2 = new List<Vector3> { new Vector3(0f, 0f, 0.6f), new Vector3(-1.4f, 0.1f, -0.4f), new Vector3(1.4f, 0.1f, -0.4f) }; var ft2 = new List<int> { 0, 1, 2, 0, 2, 1 };
-                var f = MeshObject($"Flyer{i}", SaveMesh(Finish(fv2, ft2), $"Venus_Flyer{i}"), m.tower, world, false);
+                var f = VenusFlyerModel(world, $"Flyer{i}", 2.2f) ?? MeshObject($"Flyer{i}", SaveMesh(Finish(fv2, ft2), $"Venus_Flyer{i}"), m.tower, world, false);   // QF64 (3): Dan's flyer
                 var fl = f.AddComponent<Seven.VenusFlyer>(); fl.Centre = new Vector3(0f, 0f, 30f); fl.Radius = 24f + i * 6f; fl.Height = 30f + i * 5f; fl.Phase = i * 1.3f; fl.Speed = 0.08f + i * 0.01f;
                 flyers.Add(f.transform);
             }
@@ -784,8 +784,9 @@ namespace Seven.EditorTools
                     {
                         var bdv = new List<Vector3> { new Vector3(0f, 0f, 0.18f), new Vector3(-0.32f, 0.02f, -0.12f), new Vector3(0.32f, 0.02f, -0.12f), new Vector3(0f, 0.01f, -0.22f) };
                         var bdt = new List<int> { 0, 1, 3, 0, 3, 2, 0, 3, 1, 0, 2, 3 };
-                        var b = MeshObject($"Bird{bi}", SaveMesh(Finish(bdv, bdt), $"Venus_Bird{bi}"), m.tower, world, false); bi++;
-                        b.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                        var b = VenusFlyerModel(world, $"Bird{bi}", 0.55f + (float)br.NextDouble() * 0.25f);   // QF64 (3): Dan's flyer, not a flat kite
+                        if (b == null) { b = MeshObject($"Bird{bi}", SaveMesh(Finish(bdv, bdt), $"Venus_Bird{bi}"), m.tower, world, false); b.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; }
+                        bi++;
                         var fl = b.AddComponent<Seven.VenusFlyer>(); fl.Centre = new Vector3(cx, 0f, cz); fl.Radius = 9f + (float)br.NextDouble() * 14f; fl.Height = 8f + (float)br.NextDouble() * 14f;
                         fl.Phase = (float)br.NextDouble() * 6.28f; fl.Speed = (0.18f + (float)br.NextDouble() * 0.12f) * (br.Next(2) == 0 ? 1f : -1f); fl.Flap = 2.2f + (float)br.NextDouble() * 1.4f;
                     }

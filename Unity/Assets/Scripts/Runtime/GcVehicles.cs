@@ -12,7 +12,9 @@ namespace Seven
         {
             var root = new GameObject("Vehicle").transform; root.SetParent(parent, false);
             GameObject Clone(GameObject tpl, string name) { if (tpl == null) return null; var c = Object.Instantiate(tpl, root); c.name = name; c.SetActive(true); c.transform.localPosition = Vector3.zero; c.transform.localRotation = Quaternion.identity; return c; }
-            switch (racer)
+            var own = g.OwnTpl != null && racer < g.OwnTpl.Length ? g.OwnTpl[racer] : null;
+            if (own != null) MakeOwn(g, racer, root, own, Clone);
+            else switch (racer)
             {
                 case 0:
                 {
@@ -131,9 +133,11 @@ namespace Seven
             }
             if (!ghost)
             {
-                // a soft round pool of white light on the road under it (additive, a soft dot - never a slab)
+                // a soft round pool of white light on the road under it (additive, a soft dot - never a slab); QF64: sized to the vehicle's footprint
+                float gw = 2.0f, gl = 3.2f;
+                if (own != null) { var rs = root.GetComponentsInChildren<Renderer>(true); if (rs.Length > 0) { var b = rs[0].bounds; foreach (var rr in rs) b.Encapsulate(rr.bounds); var sz = root.InverseTransformVector(b.size); gw = Mathf.Clamp(Mathf.Abs(sz.x) * 1.1f, 1.2f, 2.8f); gl = Mathf.Clamp(Mathf.Abs(sz.z) * 0.8f, 1.2f, 4.4f); } }
                 var glow = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(glow.GetComponent<Collider>()); glow.name = "HoverGlow"; glow.transform.SetParent(root, false);
-                glow.transform.localPosition = new Vector3(0f, -0.4f, 0f); glow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); glow.transform.localScale = new Vector3(2.0f, 3.2f, 1f);
+                glow.transform.localPosition = new Vector3(0f, -0.4f, 0f); glow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); glow.transform.localScale = new Vector3(gw, gl, 1f);
                 glow.GetComponent<Renderer>().sharedMaterial = g.HoverMat; glow.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             return root;
@@ -145,6 +149,84 @@ namespace Seven
         /// <summary>QF64: Panther's stand-in pod (Duchess's racer at this size) and his size in it; the Bridge Crew's tandem stand-in (the
         /// Scrambler stretched, the Caretaker's saddle this far behind the Worker's, x the rider scale).</summary>
         public const float PantherPodScale = 0.72f, PantherSize = 1.05f, TandemStretch = 1.35f, TandemGap = 0.62f;
+
+        /// <summary>QF64 (Dan approved the Meshy models): a racer on their own vehicle - the rider seated on its measured points (humanoids in
+        /// 7's riding pose, GcSevenRider; Panther curled in his pod, GcCatRider; Ratwing in the jet's cockpit, GcRatRider), the Tunneler
+        /// standing at his rig's levers, the young Cetacean swimming in the aquarium's glass tank (GcTankSwimmer), the Bridge Crew on both
+        /// of the tandem's seats.</summary>
+        static void MakeOwn(GcGame g, int racer, Transform root, GameObject ownTpl, System.Func<GameObject, string, GameObject> clone)
+        {
+            var veh = clone(ownTpl, "Own_" + GcStats.Of(racer).Racer.Replace(' ', '_')); if (veh == null) return;
+            var vt = veh.transform;
+            float H(int i) => i < g.RiderHeight.Length && g.RiderHeight[i] > 0.5f ? g.RiderHeight[i] : 1.75f;
+            void Humanoid(GameObject tpl, string name, float k, float tuck, string sfx)
+            {
+                var rider = clone(tpl, name); if (rider == null) return;
+                var an = rider.GetComponentInChildren<Animator>();
+                if (an != null && an.avatar != null && an.avatar.isHuman)
+                {
+                    var rd = an.gameObject.AddComponent<GcSevenRider>(); rd.K = k; rd.Who = name; rd.KneeWidth = 0.24f; rd.Tuck = tuck; rd.Pose = "sitting_idle";
+                    rd.Seat = Deep(vt, "Seat" + sfx); rd.GripL = Deep(vt, "Grip" + sfx + "L"); rd.GripR = Deep(vt, "Grip" + sfx + "R"); rd.FootL = Deep(vt, "Foot" + sfx + "L"); rd.FootR = Deep(vt, "Foot" + sfx + "R");
+                    rd.Root = rider.transform;
+                    var sr = rider.GetComponentInChildren<ScreeRig>(); if (sr != null) sr.Brace = 1f;
+                }
+                else { var seat = Deep(vt, "Seat" + sfx); if (seat != null) { rider.transform.SetParent(seat, false); rider.transform.localPosition = Vector3.zero; rider.transform.localRotation = Quaternion.identity; } }
+            }
+            switch (racer)
+            {
+                case 2:
+                {
+                    // his figure from the old rig's template, standing at the new rig's levers (the old rig itself is not used)
+                    var old = clone(g.RigTpl, "OldRig"); var tun = old != null ? Deep(old.transform, "Tunneler") : null; var stand = Deep(vt, "Stand");
+                    if (tun != null && stand != null)
+                    {
+                        var rot = tun.rotation; tun.SetParent(stand, true); tun.localPosition = Vector3.zero; tun.rotation = rot;
+                        // standing at the levers he is brought to TunnelerStand tall (the old rig's scale made him twice the rig's height)
+                        var trs = tun.GetComponentsInChildren<Renderer>(true);
+                        if (trs.Length > 0) { var b = trs[0].bounds; foreach (var rr in trs) b.Encapsulate(rr.bounds); float h = vt.InverseTransformVector(Vector3.up * b.size.y).magnitude; if (h > 0.3f) tun.localScale *= TunnelerStand / h; }
+                    }
+                    if (old != null) Object.Destroy(old);
+                    break;
+                }
+                case 3: Humanoid(g.NelaTpl, "Nela", H(3) / SevenHeight, 12f, ""); break;
+                case 4: Humanoid(g.ViperTpl, "Viper", H(4) / SevenHeight, 20f, ""); break;
+                case 5: Humanoid(g.ScreeTpl, "Scree", H(5) / SevenHeight, 30f, ""); break;
+                case 8: Humanoid(g.WormmasterTpl, "Wormmaster", H(8) / SevenHeight, 20f, ""); break;
+                case 10: Humanoid(g.ElarimTpl, "Elarim", H(10) / SevenHeight, 8f, ""); break;
+                case 12: Humanoid(g.MachinistTpl, "Machinist", H(12) / SevenHeight, 8f, ""); break;
+                case 9:
+                    Humanoid(g.WorkerTpl, "Worker", H(9) / SevenHeight, 12f, "");
+                    Humanoid(g.CaretakerTpl, "Caretaker", H(9) * 1.05f / SevenHeight, 8f, "2");
+                    break;
+                case 6:
+                {
+                    var rw = clone(g.RatwingTpl, "Ratwing"); var rd = rw != null ? rw.GetComponent<GcRatRider>() : null;
+                    if (rd != null) { rd.Seat = Deep(vt, "CatSeat"); rd.Jet = vt; }
+                    break;
+                }
+                case 7:
+                {
+                    var cat = clone(g.PantherTpl, "Panther"); var seat = Deep(vt, "DuchessSeat");
+                    if (cat != null && seat != null) { cat.transform.SetParent(seat, false); cat.transform.localPosition = Vector3.zero; cat.transform.localRotation = Quaternion.identity; cat.transform.localScale = Vector3.one * PantherSize; cat.AddComponent<GcCatRider>(); }
+                    break;
+                }
+                case 11:
+                {
+                    var whale = clone(g.CetaceanTpl, "YoungCetacean"); var inside = Deep(vt, "SwimSpace");
+                    if (whale != null && inside != null)
+                    {
+                        whale.transform.SetParent(inside, false); whale.transform.localPosition = Vector3.zero; whale.transform.localRotation = Quaternion.identity; whale.transform.localScale = Vector3.one * WhaleInTank;
+                        var sw = whale.GetComponent<GcTankSwimmer>() ?? whale.AddComponent<GcTankSwimmer>(); sw.Water = Deep(vt, "Water");
+                    }
+                    break;
+                }
+            }
+        }
+        /// <summary>QF64: the young Cetacean's size in Dan's aquarium (its tank is 1.28 m across inside: the 2.0 m whale's 1.44 m flippers
+        /// at 0.75 = 1.08 m, clear of the glass with its lean).</summary>
+        public const float WhaleInTank = 0.75f;
+        /// <summary>QF64: the Tunneler's height standing at his own rig's levers.</summary>
+        public const float TunnelerStand = 2.1f;
 
         /// <summary>A rider astride the Scrambler jet sized to them (Round 22's rule): returns the bike, its saddle.</summary>
         static GameObject Astride(GcGame g, int racer, GameObject tpl, Transform root, System.Func<GameObject, string, GameObject> clone, string pose, float tuck, out Transform seat)

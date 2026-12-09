@@ -424,7 +424,7 @@ Pause on the view. *(QF43 6: “It’s beautiful.” cut; “Land somewhere with
 VEN_C01_05 | Cat, telepathic — his head tracking the flying creatures, tail twitching  
 “Hm.”
 
-*(QF55 5: VEN_C01_05-08 are CUT from the game - a bird fluttering past Panther was staged, but the garden's birds are flat kite shapes made for the distance and read as a floating grey diamond up close; per Dan's item the beat is cut until there's a real small creature for it)*
+*(QF55 5 cut VEN_C01_05-08 - the flat kite birds read as a grey diamond up close. QF64 3 restores them: Dan's four-winged Venus flyer (Meshy, wings on pivots) flutters past Panther, his head follows it.)*
 
 VEN_C01_06 | 7  
 “Don’t even think about it.”

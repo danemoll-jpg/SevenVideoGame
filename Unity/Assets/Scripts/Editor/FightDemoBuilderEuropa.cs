@@ -373,7 +373,7 @@ namespace Seven.EditorTools
             }
             // ---------------------------------------------------------------- the base (dry, on foot)
             var barriers = new List<GameObject>(); var baseLights = new List<Light>(); var transports = new List<Transform>(); var devSlots = new List<Transform>(); var panels = new List<Renderer>();
-            GameObject doorHolding, doorTransport, doorMachine, shutter; Renderer schematicTerminal = null, cameraLens = null; Transform cameraFixture = null; Renderer screenR; Camera screenCam; Transform tunneler = null, drill = null, craft;
+            GameObject doorHolding, doorTransport, doorMachine, shutter; Renderer schematicTerminal = null, cameraLens = null; Transform cameraFixture = null; Renderer screenR; Camera screenCam; Transform tunneler = null, drill = null, craft, bore = null;
             var screeIn = new List<Transform>();
             {
                 var bs = new GameObject("TunnelerBase").transform; bs.SetParent(world, false);
@@ -530,7 +530,25 @@ namespace Seven.EditorTools
                 Block("TunnelerDockFloor", E.TunnelerDock + new Vector3(-8f, -0.4f, -6f), E.TunnelerDock + new Vector3(8f, 0f, 8f), m.metal, bs, false);
                 // QF13 (10): his escape craft is a real vessel (a long dark hull, a canopy, fins, a thruster glow) and it leaves
                 // through its own docking passage north of his dock - a lit portal and a tube, never through a wall
-                var crT = SmallCraft("TunnelerCraft", bs, 7.2f, 3.0f, 2.2f, m, "Europa_TunnelerCraft", true, true); crT.position = E.TunnelerDock + new Vector3(2f, 1.2f, 3f); craft = crT;
+                // QF64 (5, Dan): his own drill rig (the approved model) waits in the dock, nose to the ice wall on the dock's west side;
+                // he boards it across the window and it bores away into the ice (EuropaDirectorQF45.Confrontation). The old craft if missing.
+                var drig = StoryDrillRig(bs, "TunnelerCraft", new Color(0.85f, 0.85f, 0.85f, 0.8f));
+                if (drig != null)
+                {
+                    drig.transform.position = E.TunnelerDock + new Vector3(0f, 0f, 0.3f); drig.transform.rotation = Quaternion.LookRotation(Vector3.forward); craft = drig.transform;
+                    // the ice wall the dock was cut into, and the bore he leaves in it (hidden until he drills)
+                    var dk0 = E.TunnelerDock;
+                    { var iv = new List<Vector3>(); var it = new List<int>(); var icv = new List<Vector3>(); var ict = new List<int>();
+                      Strata(iv, it, icv, ict, -7.6f, 7.6f, -0.6f, 7.4f, 0f, 1.1f, 1, 64, 1e9f, -1e9f, false);
+                      // across the dock's far (north) end, in front of the old craft passage: seen straight on through the window
+                      var iw = MeshObject("TunnelerDock_IceWall", SaveMesh(Finish(iv, it), "Europa_DockIceWall"), m.ice, bs); iw.transform.position = new Vector3(dk0.x + 2f, dk0.y, dk0.z + E.TunnelerIceZ); iw.transform.rotation = Quaternion.LookRotation(Vector3.back);
+                      if (ict.Count > 0) { var ic = MeshObject("TunnelerDock_IceCracks", SaveMesh(Finish(icv, ict), "Europa_DockIceCracks"), m.iceDark, bs, false); ic.transform.position = iw.transform.position; ic.transform.rotation = iw.transform.rotation; } }
+                    var hole = new GameObject("TunnelerBore").transform; hole.SetParent(bs, false); hole.position = new Vector3(dk0.x, dk0.y + 1.4f, dk0.z + E.TunnelerIceZ - 0.02f); hole.rotation = Quaternion.LookRotation(Vector3.back);
+                    MeshObject("BoreMouth", SaveMesh(Lathe(new[] { new Vector2(2.1f, 0.02f), new Vector2(1.7f, 0f), new Vector2(1.45f, -0.25f), new Vector2(1.4f, -4f) }, 0f, 360f, 28, null, Vector3.zero), "Europa_BoreMouth"), m.iceDark, hole, false).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    MeshObject("BoreDark", SaveMesh(Lathe(new[] { new Vector2(0f, -3.9f), new Vector2(1.45f, -3.9f) }, 0f, 360f, 28, null, Vector3.zero), "Europa_BoreDark"), Dissolve("Europa_bore_dark", Gray(0.03f), 0.1f, false), hole, false).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    hole.gameObject.SetActive(false); bore = hole;
+                }
+                else { var crT = SmallCraft("TunnelerCraft", bs, 7.2f, 3.0f, 2.2f, m, "Europa_TunnelerCraft", true, true); crT.position = E.TunnelerDock + new Vector3(2f, 1.2f, 3f); craft = crT; }
                 PointLight("TunnelerDockLight", E.TunnelerDock + Vector3.up * 3f, 12f, 2f, bs);
                 {
                     var dk = E.TunnelerDock; float z0 = dk.z + 8f, z1 = dk.z + 80f;
@@ -717,7 +735,7 @@ namespace Seven.EditorTools
             d.Seven = s7; d.Cam = ccam; d.Input = input; d.Dlg = dlg; d.UI = ui; d.Legend = legend; d.Bike = hb; d.SaucerBeam = beam; d.Saucer = saucer; d.Hold = saucer.GetComponent<Seven.SaucerHold>();
             d.Atmo = atmo.GetComponent<Seven.Atmosphere>(); d.Helmet = helmet; d.Keeper = keeper; d.Guide = guide; d.HugeOne = huge; d.Pod = pod.ToArray();
             d.Vehicles = vehicles.ToArray(); d.RaceRings = rings.ToArray(); d.Rivals = rivals.ToArray(); d.RaceRegistration = registration;
-            d.Tunneler = tunneler; d.TunnelerHead = drill; d.TunnelerCraft = craft; d.ScreenCam = screenCam; d.Screen = screenR;
+            d.Tunneler = tunneler; d.TunnelerHead = drill; d.TunnelerCraft = craft; d.TunnelerBore = bore; d.ScreenCam = screenCam; d.Screen = screenR;
             d.Barriers = barriers.ToArray(); d.DoorHolding = doorHolding; d.DoorTransport = doorTransport; d.DoorMachine = doorMachine; d.WindowShutter = shutter;
             d.Scree = screeIn.ToArray(); d.Transports = transports.ToArray(); d.DeviceSlots = devSlots.ToArray(); d.BasePanels = panels.ToArray(); d.SchematicTerminal = schematicTerminal; d.CameraFixture = cameraFixture; d.CameraLens = cameraLens;
             d.EscapeSupports = supports.ToArray(); d.EscapeCollapse = collapse; d.Ruptures = ruptures; d.Bubbles = bubbles; hb.Streaks = streaks;

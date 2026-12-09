@@ -37,6 +37,8 @@ namespace Seven
         public Transform[] RaceRings, Rivals;
         public Transform RaceRegistration;
         public Transform Tunneler, TunnelerHead, TunnelerCraft;
+        /// <summary>QF64 (5): the bore his drill rig leaves in the dock's ice wall (hidden until he drills).</summary>
+        public Transform TunnelerBore;
         public Camera ScreenCam; public Renderer Screen;
         public GameObject[] Barriers;                // close in section 8
         public GameObject DoorHolding, DoorTransport, DoorMachine, WindowShutter;

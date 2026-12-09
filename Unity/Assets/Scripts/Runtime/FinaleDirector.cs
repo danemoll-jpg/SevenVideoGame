@@ -29,6 +29,8 @@ namespace Seven
         [Header("The people")]
         public ScreeGuard Worker, Elder; public ScreeGuard[] Workers;
         public Transform Tunneler, TunnelerDrill, TunnelerCraft;
+        /// <summary>QF64 (5): his drill rig - bores in through the side bay with him at the levers, then stays parked beside the breach.</summary>
+        public TunnelerDrillRig DrillRig;
         [Header("FIN_03 / FIN_04")]
         public Renderer PowerPanelLamp, TerminalScreen; public Transform PowerLever, GateLockT, GateLeaf;
         public Transform DoorLeafL, DoorLeafR; public Renderer DoorMarkings;
@@ -146,6 +148,7 @@ namespace Seven
             Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(L.PlatformAt.x, L.PlatformAt.z), R = _sunk ? L.WellR + 0.05f : L.PlatformR + 0.3f });
             if (Sockets != null && !_sunk) foreach (var s in Sockets) if (s != null) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(s.position.x, s.position.z), R = 0.6f });
             if (_breached) foreach (var o in L.CavernProps) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(o.x, o.y), R = o.z });
+            if (_breached) foreach (var o in L.RigProps) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(o.x, o.y), R = o.z });   // QF64 (5): the parked drill rig
             foreach (var w in new[] { Worker, Elder }) if (w != null && w.gameObject.activeInHierarchy) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(w.transform.position.x, w.transform.position.z), R = 0.45f });
             // QF30 (7): Tunneler's rig is solid - she (and Panther, who walks the same ground) stops at its rim; only while it sits on the
             // floor after a stun may she jump up onto its deck (item 8)

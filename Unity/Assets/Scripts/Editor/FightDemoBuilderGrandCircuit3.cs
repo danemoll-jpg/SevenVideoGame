@@ -33,6 +33,7 @@ namespace Seven.EditorTools
             g.ScreeTpl = GcScreeRider(tpl, riderCtl, out heights[5]);
             g.RatwingTpl = GcRatwingTemplate(tpl);
             BuildGcQF64Templates(tpl, sevenCtl, riderCtl, g, heights);   // QF64: the six new racers
+            BuildGcOwnVehicles(tpl, g);   // QF64: every racer's own vehicle (Dan's approved Meshy models)
             g.RiderHeight = heights;
             Log($"GC ROSTER (QF37): racers {string.Join(", ", Seven.GcStats.All.Select(s => s.Racer))}; templates Scrambler jet {(g.ScramblerTpl != null)}, Jetstream {(g.JetTpl != null)}, Nela {(g.NelaTpl != null)} ({heights[3]:0.00} m), Viper {(g.ViperTpl != null)} ({heights[4]:0.00} m), the Scree {(g.ScreeTpl != null)} ({heights[5]:0.00} m), Ratwing {(g.RatwingTpl != null)}");
         }

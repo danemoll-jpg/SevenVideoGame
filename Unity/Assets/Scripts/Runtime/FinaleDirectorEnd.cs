@@ -32,6 +32,9 @@ namespace Seven
             Shoot(f + fwd * (2.2f + b.extents.y * 1.2f) + Vector3.Cross(Vector3.up, fwd) * 0.8f + Vector3.down * (b.extents.y * 0.25f), f, 42f, 0.01f);
             ImageGate.Expect(Tunneler != null ? Tunneler : TunnelerCraft, "Tunneler speaking (close-up)");
         }
+        /// <summary>QF64 (5): where his drill rig stops - its nose just through the side bay's back wall on the bay's west side, its body in
+        /// the cavern beside the breach (his mining craft passes it on the east; the bay's shutters close in front of the craft, not the rig).</summary>
+        Vector3 RigPark() => new Vector3(L.BayX - 3.1f, L.Y, L.BayRearZ - 0.1f - DrillRig.Length * 0.5f);
         void KeyOff() { if (_faceKey != null) _faceKey.enabled = false; }
 
         // ------------------------------------------------------------------------------------------ FIN_08: Tunneler arrives
@@ -43,14 +46,38 @@ namespace Seven
             {
                 // he forces his way through the mining access passage: debris, the shake, the craft lit from beneath
                 TunnelerCraft.gameObject.SetActive(true);
-                var a = L.BayCentre + new Vector3(0f, 0f, -7.2f); TunnelerCraft.position = a; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward);
+                var a = L.BayCentre + new Vector3(DrillRig != null ? 0.8f : 0f, 0f, -7.2f); TunnelerCraft.position = a; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward);
+                Vector3 rigFrom = Vector3.zero, rigPark = Vector3.zero;
+                if (DrillRig != null)
+                {
+                    // QF64 (5, Dan): he comes in on his drill rig - at its levers, the mining craft following it up the bore
+                    DrillRig.gameObject.SetActive(true); DrillRig.Fit(Tunneler, 7.4f); rigPark = RigPark(); rigFrom = rigPark + Vector3.back * 7f;
+                    DrillRig.transform.SetPositionAndRotation(rigFrom, Quaternion.LookRotation(Vector3.forward)); DrillRig.Board(Tunneler);
+                }
                 Seven.Place(L.HerFightStart, Vector3.back); if (Cat != null) Cat.Place(L.HerFightStart + new Vector3(1.0f, 0f, 0.6f), Vector3.back);
                 Shoot(L.ChamberC + new Vector3(3.6f, 0.5f, -3.0f), L.MiningAccess + Vector3.up * 2.4f, 52f, 0.01f);
                 DrillSpeed = 1100f; if (Rig != null) Rig.ArmDrillWant = 1800f;
                 // QF46 (20): the drilling grinds closer behind the side bay's back wall; he breaks it in, then shatters the curtain of chimes
                 var grind = AudioKit.Play("drill_grind_rock", L.MiningAccess, 1f, 0f, AudioKit.Bus.Sfx, 40f);
                 for (float t = 0f; t < 0.9f; t += Time.deltaTime) { if (Random.value < 0.25f) { Sparks(new Vector3(L.BayX + Random.Range(-2f, 2f), L.Y + Random.Range(0.5f, 4f), L.BayRearZ - 0.6f), 20); if (Chimes != null) Chimes.Gust(L.BayCentre, 0.3f, false); } yield return null; }
-                yield return TearOpen();                                                   // QF31 (8): the wall round the access torn open onto the cavern
+                if (DrillRig != null)
+                {
+                    // the cone breaks through the bay's back wall (the wall torn open as the nose reaches it), the rig grinds to a stop
+                    bool opened = false;
+                    // inside the bay, behind the curtain of chimes: the back wall straight ahead, where the cone comes through
+                    Shoot(new Vector3(L.BayX + 2.4f, L.Y + 1.5f, L.BayFrontZ - 0.7f), new Vector3(rigPark.x + 0.4f, L.Y + 1.4f, L.BayRearZ - 1.2f), 60f, 0.01f);
+                    yield return DrillRig.Bore(rigFrom, rigPark, 2.6f, 0.4f, 60f, L.BayRearZ - rigFrom.z, () => { opened = true; StartCoroutine(TearOpen()); });
+                    if (!opened) yield return TearOpen();
+                    ImageGate.ExpectPoint(new Vector3(rigPark.x, L.Y + 1.2f, L.BayRearZ + 0.4f), "Tunneler's drill rig broken through the side bay's back wall");
+                    yield return Shot("qf64_05d_his_drill_rig_breaks_through");
+                    // a cut: he has climbed down off the rig onto his mining craft beside it; the rig stays where it stopped
+                    Shoot(L.ChamberC + new Vector3(4.6f, 1.1f, -6.4f), a + Vector3.up * 2.2f, 50f, 0.01f);
+                    DrillRig.StepDown(Tunneler);
+                    float hw = DrillRig.Length * 0.17f + 0.25f;
+                    L.RigProps = new[] { new Vector3(rigPark.x, rigPark.z - DrillRig.Length * 0.3f, hw), new Vector3(rigPark.x, rigPark.z, hw), new Vector3(rigPark.x, rigPark.z + DrillRig.Length * 0.3f, hw * 0.8f) };
+                    Log($"FIN_08 (QF64 5): he drilled in on his rig through the side bay's back wall, stepped down onto his mining craft behind a cut; the rig parked at ({rigPark.x:0.0}, {rigPark.z:0.0}), {DrillRig.Length:0.0} m, beside the breach (solid: {L.RigProps.Length} circles)");
+                }
+                else yield return TearOpen();                                              // QF31 (8): the wall round the access torn open onto the cavern
                 if (Chimes != null) Chimes.Gust(L.BayCentre, 1f); bool torn = false;
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { TunnelerCraft.position = Vector3.Lerp(a, L.TunnelerStart, Mathf.SmoothStep(0f, 1f, t)); if (!torn && TunnelerCraft.position.z > L.BayFrontZ - 3.6f) { torn = true; if (Chimes != null) Chimes.Shatter(Vector3.forward); StartCoroutine(BurstShot()); } if (t > 0.1f && Random.value < 0.2f) Sparks(L.MiningAccess + new Vector3(Random.Range(-3f, 3f), Random.Range(1f, 5f), 0f), 30); yield return null; }
                 if (grind != null) grind.Stop();
@@ -80,7 +107,11 @@ namespace Seven
                 KeyOff();
                 FinaleState.CompleteScene("FIN_08_entrance");
             }
-            else { TunnelerCraft.gameObject.SetActive(true); TunnelerCraft.position = L.TunnelerStart; Seven.Place(L.HerFightStart, Vector3.back); if (!_breached) BreachNow(); }
+            else
+            {
+                TunnelerCraft.gameObject.SetActive(true); TunnelerCraft.position = L.TunnelerStart; Seven.Place(L.HerFightStart, Vector3.back); if (!_breached) BreachNow();
+                if (DrillRig != null) { DrillRig.gameObject.SetActive(true); DrillRig.Fit(Tunneler, 7.4f); var pk = RigPark(); DrillRig.transform.SetPositionAndRotation(pk, Quaternion.LookRotation(Vector3.forward)); float hw = DrillRig.Length * 0.17f + 0.25f; L.RigProps = new[] { new Vector3(pk.x, pk.z - DrillRig.Length * 0.3f, hw), new Vector3(pk.x, pk.z, hw), new Vector3(pk.x, pk.z + DrillRig.Length * 0.3f, hw * 0.8f) }; }
+            }
             // the confrontation: the three objectives while he attacks; Panther calls from the chamber's edge
             if (Cat != null) { Cat.Place(L.PantherEdge, Vector3.right); Cat.Hold(L.ChamberC, "sit"); }
             EnsureHover();

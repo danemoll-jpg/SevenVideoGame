@@ -133,7 +133,7 @@ namespace Seven
                     _rosterShots = true; var oc = Observer(); var ogc = oc.GetComponent<GcCam>(); ogc.enabled = false;
                     foreach (var rr in Game.Racers.ToList())
                     {
-                        float sz = rr.Stats == GcStats.Viper || rr.Stats == GcStats.Machinist ? 1.35f : rr.Stats == GcStats.Ratwing || rr.Stats == GcStats.Elarim ? 1.25f : rr.Stats == GcStats.Wormmaster || rr.Stats == GcStats.Cetacean ? 1.3f : rr.Stats == GcStats.BridgeCrew ? 1.2f : rr.Stats == GcStats.Scree ? 1.1f : rr.Stats == GcStats.Panther ? 0.8f : 1f, side = rr.X < 0f ? -1f : 1f;
+                        float sz = rr.Stats == GcStats.Viper || rr.Stats == GcStats.Machinist ? 1.35f : rr.Stats == GcStats.Ratwing || rr.Stats == GcStats.Elarim ? 1.25f : rr.Stats == GcStats.Wormmaster || rr.Stats == GcStats.Cetacean ? 1.3f : rr.Stats == GcStats.BridgeCrew ? 1.2f : rr.Stats == GcStats.Scree ? 1.1f : rr.Stats == GcStats.Panther ? 0.6f : rr.Stats == GcStats.Tunneler ? 1.3f : 1f, side = rr.X < 0f ? -1f : 1f;
                         // QF64: the side camera stays over the road - a big racer's offset (x its size) from the outer column put it inside
                         // the Lunar Loop's start-tunnel wall: then it films from the inner side instead
                         Game.Track.Frame(rr.S, out _, out _, out var hw); if (Mathf.Abs(rr.X + side * 4.6f * sz) > hw - 0.8f) side = -side;

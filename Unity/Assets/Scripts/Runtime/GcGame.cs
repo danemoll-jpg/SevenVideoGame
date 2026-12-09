@@ -23,6 +23,8 @@ namespace Seven
         /// <summary>Round 22: Dan's ShiftStorm jets (monochrome, glowing accents) and their riders; RiderHeight = each racer's standing
         /// height as built (m, by racer index), which sizes the Scrambler jet to its rider and the riding pose's offsets.</summary>
         public GameObject ScramblerTpl, JetTpl, NelaTpl, ViperTpl, ScreeTpl, RatwingTpl;
+        /// <summary>QF64: each racer's own vehicle (Dan's approved Meshy models), by racer index; null = none (7's bike, Duchess's racer #8).</summary>
+        public GameObject[] OwnTpl;
         public GameObject PantherTpl, WormmasterTpl, WorkerTpl, CaretakerTpl, ElarimTpl, CetaceanTpl, MachinistTpl, TankTpl;   // QF64: the new racers (their vehicles stand in until Dan approves the Meshy models)   // QF37: the Scree + Ratwing (were the Machinist + Juniper)
         public float[] RiderHeight = new float[0];
         public Material Road, Under, Wall, Glow, GlowSoft, Pad, Frame, Trail, Shield, Wave, PickupMat, GhostMat; [System.NonSerialized] public Material HoverMat;

@@ -46,6 +46,7 @@ namespace Seven
             ("Finale", "ArchivePlatform", "the archive's turned platform"), ("Finale", "SneakCover_Moon_metal", "the parked pump's drum on its skid (pipes, flywheel)"),
             ("GrandCircuit", "GcToy_YarnBall", "a ball of yarn: a core wound all over with strands, a loose tail"), ("GrandCircuit", "GcToy_JingleBall", "a jingle ball: raised bands, slots, a seam"),
             ("GrandCircuit", "GcToy_Mouse", "a toy mouse: ears, eyes, nose, whiskers, a tail"),
+            ("GrandCircuit", "cetacean_aquarium_Glass", "the Cetacean aquarium's glass tank and its domed glass nose (QF64, Dan's approved model)"),
             ("GrandCircuit", "GcMothership_Gc_bia_globe", "light globes on posts and pylons"), ("GrandCircuit", "GcEuropa_Gc_europa_tube_ring", "the lamp on the shortcut's mast"),
             ("*", "ChairShell", "her egg chair"), ("*", "ChairLining", "her egg chair's lining"), ("*", "PilotShell", "the pilot's chair"), ("*", "PilotLining", "the pilot's chair's lining"), ("*", "PilotSeatCushion", "its cushion"),
             ("*", "TV_Sofa_Arms", "the sofas' rounded arms"), ("*", "Sofa0_Arms", "the sofas' rounded arms"), ("*", "Sofa1_Arms", "the sofas' rounded arms"), ("*", "Sofa2_Arms", "the sofas' rounded arms"), ("*", "Pods", "the console's chrome pods"), ("*", "WindowGlass", "the window's curved glass"),

@@ -257,39 +257,74 @@ namespace Seven
             yield return Wait(0.5f);
             yield return Shot("e21_tunneler_across_the_window");
             yield return Say("EUR_11", 1, 4);
-            // the blast shutter comes down between them, with him still standing there
-            Shoot(camAt, look, 48f, 0.01f);
-            AudioKit.Play("barrier_close", EuropaLayout.WindowSpot, 0.8f, 0f, AudioKit.Bus.Sfx, 40f);
-            if (WindowShutter != null) StartCoroutine(Drop(WindowShutter));
-            yield return Wait(0.3f);
-            yield return Shot("qf45_07b_the_shutter_comes_down_he_is_still_there");
-            yield return Wait(0.9f);
-            if (Tunneler != null) Tunneler.gameObject.SetActive(false);                  // only now - behind the closed shutter
-            yield return Wait(0.4f);
-            if (TunnelerCraft != null)
+            var drig = TunnelerCraft != null ? TunnelerCraft.GetComponent<TunnelerDrillRig>() : null;
+            if (drig != null && Tunneler != null)
             {
-                // in his docking passage: the ship wakes, its thruster flares, and it goes by
-                var craft = TunnelerCraft; var dk = EuropaLayout.TunnelerDock;
-                Shoot(new Vector3(dk.x - 2.6f, dk.y + 1.1f, dk.z + 21f), craft.position + Vector3.up * 0.4f, 46f, 0.01f);
-                AudioKit.Play("bike_liftoff", dk, 0.9f, 0f, AudioKit.Bus.Sfx, 60f);
-                var cl = craft.GetComponentInChildren<Light>(); float l0 = cl != null ? cl.intensity : 0f; var p0 = craft.position;
-                ImageGate.Expect(craft, "his ship powering up", 0f, "qf45_07c");
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 1.3f) { if (cl != null) cl.intensity = Mathf.Lerp(l0, 5f, t) * (0.85f + 0.15f * Mathf.Sin(Time.time * 40f)); craft.position = p0 + Vector3.up * (0.25f * t) + UnityEngine.Random.insideUnitSphere * 0.008f; yield return null; }
-                yield return Shot("qf45_07c_his_ship_powers_up");
-                AudioKit.Play("bike_whoosh", dk + Vector3.forward * 15f, 0.9f, 0f, AudioKit.Bus.Sfx, 80f);
-                p0 = craft.position; bool shot = false;
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 2.6f)
+                // QF64 (5, Dan): he boards his drill rig on screen and it bores away into the ice wall (never vanishing: QF45 7).
+                // A cut: he is at its levers (the window still open between them), then the cone spins up, the ice sprays, it drives in.
+                var dk = EuropaLayout.TunnelerDock; drig.Fit(Tunneler);
+                var rp = TunnelerCraft.position; var north = Vector3.forward;
+                Shoot(new Vector3(dk.x + 4.2f, dk.y + 2.4f, rp.z - 3.2f), rp + Vector3.up * 1.8f, 50f, 0.01f);   // a cut, from the dock's side
+                drig.Board(Tunneler);
+                ImageGate.Expect(Tunneler, "Tunneler at the levers of his drill rig", 0f, "qf64_05a");
+                yield return Wait(0.5f);
+                yield return Shot("qf64_05a_tunneler_boards_his_drill_rig");
+                // the wall it bores into: the ice across the dock's north end; the bore appears at the nose's height as it reaches it
+                float wallZ = dk.z + EuropaLayout.TunnelerIceZ; var nose = drig.Nose != null ? drig.Nose.position : rp + north * drig.Length * 0.5f;
+                var boreAt = new Vector3(nose.x, nose.y, wallZ);
+                if (TunnelerBore != null) TunnelerBore.position = boreAt + Vector3.back * 0.02f;
+                var end = rp + north * (wallZ - rp.z + drig.Length * 1.05f);
+                Shoot(camAt, Vector3.Lerp(rp, boreAt, 0.6f) + Vector3.up * 1.2f, 52f, 0.01f);   // back across the window: the rig, the ice ahead of it
+                ImageGate.Expect(TunnelerCraft, "his drill rig boring into the ice wall", 0f, "qf64_05b");
+                bool shot = false;
+                IEnumerator ShotMid() { yield return Wait(1.6f); if (!shot) { shot = true; yield return Shot("qf64_05b_the_rig_bores_into_the_ice"); } }
+                StartCoroutine(ShotMid());
+                yield return drig.Bore(rp, end, 4.2f, 0.9f, 0f, wallZ - rp.z, () => { if (TunnelerBore != null) TunnelerBore.gameObject.SetActive(true); ThrowDebris(boreAt, 9f, 10); });
+                yield return Wait(0.6f);
+                ImageGate.ExpectPoint(boreAt + Vector3.back * 0.3f, "the bore his rig left in the ice", 0f, "qf64_05c");
+                yield return Shot("qf64_05c_the_bore_in_the_ice");
+                // the shutter comes down over the empty dock
+                AudioKit.Play("barrier_close", EuropaLayout.WindowSpot, 0.8f, 0f, AudioKit.Bus.Sfx, 40f);
+                if (WindowShutter != null) StartCoroutine(Drop(WindowShutter));
+                yield return Wait(1.2f);
+                Log($"EUR_11 (QF64 5): he boarded his drill rig on screen and it bored away into the dock's ice wall ({drig.Length:0.0} m rig, the bore at the nose's height); the dock empty");
+            }
+            else
+            {
+                // the blast shutter comes down between them, with him still standing there
+                Shoot(camAt, look, 48f, 0.01f);
+                AudioKit.Play("barrier_close", EuropaLayout.WindowSpot, 0.8f, 0f, AudioKit.Bus.Sfx, 40f);
+                if (WindowShutter != null) StartCoroutine(Drop(WindowShutter));
+                yield return Wait(0.3f);
+                yield return Shot("qf45_07b_the_shutter_comes_down_he_is_still_there");
+                yield return Wait(0.9f);
+                if (Tunneler != null) Tunneler.gameObject.SetActive(false);                  // only now - behind the closed shutter
+                yield return Wait(0.4f);
+                if (TunnelerCraft != null)
                 {
-                    craft.position = p0 + Vector3.forward * 62f * t * t + Vector3.up * 1.2f * t;
-                    Cam.Shot(Cam.ShotPos, craft.position + Vector3.up * 0.3f, 0.12f, false, 46f);
-                    if (!shot && t > 0.3f) { shot = true; ImageGate.Expect(craft, "his ship leaving down its passage", 0f, "e22_"); StartCoroutine(Shot("e22_the_craft_departs")); }
-                    yield return null;
+                    // in his docking passage: the ship wakes, its thruster flares, and it goes by
+                    var craft = TunnelerCraft; var dk = EuropaLayout.TunnelerDock;
+                    Shoot(new Vector3(dk.x - 2.6f, dk.y + 1.1f, dk.z + 21f), craft.position + Vector3.up * 0.4f, 46f, 0.01f);
+                    AudioKit.Play("bike_liftoff", dk, 0.9f, 0f, AudioKit.Bus.Sfx, 60f);
+                    var cl = craft.GetComponentInChildren<Light>(); float l0 = cl != null ? cl.intensity : 0f; var p0 = craft.position;
+                    ImageGate.Expect(craft, "his ship powering up", 0f, "qf45_07c");
+                    for (float t = 0f; t < 1f; t += Time.deltaTime / 1.3f) { if (cl != null) cl.intensity = Mathf.Lerp(l0, 5f, t) * (0.85f + 0.15f * Mathf.Sin(Time.time * 40f)); craft.position = p0 + Vector3.up * (0.25f * t) + UnityEngine.Random.insideUnitSphere * 0.008f; yield return null; }
+                    yield return Shot("qf45_07c_his_ship_powers_up");
+                    AudioKit.Play("bike_whoosh", dk + Vector3.forward * 15f, 0.9f, 0f, AudioKit.Bus.Sfx, 80f);
+                    p0 = craft.position; bool shot = false;
+                    for (float t = 0f; t < 1f; t += Time.deltaTime / 2.6f)
+                    {
+                        craft.position = p0 + Vector3.forward * 62f * t * t + Vector3.up * 1.2f * t;
+                        Cam.Shot(Cam.ShotPos, craft.position + Vector3.up * 0.3f, 0.12f, false, 46f);
+                        if (!shot && t > 0.3f) { shot = true; ImageGate.Expect(craft, "his ship leaving down its passage", 0f, "e22_"); StartCoroutine(Shot("e22_the_craft_departs")); }
+                        yield return null;
+                    }
                 }
             }
             var eyes = HerEyes(); Shoot(eyes + new Vector3(0.9f, 0.05f, -1.9f), eyes + new Vector3(0f, -0.1f, 0.2f), 42f, 0.01f);   // she stands before the closed shutter
-            if (TunnelerCraft != null) ShipHidden(true);
+            if (TunnelerCraft != null) { if (drig != null) { TunnelerCraft.gameObject.SetActive(false); Log("EUR_11 (QF64 5): the rig out of the scene behind the cut (inside the ice)"); } else ShipHidden(true); }
             yield return Say("EUR_11", 5, 5);                    // Let him go. Your exit is the other way.
-            Log("EUR_11 (QF45 7): the shutter closed with him still in view; he went aboard behind it; his ship left down its own passage; the dock empty");
+            if (drig == null) Log("EUR_11 (QF45 7): the shutter closed with him still in view; he went aboard behind it; his ship left down its own passage; the dock empty");
         }
 
         // ---------------------------------------------------------------- (8 / 9) the ruin, the vision, the conversation, the rune

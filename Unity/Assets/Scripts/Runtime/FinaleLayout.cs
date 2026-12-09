@@ -129,6 +129,8 @@ namespace Seven
             new Vector3(-2.8f, -193f, 1.1f), new Vector3(26.4f, -193.4f, 1.1f),
             new Vector3(-4.6f, -184.4f, 0.35f), new Vector3(27.6f, -184.4f, 0.35f), new Vector3(1.0f, -204.5f, 0.35f), new Vector3(22.2f, -204.5f, 0.35f),
         };
+        /// <summary>QF64 (5): his drill rig parked where it broke in (x, z, radius), set by the director once it is there.</summary>
+        public static Vector3[] RigProps = new Vector3[0];
         /// <summary>QF31 (8): the fight arena = the chamber's open floor (the well kept clear) + the breach + the cavern.</summary>
         public static Vector3 ClampArena(Vector3 p, float wallMargin, float wellMargin)
         {
@@ -139,6 +141,7 @@ namespace Seven
             Vector3 best = inCircle; float bd = (Flat(p) - Flat(inCircle)).sqrMagnitude;
             foreach (var q in new[] { inBreach, inCavern }) { float k = (Flat(p) - Flat(q)).sqrMagnitude; if (k < bd) { bd = k; best = q; } }
             foreach (var o in CavernProps) { var od = new Vector2(best.x - o.x, best.z - o.y); float rr = o.z + wallMargin * 0.5f; if (od.sqrMagnitude < rr * rr) { od = od.sqrMagnitude < 1e-4f ? Vector2.up * rr : od.normalized * rr; best = new Vector3(o.x + od.x, Y, o.y + od.y); } }
+            foreach (var o in RigProps) { var od = new Vector2(best.x - o.x, best.z - o.y); float rr = o.z + wallMargin * 0.5f; if (od.sqrMagnitude < rr * rr) { od = od.sqrMagnitude < 1e-4f ? Vector2.up * rr : od.normalized * rr; best = new Vector3(o.x + od.x, Y, o.y + od.y); } }
             best.y = Y; return best;
         }
         public static bool InCavern(Vector3 p) => p.z < -179f;

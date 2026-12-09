@@ -336,6 +336,9 @@ namespace Seven.EditorTools
             var under = new GameObject("CraftLightFromBelow").AddComponent<Light>(); under.transform.SetParent(rig.Hull, false); under.transform.localPosition = new Vector3(0f, 0.4f, 1.6f); under.transform.localRotation = Quaternion.Euler(-60f, 180f, 0f);
             under.type = LightType.Spot; under.range = 8f; under.spotAngle = 70f; under.intensity = 5f; under.shadows = LightShadows.Soft;
             craft.gameObject.SetActive(false);
+            // QF64 (5, Dan): his drill rig (the approved model) - it bores in through the side bay's back wall with him at its levers (FIN_08)
+            var drillRig = StoryDrillRig(world, "TunnelerDrillRig", new Color(0.6f, 0.6f, 0.6f, 0.9f));
+            if (drillRig != null) drillRig.gameObject.SetActive(false);
 
             // ---------------------------------------------------------------- the dodecahedron (FIN_04: it answers the door; FIN_05: the Moon's socket)
             var dodeca = new GameObject("Dodecahedron").transform; dodeca.SetParent(world, false); dodeca.position = F.DoorView + Vector3.up * 1.1f;
@@ -354,7 +357,7 @@ namespace Seven.EditorTools
             var d = dirGo.AddComponent<Seven.FinaleDirector>();
             d.Seven = s7; d.Cam = ccam; d.Input = input; d.Dlg = dlg; d.UI = ui; d.Legend = legend; d.SaucerBeam = beam; d.Saucer = saucer;
             d.Atmo = atmo.GetComponent<Seven.Atmosphere>(); d.GuideLight = guideLight.transform; d.Cat = cat;
-            d.Worker = worker; d.Elder = elder; d.Workers = others.ToArray(); d.Tunneler = tunneler; d.TunnelerDrill = drill; d.TunnelerCraft = craft;
+            d.Worker = worker; d.Elder = elder; d.Workers = others.ToArray(); d.Tunneler = tunneler; d.TunnelerDrill = drill; d.TunnelerCraft = craft; d.DrillRig = drillRig;
             d.PowerPanelLamp = panelLamp; d.PowerLever = lever; d.GateLockT = gateLock; d.GateLeaf = gateLeaf; d.TerminalScreen = term.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.sharedMaterial == screen);
             d.DoorLeafL = leafL; d.DoorLeafR = leafR; d.DoorMarkings = doorMarks; d.DoorEngrave = doorEngr; d.DoorSymbol = doorSym;   // QF40 (4)
             d.Sockets = sockets.ToArray(); d.SocketLights = socketLights.ToArray(); d.PlatformSurface = surface.GetComponent<Renderer>(); d.ConduitGlow = conduit.GetComponent<Renderer>(); d.ConduitBreak = conduitBreak.GetComponent<Renderer>();

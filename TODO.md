@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — previews ready, waiting for Dan (status below)
+## Quick fix QF64: new 3D models with Meshy (vehicles for every racer, Panther joins the Grand Circuit, the Venus flyers) (Dan, 2026-12-08) — Dan approved the models; swapped in, rc23 (status below)
 **Art in (Dan, 2026-12-08), all in `Art/Reference/vehicles/`:** `tunneler_rig.png`, `scree_bike.png` (four handlebars), `viper_bike.png`,
 `nela_skimmer.png`, `ratwing_jet.png`, `panther_pod.png`, `wormmaster_sled.png`, `mars_tandem.png` (the Bridge Crew), `venus_flyer.png`.
 Duchess keeps `Art/Source/cat_racer/cat_racer_v1.glb`; 7 keeps her bike. Item 9's three are in too: `elarim_glider.png`, `cetacean_aquarium.png` (the tank is drawn empty: the young whale swims inside it in
@@ -149,10 +149,66 @@ reference + 8 turntable angles, greyscale, beside its rider at true size; `<name
   - Item 3 (flyers + VEN_C01_05-08), item 5 (the Tunneler's rig in Europa and the finale), then item 4 (publish).
 - Round so far: one session, not timed exactly; 3 Grand-Circuit-only builds, 0 full builds.
 
+## QF64 part 2 — in plain words (Code, 2026-12-08): Dan approved the models ("Approved, swap in"); 1.1.0-rc23 (build 2030)
+- **Every racer on their own vehicle (Grand Circuit):** the 11 approved Meshy models are exported by `Tools/Blender/qf64_export.py`
+  (-> `Art/Export/qf64/<name>/`: FBX nose to +z, the grey texture + a glow mask; settings in `qf64_export.json`) and built into the game by
+  `FightDemoBuilderGrandCircuitQF64Own.cs` (`GcOwnVehicle`). Each one has:
+  - grey body with its light strips on the white emissive glow;
+  - hover glow sized to its footprint;
+  - the rider seated with hands on the handles (seat / grips / feet from `Tools/Model/qf64_points.json`, read off grids from
+    `Tools/Model/qf64_grid.py`, with seats and feet dropped onto the mesh).
+  Special parts:
+  - The Tunneler's drill cone is its own mesh and spins with his speed (`GcDrillSpin`). He stands at its levers, 2.1 m tall.
+  - The aquarium's tank walls are real glass, with the young Cetacean inside.
+  - The Elarim glider: only the lantern flowers under it glow (the petal veins speckled).
+  - Panther sits in his own pod.
+  - The Bridge Crew sit on the tandem, the Worker in front and the Caretaker behind.
+  7's bike and Duchess's racer are unchanged.
+- **Engine sounds:** not added. The Grand Circuit has never had engine sounds, so a per-vehicle pitch has nothing to pitch yet. Listed for
+  Dan below.
+- **The Venus flyers (item 3):** Dan's four-winged creature replaces the flat kite birds, both over the gardens and the high gliders
+  (`FightDemoBuilderVenusQF64.cs`: the mesh split into body + two wing pairs on pivots; `VenusFlyer` beats them, then glides).
+  **VEN_C01_05-08 are back:** one flyer flutters past Panther and his head, ears and tail follow it. Then "Hm." / "Don't even think about
+  it." / "I was admiring the wildlife." / "Mm-hmm." (the existing voiced lines).
+- **The Tunneler's drill rig in the story (item 5):** the same approved model (`StoryDrillRig`, runtime `TunnelerDrillRig`: sized to him,
+  board, bore with the cone spinning up and grit / ice spraying).
+  - **Europa §11:** after "You think this changes anything?" ... a cut to him at the levers of his rig in the dock. Across the open
+    window, the cone spins up and it bores into a new ice wall across the dock's north end. It leaves a bore and the shutter comes down
+    over the empty dock. The old escape craft is gone. Logs `EUR_11 (QF64 5)`, VANISH 0.
+  - **The finale FIN_08:**
+    - The rig bores in through the side bay's back wall with him at the levers, filmed from inside the bay.
+    - A cut: he has stepped down onto his mining craft, which followed it up the bore. That craft then breaks the chime curtain as before,
+      and the fight is unchanged.
+    - The rig stays parked beside the breach, as solid ground obstacles.
+    - **Decision for Dan:** he still fights from his mining craft (the boss fight is built round it: the rig settling flush, her stepping
+      onto its edge). Making him fight on foot beside the rig would be a boss rework: say if you want it.
+- **Checks (fast loop):**
+  - Grand Circuit proofs: 13 racers on Venus + Mars and Venus + Europa, 26/26 finished, image gate 0 failed.
+  - Venus VEN_C01: gate 46 shots, 0 failed.
+  - Europa from checkpoint 6: the three new shots pass; VANISH 0. The other 27 failures are the escape's shots from a checkpoint start,
+    which fail the same way without this change.
+  - Finale from checkpoint 5: 51 shots, 0 failed; the boss fight runs.
+  - BLOB PROPS: the aquarium's glass nose had been cut off into a separate round piece by a metal band; that band now stays glass.
+- **The proof (rc23):**
+  - One full build.
+  - Whole-game run A (Mars + the asteroid first, the race won): **PASS**, 9/9 pieces, 0 soft-locks, 0 vanishes, 26.5 min.
+  - Whole-game run B (Europa + the mothership first, the race lost): **PASS**, 27.1 min. The runs went one after the other.
+  - Both runs played the new beats: the flyer at VEN_C01, EUR_11's drill rig, FIN_08's drill rig.
+  - **Release gate: PASS** (`Builds/ImageGate/gate_1.1.0-rc23.txt`): no new or worse failure; the finale passed all 230 shots, the
+    Grand Circuit all 80.
+  - Grand Circuit (Mars, 13 racers): RIDE POSE has every rider on their grips except the Wormmaster (below).
+- **Round:** one long session after Dan's approval: 5 scene / Grand Circuit builds + 1 full build. The whole-game runs took about 54 min.
+
 ## QF65: leftovers from QF64's checks
 - BLOB PROPS (runtime, Grand Circuit): the Seeker pickup (a 1.1 m glowing ball) reads as a "smooth ball". It was already flagged in rc14's
   gate run, not new.
-- The Wormmaster on the stand-in Scrambler sits very upright (his worm body rises straight off the seat); his own sled will settle it.
+- Grand Circuit engine sounds (Dan's swap item "its own engine sound pitch"): there are no engine sounds in the Grand Circuit at all yet;
+  adding a hum per vehicle (pitched by size / speed) is a small job of its own.
+- GC RIDE POSE (rc23): every rider's hands are on their grips except the Wormmaster's: his palms end 19 cm short of the sled's grips,
+  because his arms are short. His hips are on the seat. Fix: grips on posts nearer to him, or let his arms rest on the dash.
+- The finale's new shot `qf64_05d` (the rig broken through, filmed inside the bay in fog) passed the release gate. In whole-game run B it
+  measured range 0.27, just under the 0.30 limit, so it is borderline; a work light on the rig would steady it.
+- Europa: the bore left in the ice reads as a dark-rimmed ring more than a deep hole.
 
 ## QF63 (Dan's answers on the story sweep + Kyle's credits notes) — in plain words (Code, 2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`, Latest) + starter-2029
 

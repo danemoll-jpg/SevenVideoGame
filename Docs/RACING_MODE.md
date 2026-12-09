@@ -153,17 +153,18 @@ default**. Only the Grand Circuit: the story's Cattalus race is untouched. Every
 | **Viper** (Round 22) | the Scrambler jet, astride | aggressive |
 | **a Scree** (QF37) | the Scrambler jet, astride | nimble, quick off the line |
 | **Ratwing** (QF37) | the Jetstream jet (Dan's ShiftStorm model), in the open cockpit | fastest at the top, light, loses bumps |
-| **Panther** (QF64) | his hover pod: a cat bed with fins (for now a smaller copy of Duchess's racer) | light, quick, the best handling, loses bumps, an average top speed |
-| **the Wormmaster** (QF64) | his pulse sled (for now the Scrambler jet, upright) | heavy, strong in bumps, slow to start, a good top speed |
-| **the Bridge Crew** (QF64) | their tandem: the Worker steers, the Caretaker behind works the boost (for now the Scrambler stretched to two saddles) | balanced, good acceleration, slightly heavy |
-| **an Elarim** (QF64) | a garden glider (for now the Scrambler jet, upright) | graceful, good handling, light |
-| **a young Cetacean** (QF64) | a hover aquarium: it swims in a glass tank, leans into turns, the water sloshes (a code-built tank for now) | heavy, wins bumps, a steady top speed |
-| **the Machinist** (QF64, back) | his repair rig (for now the Scrambler jet, upright, 2.6 m) | slow off the line, tough, wins bumps |
+| **Panther** (QF64) | his hover pod: a cat bed with fins | light, quick, the best handling, loses bumps, an average top speed |
+| **the Wormmaster** (QF64) | his pulse sled | heavy, strong in bumps, slow to start, a good top speed |
+| **the Bridge Crew** (QF64) | their tandem: the Worker steers, the Caretaker behind works the boost | balanced, good acceleration, slightly heavy |
+| **an Elarim** (QF64) | a garden glider | graceful, good handling, light |
+| **a young Cetacean** (QF64) | a hover aquarium: it swims in a glass tank, leans into turns, the water sloshes | heavy, wins bumps, a steady top speed |
+| **the Machinist** (QF64, back) | his repair rig | slow off the line, tough, wins bumps |
 (QF37: the Machinist and Juniper, Round 22's racers, left the roster at Dan's call. QF64: the Machinist is back and five more join -
 **13 racers, 8 race at once** (`GcStats.FieldSize`): the players' racers + AI drawn for each race from the rest (a seeded shuffle of the
 track and a race count: a check run's fields repeat, every racer gets turns; `-gcfield n` sets the size in a check run). Their own
 vehicles - Dan's references in `Art/Reference/vehicles/`, made with Meshy image-to-3D (`Tools/Model/meshy_image_to_3d.py` ->
 `Art/Source/qf64/`), previews in `Docs/Previews/qf64/` - replace the stand-ins only after Dan approves them.)
+**QF64 part 2 (rc23):** Dan approved them: every racer except 7 (her bike) and Duchess (her racer) now drives their own Meshy vehicle - `Tools/Blender/qf64_export.py` -> `Art/Export/qf64/`, built by `FightDemoBuilderGrandCircuitQF64Own.cs` (rider points `Tools/Model/qf64_points.json`); the Tunneler's drill cone spins with his speed (`GcDrillSpin`). No engine sounds yet in the mode.
 **Lines (QF64):** each new racer has select / start / pass / passed / hit_other / got_hit / lead / final_lap / win lines in their story
 voice (Panther "cat", the Wormmaster "wormmaster", the Bridge Crew = "marsworker" + "caretaker" trading halves in one clip, an Elarim
 "Attendant", a young Cetacean the designed "CetaceanYoung", the Machinist "machinist") and the announcer's lead_ / win_ calls. Viper's

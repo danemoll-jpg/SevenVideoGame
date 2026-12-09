@@ -1,0 +1,455 @@
+{
+ "note": "QF64: rider points on Dan's approved Meshy vehicles, read off Docs/Previews/qf64/export/<name>_side_grid / _top_grid (Unity metres in the exported model: x right, y up, z forward, origin = bottom centre). ray = the builder drops it onto the mesh below (a ray from 0.3 m above, the first surface within 0.9 m). L = -x. FightDemoBuilderGrandCircuitQF64.GcOwnVehicle reads this; python Tools/Model/qf64_grid.py --points draws them.",
+ "items": [
+  {
+   "vehicle": "tunneler_rig",
+   "point": "Stand",
+   "at": [
+    0.0,
+    1.25,
+    -0.85
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "scree_bike",
+   "point": "Seat",
+   "at": [
+    0.0,
+    0.92,
+    -0.02
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "scree_bike",
+   "point": "GripL",
+   "at": [
+    -0.4,
+    1.34,
+    0.66
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "scree_bike",
+   "point": "GripR",
+   "at": [
+    0.4,
+    1.34,
+    0.66
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "scree_bike",
+   "point": "FootL",
+   "at": [
+    -0.33,
+    0.5,
+    0.25
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "scree_bike",
+   "point": "FootR",
+   "at": [
+    0.33,
+    0.5,
+    0.25
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "viper_bike",
+   "point": "Seat",
+   "at": [
+    0.0,
+    0.75,
+    -0.3
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "viper_bike",
+   "point": "GripL",
+   "at": [
+    -0.28,
+    0.92,
+    0.35
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "viper_bike",
+   "point": "GripR",
+   "at": [
+    0.28,
+    0.92,
+    0.35
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "viper_bike",
+   "point": "FootL",
+   "at": [
+    -0.26,
+    0.45,
+    0.12
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "viper_bike",
+   "point": "FootR",
+   "at": [
+    0.26,
+    0.45,
+    0.12
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "nela_skimmer",
+   "point": "Seat",
+   "at": [
+    0.0,
+    0.38,
+    -0.12
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "nela_skimmer",
+   "point": "GripL",
+   "at": [
+    -0.2,
+    0.45,
+    0.2
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "nela_skimmer",
+   "point": "GripR",
+   "at": [
+    0.2,
+    0.45,
+    0.2
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "nela_skimmer",
+   "point": "FootL",
+   "at": [
+    -0.16,
+    0.36,
+    0.7
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "nela_skimmer",
+   "point": "FootR",
+   "at": [
+    0.16,
+    0.36,
+    0.7
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "ratwing_jet",
+   "point": "CatSeat",
+   "at": [
+    0.0,
+    0.5,
+    0.05
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "panther_pod",
+   "point": "DuchessSeat",
+   "at": [
+    0.0,
+    0.42,
+    0.0
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "wormmaster_sled",
+   "point": "Seat",
+   "at": [
+    0.0,
+    1.05,
+    -1.6
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "wormmaster_sled",
+   "point": "GripL",
+   "at": [
+    -0.24,
+    1.26,
+    -1.5
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "wormmaster_sled",
+   "point": "GripR",
+   "at": [
+    0.24,
+    1.26,
+    -1.5
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "wormmaster_sled",
+   "point": "FootL",
+   "at": [
+    -0.3,
+    0.85,
+    -0.95
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "wormmaster_sled",
+   "point": "FootR",
+   "at": [
+    0.3,
+    0.85,
+    -0.95
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "Seat",
+   "at": [
+    0.0,
+    0.88,
+    0.55
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "GripL",
+   "at": [
+    -0.3,
+    0.95,
+    1.15
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "GripR",
+   "at": [
+    0.3,
+    0.95,
+    1.15
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "FootL",
+   "at": [
+    -0.2,
+    0.52,
+    0.95
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "FootR",
+   "at": [
+    0.2,
+    0.52,
+    0.95
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "Seat2",
+   "at": [
+    0.0,
+    0.86,
+    -0.85
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "Grip2L",
+   "at": [
+    -0.27,
+    0.92,
+    -0.52
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "Grip2R",
+   "at": [
+    0.27,
+    0.92,
+    -0.52
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "Foot2L",
+   "at": [
+    -0.2,
+    0.52,
+    -0.35
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "mars_tandem",
+   "point": "Foot2R",
+   "at": [
+    0.2,
+    0.52,
+    -0.35
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "elarim_glider",
+   "point": "Seat",
+   "at": [
+    -0.3,
+    1.1,
+    0.05
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "elarim_glider",
+   "point": "GripL",
+   "at": [
+    -0.55,
+    1.25,
+    0.55
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "elarim_glider",
+   "point": "GripR",
+   "at": [
+    -0.05,
+    1.25,
+    0.55
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "elarim_glider",
+   "point": "FootL",
+   "at": [
+    -0.48,
+    0.92,
+    0.55
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "elarim_glider",
+   "point": "FootR",
+   "at": [
+    -0.12,
+    0.92,
+    0.55
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "cetacean_aquarium",
+   "point": "SwimSpace",
+   "at": [
+    0.0,
+    1.05,
+    0.55
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "cetacean_aquarium",
+   "point": "Water",
+   "at": [
+    0.0,
+    1.36,
+    0.55
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "machinist_rig",
+   "point": "Seat",
+   "at": [
+    0.1,
+    1.05,
+    -0.35
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "machinist_rig",
+   "point": "GripL",
+   "at": [
+    -0.23,
+    1.38,
+    0.45
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "machinist_rig",
+   "point": "GripR",
+   "at": [
+    0.43,
+    1.38,
+    0.45
+   ],
+   "ray": false
+  },
+  {
+   "vehicle": "machinist_rig",
+   "point": "FootL",
+   "at": [
+    -0.12,
+    0.85,
+    0.4
+   ],
+   "ray": true
+  },
+  {
+   "vehicle": "machinist_rig",
+   "point": "FootR",
+   "at": [
+    0.32,
+    0.85,
+    0.4
+   ],
+   "ray": true
+  }
+ ]
+}

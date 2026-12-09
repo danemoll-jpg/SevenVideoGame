@@ -661,10 +661,13 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
-**QF64 (2026-12-08): previews ready, WAITING FOR DAN - 12 Meshy models (`python Tools/Model/meshy_image_to_3d.py`, `Art/Source/qf64/`; turntables
-`Tools/Blender/qf64_turntables.py` + `Tools/Model/qf64_sheets.py` -> `Docs/Previews/qf64/qf64_contact_sheet.png`); six new Grand Circuit racers on
-stand-in vehicles (13 racers, 8 race at once: `GcStats.FieldSize`, `-gcfield n`; builder `FightDemoBuilderGrandCircuitQF64.cs`, `GcTankSwimmer`),
-67 voiced lines incl. Viper's `first` line. Nothing swapped or published until Dan approves the models. Status in `TODO.md`.**
+**QF64 (2026-12-08): 1.1.0-rc23 (build 2030, `game-2030`) PUBLISHED, Latest + `starter-2030` - Dan approved the 12 Meshy models: every Grand Circuit
+racer but 7 / Duchess drives their own vehicle (`Tools/Blender/qf64_export.py` -> `Art/Export/qf64/`, rider points `Tools/Model/qf64_points.json`
++ grids `Tools/Model/qf64_grid.py`, builder `FightDemoBuilderGrandCircuitQF64Own.cs` / `GcOwnVehicle`, the drill cone `GcDrillSpin`); 13 racers,
+8 race at once (`GcStats.FieldSize`, `-gcfield n`); the Venus flyers (`FightDemoBuilderVenusQF64.cs`, wings on pivots in `VenusFlyer`) + VEN_C01_05-08
+back; the Tunneler's drill rig in Europa §11 and FIN_08 (`StoryDrillRig`, runtime `TunnelerDrillRig`). Status + "QF65: leftovers" in `TODO.md`.**
+Rules learned: the blob check never allows a NOISY shape (a Meshy mesh's rough piece): split a generated model so no round part stands alone
+(the aquarium's glass dome stays joined to its tank). `Run-ImageGate.ps1` needs Python on PATH too (`-Reuse` re-scores without new runs).
 **QF63 (2026-12-08): 1.1.0-rc22 (build 2029, `game-2029`) PUBLISHED, Latest + `starter-2029` - Dan's answers on the story sweep (QF62 applied,
 68 lines re-voiced, "crystal" everywhere, "Kyle G Anderson"), the credits' grey band on the right again, 7's closing lines over
 `kyle_7_peak_sun.jpg` (the "Thank you" piece gone). Status, where each changed line plays and "QF64: leftovers from QF63's checks" in `TODO.md`.**
