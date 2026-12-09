@@ -7,7 +7,7 @@
    first time a player overtakes him (one at a time, the race at full speed, no other changes). If the take isn't as dramatic as his
    pre-fight lines, re-voice it to match them (the same voice settings / delivery as MAR_07's speech).
 2. **Fewer racers per race** (Dan: all 13 at once is too many). Today every race has one of each racer (13). Make it **8 per race** by
-   default: the player(s) plus AI picked per race, always including the **home-world racer** of that track when there is one (the
+   default **in total, humans included** (one player = 1 + 7 AI; split screen = 2 players + 6 AI): AI picked per race, always including the **home-world racer** of that track when there is one (the
    Wormmaster on Venus, the Bridge Crew or Viper on Mars, the Cetacean on Europa, the Machinist on the asteroid, Nela or Ratwing on the
    mothership, Duchess on Cattalus, Tunneler or the Scree on the Moon), the rest a random mix that changes each race. A **"Racers per race"
    setting** (6 / 8 / all 13) on the Grand Circuit menu, saved. Re-check the difficulty tuning (QF59 3: Normal = wins about half) with 8.
