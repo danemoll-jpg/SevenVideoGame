@@ -123,6 +123,18 @@
     - BIA_02_04 7: **"A little. Usually the voice in my head comes with a cat attached."** (glances down at Panther; same joke, clearer)
     - BIA_02_05 Panther: "A considerable improvement, generally." (unchanged)
     - Re-voice BIA_02_02, 02_03 and 02_04; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
+16. **Mothership bridge: the seedling joke still doesn't land - reword it** (Dan). Why the QF24 11 version failed: "They look ready to
+    plant themselves" / "They were smaller when I left home" never tie the plants to the **wait on the broken bridge**, so there's no
+    punchline. Make the joke "they waited so long the seeds grew", set up by what we see (proposed, use unless Dan changes it):
+    - The tray shows **plants clearly too big for seedlings**: tall leaves spilling over the edge, one drooping over the resident's
+      shoulder. The camera shows the tray on 7's question.
+    - BIA_06_01 Resident: "Thank you. We thought we might be here all day." (unchanged)
+    - BIA_06_02 7: "What are you carrying?" (unchanged)
+    - BIA_06_02a Resident: "Seedlings for the upper gardens. Every district grows a few for the others." (unchanged)
+    - BIA_06_02b 7: **"They look a bit big for seedlings."** (eyeing the leaves spilling over)
+    - BIA_06_03 Resident: **"They were seeds when the bridge broke."** (deadpan, weary; a leaf flops onto their face)
+    - BIA_06_04 7: **"Heh. Then you'd better get them up there."** (steps aside)
+    - Re-voice 02b, 03 and 04; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
