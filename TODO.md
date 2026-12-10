@@ -187,6 +187,18 @@
     - Objective: "Find the Steward in the square". The race ad on the screen (CAT_04) then interrupts them on the way / on arrival,
       so finding the crystal in the trophy lands as a surprise on the errand. CAT_04_P2 ("Seven. The screen.") stays as is.
     - Voice the new lines (Panther / 7); update Docs/CHAPTER_CATTALUS.md and Docs/CATTALUS-LINES.md.
+23. **Finale wall visions: the place names must look physically carved into the wall, not float over everything** (Dan). They read as
+    an overlay: "THE MOON" draws on top of 7 when she stands in front of the Moon vision. Why QF55 29 failed: WallName()
+    (FinaleDirectorFlow.cs) makes a legacy TextMesh with the font's own material (`font.material`), whose text shader **ignores
+    depth** (draws over everything), unlit, in bright bold white Arial. Fix (proposed):
+    - Render it **in the world with depth**: a depth-tested, lit material (or TextMeshPro with a normal 3D shader / a baked decal or
+      mesh), so 7, Panther, pedestals and anything in front **hide it** like the real wall would.
+    - Make it **subtler and part of the wall**: an engraved / inlaid look (letters slightly recessed or stone-coloured with a soft inner
+      glow that matches the vision's light, not white), smaller (about two-thirds of now), a lighter, more fitting typeface (a clean
+      thin serif or carved capitals), lower brightness so the vision stays the focus. Still readable in the wide shot when lit.
+    - FIN_12's montage name cards stay as they are (that's a deliberate title, not a wall).
+    - Check: an image-gate frame of 7 standing in front of the Moon vision: her body **covers** the letters (log **WALL NAME DEPTH** =
+      the name's material is depth-tested, and a pixel test behind her shows her, not the text), plus a wide shot of all seven lit.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
