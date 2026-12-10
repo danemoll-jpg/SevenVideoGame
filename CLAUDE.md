@@ -667,6 +667,12 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF69 (2026-12-10): 1.1.0-rc28 (build 2035, `game-2035`) PUBLISHED, Latest + `starter-2035` - Dan's 28 small fixes (crystals taken once,
+`CrystalWatch` / `HandClearCheck`; the vanish view hides the whole ship + a look-out in the world; one arrival order `ArrivalOrder`; Europa's
+bore + the base blast from 288 m; Tunneler fights on the new rig; carved wall names; the Received montage as clips `Tools/Run-ReceivedCaptures.ps1`;
+re-voiced lines; the Scree elder's new voice). Status, previews and "QF70: leftovers" in `TODO.md`.**
+Rules learned: a skinned mesh's renderer bounds can be metres too big - measure a body from its bones. A check that watches a crystal must
+know about its own scripted moves (`CrystalWatch.Carry`). A new vehicle or prop moves other shots' subjects: frame them with `ViewPick`.
 **QF68b (2026-12-09): 1.1.0-rc27 (build 2034, `game-2034`) PUBLISHED, Latest + `starter-2034` - no pop-up notes in a race either (`GcHud` note box gone; check `GC POPUPS (QF68b)` in `-gcqf68`).**
 **QF68 (2026-12-09): 1.1.0-rc26 (build 2033, `game-2033`) PUBLISHED, Latest + `starter-2033` - no captions in Grand Circuit races (the voices
 still play), the finish bar in `GcHud` (lap ticks, chequered flag, her marker, the rivals' dots, the distance left). Check `-gcqf68`. Status in `TODO.md`.**

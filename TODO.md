@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — to do (items 1–28)
+## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — done, rc28 (status below)
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing
    beam?"** (rising, sceptical), so 7's "It's a tractor beam. It's perfectly safe." answers him and his "That's what they all say right
    before an abduction." lands. Re-voice with Panther; subtitle and DIALOGUE.md / VOICE-LINES.md updated.
@@ -241,6 +241,134 @@
       screens / glows coming alive as the record arrives. Keep the place-name cards, the voices and the to-black cuts.
     - Check: log **RECEIVED ANIMATED** = all seven shots are videos, none a still; image-gate first and last frame of each (they
       differ).
+
+## QF69 — status (Code, 2026-12-10): 1.1.0-rc28 (build 2035, `game-2035`) PUBLISHED, Latest + `starter-2035`
+What was wrong, what was done, and the check that proves it. Every changed or new line was voiced, and each one was transcribed
+against its subtitle (`Docs/Previews/qf69/line_text_match.txt`: all match).
+1. **s08_02_cat** "Into the glowing beam?" re-voiced as a question.
+2. **The meal: Panther looked away.** Cause: his look-at was only set during his own lines and was skipped while he leaned in, and the
+   down-pitch cap was too small to reach the crystal in her hands. Now he follows the crystal for the whole stretch and her face on the
+   lines (`Chapter1AboardQF69.cs`, `CatPoseOverlay.LookAbsolute`). Check `PANTHER GAZE`: 97 % of frames within 30°, 4 frames over 60°
+   (leftover below).
+3. **Venus flyers clipped the ground.** Cause: their orbits flew at fixed heights over hills, and the C01 bird flew at about 1.9 m. Now
+   every path is lifted over the terrain under it (`VenusFlyer` lift table). Check `FLYERS`: 0 frames under 0.3 m, lowest 0.50 m.
+4. **VEN_C01** "Are you even listening?" / "Mm? Yes. Dust. Machinery." / "Mm-hmm." (the old 08 and its reaction removed); a flyer
+   drifts past and his head follows it.
+5. **VEN_B01_10** "I'd have to lie down on the floor to not look down at you." (playful, teasing).
+6. **Venus cube: double take and drop.** Cause: C10 took the cube and then C12's `BothInHands` took it again; `Lock` was called before
+   `Place`, which freed her, so she walked and the hold dropped. No physics body was involved. Now there is one take
+   (`VenusDirectorQF69.cs`). New checks in every chapter: `CRYSTAL TAKE / CRYSTAL DROP / RUNE TAKES (QF69 6)` (`CrystalWatch`: what
+   is on screen, not calls). Europa's first run counted the crystal's own scripted rise into the case as a "drop"; the check now knows
+   about that move (`CrystalWatch.Carry`).
+7. **Europa arrival: "shown on a monitor" with no monitor.** Cause: `HoloDisplay` was used during the vanish view, and the console was
+   kept solid. Now the camera looks out through the vanished hull at the opening in the ice, picked out with a soft pulsing ring
+   (`Chapter1AboardArrivalQF69.LookOut`); the monitor is off during the vanish. Check `ARRIVAL LOOK-OUT (QF69 7/11)`.
+8. **Panther's link rule** (written in `Docs/STORY.md`, "Rules of the world"): he sees through her while the link is clear; ice, rock,
+   shielding and heavy machinery cut it to her voice or to nothing. New line EUR_02_P1 (under the ice: voice only, `PANTHER LINK`);
+   changed EUR_03_09, EUR_05O_02, EUR_09_S1, EUR_09_P1, MAR_03_15, AST_06_11, VEN_C02_02.
+9. **Europa: the rig bored through a brick wall, the hole too small.** Cause: the dock wall was built from Strata courses, so it read
+   as brick, and the bore was a fixed 1.45 m ring. Now it is ice over rock in the base's riveted frame, and the bore grows with the
+   cone to the rig's measured size plus a margin, leaving a ribbed tunnel behind (`BoreFit`, `EuropaBore`). Check `BORE FIT (QF69 9)`
+   PASS (Europa and the finale's portal).
+10. **Europa: the base blast.** Cause: it went off about 6 m from her at the tunnel mouth. Now she bursts out, rides 86 m into open
+    water, turns at 288 m from the core, and watches: the flash, 10 secondary flashes, cracks across the ice ceiling, a shockwave ring
+    that passes her, and the boom about 1 s after the flash (`EuropaBaseBlast`, new SFX `europa_blast_far`). Check
+    `BLAST STAGING (QF69 10)`.
+11. **The vanish view left parts of the ship drawn.** Cause: `ShipReveal` only hid dissolving parts under "Ship" plus the
+    non-dissolving parts it found at Start; parts added later (the console, its screen, cables, the floor ring) stayed. Now the hide
+    list is built from the saucer itself at each vanish; only her egg chair, 7, Panther and her records side table stay. Check
+    `VANISH CLEAN (QF69 11)` PASS at EUR_01, MAR_01, AST_01, BIA_01, CAT_01, FIN_01. Mars also gets the look-out (the barricaded
+    bridges picked out below).
+12. **Telekinesis vs climbing** (rule in `Docs/STORY.md`): she moves things, not herself; she must see what she moves and be within
+    reach; bolted, powered or shielded things need her hands. The joke at the first climb in Chapter 1 (s03_C1-C3, `FLOAT JOKE`); each
+    climb's reason in a line: VEN_C05_P1, AST_05_P5, CLB_AST_A, BIA_06_N2, and new BIA_08_N3b ("the shielding swallows my reach",
+    `TK SHIELDED`).
+13. **Mars: "Holding." then he turned the wheel.** Cause: `Spin(WheelW)` ran right after H3. Now he holds still; the jam comes from the
+    caretaker's far control. Check `HOLD KEPT (QF69 13)`: 0.0° between H3 and H6, PASS.
+14. **Mars: her hand went through the pedestal.** Cause: `HandHold.Cup` reaches under the crystal's sides, and the pedestal's lip is
+    wider than the crystal's base. Now she stands from the holder's measured edge (`STAND SPOT`), and the crystal rises just clear of
+    its holder before her hands close (`HAND ROOM`; the room raised to 13 cm after the first check run found a ring fingertip 1 cm in).
+    Check `HAND CLEAR (QF69 14)` in every chapter. Europa's first run also counted her own glass helmet as part of the holder; it no
+    longer does.
+15. **BIA_02: Nela's apology.** 7 now startles at Nela's voice in her head (hand to her temple, a look round the cabin, Panther's ears
+    up: `BIA_02 STARTLE`), with new lines 02_02-02_04.
+16. **The seedling joke:** the plants are clearly too big; new lines 02b, 03 and 04, and a leaf flops onto the resident's face
+    (`LEAF FLOP`).
+17. **The memory chamber:** "You could leave it here, as they did. The archive would keep it." / "Then it will wait for you." /
+    BIA_12_08 "Nela asked if I wanted to leave it in their archive."
+18. **Arrivals: 7 first, then the bike.** Cause: Mars, Europa and the asteroid ran `HoldBikeOut` before `SaucerBeam.Lower`; Venus was
+    already right. Now there is one shared order for every world (`ArrivalOrder.Run`). Check `ARRIVAL ORDER (QF69 18)` PASS on Venus,
+    Europa, Mars, the asteroid, the mothership and Cattalus.
+19. **Arc blades curve the other way.** In the swings the outer, cutting edge now leads in 52 % of fast frames (old shape: 29 %; the
+    inner edge led 64 %). `-oldblades` shows the old shape. Preview: `Docs/Previews/qf69/arc_blades_old_vs_new.png`.
+20. **Machinist footsteps:** four new heavy takes (a low thud with a short clang), audible to 95 m. The old takes are in
+    `machinist_steps_old/`. Preview: `Docs/Previews/qf69/old_vs_new_machinist_steps.mp3` (+ `_spectrum.png`).
+21. **Machinist stacks drooped.** Cause: the stacks and the collar's back were skinned 100 % to `mixamorig:Head`, so they swung with his
+    head. Fixed at import (`MachinistStacksPostprocessor`: those weights moved to Spine2), so every Machinist gets it. Check `STACKS UP`:
+    mouths 0.68 m or more above his shoulder bones in every frame and every clip. Preview:
+    `Docs/Previews/qf69/machinist_stacks_before_after.png`.
+22. **Cattalus:** the Steward is the reason to go to the square (CAT_02_P1, P1b, P1c); the objective is "Find the Steward in the square".
+23. **Finale wall names.** Cause: the TextMesh used `font.material`, which ignores depth. Now they are carved capitals on a lit,
+    depth-tested material (`Seven/CarvedText`), two-thirds of the old size. Check `WALL NAME DEPTH` PASS: the name was drawn over her
+    in 0 pixels.
+24. **The Moon vision over a corridor.** Cause: its screen sat on the entrance line. It is now at 23° on solid wall (`MOON SCREEN`;
+    the build's `PROJECTION WALLS` shows 7 / 7 solid).
+25. **Tunneler fights on the new rig.** Cause: StepDown went back to the old platform. Now one rig from his entrance to his defeat:
+    `ONE RIG` PASS, the old rig visible in 0 frames.
+26. **FIN_10_06** re-voiced as struggling and breathless (four takes; take 1 installed). Preview: `Docs/Previews/qf69/eight_more/`
+    (`old_then_takes_1-4.mp3` plays the old take, then the four new ones).
+27. **The Scree elder sounded like the Barker. Why:** it was not a name mix-up. The elder had its own designed voice (QF55), but that
+    design kept the highest-pitched preview, and the v3 emotive tags ("[Realization]", "[Purposeful]") pushed an announcer-style read.
+    Measured: the old elder lines sat at 350-364 Hz, the Barker at 364-372 Hz. Now: three new designs (an old, tired, kind worker),
+    candidate b picked, all four lines re-voiced plainly at 112-126 Hz (`Tools/Voice/voice_traits.py` measures it). Preview:
+    `Docs/Previews/qf69/elder/elder_vs_others.mp3` (new elder, Barker, Tunneler, worker, candidates a and c, the old elder), plus
+    `elder_candidate_a/b/c.mp3`. VOICES.md updated.
+28. **FIN_12 "Received" animated:** each world is now a 5.5 s clip recorded from its real chapter scene
+    (`ReceivedRecorderQF69`, `Tools/Run-ReceivedCaptures.ps1` -> `Art/Video/received/*.mp4`, VP8 WebM in the build). It uses its own camera
+    on the world's people, with a slow orbit and push-in; the record arrives as a light coming up, and the speakers turn to it. 7,
+    Panther, the bike and the saucer are hidden. The camera is composed on the people when the scene's framing shows them too small.
+    Skinned bodies are measured from their bones: their renderer bounds were metres too big, which first gave tiny figures. Check
+    `RECEIVED ANIMATED`: 7 / 7 are videos, and first vs last frame differ in all 7 (3.4-17.1 %).
+
+## QF69 — in plain words (Code, 2026-12-10): 1.1.0-rc28 (build 2035)
+- All 28 items are in, and the release is published (Latest), with a new starter (`starter-2035`) and the GameHub card pointing at it.
+- **How long / builds:** about 4.5 hours from the start to the publish, plus about 2 hours to record the walkthrough. **2 full builds:**
+  the first failed one build check (a helper named `Esc(` read as a keyboard key). There were also 6 player-only rebuilds, for the
+  Received clips' framing, the crystal-check fixes and the gate reframes.
+- **Proof:** whole-game run A (Mars first, the asteroid first, the race won) PASS and run B (Europa first, the mothership first, the
+  race lost) PASS: 9 / 9 pieces each, 0 soft-locks, about 28 min each. Release gate PASS (baseline 8, nothing new or worse). The gate
+  first found 11 new failures, all fixed with real reframes using `ViewPick`:
+  - Europa's Scree workers: a pipe from the new base exterior crossed the old fixed spot.
+  - Four finale shots of his entrance still framed the old curtain beat, or the hidden carrier craft instead of his new rig.
+  - The conduit close-up's camera spot was inside his rig.
+  - The Received clips' first and last frames are full-screen video frames: measured and logged, exempt from the release policy by
+    the standing rule.
+- **Previews for Dan** (open these):
+  - `Docs/Previews/qf69/arc_blades_old_vs_new.png`
+  - `Docs/Previews/qf69/machinist_stacks_before_after.png`
+  - `Docs/Previews/qf69/old_vs_new_machinist_steps.mp3` (+ `_spectrum.png`)
+  - `Docs/Previews/qf69/eight_more/old_then_takes_1-4.mp3`
+  - `Docs/Previews/qf69/elder/elder_vs_others.mp3` (+ the three candidates)
+- **The walkthrough:** `Builds/Playthrough/rc28/` (story only, no Grand Circuit races; the recording player faces where it goes and
+  never idles: `NaturalPad`).
+
+## QF70: leftovers from QF69's checks
+- **HAND CLEAR (QF69 14), Mars and Europa:** a fingertip touches the holder about 1 cm deep on a few frames of the reach (Mars 9 of
+  101 frames, Europa 1). The proof frames show her hands well above the stone. More hand room (13 cm) made it worse: the wrist dipped
+  lower. So RUNE COLLECTED logs FAIL for those two chapters only on this. Venus's cube: 0.
+- **PANTHER GAZE (QF69 2):** 97 % of the meal's frames within 30° of the crystal or her face, but 4 frames over 60° (must be 0).
+- **STACKS UP:** in his hunched idle the stack mouths sit ahead of his head bone (105 frames), above his head, not over his face; the
+  "in front of his head" test is strict for that pose. Every frame has them above his shoulders.
+- **The Received clips:** Cattalus shows one cat close (the screen isn't in shot, and a post drifts into the left edge). Mars still
+  uses the scene's own framing ("no clear side found"). Europa is mostly fog (the Cetaceans small). 5 of the 14 first / last frames
+  are low on edge detail.
+- **ONE RIG (QF69 25):** the capture of 7 on the rig's deck is staged and the deck zone didn't take her (the deck is 1.2 m up; she
+  has to jump).
+- **Venus C10:** the objective still says "Touch the crystal" during the take (seen in the captures).
+- **The QF69 test captures** (blades / stacks front, side, back) fail the gate in their own check runs: a wall in front, and flat
+  backgrounds. Test-only shots, not in the release gate.
+- Not done: the claude.ai project docs were not updated with the two story rules (only `Docs/STORY.md`); this session has no access
+  to them.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",

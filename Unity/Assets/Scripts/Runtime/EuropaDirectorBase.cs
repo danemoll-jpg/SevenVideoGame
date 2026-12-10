@@ -84,7 +84,18 @@ namespace Seven
                 yield return StopBike();
                 yield return Cutscene(true);
                 // she observes: Scree workers labouring near the equipment - fatigue, coercion
-                Shoot(EuropaLayout.ObservePoint + new Vector3(-3f, 2.5f, -6f), EuropaLayout.Approach[5] + Vector3.up * 1f, 44f, 0.01f);
+                {
+                    // QF69 (gate): the workers framed on themselves - the base's new exterior (QF69 10) put a pipe across the old fixed spot
+                    var ws = new List<Transform>(); for (int i = 0; i < 3; i++) { var g = GameObject.Find("ScreeOutside" + i); if (g != null) ws.Add(g.transform); }
+                    var look = EuropaLayout.Approach[5] + Vector3.up * 1f;
+                    if (ws.Count > 0) { look = Vector3.zero; foreach (var w in ws) look += w.position; look = look / ws.Count + Vector3.up * 1.0f; }
+                    var cam = Cam != null ? Cam.GetComponent<Camera>() : Camera.main;
+                    var cands = ViewPick.Ring(look, ViewPick.Fan(EuropaLayout.ObservePoint - look, 25f, 3), new[] { 5f, 7f, 9f }, new[] { 1.0f, 2.2f, 3.4f });
+                    ViewPick.Pick(cam, cands, look, 44f, out var vp, out var how);
+                    Log($"VIEW PICK (QF69 gate) e13 the Scree workers ({ws.Count}): {how}");
+                    Shoot(vp, look, 44f, 0.01f);
+                    if (ws.Count > 0) ImageGate.Expect(ws[0], "the Scree workers labouring");
+                }
                 yield return Wait(1.0f);
                 yield return Shot("e13_scree_workers_labouring");
                 yield return Say("EUR_07");

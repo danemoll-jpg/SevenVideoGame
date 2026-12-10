@@ -31,6 +31,9 @@ namespace Seven
             _items.Add(new Item { Chapter = chapter, T = crystal, Home = crystal.position, Last = crystal.position });
             if (_me == null) { var go = new GameObject("QF69_CrystalWatch"); _me = go.AddComponent<CrystalWatch>(); }
         }
+        static readonly HashSet<Transform> _carried = new HashSet<Transform>();
+        /// <summary>A script is moving the crystal (RuneTake's lift into the case): supported, never a drop.</summary>
+        public static void Carry(Transform t, bool on) { if (t == null) return; if (on) _carried.Add(t); else _carried.Remove(t); }
         public static bool Tracked(string chapter) { foreach (var it in _items) if (it.Chapter == chapter) return true; return false; }
         /// <summary>The counts for a chapter (all its crystals); forgets them.</summary>
         public static void Report(string chapter, out int takes, out int drops, out string why)
@@ -74,8 +77,8 @@ namespace Seven
                 bool home = Vector3.Distance(p, it.Home) < 0.03f;
                 float side = new Vector2(move.x, move.z).magnitude;
                 bool rising = move.y > 0.0004f || (side > 0.0004f && -move.y < side * 2f);   // carried by a script (up, or across) - a drop falls straight down
-                bool supported = held || reaching || home || inCase || hand < 0.15f || rising;
-                bool below = !held && !inCase && p.y < it.Home.y - 0.1f && hand > 0.15f;
+                bool supported = _carried.Contains(it.T) || held || reaching || home || inCase || hand < 0.15f || rising;
+                bool below = !held && !inCase && !_carried.Contains(it.T) && p.y < it.Home.y - 0.1f && hand > 0.15f;
                 bool falling = !supported && move.y < -0.0004f;
                 it.Loose = supported ? 0f : it.Loose + dt;
                 if (below || (falling && it.Loose > 0.1f) || it.Loose > 0.2f)

@@ -139,6 +139,7 @@ namespace Seven
             st.Held = st.HeldFrames >= 8; sizeHands = RuneSizes.Measure(rune);
             // it answers her: it draws itself in to the size of the other records, and goes into its place in the case
             bool first = award != null && award(); st.Awarded = true;
+            CrystalWatch.Carry(rune, true);                                      // QF69 (6): it rises and goes into the case by itself
             hold.Release("the rune goes into the case");
             AudioKit.Play("energy_point", held, 0.7f);
             // QF50 (9): it keeps its size - the case's place is made for it
@@ -156,7 +157,7 @@ namespace Seven
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) yield return null;
             yield return Shot(prefix + "_c_insert_in_the_case_beside_the_others");
             for (float t = 0f; t < 1.2f; t += Time.deltaTime) yield return null;
-            rune.gameObject.SetActive(false); rune.localScale = scale0;
+            rune.gameObject.SetActive(false); rune.localScale = scale0; CrystalWatch.Carry(rune, false);
             hold.Release("the case is put away");
             foreach (var rr in box.GetComponentsInChildren<Renderer>()) rr.enabled = false;
             UnityEngine.Object.Destroy(box, 1.0f);
@@ -199,7 +200,7 @@ namespace Seven
 
         // ---- QF69 (14): the holder's real shape -----------------------------------------------------------------------------
         /// <summary>Room under a cupped crystal for her hands (the palm under its side, the fingers round it).</summary>
-        public const float HandsUnder = 0.10f;
+        public const float HandsUnder = 0.10f;   // QF69: 0.13 tried - the wrist dipped lower (Mars 2.2 cm)
         static IEnumerable<Vector3> HolderPoints(Transform rune, Transform holder)
         {
             foreach (var mf in HandClearCheck.HolderMeshes(rune, holder))

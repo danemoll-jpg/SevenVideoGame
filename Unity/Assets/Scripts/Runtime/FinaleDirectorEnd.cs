@@ -68,7 +68,8 @@ namespace Seven
                     Shoot(new Vector3(L.BayX + 2.4f, L.Y + 1.5f, L.BayFrontZ - 0.7f), new Vector3(rigPark.x + 0.4f, L.Y + 1.4f, L.BayRearZ - 1.2f), 60f, 0.01f);
                     yield return DrillRig.Bore(rigFrom, rigPark, 2.6f, 0.4f, 60f, L.BayRearZ - rigFrom.z, () => { opened = true; StartCoroutine(TearOpen()); });
                     if (!opened) yield return TearOpen();
-                    ImageGate.ExpectPoint(new Vector3(rigPark.x, L.Y + 1.2f, L.BayRearZ + 0.4f), "Tunneler's drill rig broken through the side bay's back wall");
+                    PickShot(DrillRig.transform.position + Vector3.up * 1.3f, new Vector3(0f, 0f, -1f), 55f, new[] { 5f, 7f, 9f }, "qf64_05d the rig through the wall");
+                    ImageGate.Expect(DrillRig.transform, "Tunneler's drill rig broken through the side bay's back wall");
                     yield return Shot("qf64_05d_his_drill_rig_breaks_through");
                     // QF69 (25, Dan): ONE vehicle - the rig itself lifts off the breach (its thrusters) and carries him on into the chamber:
                     // it is his fighting platform from here to the barrier (QF64 parked it here and he fought on the old built rig)
@@ -80,12 +81,13 @@ namespace Seven
                     Log($"FIN_08 (QF64 5 / QF69 25): he drilled in on his rig through the side bay's back wall; the rig lifts off at ({rigPark.x:0.0}, {rigPark.z:0.0}), {DrillRig.Length:0.0} m - him still at its levers, into the chamber");
                 }
                 else yield return TearOpen();                                              // QF31 (8): the wall round the access torn open onto the cavern
+                if (DrillRig != null) PickShot(Vector3.Lerp(a, L.TunnelerStart, 0.6f) + Vector3.up * 1.6f, L.ChamberC - L.TunnelerStart, 56f, new[] { 8f, 10f, 12f }, "q46_20_b / f32 his way in");   // QF69: framed on the rig, not the old curtain shot
                 if (Chimes != null) Chimes.Gust(L.BayCentre, 1f); bool torn = false;
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { TunnelerCraft.position = Vector3.Lerp(a, L.TunnelerStart, Mathf.SmoothStep(0f, 1f, t)); if (!torn && TunnelerCraft.position.z > L.BayFrontZ - 3.6f) { torn = true; if (Chimes != null) Chimes.Shatter(Vector3.forward); StartCoroutine(BurstShot()); } if (t > 0.1f && Random.value < 0.2f) Sparks(L.MiningAccess + new Vector3(Random.Range(-3f, 3f), Random.Range(1f, 5f), 0f), 30); yield return null; }
                 if (grind != null) grind.Stop();
                 DrillSpeed = 220f; if (Rig != null) Rig.ArmDrillWant = 300f;
                 if (!torn && Chimes != null) Chimes.Shatter(Vector3.forward);
-                ImageGate.Expect(TunnelerCraft, "Tunneler forcing his way in");
+                ImageGate.Expect(DrillRig != null ? DrillRig.transform : TunnelerCraft, "Tunneler forcing his way in");
                 yield return Shot("f32_tunneler_forces_his_way_in");
                 if (Shots) { ImageGate.ExpectPoint(L.CavernC + Vector3.up * 2f, "the torn wall and the mining cavern beyond"); yield return Cap.ShotFrom("f32b_the_wall_torn_open_the_cavern_beyond", L.ChamberC + new Vector3(-3.5f, 3.4f, 6.5f), L.CavernC + Vector3.up * 1.5f, 62f); }
                 // low angle, machinery lighting him from beneath
@@ -234,7 +236,7 @@ namespace Seven
                 _fight.ConduitCut = true;
                 ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 2f, "the cut conduit");
                 yield return Shot("f38_he_cuts_the_conduit");
-                if (Shots) { ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 0.9f, "the conduit's control, damaged"); yield return Cap.ShotFrom("f38b_the_conduit_control_damaged", L.ConduitAt + Flat(L.ChamberC - L.ConduitAt).normalized * 3.4f + Vector3.up * 1.9f + Vector3.forward * 1.2f, L.ConduitAt + Vector3.up * 0.5f, 50f); }
+                if (Shots) { ImageGate.ExpectPoint(L.ConduitAt + Vector3.up * 0.9f, "the conduit's control, damaged"); var f38 = PickView(L.ConduitAt + Vector3.up * 0.5f, Flat(L.ChamberC - L.ConduitAt), 50f, new[] { 3.4f, 4.6f }, "f38b the conduit's control"); yield return Cap.ShotFrom("f38b_the_conduit_control_damaged", f38, L.ConduitAt + Vector3.up * 0.5f, 50f); }
                 LineTarget.Check("FIN_08_P4", "the cut conduit (dark)", L.ConduitAt + Vector3.up * 2f, _fight.ConduitCut);
                 yield return SayIds("FIN_08_P4");                       // He's cut the conduit. The light's gone out on the left.
                 _conduitBeacon = Highlight("the conduit's control", L.ConduitAt, null, ConduitNode);
@@ -242,7 +244,7 @@ namespace Seven
                 FollowCamera();
             }
         }
-        IEnumerator BurstShot() { yield return Wait(0.12f); ImageGate.Expect(TunnelerCraft, "Tunneler bursting through the curtain of chimes"); yield return Shot("q46_20_b_tunneler_shatters_the_curtain"); }
+        IEnumerator BurstShot() { yield return Wait(0.12f); ImageGate.Expect(DrillRig != null ? DrillRig.transform : TunnelerCraft, "Tunneler bursting through the curtain of chimes"); yield return Shot("q46_20_b_tunneler_shatters_the_curtain"); }
         IEnumerator BarrierOpens()
         {
             BeaconDone(_barrierBeacon, 1.4f); Glow(BarrierLight, 2.2f); Glow(BarrierFrameLines, 1.4f); Glow(BarrierLines, 1.1f);   // QF30 (9/10): the done state - the frame lit, the lines steady
@@ -256,7 +258,8 @@ namespace Seven
         IEnumerator ArenaShots()
         {
             yield return Wait(1.5f);
-            ImageGate.ExpectPoint(L.ChamberC + new Vector3(0f, 1f, -8f), "the arena: the chamber's open floor, the breach, the cavern");
+            if (DrillRig != null && DrillRig.gameObject.activeInHierarchy) ImageGate.Expect(DrillRig.transform, "the arena: him on his rig across the chamber's open floor");   // QF69 (25): the rig stands in front of the old point
+            else ImageGate.ExpectPoint(L.ChamberC + new Vector3(0f, 1f, -8f), "the arena: the chamber's open floor, the breach, the cavern");
             yield return Shot("f36c_the_arena_from_the_fight_camera");
             ImageGate.ExpectPoint(L.CavernC + Vector3.up * 1f, "the mining cavern (the arena's far side)");
             yield return Cap.ShotFrom("f36d_the_arena_wide_chamber_and_cavern", L.ChamberC + new Vector3(-1.5f, 4.2f, -2.2f), new Vector3(L.BayX, L.Y + 2.4f, -180f), 66f);   // from above the breach, down into the cavern

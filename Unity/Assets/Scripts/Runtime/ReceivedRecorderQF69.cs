@@ -63,7 +63,18 @@ namespace Seven
         static bool BoundsOf(Transform t, out Bounds b)
         {
             b = default; bool any = false;
-            foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (!r.enabled || !r.gameObject.activeInHierarchy || r is ParticleSystemRenderer) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy || r is ParticleSystemRenderer) continue;
+                // a skinned body's renderer bounds are loose (often metres too big): measure it from its bones
+                if (r is SkinnedMeshRenderer sk && sk.bones != null && sk.bones.Length > 2)
+                {
+                    foreach (var bone in sk.bones) { if (bone == null) continue; if (!any) { b = new Bounds(bone.position, Vector3.one * 0.1f); any = true; } else b.Encapsulate(bone.position); }
+                    continue;
+                }
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (any) b.Expand(0.15f);
             return any;
         }
         static bool Clear(Vector3 a, Vector3 b)
@@ -131,7 +142,7 @@ namespace Seven
                 case "cattalus":
                     var scr = Object.FindAnyObjectByType<CatatronScreen>();
                     if (scr != null) { focus = BoundsOf(scr.transform, out var sb) ? sb.center : scr.transform.position; focusWhat = "the Cat-a-tron screen"; }
-                    l = near(Object.FindObjectsByType<CatFolk>(FindObjectsSortMode.None), focus, 4);
+                    l = near(Object.FindObjectsByType<CatFolk>(FindObjectsSortMode.None), focus, 1);   // the cat nearest the screen, framed close (small bodies; two far apart kept the camera 15 m out)
                     break;
             }
             return l;
@@ -143,10 +154,14 @@ namespace Seven
         {
             var p0 = cam.transform.position; var skip = speakers.Concat(theirs.Select(g => g.transform)).ToList();
             if (speakers.Count == 0) return (p0, focus, "the scene's framing (no speaker in this world's shot)");
-            Bounds b = new Bounds(focus, Vector3.one * 0.5f);
+            // the people first; the focus joins the framing only when it is near them (a far screen never pulls the camera 40 m back)
+            Bounds b = new Bounds(speakers[0].position, Vector3.one * 0.5f);
             foreach (var s in speakers) if (BoundsOf(s, out var sb)) b.Encapsulate(sb);
+            if ((focus - b.center).magnitude < 8f) b.Encapsulate(focus);
             var c = b.center;
-            bool sceneOk = speakers.All(s => InView(cam, BoundsOf(s, out var sb) ? sb.center : s.position)) && speakers.All(s => Clear(p0, BoundsOf(s, out var sb2) ? sb2.center : s.position));
+            // the scene's own framing only when the people are a readable size in it (the main speaker at least 12 % of the frame's height)
+            float big = 9f; foreach (var sp in speakers) { float h = 0f; if (BoundsOf(sp, out var mb0)) { var d0 = Vector3.Distance(p0, mb0.center); h = mb0.size.y / Mathf.Max(0.1f, 2f * d0 * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)); } big = Mathf.Min(big, h); }
+            bool sceneOk = big >= 0.12f && speakers.All(s => InView(cam, BoundsOf(s, out var sb) ? sb.center : s.position)) && speakers.All(s => Clear(p0, BoundsOf(s, out var sb2) ? sb2.center : s.position));
             if (sceneOk) return (p0, c, "the scene's framing at the trigger (the people in it, clear)");
             float r = Mathf.Max(0.8f, b.extents.magnitude);
             float dist = Mathf.Max(2.6f, r / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.15f);
@@ -229,11 +244,11 @@ namespace Seven
             mc.targetTexture = null; hdr.Release(); ldr.Release(); Object.Destroy(tex); Object.Destroy(go);
             string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             string spk = string.Join(", ", speakers.Where(s => s != null).Select(s => s.name));
-            string Esc(string s) => (s ?? "").Replace("\\", "/").Replace("\"", "'");
+            string JsonText(string s) => (s ?? "").Replace("\\", "/").Replace("\"", "'");
             File.WriteAllText(Path.Combine(dir, "clip.json"),
                 "{\n" + $"  \"name\": \"{name}\", \"world\": \"{world}\", \"frames\": {n}, \"fps\": {fps:0}, \"us_in_frame\": {usMax},\n" +
-                $"  \"speakers\": \"{Esc(spk)}\", \"subject_frames\": {subjSeen}, \"subject_checked\": {subjChecked}, \"heads\": {heads},\n" +
-                $"  \"source\": \"{Esc(scene)} check run, {Esc(frame.how)}; the record arrives at {Esc(focusWhat)}; 7 / Panther / bike / saucer hidden\"\n}}\n");
+                $"  \"speakers\": \"{JsonText(spk)}\", \"subject_frames\": {subjSeen}, \"subject_checked\": {subjChecked}, \"heads\": {heads},\n" +
+                $"  \"source\": \"{JsonText(scene)} check run, {JsonText(frame.how)}; the record arrives at {JsonText(focusWhat)}; 7 / Panther / bike / saucer hidden\"\n}}\n");
             cap.Log($"RECEIVED CLIP (QF69 28): {name} ({world}) - {n} frames ({n / fps:0.0} s at {fps:0} fps, {W}x{H}, no screen text) from {scene}: camera {frame.how}; " +
                     $"the record arrives at {focusWhat}; speakers {speakers.Count} ({spk}) in frame {subjSeen} / {subjChecked}, heads turning {heads}; " +
                     $"7 / Panther / bike / saucer renderers in frame max {usMax} (must be 0) -> received/{name}/");

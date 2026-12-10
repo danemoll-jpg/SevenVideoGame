@@ -28,7 +28,7 @@ namespace Seven
         /// dodecahedron. Leaves her holding the case (C12 follows at once; <see cref="PutCaseAwayQF69"/> ends it).</summary>
         IEnumerator CubeTakeQF69()
         {
-            if (Cube != null) CrystalWatch.Track("Venus", Cube);
+            if (Cube != null) { CrystalWatch.Track("Venus", Cube); CrystalWatch.Carry(Cube, true); }   // its rise, the move to her hands and into the case are scripted
             // the vision touch's hands, lean and head are let go BEFORE the take (VisionTouch.Finish also releases any HoldPose)
             VisionTouch.Finish("venus", Seven); Seven.Lock(true);
             if (Cube == null) { Log("C10 (QF69 6): NO CUBE in the scene"); yield break; }
@@ -86,6 +86,7 @@ namespace Seven
             yield return Wait(0.6f);
             yield return Shot("qf69_06_b_insert_c10_the_cube_in_her_case_beside_the_dodecahedron");
             yield return Wait(0.5f);
+            CrystalWatch.Carry(Cube, false);
             Log($"C10 (QF69 6): ONE take - the cube rose out of its cup, came to her hands (in them {(hold.Weight > 0.5f ? "yes" : "eased")}), into her case beside the dodecahedron; awarded {(first ? "now (first time)" : "ALREADY (no second award)")}, awards {VenusState.RecordAwards} (must be 1); she keeps the case in her hands into C12 (no control in between)");
         }
 

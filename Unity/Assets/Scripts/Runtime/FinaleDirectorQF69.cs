@@ -21,6 +21,18 @@ namespace Seven
     /// </summary>
     public partial class FinaleDirector
     {
+        /// <summary>QF69 (gate): a held framing on <paramref name="look"/> picked by rendering the candidates like the gate (ViewPick):
+        /// a fan round <paramref name="toward"/> (the side the camera should be on) at a few distances and heights.</summary>
+        Vector3 PickView(Vector3 look, Vector3 toward, float fov, float[] dist, string what)
+        {
+            var cam = Cam != null ? Cam.GetComponent<Camera>() : Camera.main;
+            var cands = ViewPick.Ring(look, ViewPick.Fan(toward, 25f, 3), dist, new[] { 0.8f, 1.8f, 3.0f });
+            ViewPick.Pick(cam, cands, look, fov, out var pos, out var how);
+            Log($"VIEW PICK (QF69 gate) {what}: {how}");
+            return pos;
+        }
+        void PickShot(Vector3 look, Vector3 toward, float fov, float[] dist, string what) => Shoot(PickView(look, toward, fov, dist, what), look, fov, 0.01f);
+
         // ================================================================================== (23) the carved names
         const float CarvedCapShare = 120f / 176f;          // make_wall_names.py: capitals CAP of the texture's H
         const float CarvedMaxW = 4.0f;                     // never wider than this along the wall (the longest name gets smaller letters)

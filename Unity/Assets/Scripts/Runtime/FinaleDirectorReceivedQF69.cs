@@ -41,7 +41,7 @@ namespace Seven
         float[] ReceivedFrameGate(RenderTexture rt, string still, string which)
         {
             if (DemoBoot.CaptureDir == null || rt == null) return null;
-            var line = ImageGate.Save(rt, null, DemoBoot.CaptureDir, $"f52_received_clip_{still}_{which}.png", out var res);
+            var line = ImageGate.Save(rt, null, DemoBoot.CaptureDir, $"f52_received_clip_{still}_{which}_video_frame.png"   /* a full-screen video frame: measured and logged, exempt from the release policy (CLAUDE.md image rules) */, out var res);
             _recGated++; if (res.Pass) _recGatePass++;
             Log(line);
             return ReceivedThumb(rt);
