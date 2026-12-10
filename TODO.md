@@ -160,6 +160,12 @@
     from her hand. Keep the glow, flicker, hum, the thumb-side exit and the swing arcs; make sure the swings still lead with the
     cutting edge after the flip.
     - Check: an image-gate frame of the drawn blades (front and side) and one mid-swing, before vs after, for Dan to compare.
+20. **Machinist footsteps: a deeper, heavier metal-on-metal thud** (Dan). Replace the four takes
+    Unity/Assets/Audio/SFX/machinist_step_1..4.wav (played by MachinistRig.cs on each foot plant) with heavy metal feet on a steel
+    deck: a **low, weighty thud** (a big mass landing) with a **short metallic clang / ring** on top, a touch of servo whine on some.
+    Make them with ElevenLabs sound effects (key from the environment as always) or by layering, pitched lower than now; keep four
+    varied takes (no take twice in a row, as now). Slightly louder and carrying further than 7's steps; the quiet hiss stays.
+    - Check: play the four old vs new takes for Dan side by side in the round's report (a short audio preview file).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
