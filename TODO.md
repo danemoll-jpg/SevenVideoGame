@@ -113,6 +113,16 @@
     - Do the same check in **RuneTake for every chapter** (Venus holder, Mars, Europa, asteroid, mothership) since they share the code.
     - Check: log **HAND CLEAR** per chapter = neither hand bone enters the pedestal/holder's bounds at any frame from the reach to the
       lift-away (FAIL if it does), plus an image-gate frame of her hands on the rune with the pedestal in view.
+15. **Mothership: Nela's "Forgive me. Was that too sudden?" doesn't make sense** (Dan). It's meant to apologise for speaking straight
+    into 7's head with no warning (BIA_02_01 is telepathic), but nothing on screen makes that clear: 7's "Oh—hello." doesn't read as
+    startled, so the apology seems to come from nowhere. Fix (proposed, use unless Dan changes it):
+    - BIA_02_01 plays with the **telepathy effect** (the same treatment Panther's link lines get), and 7 visibly **startles** on it: a
+      jump, a hand to her temple, a quick look round the cabin. Panther's ears go up too.
+    - BIA_02_02 7: "Oh! Hello." (startled, not casual)
+    - BIA_02_03 Nela: **"Forgive me. I should have warned you before speaking in your mind."** (replaces "Was that too sudden?")
+    - BIA_02_04 7: **"A little. Usually the voice in my head comes with a cat attached."** (glances down at Panther; same joke, clearer)
+    - BIA_02_05 Panther: "A considerable improvement, generally." (unchanged)
+    - Re-voice BIA_02_02, 02_03 and 02_04; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
