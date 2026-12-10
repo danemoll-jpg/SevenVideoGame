@@ -4,6 +4,12 @@
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing
    beam?"** (rising, sceptical), so 7's "It's a tractor beam. It's perfectly safe." answers him and his "That's what they all say right
    before an abduction." lands. Re-voice with Panther; subtitle and DIALOGUE.md / VOICE-LINES.md updated.
+2. **Chapter 1, the meal (s10): while they talk about the crystal and he asks her to turn it over, Panther is looking away the whole
+   time** (Dan). For that whole stretch (from the crystal coming out to the end of the marking talk): his head and eyes follow **the
+   crystal in her hands** (a look-at on it, ears forward, leaning in a little when she turns it over, a small head tilt when he spots
+   the marking), and he looks up at **her face** for his lines to her and her answers. Never staring off to the side. Say why he looked
+   away (a look-at target left on something else, or an idle clip overriding it). Check the other seated talks with Panther the same
+   way (the line-object look-at check, QF46 10, now covering Panther and the crystals).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
