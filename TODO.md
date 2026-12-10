@@ -37,6 +37,25 @@
    orbs mark things (a soft glow ring or a pulse on the opening), then holds on it. No monitor graphic during the vanish view; if a
    scanner read-out is wanted, it comes after the hull returns, on the console's screen (QF50 18's rule). Same check for every arrival
    that uses the vanish view: nothing is "shown on a monitor" while the ship is invisible.
+8. **One consistent rule for what Panther can see and hear from the saucer** (Dan: on Venus he sees things, on Europa he can only hear;
+   keep it consistent or explain it). Proposed rule (use unless Dan changes it), which fits what the game already says (the asteroid's
+   machinery drowning the link, the mothership's shielded passage "Nothing reaches through it… not our thoughts", Nela linking the
+   ship's sensors):
+   - **The telepathic link carries what 7 sees and hears to Panther** (he sees "only through you", QF62 7), as long as the link is
+     clear. **Interference weakens it:** thick ice, deep rock, shielding or heavy machinery cut it to **her voice only**, or to nothing.
+   - **The saucer's own sensors** can add a view of the area when something links them (the Biavian inner sensors, the sensor map).
+   - **Each place follows it, and says so once when it changes:**
+     - Venus (open gardens, then underground): he sees through her on the surface; going down into the root chambers the link holds
+       (shallow) — or, if any of his lines there need it, he only hears: make the lines match whichever is chosen.
+     - **Europa under the ice:** voice only. When she dives (EUR_02/03), Panther (proposed): "The ice is thick. I can hear you, but I
+       can't see through your eyes down there. You'll have to describe things." Every Europa line where he reacts to something he'd
+       have to see is changed to react to what she says / hears (or cut).
+     - Mars, Cattalus: clear; he sees through her.
+     - The asteroid: the machinery drowns the link in the factory hall (as now), clear elsewhere.
+     - The mothership: clear until the shielded passage (nothing), plus the sensor map after Nela's link.
+     - The Moon finale: he's with her in person.
+   - Go through **every Panther line aboard** in every chapter against the rule and list the ones changed (with the new wording,
+     proposed). Write the rule into Docs/STORY.md (and the claude.ai project docs if they hold the story bible).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
