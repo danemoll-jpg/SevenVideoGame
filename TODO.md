@@ -10,6 +10,16 @@
    the marking), and he looks up at **her face** for his lines to her and her answers. Never staring off to the side. Say why he looked
    away (a look-at target left on something else, or an idle clip overriding it). Check the other seated talks with Panther the same
    way (the line-object look-at check, QF46 10, now covering Panther and the crystals).
+3. **Venus: the new flyers clip through the ground** (Dan). Keep every flyer's flight path above the terrain, plants and buildings
+   (a minimum height over whatever is under it, sampled along the path; landing / perching only on a proper perch point with its feet
+   on it). Say why they clipped (paths baked at a fixed height over uneven ground). Add the flyers to `BODY vs PROPS`.
+4. **Venus, VEN_C01: replace "Don't even think about it."** (Dan: it's fine for Panther to be distracted, but why would she say that?).
+   Make the joke that **he's distracted and not listening** (proposed, use unless Dan changes it). Right after 7's VEN_C01_03 "After all
+   that dust and machinery… I'd forgotten a place could look like this.", a flyer drifts past; his head follows it, ears forward:
+   - **VEN_C01_05 7:** "Are you even listening?"
+   - **VEN_C01_06 Panther** (eyes still on the flyer): "Mm? Yes. Dust. Machinery."
+   - **VEN_C01_07 7:** "Mm-hmm." (amused)
+   (Cut "Don't even think about it." / "I was admiring the wildlife.".) Voice 7 and Panther; update VENUS-LINES.md / CHAPTER2_VENUS.md.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
