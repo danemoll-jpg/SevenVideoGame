@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF68: Dan's small fixes (Dan, 2026-12-10) — Dan may add items — wait for the prompt
+## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — Dan may add items — wait for the prompt
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing
    beam?"** (rising, sceptical), so 7's "It's a tractor beam. It's perfectly safe." answers him and his "That's what they all say right
    before an abduction." lands. Re-voice with Panther; subtitle and DIALOGUE.md / VOICE-LINES.md updated.
