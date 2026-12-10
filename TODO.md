@@ -176,6 +176,17 @@
     - Fix it in the source so every Machinist (asteroid fights, the hall, the finale, the walkthrough) gets it.
     - Check: image-gate frames of him from the front, side and back in idle, walk and an attack: the stacks above his shoulders, angled
       like the reference, never below the shoulder plates (log **STACKS UP** = their tops stay above the shoulder bones every frame).
+22. **Cattalus: give a real reason to head to the square** (Dan). CAT_02_P1 "The square with the big screen is that way. Everyone ends
+    up there eventually." is just a direction, not a reason. The story already has one: they came because the combined records point
+    to Cattalus, but not to a place. So Panther takes her to the one cat who keeps the city's old things, the Steward, whose desk is
+    on the square under the screen (where she later registers). Replace CAT_02_P1 with (proposed, use unless Dan changes it):
+    - Panther: **"The records brought us to Cattalus, not to a street. If anyone knows where something old is kept, it's the Steward.
+      His desk is on the square."**
+    - 7: **"Then we start with the Steward."**
+    - Panther: **"And the square has the best sunbeam in the city. Purely a coincidence."** (dry; begins walking)
+    - Objective: "Find the Steward in the square". The race ad on the screen (CAT_04) then interrupts them on the way / on arrival,
+      so finding the crystal in the trophy lands as a surprise on the errand. CAT_04_P2 ("Seven. The screen.") stays as is.
+    - Voice the new lines (Panther / 7); update Docs/CHAPTER_CATTALUS.md and Docs/CATTALUS-LINES.md.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
