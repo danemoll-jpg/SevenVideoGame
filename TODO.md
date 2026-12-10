@@ -154,6 +154,12 @@
       bike glides out to its spot beside her (she can glance at it / step toward it). Use one shared arrival routine so the chapters
       can't drift apart again.
     - Check: log **ARRIVAL ORDER** per chapter = 7 landed before the bike hold opened (FAIL otherwise).
+19. **Arc blades: curve them the other way** (Dan). The crescent mesh is built in code (ChapterSevenBlades.cs, "ArcBladeCrescent").
+    Flip its curve (mirror the bend across the blade's long axis) so it bows the opposite way, and check it against Kyle's sketch
+    (Art/Reference/kyle_7_blades_sketch.jpg): long blades with a nearly straight inner edge and the **tip sweeping up and back** away
+    from her hand. Keep the glow, flicker, hum, the thumb-side exit and the swing arcs; make sure the swings still lead with the
+    cutting edge after the flip.
+    - Check: an image-gate frame of the drawn blades (front and side) and one mid-swing, before vs after, for Dan to compare.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
