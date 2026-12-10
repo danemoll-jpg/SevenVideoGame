@@ -23,6 +23,14 @@
 5. **Venus, VEN_B01_10 7:** "I'd have to lie on the floor." → **"I'd have to lie down on the floor to not look down at you."** (Dan), delivered
    **playfully, teasing, a laugh in her voice** (it answers Panther's "You could say it without looking down at me."). Re-voice with 7
    (Eleven v3 audio tags for the playful read); update VENUS-LINES.md / CHAPTER2_VENUS.md; subtitle matches.
+6. **Venus, taking the cube: she has it, puts it back, takes it again, then drops both crystals on the floor** (Dan, rc24+ walkthrough).
+   Since QF63 / QF62 9 the offer plays first and she lifts the cube out with the Guardian's nod; it now looks like the old take and the
+   new one both run, and her hold ends by letting go. Make it **one clean sequence**: she touches the cube for the vision (it stays in the
+   cage), the Guardian offers it (VEN_C10_01–04), she lifts it out **once**, and it goes **into her holder with the dodecahedron** (the
+   close-up), both crystals stowed, never dropped: nothing falls to the floor, her hands end empty and relaxed. Say what caused the
+   double take and the drop (two `RuneTake` calls, a `hold.Hold` released by a later camera cut or a physics body switched on). Add to
+   the checks: `RUNE TAKES` = 1 per chapter, and no crystal ever has a physics drop / falls below its holder (`CRYSTAL DROP` = 0), every
+   chapter. Close-up captures of the take.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
