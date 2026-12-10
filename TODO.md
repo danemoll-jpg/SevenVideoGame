@@ -199,6 +199,20 @@
     - FIN_12's montage name cards stay as they are (that's a deliberate title, not a wall).
     - Check: an image-gate frame of 7 standing in front of the Moon vision: her body **covers** the letters (log **WALL NAME DEPTH** =
       the name's material is depth-tested, and a pixel test behind her shows her, not the text), plus a wide shot of all seven lit.
+24. **Finale chamber: the Moon vision is projected over what looks like a hallway, not a wall** (Dan). Its projection wall
+    (ProjectionWalls[0]) sits over an opening / passage, so the image floats across a corridor. Move or rebuild it so the Moon vision
+    is on a **solid wall section** like the other six (or close that opening with wall behind the projection), with its carved name
+    (item 23) under it. Check: an image-gate frame of the Moon vision lit, from where she places the Moon crystal and from the wide
+    shot: solid wall behind it, no corridor visible through or around it.
+25. **Finale fight: Tunneler should fight from his new drill rig** (Dan). QF64 5 brought in the new Meshy rig (TunnelerDrillRig): it
+    bores in through the side bay, then just **parks** beside the breach while the fight still uses the old built-in hovering platform
+    (TunnelerRig / BuildTunnelerRig). So you see the new vehicle briefly and then he fights on the old one. Fix (proposed):
+    - **One vehicle**: the new drill rig *is* his fighting platform. He bores in on it, it lifts / hovers off the breach, and the whole
+      fight (drill attacks, the sag on a telekinesis stun so she can reach him, the solid collider, the deck she can walk onto) runs on
+      the new model. Retire the old platform everywhere in the finale (FIN_08-FIN_11, FIN_13), keeping its gameplay rules.
+    - Match the rig to the races (the same Tunneler rig model) so he's recognisable.
+    - Check: log **ONE RIG** = only the new rig model is visible from his entrance to his defeat; image-gate frames of him at the
+      levers mid-fight, during a stun sag, and her on its deck.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
