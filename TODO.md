@@ -94,6 +94,16 @@
       down, Mars under the bridge, the asteroid's diverter, the mothership's relay housing and airlock) and list each one's reason; add a
       short line or a camera beat where the reason isn't clear (e.g. the camera showing the control hidden behind the ledge first).
     - Write the rule into Docs/STORY.md / the character notes, next to Panther's link rule (item 8).
+13. **Mars bridge: the worker says "Holding." and then turns the wheel at once** (Dan). 7 tells the worker "Hold until I say", the
+    worker answers "Holding." and straight away spins the wheel (MarsDirectorFlow.cs, right after MAR_06_H3: a 0.6 s `Spin(WheelW, ...)`),
+    so it looks like he ignored her. Fix (proposed, use unless Dan changes it):
+    - After "Holding." the worker **grips the wheel and keeps still**, eyes on 7, waiting. No turn of WheelW before "Now!".
+    - The power surge / part-way grind that jams the section must come from **somewhere else**, not from him: the **caretaker's far
+      control** comes live (the lamp on the far bank, a short turn of WheelE over there, or a power hum rising through the span), so the
+      sections shudder part-way and one jams. The camera can show the worker still holding as the jam starts.
+    - Only after 7's "Now!" (MAR_06_H6) does the worker turn the wheel (the existing full turn of WheelW stays there).
+    - Check: log **HOLD KEPT** = the worker's wheel did not move between MAR_06_H3 and MAR_06_H6. Update the beat in
+      Docs/CHAPTER_MARS.md (the "Hold" section) to match.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
