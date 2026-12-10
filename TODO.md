@@ -219,6 +219,28 @@
     (stability low, more breath / strain; try a few takes and keep the one that sounds most hurt but still him); if the voice tool
     can't do the breath, layer in soft laboured breaths before and after. Update the direction in Docs/CHAPTER_FINALE.md. Check: put
     the chosen take and the old one in the round's report for Dan to compare.
+27. **The Scree elder now sounds like the Barker (the race announcer) - that voice doesn't work** (Dan). Find out why first: check which
+    ElevenLabs voice the elder's lines (FIN_03_C5, FIN_07_04, FIN_11_05c, FIN_12_02; `ScreeElder` in make_finale_lines.py) were actually
+    generated with in the last re-voice (a name lookup falling back to / matching "TeedOff Barker", the v3 [showman]-style tags leaking
+    onto them, or the QF55 30 designed voice simply coming out showman-like). Say in the report which it was. Then:
+    - Make the elder **an old, tired, kind worker**: thin and dry, a little reedy, slow, with small pauses; nothing showy, no announcer
+      energy, not deep/gravelly like Tunneler. Design 3 new candidates (key from the environment, never printed), pick the one that
+      fits best, re-voice all the elder's lines with plain delivery (no excited/showman tags), the network comms filter where heard
+      over the network.
+    - Check: in the report, a short preview with the elder next to the Barker, Tunneler and ScreeWorker (all clearly different), plus
+      the other two candidates so Dan can swap if he prefers one. Update VOICES.md.
+28. **FIN_12 "Received": the other worlds are still images - make them animated** (Dan). The montage shows PNG stills
+    (Resources/Finale/Received/rec_1_venus.png ... rec_7_cattalus_meadow.png, shown by Received() in FinaleDirectorEnd.cs). Replace each
+    with a **short moving shot (about 4-6 s)** of that world receiving the record:
+    - Record them from the real chapter scenes and models (as the trailer clips were made), then save as WebM VP8 videos (Steam Deck
+      rule) played through the same video path: the Venus temple with the Guardian's light pulsing; Mars's temple display lighting up
+      with the caretaker and worker turning to it; Europa's Cetaceans and the Scree under the ice; the asteroid's archive with the
+      Machinist's lights / arms moving as it says its lines; the Biavian memory chamber with Nela; Cattalus's square screen with cats
+      gathering; the meadow with the breeze in the grass.
+    - Each: a slow camera move, characters moving (heads turning, idle animation, the speaker visibly reacting while its line plays),
+      screens / glows coming alive as the record arrives. Keep the place-name cards, the voices and the to-black cuts.
+    - Check: log **RECEIVED ANIMATED** = all seven shots are videos, none a still; image-gate first and last frame of each (they
+      differ).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
