@@ -166,6 +166,16 @@
     Make them with ElevenLabs sound effects (key from the environment as always) or by layering, pitched lower than now; keep four
     varied takes (no take twice in a row, as now). Slightly louder and carrying further than 7's steps; the quiet hiss stays.
     - Check: play the four old vs new takes for Dan side by side in the round's report (a short audio preview file).
+21. **Machinist: the two back pipes droop down onto his chest** (Dan). In the reference (Art/Reference/machinist_ref_front.png) two
+    smokestack pipes rise **up and slightly outward from behind his shoulders**, above the shoulder plates. In the game they hang down
+    toward his chest. Likely cause: on the Mixamo auto-rig (Art/Mixamo/machinist/machinist_body_mixamo.fbx) the stacks were skinned
+    to the arm / clavicle or neck bones, so they swing down when the arms leave the T-pose (or the mesh lost them and a stray piece
+    shows). Find the real cause first (look at the model in its T-pose vs in the idle / walk) and fix it:
+    - Re-weight the stacks **100% to the upper spine (Spine2 / chest) bone** so they ride rigidly with his back, or, simpler, cut them
+      from the skinned mesh and attach them as **rigid pieces parented to the chest bone** in the right place and angle.
+    - Fix it in the source so every Machinist (asteroid fights, the hall, the finale, the walkthrough) gets it.
+    - Check: image-gate frames of him from the front, side and back in idle, walk and an attack: the stacks above his shoulders, angled
+      like the reference, never below the shoulder plates (log **STACKS UP** = their tops stay above the shoulder bones every frame).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
