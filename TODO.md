@@ -104,6 +104,15 @@
     - Only after 7's "Now!" (MAR_06_H6) does the worker turn the wheel (the existing full turn of WheelW stays there).
     - Check: log **HOLD KEPT** = the worker's wheel did not move between MAR_06_H3 and MAR_06_H6. Update the beat in
       Docs/CHAPTER_MARS.md (the "Hold" section) to match.
+14. **Mars: her hand clips through the pedestal** when she takes the record (Dan). In MarsDirectorTemple.cs she is placed a fixed
+    0.62 m from the rune's centre (`Seven.Place(rf - Vector3.forward * 0.62f, ...)`) before RuneTake.Take; that spot doesn't fit the
+    Mars pedestal's size and shape, so her arm/hand goes through its stone on the reach and the lift. Fix (proposed):
+    - Stand her from the **pedestal's real bounds** (its collider/renderer bounds, not a fixed number): just outside its edge, facing it,
+      so her hands meet the rune **from above / the open side** and never pass through stone. Lower or reshape the pedestal top a
+      little if her reach can't clear it.
+    - Do the same check in **RuneTake for every chapter** (Venus holder, Mars, Europa, asteroid, mothership) since they share the code.
+    - Check: log **HAND CLEAR** per chapter = neither hand bone enters the pedestal/holder's bounds at any frame from the reach to the
+      lift-away (FAIL if it does), plus an image-gate frame of her hands on the rune with the pedestal in view.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
