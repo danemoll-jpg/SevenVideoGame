@@ -332,7 +332,7 @@ against its subtitle (`Docs/Previews/qf69/line_text_match.txt`: all match).
 
 ## QF69 — in plain words (Code, 2026-12-10): 1.1.0-rc28 (build 2035)
 - All 28 items are in, and the release is published (Latest), with a new starter (`starter-2035`) and the GameHub card pointing at it.
-- **How long / builds:** about 4.5 hours from the start to the publish, plus about 2 hours to record the walkthrough. **2 full builds:**
+- **How long / builds:** about 4.5 hours from the start to the publish, plus about 4 hours for the walkthrough (two takes: the first froze in the finale, see QF70). **2 full builds:**
   the first failed one build check (a helper named `Esc(` read as a keyboard key). There were also 6 player-only rebuilds, for the
   Received clips' framing, the crystal-check fixes and the gate reframes.
 - **Proof:** whole-game run A (Mars first, the asteroid first, the race won) PASS and run B (Europa first, the mothership first, the
@@ -349,8 +349,10 @@ against its subtitle (`Docs/Previews/qf69/line_text_match.txt`: all match).
   - `Docs/Previews/qf69/old_vs_new_machinist_steps.mp3` (+ `_spectrum.png`)
   - `Docs/Previews/qf69/eight_more/old_then_takes_1-4.mp3`
   - `Docs/Previews/qf69/elder/elder_vs_others.mp3` (+ the three candidates)
-- **The walkthrough:** `Builds/Playthrough/rc28/` (story only, no Grand Circuit races; the recording player faces where it goes and
-  never idles: `NaturalPad`).
+- **The walkthrough:** `Builds/Playthrough/rc28/` - 8 MP4s, about 2 h 02 min (story only, no Grand Circuit races; `README.txt` gives
+  the time of every QF69 item). The recording player faces where it goes and keeps moving (`NaturalPad`), but it still stood still
+  46 times for over 3 s (5.2 min in all, longest 19.4 s), mostly while a story wait or a cutscene was about to start. Whole-game run
+  PASS (9 / 9 pieces, the credits rolled).
 
 ## QF70: leftovers from QF69's checks
 - **HAND CLEAR (QF69 14), Mars and Europa:** a fingertip touches the holder about 1 cm deep on a few frames of the reach (Mars 9 of
@@ -367,6 +369,12 @@ against its subtitle (`Docs/Previews/qf69/line_text_match.txt`: all match).
 - **Venus C10:** the objective still says "Touch the crystal" during the take (seen in the captures).
 - **The QF69 test captures** (blades / stacks front, side, back) fail the gate in their own check runs: a wall in front, and flat
   backgrounds. Test-only shots, not in the release gate.
+- **The walkthrough's first take froze in the finale** at the sneak's first cover (cover 1 of 5): 7 crouched ~3 m short of the cover
+  marker and the bot's skip presses (Y) never reached the game for 30 game-min. It did not happen again in two short finale runs or in
+  take 2, and nothing in Player.log explains it. Watch for it; if it comes back, log what the input system sees at that moment.
+- **The bot's sneak in the finale is poor:** the light catches it many times (up to 12 in one test run, 9 at cover 3 in run A) and it
+  takes the offered skip at cover 2 in short runs. A player could do the same, so it isn't blocking, but the sneak bot could aim better.
+- **NaturalPad still stands still** 46 times in the walkthrough (> 3 s, 5.2 min in all): mostly at story waits in Mars, Europa and Venus.
 - Not done: the claude.ai project docs were not updated with the two story rules (only `Docs/STORY.md`); this session has no access
   to them.
 

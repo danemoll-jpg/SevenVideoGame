@@ -145,7 +145,35 @@ ITEMS_QF65 = [
     ("4", r"EUR_11 \(QF64 5\)", "03_", "the Tunneler's rig bores into the dock's ice wall: the dark ribbed bore left behind, no intact wall in front of it"),
     ("4", r"FIN_08 \(QF64 5\)", "08_", "the Tunneler drills in on his rig (its work lamps on); his mining craft for the fight"),
 ]
-ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65}
+# QF69: Dan's 28 small fixes, for the rc28 recording (order Europa first, the mothership before the asteroid)
+ITEMS_QF69 = [
+    ("1", r"LINE s08_02_cat", "01_", '"Into the glowing beam?" as a question'),
+    ("12", r"FLOAT JOKE \(QF69 12\)", "01_", "why she climbs here instead of using telekinesis"),
+    ("18", r"ARRIVAL ORDER \(QF69 18\) Venus: the arrival begins", "02_", "7 down the beam first, then the bike (the same on every world)"),
+    ("5", r"LINE VEN_B01_10", "02_", "VEN_B01_10, the new line"),
+    ("6", r"CRYSTAL TAKE \(QF69 6\)", "02_", "the cube taken once, into her case beside the dodecahedron, no drop"),
+    ("7", r"ARRIVAL LOOK-OUT", "03_", "the vanished ship (the whole ship gone) and the look-out at the opening in the ice"),
+    ("27", r"LINE EUR_09_S0", "03_", "the Scree worker (the elder's new voice is in the finale's cells, below)"),
+    ("9", r"EUR_11 \(QF69 9\)", "03_", "the Tunneler's rig bores out through the dock's outer wall"),
+    ("10", r"escape \(QF13 14 / QF69 10\)", "03_", "the base explosion, seen from a safe distance"),
+    ("11", r"VANISH CLEAN \(QF69 11\) MAR_01 \(the vanish complete\)", "04_", "Mars arrival: the whole ship vanishes"),
+    ("13", r"HOLD \(QF69 13\)", "04_", '"Holding." - the worker holds his wheel still'),
+    ("14", r"STAND SPOT \(QF69 14\) Mars, the take", "04_", "her hands on the tetrahedron, clear of the pedestal"),
+    ("15", r"BIA_02 STARTLE", "05_", "Nela speaks into her mind (the old \"too sudden\" line is gone)"),
+    ("16", r"LEAF FLOP", "05_", "the seedling joke, re-worded"),
+    ("17", r"LINE BIA_11_01", "05_", "the memory chamber's lines, re-worded"),
+    ("19", r"scene AST_05_blades complete", "06_", "the arc blades, curved the other way (from here on)"),
+    ("21", r"STACKS UP", "06_", "the Machinist's back pipes stand up"),
+    ("20", r"BOSS machinist: the fight begins", "06_", "his heavier metal footsteps (the fight)"),
+    ("22", r"LINE CAT_02_01", "07_", "a real reason to head to the square"),
+    ("27", r"LINE FIN_03_C1", "08_", "the Scree elder's new voice (no longer the Barker's)"),
+    ("23", r"WALL NAME \(QF69 23\): 'The Moon'", "08_", "the place names carved into the chamber wall"),
+    ("24", r"MOON SCREEN", "08_", "the Moon's vision on solid wall"),
+    ("25", r"ONE RIG \(QF69 25\): his drill rig", "08_", "the Tunneler fights from his drill rig"),
+    ("26", r"LINE FIN_10_06", "08_", '"Don\'t worry... I have eight more." - struggling, breathless'),
+    ("28", r"LINE FIN_12_01", "08_", '"Received": every world animated'),
+]
+ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69}
 
 
 def seconds(f):
