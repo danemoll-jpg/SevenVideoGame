@@ -135,6 +135,17 @@
     - BIA_06_03 Resident: **"They were seeds when the bridge broke."** (deadpan, weary; a leaf flops onto their face)
     - BIA_06_04 7: **"Heh. Then you'd better get them up there."** (steps aside)
     - Re-voice 02b, 03 and 04; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
+17. **Mothership memory chamber: "Would you like to share what you saw?" / "Not yet." / "Then not yet." makes no sense** (Dan). 7 has
+    just told Nela what she saw (BIA_11_08/09), so being asked to "share" it reads as a repeat, and "Not yet" seems to refuse
+    something she already did. What it means: share it **with the archive**, i.e. record her own memory into it, the way the person in
+    the vision did. Say that plainly (proposed, use unless Dan changes it):
+    - BIA_11_11 Nela: **"You could leave it here, as they did. The archive would keep it."** (unpressured; a glance at the empty
+      position 7 noticed in BIA_11_04)
+    - BIA_11_12 7: "Not yet." (looks at the empty place, then at her hand; unchanged)
+    - BIA_11_13 Nela: **"Then it will wait for you."** (inclines her head)
+    - BIA_12_08 (with Panther, later): **"Nela asked if I wanted to leave it in their archive."** (replaces "They asked if I wanted to
+      share the vision."); 12_09 "Did you?" / 12_10 "No. Not with everyone." then read right: she keeps it for Panther.
+    - Re-voice BIA_11_11, 11_13 and 12_08; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
