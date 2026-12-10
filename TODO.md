@@ -20,6 +20,9 @@
    - **VEN_C01_06 Panther** (eyes still on the flyer): "Mm? Yes. Dust. Machinery."
    - **VEN_C01_07 7:** "Mm-hmm." (amused)
    (Cut "Don't even think about it." / "I was admiring the wildlife.".) Voice 7 and Panther; update VENUS-LINES.md / CHAPTER2_VENUS.md.
+5. **Venus, VEN_B01_10 7:** "I'd have to lie on the floor." → **"I'd have to lie down on the floor to not look down at you."** (Dan), delivered
+   **playfully, teasing, a laugh in her voice** (it answers Panther's "You could say it without looking down at me."). Re-voice with 7
+   (Eleven v3 audio tags for the playful read); update VENUS-LINES.md / CHAPTER2_VENUS.md; subtitle matches.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
