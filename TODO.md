@@ -74,6 +74,13 @@
     - Then the debris settling, the dark silhouette of what's left, and the Cetaceans' calls returning (§13 as now).
     - Keep it non-graphic (no one is in it: the Scree are all on the transports, Tunneler has drilled away). In greyscale, the light and
       the ring carry it. Captures: her looking back, the flash, the ring mid-expansion, the ring passing her.
+11. **Mars arrival: the same monitor problem as Europa (item 7), and many parts of the ship don't disappear in the "invisible ship" view**
+    (Dan). (a) Like item 7: anything "shown on the monitor" during the vanish view is shown in the world instead (the camera looking out
+    at it, picked out with a soft glow). (b) **The vanish view hides the whole saucer**: every interior and exterior part (walls, window
+    frames, cabinets, the console and its screen, the galley, the floor ring, lights, cables, the bike bay, the hull) except **7 in her
+    pilot's chair and Panther** (the chair can stay as the one anchor). Build the hide list from the saucer prefab itself (everything under
+    it except the chair / characters), not a hand-made list, so new parts are covered automatically. Say which parts stayed visible and
+    why. Check every arrival / talk that uses the vanish view in every chapter (`VANISH CLEAN`: no saucer renderer visible but the chair).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
