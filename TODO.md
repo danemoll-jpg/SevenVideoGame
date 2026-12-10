@@ -213,6 +213,12 @@
     - Match the rig to the races (the same Tunneler rig model) so he's recognisable.
     - Check: log **ONE RIG** = only the new rig model is visible from his entrance to his defeat; image-gate frames of him at the
       levers mid-fight, during a stun sag, and her on its deck.
+26. **FIN_10_06 Panther "Don't worry… I have eight more." - re-voice it as a struggling, breathless line** (Dan). He's badly hurt: the
+    words come under laboured, shallow breath - a pained inhale before "Don't worry", a catch / wince in the pause, "I have eight more"
+    pushed out on what breath he has, barely above a whisper, the dry humour still just there. Re-generate with Panther's voice
+    (stability low, more breath / strain; try a few takes and keep the one that sounds most hurt but still him); if the voice tool
+    can't do the breath, layer in soft laboured breaths before and after. Update the direction in Docs/CHAPTER_FINALE.md. Check: put
+    the chosen take and the old one in the round's report for Dan to compare.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
