@@ -146,6 +146,14 @@
     - BIA_12_08 (with Panther, later): **"Nela asked if I wanted to leave it in their archive."** (replaces "They asked if I wanted to
       share the vision."); 12_09 "Did you?" / 12_10 "No. Not with everyone." then read right: she keeps it for Panther.
     - Re-voice BIA_11_11, 11_13 and 12_08; update Docs/CHAPTER_BIAVEH.md and Docs/BIAVEH-LINES.md.
+18. **Arrivals: 7 comes out first, then the bike - the same order on every world** (Dan). On the asteroid the bike comes out of the
+    bike hold before she comes down the beam (AsteroidDirectorFlow.cs: `HoldBikeOut(L.BikePad, ...)` runs before `SaucerBeam.Lower`).
+    Dan sees 7 first on the other worlds. Note: the code shows Mars (MarsDirectorFlow.cs LandingTail) and Europa (EuropaDirector.cs
+    ~721) also run HoldBikeOut first, so check what actually plays and fix them too if needed. Fix (proposed):
+    - One order everywhere, the way Venus does it: **7 comes down the beam first** and lands, **then** the bike hold opens and the
+      bike glides out to its spot beside her (she can glance at it / step toward it). Use one shared arrival routine so the chapters
+      can't drift apart again.
+    - Check: log **ARRIVAL ORDER** per chapter = 7 landed before the bike hold opened (FAIL otherwise).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
