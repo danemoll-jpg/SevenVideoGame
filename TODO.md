@@ -31,6 +31,12 @@
    double take and the drop (two `RuneTake` calls, a `hold.Hold` released by a later camera cut or a physics body switched on). Add to
    the checks: `RUNE TAKES` = 1 per chapter, and no crystal ever has a physics drop / falls below its holder (`CRYSTAL DROP` = 0), every
    chapter. Close-up captures of the take.
+7. **Europa arrival: while the ship is "invisible" (the vanish-ship view), 7 says there's a way down and it's shown on a monitor, but no
+   monitor is visible then** (Dan). Show the way down **in the world** instead: on her line, the camera looks out and down through the
+   vanished hull at the real opening in the ice (a crack / dark shaft through the shelf), and it's picked out the same way the guide
+   orbs mark things (a soft glow ring or a pulse on the opening), then holds on it. No monitor graphic during the vanish view; if a
+   scanner read-out is wanted, it comes after the hull returns, on the console's screen (QF50 18's rule). Same check for every arrival
+   that uses the vanish view: nothing is "shown on a monitor" while the ship is invisible.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
