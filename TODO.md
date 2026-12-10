@@ -62,6 +62,18 @@
    and height plus a margin): as he drills in, the hole grows with the cone and the body slides into it without clipping, ice chunks and
    spray blowing out; afterwards a dark, round, ribbed tunnel the rig's size, with frost on the rim. Check the rig's bounds against the
    hole at every frame (`BORE FIT`); the same check for the finale's entrance.
+10. **Europa: a much bigger base explosion, seen from a safe distance** (Dan: she should clear it completely, not be right up on it when it
+    blows; a huge, classic sci-fi "space station" blast). Stage the end of the escape (§12) like this:
+    - **She gets well clear first:** the escape run ends with her bursting out of the base's last tunnel into open water and racing away;
+      the camera follows until the base is a distant shape behind her (a few hundred metres), then she slows and **turns to look back**.
+    - **The blast, wide and from her distance:** a beat of silence, then a blinding white flash from the base's core that whites out the
+      frame for a moment; the base breaking apart from the inside in a chain of secondary flashes; then a **huge expanding shockwave ring**
+      racing outward through the water (a bright, flat ring of churned water and light, wider than the base), with a ball of bubbles and
+      debris billowing up behind it and cracks running across the ice ceiling above; the ring reaches and passes her (the bike rocks,
+      the camera shakes, the light washes over her) and dies away. A deep, rolling boom that arrives a moment after the flash (distance).
+    - Then the debris settling, the dark silhouette of what's left, and the Cetaceans' calls returning (§13 as now).
+    - Keep it non-graphic (no one is in it: the Scree are all on the transports, Tunneler has drilled away). In greyscale, the light and
+      the ring carry it. Captures: her looking back, the flash, the ring mid-expansion, the ring passing her.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
