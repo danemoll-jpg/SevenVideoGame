@@ -272,21 +272,30 @@ namespace Seven.EditorTools
                     float x = -0.25f + (i % 6) * 0.1f, z = -0.15f + (i / 6) * 0.1f; var b0 = new Vector3(x, 0.12f, z);
                     bool edge = Mathf.Abs(x) > 0.2f || Mathf.Abs(z) > 0.12f;
                     var outward = new Vector3(x, 0f, z).normalized;
-                    float h = 0.14f + Rn() * 0.16f;
+                    float h = 0.34f + Rn() * 0.36f;                     // QF69 (16): far too big for seedlings (they were seeds when the bridge broke)
                     // the stem: up, then (at the edges) out and over the side, drooping
-                    var tip = edge ? b0 + Vector3.up * h * 0.7f + outward * (0.16f + Rn() * 0.1f) + Vector3.down * 0.05f : b0 + Vector3.up * h + new Vector3(Rn() - 0.5f, 0f, Rn() - 0.5f) * 0.06f;
+                    var tip = edge ? b0 + Vector3.up * h * 0.7f + outward * (0.3f + Rn() * 0.18f) + Vector3.down * 0.1f : b0 + Vector3.up * h + new Vector3(Rn() - 0.5f, 0f, Rn() - 0.5f) * 0.06f;
                     Sweep(lv2, lt2, new[] { b0, Vector3.Lerp(b0, tip, 0.5f) + Vector3.up * 0.05f, tip }, 0.006f, false, 4);
                     // the leaves: two to four soft blades round the tip
                     int nl = 2 + (i % 3);
                     for (int kk = 0; kk < nl; kk++)
                     {
                         float a = kk * 360f / nl + i * 37f; var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                        Ellipsoid(lv2, lt2, tip + d * 0.035f + Vector3.down * 0.01f * kk, new Vector3(0.022f + Mathf.Abs(d.x) * 0.02f, 0.006f, 0.022f + Mathf.Abs(d.z) * 0.02f), 3, 6);
-                        Ellipsoid(gv2, gt2, tip + d * 0.065f, Vector3.one * 0.006f, 2, 4);              // the glowing leaf tip
+                        Ellipsoid(lv2, lt2, tip + d * 0.08f + Vector3.down * 0.02f * kk, new Vector3(0.055f + Mathf.Abs(d.x) * 0.05f, 0.01f, 0.055f + Mathf.Abs(d.z) * 0.05f), 3, 6);
+                        Ellipsoid(gv2, gt2, tip + d * 0.15f, Vector3.one * 0.01f, 2, 4);              // the glowing leaf tip
                     }
                     if (i % 5 == 2) { var c0 = tip + Vector3.up * 0.01f; var pts = new List<Vector3>(); for (int kk = 0; kk <= 8; kk++) { float a = kk * 0.7f; float r = 0.035f * (1f - kk / 10f); pts.Add(c0 + new Vector3(Mathf.Cos(a) * r, 0.02f + kk * 0.006f, Mathf.Sin(a) * r)); } Sweep(lv2, lt2, pts, 0.004f, false, 4); }   // an unfurling frond
                 }
                 foreach (var g in sk.Save("Seedlings_Mesh", seedlings)) g.transform.localPosition = Vector3.zero;
+                // QF69 (16): one long leaf on its own hinge, leaning toward the carrier (she faces -x: the tray is in front of her, she
+                // is at +x) - BiavehDirectorFlow flops it onto her face on "They were seeds when the bridge broke."
+                var flop = new GameObject("SeedlingsFlop").transform; flop.SetParent(seedlings, false); flop.localPosition = new Vector3(0.18f, 0.12f, 0.04f);
+                var fk = new AK(); var (fv, ft) = fk.Of(m.leaf); var (fg, fgt) = fk.Of(m.glow);
+                var stem = new[] { Vector3.zero, new Vector3(0.02f, 0.35f, 0f), new Vector3(0.08f, 0.62f, 0.01f), new Vector3(0.18f, 0.74f, 0.02f) };
+                Sweep(fv, ft, stem, 0.01f, false, 5);
+                for (int kk = 0; kk < 4; kk++) Ellipsoid(fv, ft, stem[3] + new Vector3(0.06f + kk * 0.07f, -0.02f * kk, 0f), new Vector3(0.07f, 0.012f, 0.05f), 3, 6);
+                Ellipsoid(fg, fgt, stem[3] + new Vector3(0.32f, -0.07f, 0f), Vector3.one * 0.012f, 2, 4);
+                foreach (var g in fk.Save("SeedlingsFlop_Mesh", flop)) g.transform.localPosition = Vector3.zero;
             }
 
             // ---------------------------------------------------------------- BIA_07: the garden, the wall with the remembered door, the seam, relay 2, the glass, the opening

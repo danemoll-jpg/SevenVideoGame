@@ -185,7 +185,7 @@ namespace Seven
                 if (_stepCd > 0f || Restrained) return;
                 _stepCd = 0.18f; Steps++;
                 int take; do take = Random.Range(1, 5); while (take == _lastTake); _lastTake = take;
-                AudioKit.Play("machinist_step_" + take, f.position, 1f, 0.07f, AudioKit.Bus.Sfx, 70f);
+                AudioKit.Play("machinist_step_" + take, f.position, 1f, 0.07f, AudioKit.Bus.Sfx, 95f);   // QF69 (20): heavier takes, carrying further (70 -> 95 m)
                 if (Random.value < 0.3f) AudioKit.Play("machinist_hiss", f.position + Vector3.up * 1.2f, 0.35f, 0.1f, AudioKit.Bus.Sfx, 30f);
                 var cam = Camera.main;
                 if (cam != null) { float d = Vector3.Distance(cam.transform.position, f.position); if (d < 14f) CameraShake.Quake(0.18f, 0.12f * (1f - d / 14f)); }

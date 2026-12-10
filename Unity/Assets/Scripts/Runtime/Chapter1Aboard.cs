@@ -460,7 +460,7 @@ namespace Seven
         bool _consoleMarker;
         void LateUpdate()
         {
-            LateUpdateStaging(); LateUpdateCatMoments(); LateUpdateBiaveh(); DriveConsoleGuide();
+            LateUpdateStaging(); LateUpdateCatMoments(); LateUpdateBiaveh(); DriveConsoleGuide(); LateUpdateQF69();
             if (!Active) return;
             if (_shapeInLeft && Shape != null) Shape.transform.position = Palm(false) + Vector3.up * (MoonLayout.ShapeRadius * 0.6f) + Seven.transform.forward * 0.02f;
         }
@@ -677,7 +677,11 @@ namespace Seven
             yield return Wait(0.8f);
             yield return AlignCatToBowl();
             yield return UI.Fade(0f, 1.0f);
+            // QF69 (2): from here to the end of the marking talk his eyes follow the crystal (her face for his lines and her answers);
+            // he lifts his head from the bowl to watch it come out, then goes back to eating
+            CatEats(false); CrystalWatch(true);
             yield return TakeFromBelt();                            // QF5: from the pouch at her belt to beside her plate
+            CatEats(true);
             StartEating(2);                                         // "7 takes a few bites."
             yield return Wait(1.6f);
             if (Auto || DemoBoot.PlayerSim && Cap != null) { ImageGate.Expect(Seven.transform, "7 at the table with her sandwich", 0f, "qf48_3a"); yield return Cap.Shot("qf48_3a_the_meal_wide"); }
@@ -769,7 +773,7 @@ namespace Seven
             yield return Say("s10_20_cat");                       // Turn it over.
             // "She rotates it." - the camera finds the marked face
             yield return RotateShape(MarkingToCat(), 1.5f);
-            _catPose.Tilt = 0f;
+            CatSpotsMarking();                                    // QF69 (2): the head tilt when he spots the marking (was: Tilt 0)
             var mn = Shape.transform.rotation * ElarimShape.MarkNormal;
             var close = Shape.transform.position + (mn * 0.9f - TableOut * 0.3f).normalized * 0.34f;
             _focus.Set(false); _lastCut = Time.time;
@@ -801,7 +805,8 @@ namespace Seven
             _ik.LookPos = Cat.transform.position + Up * 0.18f;
             yield return Wait(0.5f);
             yield return Say("s10_29_7");                         // Us?
-            // "Cat glances toward his bowl."
+            // "Cat glances toward his bowl." (QF69 (2): the end of the crystal / marking stretch)
+            CrystalWatch(false);
             yield return Turn(Cat.transform, Bowl.position, 0.5f, 220f);
             yield return Say("s10_30_cat");                       // Unless this was a farewell dinner.
             yield return Say("s10_31_7");
@@ -845,6 +850,7 @@ namespace Seven
             if (Auto) Cap.Log($"scene 10 'The galley' lasted {Time.time - sceneStart:0.0}s; bites {_bites}; cat chewing {_catPose.ChewSeconds:0.0}s (only while eating); silences: {string.Join(" | ", _silenceLog)}");
             // back to exploring: 7 beside her seat, the cat down from the table
             StopEating();
+            CrystalWatch(false);
             CatEats(false); _catPose.Lean = 0f; _catPose.Tilt = 0f; _catPose.EarToward = null;
             _ik.RightW = 0f; _ik.LeftW = 0f; _ik.LookW = 0f;
             _forkInHand = false; Fork.SetPositionAndRotation(_forkHome, _forkHomeRot);

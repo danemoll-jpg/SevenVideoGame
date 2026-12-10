@@ -26,6 +26,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_02_05` | Panther | Good. I’m glad one of us knew that. |  |
 | `EUR_02_06` | 7 | Keep an eye on the ship. | a small laugh |
 | `EUR_02_07` | Panther | Happily. |  |
+| `EUR_02_P1` | Panther | The ice is thick. I can hear you, but I can't see through your eyes down there. You'll have to describe things. | the link thinning |
 
 ## EUR_03 — First descent — wonder
 
@@ -39,7 +40,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_03_06` | 7 | Did you hear that? |  |
 | `EUR_03_07` | Panther | Through your connection. A little. |  |
 | `EUR_03_08` | 7 | I wish you could see this. |  |
-| `EUR_03_09` | Panther | I'm sure it's lovely. I'm also sure it's wet. I'll admire it from up here. | perfectly content |
+| `EUR_03_09` | Panther | I'm sure it's lovely. I'm also sure it's wet. I'll take your word for it from up here. | perfectly content |
 
 ## EUR_04 — The cetacean settlement
 
@@ -69,7 +70,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | id | who | line | direction |
 | --- | --- | --- | --- |
 | `EUR_05O_01` | 7 | Ha! |  |
-| `EUR_05O_02` | Panther | Was that a racing line or a near-death experience? Either way - educational. |  |
+| `EUR_05O_02` | Panther | That sounded like a racing line. Or a near-death experience. Either way - educational. |  |
 | `EUR_05O_03` | 7 | Very. |  |
 
 ## EUR_05L — Race: after a loss
@@ -139,9 +140,9 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `EUR_09_06` | 7 | What happens to the base? |  |
 | `EUR_09_07` | Scree worker | This section will not survive. |  |
 | `EUR_09_08` | 7 | Then nobody stays in it. |  |
-| `EUR_09_S1` | Panther | Then you'll want to know who's in it. There are more of them behind that door. | privately |
+| `EUR_09_S1` | Panther | Then you'll want to know who's in it. Listen - more voices, behind that door. | privately |
 | `EUR_09_S2` | Scree worker | My crew. He locks us in between shifts. |  |
-| `EUR_09_P1` | Panther | They think you're one of his. | privately |
+| `EUR_09_P1` | Panther | They sound frightened. They think you're one of his. | privately |
 | `EUR_09_P2` | 7 | It's all right. I'm not with him. | gently, through the window |
 | `EUR_09_P3` | Scree worker | Every time that door opens, some of us are taken down to the deep shafts. | wary, not moving |
 | `EUR_09_01` | Scree worker | Where are we being taken this time? |  |

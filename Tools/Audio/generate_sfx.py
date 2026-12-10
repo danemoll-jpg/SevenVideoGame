@@ -147,6 +147,7 @@ SFX = [
     ("europa_rupture", "Single heavy underwater rupture: a deep thump, metal tearing and a rush of bubbles.", 2, False, "Europa: ruptures chasing her"),
     ("europa_pressure_wave", "A deep underwater pressure wave whoosh, a heavy surge of water passing, then calm.", 3, False, "Europa: the pressure wave after the escape"),
     ("europa_device_place", "A small device clamps onto metal with a magnetic clunk and a soft beep.", 1, False, "Europa: placing a demolition device"),
+    ("europa_blast_far", "One enormous distant underwater explosion heard from far away: a very deep muffled boom that rolls on and on like thunder through water, low rumble fading slowly.", 7, False, "Europa (QF69 10): the base blowing up, heard from a safe distance"),
     # Round 15 (Mars - The Divided Kingdoms)
     ("mars_amb_wind", "Dry wind across a vast open stone plain, soft gusts, faint grit hissing over rock, distant hollow resonance.", 20, True, "Mars: the plains, the ravine, the temple approach"),
     ("mars_amb_market", "A calm busy market street of a stone town: many soft distant voices murmuring (no words), footsteps, carts rolling, light clatter of goods.", 20, True, "Mars: the settlements (crowd / market ambience)"),
@@ -193,10 +194,14 @@ SFX = [
     ("ratwing_flap", "Heavy leathery wing beats of a large bat-like creature taking off: three strong flaps with air whooshes.", 1.8, False, "Round 17: Ratwing's wings"),
     ("ratwing_strike", "Sharp claws striking a glass barrier hard, a cracking thud and a scrape.", 1, False, "Round 17: Ratwing hits a partition / barrier"),
     # QF21 (5): the Machinist's heavy steps (four takes so it never sounds looped), his servos, the piston hiss; System's whistle
-    ("machinist_step_1", "One single heavy footstep of a four-metre iron machine on a metal floor: a deep metallic clunk with a short low boom, a brief piston hiss after it.", 1, False, "QF21: the Machinist's step (take 1)"),
-    ("machinist_step_2", "A single very heavy iron foot landing on a steel deck plate: deep resonant clank, faint rattle of loose armour plates, low thud.", 1, False, "QF21: the Machinist's step (take 2)"),
-    ("machinist_step_3", "One massive mechanical footfall on riveted metal flooring: a dull deep clunk, a short hydraulic sigh, metal plates rattling once.", 1, False, "QF21: the Machinist's step (take 3)"),
-    ("machinist_step_4", "A giant robot's single footstep on an iron floor in a large hall: low heavy metallic impact, slight ring, a hiss of pistons.", 1, False, "QF21: the Machinist's step (take 4)"),
+    # QF69 (20, Dan): deeper and heavier - a big mass landing (a low, weighty thud) with a short metal clang / ring on top; a touch
+    # of servo whine on takes 2 and 4. The QF21 takes are kept in Docs/Previews/qf69/machinist_steps_old/.
+    # After generating, each take went through ffmpeg -af "acompressor=threshold=-22dB:ratio=3:attack=8:release=160:makeup=1,
+    # loudnorm=I=-14:TP=-1:LRA=7:linear=true" (about 2.5 dB more body than the QF21 takes; Docs/Previews/qf69/machinist_steps_measure.txt).
+    ("machinist_step_1", "One enormous heavy iron foot slamming down on a steel deck: a deep low weighty thud and, at the same instant, a loud short bright metallic CLANG of steel striking steel that rings for a moment. Metal on metal, powerful.", 1.2, False, "QF69 20: the Machinist's step (take 1)"),
+    ("machinist_step_2", "A colossal iron robot foot stomping once on a steel floor plate: a deep booming thud with a sharp ringing clang of steel on steel on top, then a faint short electric servo whine as the leg settles. Heavy metal on metal.", 1.2, False, "QF69 20: the Machinist's step (take 2, servo)"),
+    ("machinist_step_3", "One massive four-metre machine's footfall on riveted steel: a deep heavy dull thump that shakes the floor, a brief metallic ring of the deck plate on top, nothing else. Very low and weighty.", 1.2, False, "QF69 20: the Machinist's step (take 3)"),
+    ("machinist_step_4", "A giant armoured robot's heavy step onto an iron deck in a large hall: a low weighty impact thud and a short resonant steel clang, then a short whine of servo motors. Deep, heavy, metal on metal.", 1.2, False, "QF69 20: the Machinist's step (take 4, servo)"),
     ("machinist_servo", "Large industrial servo motors whirring as a heavy mechanical arm turns, smooth rising and falling whine, low gear hum.", 1.5, False, "QF21: the Machinist's servos on turns and arm moves"),
     ("machinist_hiss", "A short burst of pressurised steam escaping from heavy hydraulic pistons, sharp hiss fading out.", 1, False, "QF21: his piston legs"),
     ("ast_steam_whistle", "A small brass steam whistle giving one short cheerful toot with a puff of steam, old machinery.", 1, False, "QF21 (2): System's announcement whistle"),

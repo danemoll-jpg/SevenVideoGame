@@ -266,6 +266,7 @@ namespace Seven
             float size0 = RuneSizes.Measure(Sphere), size1 = 0f;                     // QF50 (9)
             if (Sphere != null) Sphere.SetParent(null, true);                         // released from the cradle
             var hold = HoldPose.On(Seven.gameObject);
+            CrystalWatch.Track("Cattalus", Sphere);                                 // QF69 (6): RUNE TAKES / CRYSTAL DROP as seen
             if (Sphere != null) hold.Hold(Sphere, true, true, "the sphere (both hands)", RuneSizes.SphereR);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { if (Sphere != null) Sphere.position = Vector3.Lerp(sp, held, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             yield return Wait(0.5f);

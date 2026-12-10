@@ -73,6 +73,9 @@ def main():
         sp = l["speaker"]
         if l.get("tagged"):
             model, st, text = "eleven_v3", V3, l["tagged"]          # QF30 (15): several audio tags (crying)
+        elif sp == "worker2":       # QF69 27: the elder speaks plainly - Eleven v3 (his designed voice renders true there), never a tag;
+            model, st = "eleven_v3", V3                                # slow, small pauses = the spoken text in speak_text.json
+            text = json.load(open(os.path.join(ROOT, "Tools", "Voice", "speak_text.json"), encoding="utf-8")).get(l["id"], text)
         elif sp in ("archive", "rest"):
             model, st = "eleven_multilingual_v2", V2[sp]
         elif sp == "seven" or l["direction"]:

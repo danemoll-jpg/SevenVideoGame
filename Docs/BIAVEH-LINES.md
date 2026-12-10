@@ -24,9 +24,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | id | speaker | line | direction |
 |---|---|---|---|
 | `BIA_02_01` | Nela | Welcome to Veyra. I am Nela. Please hold your course. Our guardians will let you through. | Calm |
-| `BIA_02_02` | 7 | Oh—hello. |  |
-| `BIA_02_03` | Nela | Forgive me. Was that too sudden? | Gentle concern |
-| `BIA_02_04` | 7 | A little. Usually there’s a cat attached to that voice. |  |
+| `BIA_02_02` | 7 | Oh! Hello. | Startled, not casual |
+| `BIA_02_03` | Nela | Forgive me. I should have warned you before speaking in your mind. | Gentle concern |
+| `BIA_02_04` | 7 | A little. Usually the voice in my head comes with a cat attached. |  |
 | `BIA_02_05` | Panther | A considerable improvement, generally. | Composure returning |
 | `BIA_02_06` | 7 | That’s the door? |  |
 | `BIA_02_07` | Panther | Apparently. |  |
@@ -101,13 +101,13 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | id | speaker | line | direction |
 |---|---|---|---|
 | `BIA_06_N1` | Nela | He cut the cable that held our bridge in line. The span drifted apart, and our people are stranded on the far side. | Concerned |
-| `BIA_06_N2` | Nela | The bridge's service controls are up on the relay housing, above the junction. Bring the segments back together. | Precise |
+| `BIA_06_N2` | Nela | The bridge's service controls are up on the relay housing, above the junction. Like the relays, they answer only a hand. | Precise |
 | `BIA_06_01` | Resident | Thank you. We thought we might be here all day. |  |
 | `BIA_06_02` | 7 | What are you carrying? |  |
 | `BIA_06_02a` | Resident | Seedlings for the upper gardens. Every district grows a few for the others. |  |
-| `BIA_06_02b` | 7 | They look ready to plant themselves. | A small smile |
-| `BIA_06_03` | Resident | They were smaller when I left home. | Weary amusement |
-| `BIA_06_04` | 7 | Heh. Good luck. |  |
+| `BIA_06_02b` | 7 | They look a bit big for seedlings. |  |
+| `BIA_06_03` | Resident | They were seeds when the bridge broke. | Deadpan, weary |
+| `BIA_06_04` | 7 | Heh. Then you'd better get them up there. |  |
 | `BIA_06_05` | Nela | We have the crossing. Everyone is through. | Relief |
 | `BIA_06_N3` | Nela | That district can hear us again. | Relief |
 | `BIA_06_06` | Panther | And he’s lost that passage. |  |
@@ -152,6 +152,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_08_08` | 7 | See you on the other side. |  |
 | `BIA_08_N2` | 7 | An airlock. One door at a time. | Quietly, to herself |
 | `BIA_08_N3` | 7 | No power. The coupling's knocked loose… all the way up there. |  |
+| `BIA_08_N3b` | 7 | And the shielding swallows my reach too. By hand, then. |  |
 | `BIA_08_09` | 7 | Panther? |  |
 | `BIA_08_10` | Panther | Here. | Immediate |
 | `BIA_08_11` | 7 | Good. | Releases a breath |
@@ -217,9 +218,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_11_07` | Nela | What did you see? |  |
 | `BIA_11_08` | 7 | Someone recording a memory. They waited a long time before they did it. | Quiet reflection |
 | `BIA_11_09` | 7 | I remember waiting with them. | Gentle recognition, not panic |
-| `BIA_11_11` | Nela | Would you like to share what you saw? | Unpressured |
+| `BIA_11_11` | Nela | You could leave it here, as they did. The archive would keep it. | Unpressured |
 | `BIA_11_12` | 7 | Not yet. |  |
-| `BIA_11_13` | Nela | Then not yet. |  |
+| `BIA_11_13` | Nela | Then it will wait for you. |  |
 
 ## BIA_12 — One familiar voice
 
@@ -231,7 +232,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_12_05` | 7 | Is the ship still vibrating? |  |
 | `BIA_12_06` | Panther | Apparently. |  |
 | `BIA_12_07` | 7 | Heh. | Soft laugh |
-| `BIA_12_08` | 7 | They asked if I wanted to share the vision. |  |
+| `BIA_12_08` | 7 | Nela asked if I wanted to leave it in their archive. |  |
 | `BIA_12_09` | Panther | Did you? | Gentle |
 | `BIA_12_10` | 7 | No. Not with everyone. |  |
 | `BIA_12_11` | Panther | You don’t have to tell me either. |  |

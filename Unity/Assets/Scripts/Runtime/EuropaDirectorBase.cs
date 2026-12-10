@@ -552,15 +552,15 @@ namespace Seven
             if (bl != null) { bl.gameObject.SetActive(true); bl.position = BaseCore; bl.localScale = Vector3.one * 0.2f; }
             var buckle = new List<(Transform t, Vector3 p, Quaternion r)>();
             foreach (var n in new[] { "WorkPlatform", "PipesAndIntakes" }) { var g = GameObject.Find(n); if (g != null) buckle.Add((g.transform, g.transform.position, g.transform.rotation)); }
-            StartCoroutine(UI.Fade(0.85f, 0.08f, 1f));
+            StartCoroutine(UI.Fade(0.4f, 0.08f, 1f));
             if (Ruptures != null) { Ruptures.transform.position = BaseCore; Ruptures.Emit(500); }
             ThrowDebris(BaseCore, 22f, 16);
             bool shot = false, hit = false;
             for (float t = 0f; t < 2.6f; t += Time.deltaTime)
             {
                 float u = Mathf.Clamp01(t / 1.6f);
-                if (bl != null) { bl.localScale = Vector3.one * Mathf.Lerp(0.2f, 2.8f, Mathf.SmoothStep(0f, 1f, u)); bl.rotation = Quaternion.LookRotation(bl.position - Cam.transform.position); }
-                if (bLight != null) bLight.intensity = Mathf.Lerp(30f, 6f, u);
+                if (bl != null) { bl.localScale = Vector3.one * Mathf.Lerp(0.2f, 1.2f, Mathf.SmoothStep(0f, 1f, u)); bl.rotation = Quaternion.LookRotation(bl.position - Cam.transform.position); }
+                if (bLight != null) bLight.intensity = Mathf.Lerp(12f, 3f, u);
                 if (t > 0.12f && t - Time.deltaTime <= 0.12f) StartCoroutine(UI.Fade(0f, 0.6f, 1f));
                 foreach (var b in buckle) b.t.SetPositionAndRotation(b.p + Vector3.down * 2.5f * u * u, b.r * Quaternion.Euler(6f * u, 0f, -9f * u));
                 if (Ruptures != null && Mathf.Repeat(t, 0.15f) < Time.deltaTime) { Ruptures.transform.position = BaseCore + UnityEngine.Random.insideUnitSphere * 10f; Ruptures.Emit(60); }
@@ -569,7 +569,7 @@ namespace Seven
                 yield return null;
             }
             if (bl != null) bl.gameObject.SetActive(false);
-            Log("escape (QF13 14): the detonation shown - wide on the base, the blast (white flash, boil of bubbles + debris), the structure buckling, the shockwave on the camera");
+            Log("escape (QF13 14 / QF69 10): the first charges shown (small: the base blows for real once she is clear) - wide on the base, the blast (white flash, boil of bubbles + debris), the structure buckling, the shockwave on the camera");
         }
         void ThrowDebris(Vector3 at, float speed, int n)
         {
@@ -702,44 +702,14 @@ namespace Seven
                 if (Shots && !_escShot && me > total * 0.25f) { _escShot = true; StartCoroutine(Shot("e25b_escape_ruptures_behind_her")); }
                 yield return null;
             }
-            Bike.Rails = false;
             HideGuide();
             Log($"escape (QF13 14): try {tries}, auto-driven: blast {minGap:0}..{maxGap:0} m behind her; the blast (or its light) in the frame in {inFrame} of {frames} frames; out at {Bike.transform.position} in {Time.time - t0:0.0} s");
-            // QF13 (14): the money shot - she bursts out of the tunnel mouth a split second ahead of the blast; the fireball
-            // erupts out of the opening behind her (slow motion for a moment), the pressure wave catches and spins the bike,
-            // she wrestles it back under control - the player sees her recover; then the entrance collapses and it goes quiet
-            {
-                var bl = EscapeBlast; Light bLight = bl != null ? bl.GetComponentInChildren<Light>(true) : null;
-                var mouth = EuropaLayout.EscapeMouth; var outDir = (EuropaLayout.OpenWaterStop - mouth).normalized;
-                var wide = mouth + outDir * 28f + Vector3.Cross(Vector3.up, outDir) * 3f + Vector3.up * 1.5f;     // in the open water, looking straight back into the mouth: she bursts out toward the camera, the fireball behind her
-                Shoot(wide, mouth, 50f, 0.01f);
-                float ts0 = Time.timeScale;
-                if (bl != null) { bl.gameObject.SetActive(true); bl.position = mouth - outDir * 6f; bl.localScale = Vector3.one; }
-                AudioKit.Play("europa_demolition", mouth, 1f, 0f, AudioKit.Bus.Sfx, 300f);
-                bool s1 = false, s2 = false, shoved = false;
-                for (float t = 0f; t < 2.4f; t += Time.unscaledDeltaTime)
-                {
-                    Time.timeScale = ts0 * (t < 0.3f ? 1f : t < 1.5f ? 0.3f : Mathf.Lerp(0.3f, 1f, (t - 1.5f) / 0.9f));
-                    float u = Mathf.Clamp01((t - 0.15f) / 1.6f);
-                    if (bl != null) { bl.position = mouth + outDir * Mathf.Lerp(-6f, 1f, u); bl.localScale = Vector3.one * Mathf.Lerp(1f, 1.6f, u); bl.rotation = Quaternion.LookRotation(bl.position - Cam.transform.position); }
-                    if (bLight != null) bLight.intensity = Mathf.Lerp(14f, 4f, u);
-                    if (Ruptures != null && Mathf.Repeat(t, 0.1f) < Time.unscaledDeltaTime) { Ruptures.transform.position = mouth + outDir * 4f * u; Ruptures.Emit(70); }
-                    if (!shoved && t > 0.45f) { shoved = true; AudioKit.Play("europa_pressure_wave", null, 1f); Bike.Shove(outDir * 9f + Vector3.up * 2f, 260f); CameraShake.Quake(1.4f, 1f); ThrowDebris(mouth, 14f, 10); }
-                    if (!s1 && t > 0.7f) { s1 = true; StartCoroutine(Shot("qf13_14e_burst_out_fireball_behind_her")); }
-                    if (Shots && Time.unscaledTime > _seqAt) { _seqAt = Time.unscaledTime + 0.3f; StartCoroutine(Shot($"qf13_14s_{_seqN++:00}_burst_out")); }
-                    if (!s2 && t > 1.4f) { s2 = true; StartCoroutine(Shot("e26_the_pressure_wave")); }
-                    yield return null;
-                }
-                Time.timeScale = ts0;
-                if (bl != null) bl.gameObject.SetActive(false);
-                if (EscapeCollapse != null) EscapeCollapse.gameObject.SetActive(true);
-                // she wrestles it back under control - stay on her until she has
-                var b = Bike.transform; Shoot(EuropaLayout.SwimClamp(b.position + outDir * 7f + Vector3.Cross(Vector3.up, outDir) * 3f + Vector3.up * 1.2f, 1.5f), b.position + Vector3.up * 0.8f, 50f, 0.6f);
-                yield return Wait(1.4f);
-                yield return Shot("e27_she_recovers");
-                FollowCamera();
-            }
-            Log($"escape ride: out in open water after {tries} try/tries ({Crashes} crash(es) in total) - the pressure wave, she recovers");
+            // QF69 (10): she bursts out of the mouth and races well clear (still on rails), turns and looks back; then the base blows
+            // (rc27: the fireball erupted out of the mouth right behind her - the blast was staged on top of her)
+            yield return BurstOutAndClear();
+            yield return BaseBlows();
+            Bike.Rails = false;
+            Log($"escape ride: out in open water after {tries} try/tries ({Crashes} crash(es) in total) - clear of the base, it blew behind her, the ring passed her");
         }
         bool _escShot; float _seqAt; int _seqN;
         Vector3[] SafeLine()
@@ -810,7 +780,7 @@ namespace Seven
         {
             // she brings the bike to a stop in clear water; her breathing inside the helmet
             Objective(null);
-            if (Auto) yield return AutoSwimOnce(EuropaLayout.OpenWaterStop);
+            if (Auto && !_qf69Watched) yield return AutoSwimOnce(EuropaLayout.OpenWaterStop);
             yield return StopBike(2.5f);
             yield return Cutscene(true);
             Shoot(Bike.transform.position + Bike.transform.forward * 4f + Bike.transform.right * 2f + Vector3.up * 1.2f, Bike.transform.position + Vector3.up * 1.2f, 46f, 0.01f);

@@ -92,27 +92,21 @@ namespace Seven
             if (_holoPt.HasValue) ImageGate.ExpectPoint(_holoPt.Value, "the hologram on the navigation monitor");   // declared at the shot (an earlier one would be replaced on the way)
             yield return ShotV("ma01_navigation_display_the_temple");
             yield return SayM("MAR_01", 1, 1);                                   // There's the temple.
+            // QF69 (11): the monitor goes with the hull (HullAway puts the picture away); the bridges are shown in the world below
+            NavHand(false);
+            holo?.Hide();
             StartCoroutine(HullAway(true, "MAR_01", "ma01h"));                   // QF23 (3): the vanish view - the plain all round them
             CutPilot("lap");
             yield return SayM("MAR_01", 2, 2);                                   // And several people determined to make reaching it inconvenient.
             yield return ShotV("ma02_panther_in_her_lap");
-            // she studies the bridges - QF18 (2): the display zooms to the two bridges, the barricades marked
-            if (holo != null)
-            {
-                holo.Bar(new Vector3(-51f, 0f, -6f), new Vector3(-51f, 0f, 6f), 4f, "the west checkpoint barrier");
-                holo.Bar(new Vector3(51f, 0f, -6f), new Vector3(51f, 0f, 6f), 4f, "the east checkpoint barrier");
-                holo.Bar(new Vector3(-34f, 0f, 143f), new Vector3(-34f, 0f, 157f), 4f, "the west span, out of line");
-                holo.Bar(new Vector3(34f, 0f, 143f), new Vector3(34f, 0f, 157f), 4f, "the east span, out of line");
-                HoloCut(holo, 36f, "ma02b", 4f);                                          // QF50 (18): picked by looking at it
-                yield return holo.Focus(new Vector3(0f, 0f, 75f), 2.4f, 1.8f);
-                yield return ShotV("ma02b_hologram_the_barricaded_bridges");
-            }
-            yield return Wait(0.6f);
+            // she studies the bridges - QF69 (11): out through the vanished hull at the real crossing below, the two checkpoint barriers
+            // and the two spans out of line picked out with soft pulsing rings (was QF18 2's hologram on the monitor)
+            yield return LookOutAt("MAR_01", "ma02b_lookout_the_barricaded_bridges",
+                new[] { new Vector3(-51f, 0f, 0f), new Vector3(51f, 0f, 0f), new Vector3(-34f, 0f, 150f), new Vector3(34f, 0f, 150f) }, 10f,
+                "the barricaded bridges", SayM("MAR_01", 3, 4));                // The guardian did mention borders. / Mm. They appear to have been thorough.
             CutPilot("two");
-            yield return SayM("MAR_01", 3, 4);                                   // The guardian did mention borders. / Mm. They appear to have been thorough.
+            yield return Wait(0.6f);
             yield return ShotV("ma03_two_shot_in_the_chair");
-            NavHand(false);
-            holo?.Hide();
             yield return HullAway(false, "MAR_01");                              // the hull back as the talk ends
             _stroke = 0f;
             yield return Wait(0.8f);

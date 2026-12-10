@@ -235,7 +235,7 @@ namespace Seven
             CutPilot("wide");
             yield return HullAway(false, "BIA_01");
             yield return ShotV("ba05b_the_hull_back_after_the_arrival_talk");
-            if (DemoBoot.CaptureDir != null) Cap?.Log("BIA_02 (QF51 2): from here to the berth exterior shots only - cabin shots 0 (the lines are voice-over)");
+            if (DemoBoot.CaptureDir != null) Cap?.Log("BIA_02 (QF51 2 + QF69 15): from here to the berth exterior shots, except one cabin shot of 7 startling at Nela's voice (BIA_02_01-02)");
             var vo = DialogueFraming.VoiceOver; DialogueFraming.VoiceOver = "BIA_02's approach on exterior shots (QF51 2: 7 and Panther inside, Nela over the comms)";
             // one orb adjusts its course and holds near their approach
             _orbHold = true; Win(false);
@@ -244,8 +244,13 @@ namespace Seven
             // Nela's welcome while the orb swings in ahead of them and leads; the saucer follows it toward the white egg (two angles:
             // behind and above the saucer with the orb and the egg ahead, then beside them, the orb leading)
             {
+                // QF69 (15): Nela's hello lands in her mind with no warning - one cabin shot of 7 startling (BIA_02_01-02), then outside
+                bool helloDone = false;
+                StartCoroutine(Then(SayB("BIA_02", 1, 2), () => helloDone = true));   // Welcome to Veyra. I am Nela... / Oh! Hello.
+                yield return NelaStartle(() => helloDone);
+                Win(false);
                 bool welcomeDone = false;
-                StartCoroutine(Then(SayB("BIA_02", 1, 5), () => welcomeDone = true));   // Welcome to Veyra. I am Nela... / Oh-hello. / Forgive me... / A little... / A considerable improvement...
+                StartCoroutine(Then(SayB("BIA_02", 3, 5), () => welcomeDone = true));   // Forgive me. I should have warned you... / A little. Usually the voice in my head... / A considerable improvement...   // Welcome to Veyra. I am Nela... / Oh-hello. / Forgive me... / A little... / A considerable improvement...
                 Vector3 sp = p0, orbFrom = _orbs != null && _orbs[0] != null ? _orbs[0].position : p0 + toEgg * 120f;
                 bool shotA = false, shotB = false;
                 for (float t = 0f; !welcomeDone || t < 3f; t += Time.deltaTime)

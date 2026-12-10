@@ -140,21 +140,25 @@ namespace Seven
         IEnumerator LandingTail()
         {
             var land = L.SaucerAt;
-            // the bike lowers out of the bike hold; 7 descends in the beam (Panther stays aboard)
-            yield return HoldBikeOut(L.BikeDown, 90f);
-            Shoot(land + new Vector3(10f, 2.2f, 9f), land + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
-            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
-            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
-            bool s3 = false;
-            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.right, t => { if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("m03_7_down_the_beam_bike_waiting")); } });
-            Seven.EndFloat(); Seven.Place(L.SevenDown, Vector3.right); Seven.Lock(true);
-            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+            // QF69 (18): one order on every world (ArrivalOrder.Run) - 7 descends in the beam first (Panther stays aboard), THEN the
+            // bike lowers out of the bike hold to its spot beside her
+            yield return ArrivalOrder.Run("Mars", MarsSevenDown(land), HoldBikeOut(L.BikeDown, 90f));
             yield return WalkSeven(L.BikeDown - Bike.transform.right * 1.1f, 8f);
             Seven.Lock(true);
             Bike.Mount(); FollowCamera();
             yield return Cutscene(false);
         }
 
+        IEnumerator MarsSevenDown(Vector3 land)
+        {
+            Shoot(land + new Vector3(10f, 2.2f, 9f), land + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
+            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
+            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
+            bool s3 = false;
+            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.right, t => { if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("m03_7_down_the_beam_first")); } });
+            Seven.EndFloat(); Seven.Place(L.SevenDown, Vector3.right); Seven.Lock(true);
+            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+        }
         // ---- the bike hold (the one saucer prefab): the same opening, glide and close as Venus / Europa
         void ShowBike(bool on)
         {
@@ -979,7 +983,8 @@ namespace Seven
             if (Worker != null) { Worker.Face(L.WestControl); }
             ShotClear(L.WestControl + Vector3.up * 1.1f, new[] { L.WestControl + new Vector3(-3f, 1.7f, 2.6f), L.WestControl + new Vector3(-3f, 1.7f, -2.6f) }, 40f, 0.01f);
             yield return SayIds("MAR_06_H3");                    // Holding.
-            for (float t = 0f; t < 0.6f; t += Time.deltaTime) { Spin(WheelW, -40f * Time.deltaTime); yield return null; }
+            // QF69 (13): he HOLDS (no turn of WheelW until "Now!") - the surge comes from the caretaker's far control
+            yield return FarControlLiveQF69(lamp);
             // QF44 (6): the power surges - the span sections grind and lock part-way into line round ONE that jams out of line (stuck at
             // an angle, grinding, rattling); the camera holds on it; she sees it ("That section's stuck. Let me fix it."); she turns it
             // into line with telekinesis (the prompt only while she looks at it); it locks with a clunk - then "Now!". (It read as
@@ -1019,6 +1024,7 @@ namespace Seven
             Log("SPAN JAM (QF44 6): turned into line with telekinesis - it locked with a clunk");
             yield return Shot("m19_she_secures_it");
             yield return SayIds("MAR_06_H6");                    // Now! (a short, relieved laugh)
+            HoldKeptQF69();                                      // QF69 (13): HOLD KEPT - his wheel still since "Holding." (it turns in Align, after this)
             if (lamp != null) Destroy(lamp.gameObject, 6f);
         }
 

@@ -1,0 +1,1 @@
+QF69 26 - old_then_takes_1-4.mp3 = the old take, then takes 1-4. Take 1 is in the game (a pained 'ugh' before 'Don't worry', a pause before 'eight more', quieter). To swap: copy take_N.mp3 over Unity/Assets/Resources/FinaleVoice/FIN_10_06.mp3.

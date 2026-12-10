@@ -258,7 +258,8 @@ namespace Seven
             yield return Shot("e21_tunneler_across_the_window");
             yield return Say("EUR_11", 1, 4);
             var drig = TunnelerCraft != null ? TunnelerCraft.GetComponent<TunnelerDrillRig>() : null;
-            if (drig != null && Tunneler != null)
+            if (drig != null && Tunneler != null && DockBore != null) yield return RigBoresOut(drig, camAt);   // QF69 (9): the ice wall, a bore the rig's size (EuropaDirectorQF69)
+            else if (drig != null && Tunneler != null)
             {
                 // QF64 (5, Dan): he boards his drill rig on screen and it bores away into the ice wall (never vanishing: QF45 7).
                 // A cut: he is at its levers (the window still open between them), then the cone spins up, the ice sprays, it drives in.

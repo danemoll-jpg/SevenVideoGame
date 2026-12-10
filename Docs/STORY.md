@@ -124,3 +124,64 @@ The credits music is `credits_theme.mp3`, a Suno cover of the menu theme (`Docs/
 **The cat's name — Panther (Dan, 2026-11-18):** he has no name in Chapter 1. On Venus, as 7 is about to ride off on the hover bike, she asks what to call him: "Panther." (She looks the small cat up and down; he notices.) From then on he is Panther — subtitles and dialogue labels use "Panther" from that line on.
 
 **Panther changes size (Dan, 2026-11-18):** anywhere from a normal house cat up to elephant size. The player first sees it in the same scene: he stretches and grows smoothly into a large, powerful cat ("You were saying?"), then lies down by the ramp to guard the ship.
+
+## Rules of the world
+
+Two standing rules (Dan, QF69 items 8 + 12, 2026-12-10). Every line, objective and level follows them; a new chapter checks its lines
+against them before voicing.
+
+### Panther's link: what he sees and hears from the saucer
+
+- **The telepathic link carries what 7 sees and hears to Panther** - he sees "only through you" (VEN_B02_02), so he notices what is
+  in her view even when she hasn't, but nothing behind her, round a corner or behind a door. His voice reaches her the same way.
+- **Interference weakens it.** Thick ice, deep rock, shielding or heavy machinery cut it to **talk only** (her voice and his, no
+  sight), or to **nothing**. Where it changes, someone says so once.
+- **The saucer's own instruments give him a map, never eyes**: where she is (her marker, the bike), the shape of the place (sonar under
+  ice), long-range signals and structures (the star map, TRV_AST, "the temple signal"), vessels moving. Route calls ("Left at the
+  junction") may come from the map; faces, creatures, body language and what anything looks like may not. Something can link the
+  instruments to more: the Biavian inner sensors (BIA_04_N1) put Ratwing on the map.
+- **When he is with her in person** (Chapter 1, Cattalus, the finale) or aboard looking out (arrivals, the hull vanished), he simply sees.
+
+| Place | The link | Said where |
+|---|---|---|
+| The Moon (Chapter 1) | He is with her in person. | - |
+| Venus - the gardens | Clear: he sees and hears through her. | VEN_B02_02 "Only through you, and you keep looking at the road." |
+| Venus - the way down and the root chambers | Clear: the roots are shallow, living wood under the gardens, not rock. His lines there need sight (the jammed gate, the holding-cell ring, the three machines) and keep it. | - |
+| Mars | Clear. | - |
+| Europa - on the ice / at the hold | Clear. | - |
+| Europa - under the ice | **Talk only.** Her voice and his; her hearing reaches him faintly ("A little."); no sight. The sonar map gives her marker, the tunnels' shape and the transports moving. | EUR_02_08 (new) "The ice is thick. I can hear you, but I can't see through your eyes down there. You'll have to describe things." |
+| The asteroid | Clear, except in the working heart of the foundry (the transport assemblies), where the machinery drowns it to nothing for a moment. Back as soon as she climbs out. | AST_06 (the missed answer) |
+| The Biavian mothership | Clear, plus the inner sensors after Nela links them (Ratwing on the map). **Nothing** inside the archive's shielded passage (BIA_08): no sight, no voice, her marker drops out. | BIA_08_N1 / BIA_08_01 "I'll lose you beyond that door." |
+| Cattalus | He is with her in person (home). | - |
+| The Moon finale | He is with her in person. | - |
+
+### 7's telekinesis: what she can and can't move
+
+- **Things, not herself.** She can lift, carry, throw and set down objects - a stone, a slab, a lever, a stunned opponent - but she can't
+  lift or float herself. Where the way goes up, she climbs; often she moves a thing to make the step (Venus's fallen slab, the
+  bridge slab across the gully).
+- **She has to see it.** A release behind a wall, round a corner or above a ledge she can't see over is out of her power until she can
+  see it (Chapter 1's cell: the release is hidden in the guard alcove, so the cat has to trip it).
+- **Within reach** - about twenty metres at most (the game's ranges: 7-21 m).
+- **Anchored or powered things resist.** Bolted machinery, live controls, grown-in or jammed gates, heavy doors: she can trip a release,
+  nudge a lever, break a small seized part free (the rusted gate lock, the Mars drawbridge lock), but not rip out what is built in or
+  held by power (the asteroid's powered clamp needs the blades; Biavian controls answer only a hand on them). Size alone is not the
+  limit - a loose slab or a stunned Wormmaster can be lifted - but a big lift tires her for a moment.
+- **Inside shielding** (the Biavian archive's passage) nothing of hers reaches out: not her thoughts, not her reach.
+- **Said once, early, with a joke** at Chapter 1's first climb (the bulkhead): CAT "Couldn't you just float up there?" - 7 "I move
+  things. Not me." - CAT "A pity. It would save us both a lot of watching."
+- **Every climb has a reason under this rule**, said or shown in one beat where it isn't obvious: the way itself goes up (she has to
+  move herself), or the thing she needs is out of sight, too far, or anchored / powered so it needs her hands. Many climbs end with
+  telekinesis on what she can now see.
+
+| Climb | Why she climbs |
+|---|---|
+| Chapter 1 - the bulkhead, the cracked wall, the shaft lip, the ruin terraces, the mining cut, the broken ramp and scaffolds | It's the escape route itself: she has to move herself (the joke at the bulkhead). The fallen slab in the ruins is the first telekinesis - a thing moved, not her. |
+| Venus - the root wall beside the gate | The gate is jammed from below and its release is in the pit, out of sight; she climbs down round it, lifts the fallen slab as a step (telekinesis), then pulls the release by hand. |
+| Mars - under the old bridge to the pier | The power line dies into the dark under the bridge; the loose conduit section lies on the pier's cap where she can't see it from above. From the cap she sees it and lifts it back into its sockets (telekinesis). |
+| The asteroid - the diverter on the west works' terrace | The diverter is geared, powered machinery (it needs hands) up on a terrace behind the carriers; rungs on the west wall. |
+| The asteroid - the stalled gantry (the jammed junction lever) | The lever is jammed in its cab up on the gantry, out of sight from the floor: hands, not reach. |
+| The asteroid - after the missed answer (AST_06) | She has fallen onto a maintenance ledge and climbs back up. |
+| The mothership - the relay housing | The bridge's service controls are Biavian: they answer only a hand on them, up on the housing. |
+| The mothership - the airlock | Inside the archive's shielding her reach doesn't work; the coupling is pushed home by hand. |
+| The finale - the old route's retaining wall | The route itself is above the wall: she moves herself. |

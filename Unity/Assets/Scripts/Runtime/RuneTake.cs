@@ -19,7 +19,7 @@ namespace Seven
     /// </summary>
     public static class RuneTake
     {
-        class State { public int HeldFrames; public float Gap = 9f, MaxGap; public bool Held, InCase, Awarded, Empty; public int Takes; }
+        class State { public int HeldFrames; public float Gap = 9f, MaxGap; public bool Held, InCase, Awarded, Empty, HandsClear = true; public int Takes; }
         static readonly Dictionary<string, State> _got = new Dictionary<string, State>();
         static readonly List<string> _exits = new List<string>(); static int _failed;
         static State Of(string ch) { if (!_got.TryGetValue(ch, out var s)) _got[ch] = s = new State(); return s; }
@@ -42,11 +42,20 @@ namespace Seven
             var rec = RecordSet.All[Mathf.Clamp(index, 0, RecordSet.All.Length - 1)];
             var fw = Flat(rune.position - s.transform.position).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(s.transform.forward).normalized;
             var r = Vector3.Cross(Vector3.up, fw);
+            // QF69 (14): she stands where the holder's real shape lets her (its meshes, not a fixed number): just outside it, facing it
+            {
+                var spot = StandSpot(rune, holder, fw, s.transform.position.y, out float need, out string why);
+                float cur = Flat(rune.position - s.transform.position).magnitude;
+                bool move = cur < need - 0.03f && need <= 0.8f;                  // only ever a step back out of the holder (never further than her reach)
+                if (move) s.Place(spot, fw);
+                Log($"STAND SPOT (QF69 14) {chapter}: the {rec.Name}'s holder needs her {need:0.00} m from its axis ({why}); she was at {cur:0.00} m{(move ? " - placed there" : " - kept")}");
+            }
             s.Lock(true);
             for (float t = 0f; t < 0.8f && Vector3.Angle(Flat(s.transform.forward), fw) > 1f; t += Time.deltaTime) { s.transform.rotation = Quaternion.RotateTowards(s.transform.rotation, Quaternion.LookRotation(fw), 300f * Time.deltaTime); yield return null; }
             var feet = s.transform.position; var p0 = rune.position; var scale0 = rune.localScale;
             if (openHolder != null) yield return openHolder;
             rune.gameObject.SetActive(true);
+            CrystalWatch.Track(chapter, rune);                                   // QF69 (6): takes / drops as seen on screen (home = here, its holder open)
             var mid = Vector3.Lerp(feet + Vector3.up * 1.25f, p0, 0.5f);
             cam.Subjects.Clear();
             cam.Shot(ClearCam(mid, mid + r * 2.0f - fw * 0.2f + Vector3.up * 0.25f, mid - r * 2.0f - fw * 0.2f + Vector3.up * 0.25f, mid + r * 1.5f - fw * 1.2f + Vector3.up * 0.5f, mid - r * 1.5f - fw * 1.2f + Vector3.up * 0.5f), mid, 0.01f, true, 40f);
@@ -57,13 +66,37 @@ namespace Seven
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { float u = Mathf.SmoothStep(0f, 1f, t); rune.localScale = scale0 * Mathf.Clamp01(u * 1.6f); rune.position = Vector3.Lerp(from, to, u); yield return null; }
                 rune.localScale = scale0; rune.position = to; p0 = to; rise = 0.04f;
             }
+            // QF69 (14): her cupped hands go UNDER a small crystal's sides (HandHold.Cup) - while it still sat on its holder they went
+            // into the holder's top (Mars: the pedestal's lip, 12-15 cm in radius, is wider than the tetrahedron's 7 cm base). It answers
+            // her reach first: it rises just clear of the holder (the measured top + room for her hands under it), then her hands close.
+            var chk = holder != null && !grow ? RuneHolderCheck.Watch(rune, holder, $"{chapter}: the {rec.Name} lifted out") : null;
+            var hands = HandClearCheck.Watch(chapter, s.GetComponentInChildren<Animator>(), rune, holder, $"her hands on the {rec.Name}");
+            {
+                float bottom0 = RuneBottom(rune), top = HolderTop(rune, holder, RuneSizes.R + 0.16f), lift = 0f;
+                if (top > -1e8f) lift = Mathf.Clamp(top + HandsUnder - bottom0, 0f, 0.25f);
+                if (lift > 0.005f)
+                {
+                    AudioKit.Play("energy_point", p0, 0.45f);
+                    var to = p0 + Vector3.up * lift;
+                    for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { rune.position = Vector3.Lerp(p0, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+                    rune.position = to; p0 = to; rise = Mathf.Max(0.04f, rise - lift);
+                }
+                Log($"HAND ROOM (QF69 14) {chapter}: the holder's top {(top > -1e8f ? ((bottom0 - top) * 100f).ToString("0") + " cm under the crystal's base" : "not found under it")} - it rose {lift * 100f:0} cm (room for her hands {HandsUnder * 100f:0} cm) before her hands closed");
+            }
             var hold = HoldPose.On(s.gameObject);
             hold.Hold(rune, true, true, $"the {rec.Name} ({chapter})");
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) yield return null;
             ImageGate.Expect(rune, $"her hands on the {rec.Name}", 0f, prefix + "_a");
             yield return Shot(prefix + "_a_her_hands_on_the_" + rec.Name);
+            // QF69 (14): the proof frame - her hands on the crystal with its holder in view (from the side, a little low)
+            {
+                var lookP = rune.position + Vector3.down * 0.2f;
+                cam.Shot(ClearCam(lookP, lookP + r * 1.4f + fw * 0.3f + Vector3.up * 0.3f, lookP - r * 1.4f + fw * 0.3f + Vector3.up * 0.3f, lookP + r * 1.1f - fw * 0.5f + Vector3.up * 0.45f, lookP - r * 1.1f - fw * 0.5f + Vector3.up * 0.45f), lookP, 0.01f, true, 42f);
+                ImageGate.Expect(rune, $"her hands on the {rec.Name}, its holder in view", 0f, prefix + "_a2");
+                for (float t = 0f; t < 0.25f; t += Time.deltaTime) yield return null;
+                yield return Shot(prefix + "_a2_hands_on_the_" + rec.Name + "_holder_in_view");
+            }
             // lifted straight up out of its holder, over to her at that height, then down between her hands (never back through it)
-            var chk = holder != null && !grow ? RuneHolderCheck.Watch(rune, holder, $"{chapter}: the {rec.Name} lifted out") : null;
             AudioKit.Play("energy_point", p0, 0.6f);
             var up = p0 + Vector3.up * rise; var held = feet + Vector3.up * 1.16f + fw * 0.37f;
             if (holder != null && !grow)
@@ -84,6 +117,7 @@ namespace Seven
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { rune.position = Vector3.Lerp(over, held, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             rune.position = held;
             if (chk != null) chk.Stop();
+            if (hands != null) st.HandsClear = hands.Stop();
             st.Empty = true;
             var look = Vector3.Lerp(held, feet + Vector3.up * 1.5f, 0.4f);
             cam.Shot(ClearCam(look, look + r * 1.25f + fw * 0.75f + Vector3.up * 0.15f, look - r * 1.25f + fw * 0.75f + Vector3.up * 0.15f, look + r * 1.5f + Vector3.up * 0.2f, look - r * 1.5f + Vector3.up * 0.2f), look, 0.01f, true, 40f);
@@ -139,13 +173,75 @@ namespace Seven
             bool left = runeLeft != null && runeLeft.gameObject.activeInHierarchy;
             var s = Of(chapter); bool ok = saved && !left && (!sceneHere || (s.Held && s.InCase && s.Awarded && s.Empty && s.Takes == 1));
             Log($"RUNE TAKES (QF48 17) {chapter}: {s.Takes}{(sceneHere ? " (must be 1)" : " (taken before this start)")} - {(!sceneHere || s.Takes == 1 ? "PASS" : "FAIL")}");
+            // QF69 (6): what was SEEN - the crystal coming into her hands (rising edges of the hold) and never left loose / falling.
+            // (QF48's count above counts calls: Venus's double take and drop passed it with 1.)
+            bool watched = CrystalWatch.Tracked(chapter);
+            if (watched)
+            {
+                CrystalWatch.Report(chapter, out int seen, out int drops, out string why);
+                bool tOk = !sceneHere || seen == 1, dOk = drops == 0;
+                Log($"RUNE TAKES (QF69 6) {chapter}: into her hands {seen} time(s) on screen{(sceneHere ? " (must be 1)" : " (taken before this start)")} - {(tOk ? "PASS" : "FAIL")}");
+                Log($"CRYSTAL DROP (QF69 6) {chapter}: {drops} (must be 0){(drops > 0 ? " - " + why : "")} - {(dOk ? "PASS" : "FAIL")}");
+                if (!tOk || !dOk) { ok = false; _qf69Failed++; }
+            }
+            else Log($"RUNE TAKES (QF69 6) {chapter}: its crystal was not watched in this session{(sceneHere ? " - FAIL (every take must be watched)" : " (taken before this start)")}; CRYSTAL DROP (QF69 6) {chapter}: -");
+            if (sceneHere && !watched) { ok = false; _qf69Failed++; }
+            if (sceneHere && !s.HandsClear) { ok = false; Log($"HAND CLEAR (QF69 14) {chapter}: a hand went into the holder during the take - FAIL"); }
             string l = $"{chapter}: {(sceneHere ? $"lifted in her hands {(s.Held ? "yes" : "NO")}, put away {(s.InCase ? "yes" : "NO")}" : "its scene was played before this start")}, in the save {(saved ? "yes" : "NO")}, its holder {(left ? "STILL HAS IT" : "as it must be")} - {(ok ? "PASS" : "FAIL")}";
             if (!ok) _failed++;
             _exits.Add(l); Log("RUNE COLLECTED (QF45 9/15) " + l);
             _got.Remove(chapter);
         }
         public static bool Any => _exits.Count > 0;
-        public static string Summary() => $"RUNE COLLECTED (QF45 9/15) SUMMARY: {_exits.Count} chapter exit(s) checked, failed {_failed} (must be 0){(_failed > 0 ? ": " + string.Join(" | ", _exits.FindAll(x => x.EndsWith("FAIL"))) : "")}";
+        static int _qf69Failed;
+        public static string Summary() => $"RUNE COLLECTED (QF45 9/15) SUMMARY: {_exits.Count} chapter exit(s) checked, failed {_failed} (must be 0){(_failed > 0 ? ": " + string.Join(" | ", _exits.FindAll(x => x.EndsWith("FAIL"))) : "")}"
+            + $" | RUNE TAKES / CRYSTAL DROP (QF69 6) SUMMARY: chapters failing {_qf69Failed} (must be 0) | " + HandClearCheck.Summary();
+
+        // ---- QF69 (14): the holder's real shape -----------------------------------------------------------------------------
+        /// <summary>Room under a cupped crystal for her hands (the palm under its side, the fingers round it).</summary>
+        public const float HandsUnder = 0.10f;
+        static IEnumerable<Vector3> HolderPoints(Transform rune, Transform holder)
+        {
+            foreach (var mf in HandClearCheck.HolderMeshes(rune, holder))
+            {
+                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                var m = mf.transform.localToWorldMatrix;
+                foreach (var v in mf.sharedMesh.vertices) yield return m.MultiplyPoint3x4(v);
+            }
+        }
+        /// <summary>The crystal's lowest drawn point.</summary>
+        public static float RuneBottom(Transform rune)
+        {
+            float y = float.MaxValue; foreach (var rr in rune.GetComponentsInChildren<Renderer>()) if (rr.enabled) y = Mathf.Min(y, rr.bounds.min.y);
+            return y == float.MaxValue ? rune.position.y - RuneSizes.R : y;
+        }
+        /// <summary>The highest point of the holder within <paramref name="radius"/> of the crystal's axis and not above its middle
+        /// (-1e9 = nothing under it).</summary>
+        public static float HolderTop(Transform rune, Transform holder, float radius)
+        {
+            float top = -1e9f; var a = rune.position;
+            foreach (var w in HolderPoints(rune, holder)) { if (w.y > a.y) continue; if (Flat(w - a).magnitude <= radius) top = Mathf.Max(top, w.y); }
+            return top;
+        }
+        /// <summary>Where she stands to take the crystal, facing <paramref name="fw"/>: from every holder vertex on her side below the
+        /// crystal, its distance toward her plus her body's clearance at that height (the toes 17 cm, thighs / belly 16, chest 14);
+        /// never under 0.42 m.</summary>
+        public static Vector3 StandSpot(Transform rune, Transform holder, Vector3 fw, float floorY, out float need, out string why)
+        {
+            var a = rune.position; need = 0.42f; why = "her reach";
+            float bottom = RuneBottom(rune);
+            foreach (var w in HolderPoints(rune, holder))
+            {
+                float h = w.y - floorY; if (h < -0.05f || w.y > bottom) continue;
+                var d = Flat(w - a); if (d.magnitude > 1.2f) continue;
+                float toward = Vector3.Dot(d, -fw), lateral = (d + fw * toward).magnitude;
+                if (lateral > 0.3f || toward < -0.05f) continue;
+                float clr = h < 0.3f ? 0.17f : h < 1.05f ? 0.16f : 0.14f;
+                if (toward + clr > need) { need = toward + clr; why = $"its edge {toward:0.00} m out at {h:0.00} m height + {clr:0.00}"; }
+            }
+            if (need > 0.75f) why += " - BEYOND HER COMFORTABLE REACH";
+            return new Vector3(a.x, floorY, a.z) - fw * need;
+        }
     }
 
     /// <summary>QF45 (9): her rune case, open - a shallow round box with a lit rim and a place for each record in
@@ -155,6 +251,7 @@ namespace Seven
         // QF50 (9): the places are made for the full-size runes (RuneSizes.R, 15 cm across) - the case is a 60 cm tray held in both hands
         public const float RecR = RuneSizes.R, R = 0.30f, Ring = 0.205f, H = 0.06f;
         static Material _shell, _well;
+        public static readonly List<Transform> Live = new List<Transform>();
         static Material Mat(ref Material m, string n, float g, float metal, float smooth)
         {
             if (m != null) return m;
@@ -190,6 +287,7 @@ namespace Seven
         {
             var shell = Mat(ref _shell, "RuneCase", 0.16f, 0.5f, 0.6f); var well = Mat(ref _well, "RuneCaseWell", 0.05f, 0f, 0.25f);
             var go = new GameObject("RuneCase"); go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(fwd, Vector3.up));
+            Live.RemoveAll(x => x == null); Live.Add(go.transform);              // QF69 (6): CrystalWatch - a crystal in / over it is put away
             go.AddComponent<MeshFilter>().sharedMesh = Lathe(new[] { new Vector2(0f, -H), new Vector2(R - 0.02f, -H), new Vector2(R, -H + 0.02f), new Vector2(R, 0.012f), new Vector2(R - 0.012f, 0.016f), new Vector2(R - 0.016f, -0.004f), new Vector2(0f, -0.004f) }, 48);
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = shell; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Part(go.transform, "Rim", Markers.RingMesh(R - 0.014f, R - 0.009f, 0f), Markers.Additive(0.9f), Vector3.up * 0.018f);

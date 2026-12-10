@@ -49,7 +49,7 @@ namespace Seven
             // knocked-loose conduit, MarsDirectorConduit); the drawbridge is back to its lock + telekinesis.
             new Spec { Scene = "Asteroid", Layout = "Seven.AsteroidLayout", Theme = "the stalled service gantry", Seed = new Vector3(-183.5f, 0f, 75.5f), View = new Vector3(-176f, 0f, 52f), Radius = 6f,
                 Lever = true, LeverLabel = "Throw the junction lever", Avoid = 5f, FrontMargin = 2.0f,
-                IdA = "CLB_AST_A", LineA = "That junction's lever is jammed. Its control cab is up on the stalled gantry - you'll have to climb to it.", IdB = "CLB_AST_B", LineB = "It's turning. Back on the bike." },
+                IdA = "CLB_AST_A", LineA = "That junction's lever is jammed solid - it'll want your hands. The cab's up on the stalled gantry.", IdB = "CLB_AST_B", LineB = "It's turning. Back on the bike." },
             new Spec { Scene = "Biaveh", Layout = "Seven.BiavehLayout", Theme = "the relay housing", Seed = new Vector3(138f, 0f, -9f), View = new Vector3(170f, 0f, 0f), Radius = 8f,
                 Lever = true, LeverLabel = "Swing the segments into line", Avoid = 2.5f, FrontMargin = 2.0f,
                 IdA = "CLB_BIA_A", LineA = "Hand over hand, then. I'll watch from somewhere comfortable.", IdB = "CLB_BIA_B", LineB = "The span's coming together. Nicely done." },

@@ -960,41 +960,14 @@ namespace Seven
             if (Guardian != null) { Guardian.Face(P7); yield return Wait(0.5f); TwoShot(Guardian, _side, 5.4f); Guardian.Nod(); }
             yield return Wait(1.2f);
             if (Guardian != null) Log($"C10 (QF63 4): the offer first (C10_01-04), then his nod ({(Guardian.Nods > 0 ? "nodded" : "NO NOD")}) - only then she lifts the cube out");
-            var fwC = Flat(Seven.transform.forward).normalized;
-            var heldAt = P7 + Vector3.up * 1.12f + fwC * 0.42f;
-            var hold = HoldPose.On(Seven.gameObject);
-            if (Cube != null)
-            {
-                for (float t = 0f; t < 0.5f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(VenusLayout.CubeAt - P7)), 300f * Time.deltaTime); yield return null; }
-                _cubeSize0 = RuneSizes.Measure(Cube);                             // QF50 (9)
-                hold.Hold(Cube, true, true, "the Elarim cube");
-                var c0 = Cube.position; var rhc2 = CubeCage != null ? RuneHolderCheck.Watch(Cube, CubeCage, "Venus: the cube lifted out of its cage") : null;
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 1.4f) { Cube.position = Vector3.Lerp(c0, heldAt, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-                if (rhc2 != null) rhc2.Stop();
-                ImageGate.Expect(Cube, "the cube in her hands", 0f, "qf43_20");
-                Shoot(Head7 + fwC * 1.6f + Seven.transform.right * 0.9f + Vector3.up * 0.1f, Vector3.Lerp(heldAt, Head7, 0.35f), 40f, 0.01f);
-                yield return Wait(0.5f);
-                yield return Shot("qf43_20_c10_she_lifts_the_cube_out");
-            }
-            StartCoroutine(KeepCubeAt(heldAt, 30f));
-            bool first = VenusState.AwardRecord();
-            RuneTake.Note("Venus", Cube != null, true, true); _runeHere = true;       // QF45 (9)
-            if (Cube != null) { float inHands = RuneSizes.Measure(Cube); RuneSizes.Report("Venus", _cubeSize0, inHands, inHands); }   // QF50 (9): secured with the dodecahedron as it is
-            // insert: the cube in her hands, close (she secures it with the dodecahedron)
-            if (Cube != null) { Shoot(heldAt + fwC * 1.1f + Seven.transform.right * 0.55f + Vector3.up * 0.3f, heldAt + Vector3.up * 0.1f, 40f, 0.01f); yield return Wait(0.6f); yield return Shot("c10_03_insert_the_cube_in_her_hands"); }
-            _keepCube = false;
-            hold.Release("C10: she secures the cube");
-            yield return Wait(0.4f);
-            if (Cube != null) Cube.gameObject.SetActive(false);                    // secured (with the dodecahedron)
+            // QF69 (6): ONE take (VenusDirectorQF69.cs): the cube rises out of its cup and comes to her hands once, into her case beside
+            // the dodecahedron; she keeps the case in her hands straight into C12 (no control in between - the gap let her walk off
+            // and C12's second take left both crystals hanging in the air)
+            yield return CubeTakeQF69();
             EmptyCageGlow();
-            // QF38 (2): the end of the shared touch -> vision -> return (Venus returns through its own match cut, so Back never ran):
-            // release everything the touch set - the lean toward the cube (it stayed on: she stood bent forward for the rest of Venus),
-            // her head life (switched off for the touch), the palm / elbow targets
-            VisionTouch.Finish("venus", Seven);
-            Log($"C10 (QF43 20): she took the Elarim cube itself out of its open cage - awarded {(first ? "now (first time)" : "ALREADY (no second award)")}, awards {VenusState.RecordAwards} (must be 1); the cage stands open and empty");
             Complete("VEN_C10", VenusState.Stage.RecordReceived);
             Objective(VenusState.Objectives[(int)VenusState.Stage.RecordReceived]);
-            yield return Cutscene(false);
+            if (VenusState.SceneDone("VEN_C12")) { if (_cubeCase != null) yield return PutCaseAwayQF69("C10: the case put away"); yield return Cutscene(false); }
         }
         // ------------------------------------------------------------------------------------------ C12: two locations (Round 13, 0m)
         // QF43 (21/22): VEN_C12 lives in VenusDirectorQF43.cs (re-staged at the cage, the projection, then straight to her bike)

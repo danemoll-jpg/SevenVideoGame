@@ -96,6 +96,7 @@ namespace Seven
                 yield return null;
             }
             who.position = c; who.rotation = rot;
+            ArrivalOrder.Landed(who);                                   // QF69 (18): 7 on the ground - the bike hold may open now
         }
     }
 }

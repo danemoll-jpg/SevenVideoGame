@@ -106,6 +106,15 @@ This preserves the mystery without deciding how much 7 remembers.
 
 **7 [s03_13]:** Tunneler.
 
+(QF69 12: her power's rule, said once with a joke - she moves things, not herself. Plays at the first climb, the bulkhead, with the cat
+looking down at her from its top; if she is already over it, after s04_G1–G3 at the cracked wall. Not part of scene 3's walk-and-talk.)
+
+**CAT [s03_C1]:** Couldn’t you just float up there?
+
+**7 [s03_C2]:** I move things. Not me.
+
+**CAT [s03_C3]:** A pity. It would save us both a lot of watching.
+
 ## 4  Finding an escape route
 
 **Situation:** The obvious route is guarded. 7 notices an older passage.
@@ -289,7 +298,7 @@ terrace edge above the bay, far off: a short cut up to them, then back to the sa
 
 **7:** Get aboard!
 
-**CAT:** Into the glowing beam.
+**CAT:** Into the glowing beam?
 
 **7:** It’s a tractor beam. It’s perfectly safe.
 

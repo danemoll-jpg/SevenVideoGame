@@ -97,7 +97,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_05_P2` | Panther | Security machines. They want to escort you somewhere. | Wry |
 | `AST_05_P3` | 7 | I'll pass. | Under her breath |
 | `AST_05_P4` | Panther | The coolant valve is held by a powered clamp. Your new tool cuts power lines. | Practical |
-| `AST_05_P5` | Panther | No stairs, I'm afraid. The diverter's up on that terrace. Rungs on the west wall. | Dry |
+| `AST_05_P5` | Panther | No stairs, I'm afraid. The diverter's geared into the works - it wants hands. Rungs on the west wall. | Dry |
 
 ## AST_06 — A missed answer
 
@@ -112,7 +112,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `AST_06_08` | Panther | Take it. | Quiet |
 | `AST_06_09` | 7 | I’m all right. | Softer |
 | `AST_06_10` | Panther | Good. | Audible exhale |
-| `AST_06_11` | 7 | I heard you. I just couldn't answer. |  |
+| `AST_06_11` | 7 | I heard you. The machinery drowned me out. |  |
 | `AST_06_12` | Panther | I noticed. | Dry |
 | `AST_06_13` | 7 | I’ll keep talking. |  |
 | `AST_06_14` | Panther | An unusual thing for me to request, but… yes. | Dryness returning gently |

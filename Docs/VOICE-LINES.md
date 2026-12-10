@@ -8,7 +8,7 @@ alternative, ids `s06b_aNN_*`); both live in `s06b_city_reveal/` and sit between
 Delivery = performance note for 7's lines from `Tools/Voice/seven_delivery.json` (sent to Eleven v3 as audio tags,
 never shown in subtitles); cat lines have none.
 
-115 lines.
+118 lines.
 
 | id | scene | speaker | text | delivery | pause |
 |---|---|---|---|---|---|
@@ -44,6 +44,9 @@ never shown in subtitles); cat lines have none.
 | `s03_11_7` | 3 | 7 | Who runs this place? | curious | 0.45 |
 | `s03_12_cat` | 3 | CAT | He calls himself Tunneler. He mines the Moon. The Scree do the digging. |  | 0.45 |
 | `s03_13_7` | 3 | 7 | Tunneler. | quietly | 0.45 |
+| `s03_C1_cat` | 3 | CAT | Couldn't you just float up there? |  | 0.45 |
+| `s03_C2_7` | 3 | 7 | I move things. Not me. |  | 0.45 |
+| `s03_C3_cat` | 3 | CAT | A pity. It would save us both a lot of watching. |  | 0.45 |
 | `s04_01_7` | 4 | 7 | This wall is different. | observant | 0.45 |
 | `s04_02_cat` | 4 | CAT | Older. |  | 0.45 |
 | `s04_03_7` | 4 | 7 | The prison was built around it. | thoughtful | 0.45 |
@@ -84,7 +87,7 @@ never shown in subtitles); cat lines have none.
 | `s07_L1_cat` | 7 | CAT | There's the release. Up on the gantry. Neither of us can reach that. |  | 0.45 |
 | `s07_L2_7` | 7 | 7 | I don't need to. | small smile | 0.45 |
 | `s08_01_7` | 8 | 7 | Get aboard! | urgent, shouting | 0.45 |
-| `s08_02_cat` | 8 | CAT | Into the glowing beam. |  | 0.45 |
+| `s08_02_cat` | 8 | CAT | Into the glowing beam? |  | 0.45 |
 | `s08_03_7` | 8 | 7 | It's a tractor beam. It's perfectly safe. | reassuring, hurried | 0.45 |
 | `s08_04_cat` | 8 | CAT | That's what they all say right before an abduction. |  | 0.45 |
 | `s08_05_7` | 8 | 7 | Get in! | laughs | 0.45 |

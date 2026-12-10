@@ -80,16 +80,18 @@ namespace Seven
         {
             var h = Bone(hand); if (h == null) return null;
             var th = Bone(thumb); var mid = Bone(middle);
-            // the blade leaves the fist on the thumb side, at right angles to the fingers; the crescent bows back over the wrist
+            // the blade leaves the fist on the thumb side, at right angles to the fingers. QF69 (19): the crescent now bows toward
+            // -fingers (local +y): with her fists up, as in Kyle's sketch, the tip sweeps up and back toward her elbow, and in a
+            // slash (knuckles leading) the OUTER, convex edge - the cutting edge - leads. Before QF69 it bowed toward +fingers.
             var fingers = mid != null ? (mid.position - h.position).normalized : h.up;
             var along = th != null ? Vector3.ProjectOnPlane(th.position - h.position, fingers).normalized : h.forward;
             if (along.sqrMagnitude < 0.01f) along = h.forward;
             var root = new GameObject(left ? "ArcBlade_L" : "ArcBlade_R").transform; root.SetParent(h, false);
             root.position = h.position + fingers * 0.07f;
             root.rotation = Quaternion.LookRotation(along, -fingers);
-            // the light ribbon (in root space: grows along +z, bows toward -y = back over the wrist)
+            // the light ribbon (in root space: grows along +z, bows toward BowSign * y)
             var lg = new GameObject("Light").AddComponent<MeshFilter>(); lg.transform.SetParent(root, false);
-            lg.sharedMesh = Crescent(0.78f, 0.06f, 0.006f, 64f);
+            lg.sharedMesh = Crescent(BladeLen, 0.06f, 0.006f, BladeBowDeg);
             var lr = lg.gameObject.AddComponent<MeshRenderer>(); lr.sharedMaterial = _bladeMat; lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lights.Add(lr);
             // a short dark grip guard at the fist
             var gd = new GameObject("Guard").AddComponent<MeshFilter>(); gd.transform.SetParent(root, false);
@@ -136,16 +138,47 @@ namespace Seven
             return $"hilts on her back: farthest point {far:0.00} m from the chest bone (must be < 0.35), lowest {low:+0.00;-0.00} m vs the chest (must be > -0.25)";
         }
 
-        /// <summary>A crescent ribbon: from the root along +z, bowing toward -y; width tapers from w0 to w1.</summary>
+        // ---------------------------------------------------------------- QF69 (19): the crescent's shape, one definition
+        /// <summary>QF69 (19): which way the crescent bows in its root's space: +1 = toward +y (-fingers: the tip sweeps up and
+        /// back, Kyle's sketch), -1 = toward -y (before QF69). <c>-oldblades</c> on the command line = the old shape, for before /
+        /// after captures from one build.</summary>
+        static readonly bool OldBlades = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-oldblades") >= 0;
+        static float BowSign => OldBlades ? -1f : 1f;
+        /// <summary>QF69 (19): the bend grows along the blade (angle ~ u^2): a nearly straight run out of the fist (3 cm off straight
+        /// over the first half), the curve gathering toward the tip, 55 deg at the tip (the sketch's long blades with the tip sweeping
+        /// up and back); before QF69 an even arc (u^1) of 64 deg.</summary>
+        static float CurvePow => OldBlades ? 1f : 2f;
+        public const float BladeLen = 0.78f;
+        public static float BladeBowDeg => OldBlades ? 64f : 55f;
+        static readonly Dictionary<float, Vector3[]> _arcTable = new Dictionary<float, Vector3[]>();
+        /// <summary>The centreline of a crescent of length len bending bowDeg in all, at the fraction u of its length (root space:
+        /// +z along, the bow toward BowSign * y).</summary>
+        public static Vector3 ArcPoint(float len, float bowDeg, float u)
+        {
+            const int N = 128;
+            if (!_arcTable.TryGetValue(bowDeg, out var tab))
+            {
+                tab = new Vector3[N + 1]; var p = Vector3.zero; float b = bowDeg * Mathf.Deg2Rad;
+                for (int i = 0; i < N; i++) { float s = (i + 0.5f) / N, a = b * Mathf.Pow(s, CurvePow); tab[i] = p; p += new Vector3(0f, BowSign * Mathf.Sin(a), Mathf.Cos(a)) / N; }
+                tab[N] = p; _arcTable[bowDeg] = tab;
+            }
+            float f = Mathf.Clamp01(u) * N; int k = Mathf.Min(N - 1, (int)f);
+            return Vector3.Lerp(tab[k], tab[k + 1], f - k) * len;
+        }
+        /// <summary>The bend angle (radians) at the fraction u.</summary>
+        static float ArcAngle(float bowDeg, float u) => bowDeg * Mathf.Deg2Rad * Mathf.Pow(Mathf.Clamp01(u), CurvePow);
+        /// <summary>The ribbon's concave side at u, in root space (the outer, convex side = the cutting edge = its negative).</summary>
+        public static Vector3 ArcConcave(float bowDeg, float u) { float a = ArcAngle(bowDeg, u); return new Vector3(0f, BowSign * Mathf.Cos(a), -Mathf.Sin(a)); }
+
+        /// <summary>A crescent ribbon: from the root along +z, bowing toward BowSign * y; width tapers from w0 to w1.</summary>
         static Mesh Crescent(float len, float w0, float w1, float bowDeg)
         {
-            int n = 20; var v = new List<Vector3>(); var t = new List<int>();
-            float r = len / (bowDeg * Mathf.Deg2Rad);
+            int n = 24; var v = new List<Vector3>(); var t = new List<int>();
             for (int i = 0; i <= n; i++)
             {
-                float u = i / (float)n, a = u * bowDeg * Mathf.Deg2Rad;
-                var c = new Vector3(0f, -(r - r * Mathf.Cos(a)), r * Mathf.Sin(a));
-                var nrm = new Vector3(0f, Mathf.Cos(a), Mathf.Sin(a) * -1f);       // across the ribbon, in the bow plane
+                float u = i / (float)n;
+                var c = ArcPoint(len, bowDeg, u);
+                var nrm = ArcConcave(bowDeg, u);                                    // across the ribbon, in the bow plane
                 float w = Mathf.Lerp(w0, w1, u) * (u < 0.08f ? Mathf.Lerp(0.5f, 1f, u / 0.08f) : 1f);
                 v.Add(c + nrm * w * 0.5f + Vector3.right * 0.004f); v.Add(c - nrm * w * 0.5f + Vector3.right * 0.004f);
                 v.Add(c + nrm * w * 0.5f - Vector3.right * 0.004f); v.Add(c - nrm * w * 0.5f - Vector3.right * 0.004f);
@@ -188,6 +221,7 @@ namespace Seven
             ApplyBladeVisual(_bladeGrow);
             PoseHilts();
             BladeBodyCheck();
+            BladeEdgeCheck();
             if (BladesDrawn && _bladeHum == null) _bladeHum = AudioKit.Loop("laser_hum", transform, null, 0.12f, AudioKit.Bus.Sfx, 2f, 12f);
             if (!BladesDrawn && _bladeHum != null) { StartCoroutine(AudioKit.Fade(_bladeHum, 0f, 0.3f, true)); _bladeHum = null; }
         }
@@ -238,7 +272,7 @@ namespace Seven
                 {
                     var tv = tries[ti]; var dir = (outward * tv.x + Vector3.up * tv.y + fwd * tv.z).normalized;
                     var bowAway = Vector3.ProjectOnPlane(outward * 0.8f + fwd * 0.2f, dir).normalized;   // the curve bows away from her
-                    held = Quaternion.LookRotation(dir, -bowAway);                                     // ribbon: +z along, bows toward -y
+                    held = Quaternion.LookRotation(dir, bowAway * BowSign);                            // ribbon: +z along, bows toward BowSign * y
                     blade.SetPositionAndRotation(hp, held);
                     float g = BladeGap(blade);
                     if (g > bestGap) { bestGap = g; best = held; }
@@ -271,10 +305,9 @@ namespace Seven
         float BladeGap(Transform blade, float k = 1f)
         {
             var segs = BodyCapsules(); float gap = 9f;
-            float len = 0.78f, bow = 64f * Mathf.Deg2Rad, rr = len / bow;
             for (int i = 3; i <= 12; i += 1)
             {
-                float a = i / 12f * bow; var p = blade.TransformPoint(new Vector3(0f, -(rr - rr * Mathf.Cos(a)), rr * Mathf.Sin(a) * k));
+                var q = ArcPoint(BladeLen, BladeBowDeg, i / 12f); q.z *= k; var p = blade.TransformPoint(q);
                 foreach (var (sa, sb, r) in segs) { var ab = sb - sa; float u = Mathf.Clamp01(Vector3.Dot(p - sa, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); gap = Mathf.Min(gap, (p - (sa + ab * u)).magnitude - r); }
             }
             return gap;
@@ -310,11 +343,10 @@ namespace Seven
             foreach (var blade in new[] { _bladeR, _bladeL })
             {
                 if (blade == null) continue;
-                float len = 0.78f, bow = 64f * Mathf.Deg2Rad, rr = len / bow;
                 for (int i = 3; i <= 12; i++)      // from a quarter along: the first part is the hilt in her fist
                 {
-                    float a = i / 12f * bow;
-                    var p = blade.TransformPoint(new Vector3(0f, -(rr - rr * Mathf.Cos(a)), rr * Mathf.Sin(a) * ShrinkOf(blade)));
+                    var q = ArcPoint(BladeLen, BladeBowDeg, i / 12f); q.z *= ShrinkOf(blade);
+                    var p = blade.TransformPoint(q);
                     for (int si = 0; si < segs.Count; si++)
                     {
                         var (sa, sb, r) = segs[si];
@@ -329,6 +361,36 @@ namespace Seven
             if (st.frames == 0) st.minGap = 9f;
             st.frames++; if (gap < 0f) st.inside++; st.minGap = Mathf.Min(st.minGap, gap);
             _bladeStats[state] = st;
+        }
+        // QF69 (19): in a swing, which edge leads - the outer (convex, cutting) edge, the inner one, or the flat of the ribbon
+        public static int EdgeOuter, EdgeInner, EdgeFlat;
+        readonly Dictionary<Transform, Vector3> _edgeLast = new Dictionary<Transform, Vector3>();
+        void BladeEdgeCheck()
+        {
+            if (DemoBoot.CaptureDir == null || _bladeR == null) return;
+            bool on = BladesDrawn && _bladeGrow > 0.95f && BladeStriking && Time.deltaTime > 1e-5f;
+            foreach (var blade in new[] { _bladeR, _bladeL })
+            {
+                if (blade == null) continue;
+                var p = blade.TransformPoint(ArcPoint(BladeLen, BladeBowDeg, 0.6f));
+                if (on && _edgeLast.TryGetValue(blade, out var last))
+                {
+                    var vel = (p - last) / Time.deltaTime;
+                    if (vel.magnitude > 2.5f)
+                    {
+                        var outer = blade.TransformDirection(-ArcConcave(BladeBowDeg, 0.6f)).normalized;
+                        float d = Vector3.Dot(vel.normalized, outer);
+                        if (d > 0.25f) EdgeOuter++; else if (d < -0.25f) EdgeInner++; else EdgeFlat++;
+                    }
+                }
+                _edgeLast[blade] = p;
+            }
+        }
+        public static string EdgeSummary()
+        {
+            int n = EdgeOuter + EdgeInner + EdgeFlat;
+            return n == 0 ? "BLADE EDGE (QF69 19): no fast swing frames measured" :
+                $"BLADE EDGE (QF69 19): {n} fast blade frames in swings (blade middle > 2.5 m/s) - the outer, cutting edge leads in {100f * EdgeOuter / n:0} %, the inner edge in {100f * EdgeInner / n:0} %, the flat of the ribbon in {100f * EdgeFlat / n:0} % (crescent {(OldBlades ? "OLD, -oldblades" : "QF69")})";
         }
         public static string BladeSummary()
         {

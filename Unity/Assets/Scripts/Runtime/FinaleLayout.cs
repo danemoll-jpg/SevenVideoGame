@@ -56,6 +56,23 @@ namespace Seven
         public static readonly Vector3 ChamberC = new Vector3(11.5f, Y, -162f);
         public const float ChamberR = 14f, ChamberH = 11f;
         public const int EuropaScreen = 2; public const float EuropaScreenYaw = 114f;   // QF34 (3): its screen off its socket's line, clear of the alcove
+        /// <summary>QF69 (24, Dan): the Moon's socket faces the entrance (yaw 0), so its screen on that line hung across the doorway (the
+        /// wall is open 348-12 deg): the image floated over the passage. It sits on the solid wall just east of the entrance instead
+        /// (its 3.2 m spans ~16-30 deg; the wall drill that was at 25.7 deg moved to 38 deg, between it and Venus's screen).</summary>
+        public const int MoonScreen = 0; public const float MoonScreenYaw = 23f;
+        /// <summary>Where screen i hangs on the chamber wall (yaw from +z, clockwise from above).</summary>
+        public static float ScreenYaw(int i) => i == EuropaScreen ? EuropaScreenYaw : i == MoonScreen ? MoonScreenYaw : i * 360f / 7f;
+        /// <summary>QF69 (24): is a screen of this width at this yaw wholly in front of solid wall (clear of the entrance and the side
+        /// bay's opening, with a margin)?</summary>
+        public static bool ScreenOnSolidWall(float yawDeg, float width)
+        {
+            float half = Mathf.Rad2Deg * (width * 0.5f + 0.35f) / ChamberR;
+            float a0 = Mathf.Repeat(yawDeg - half, 360f), a1 = Mathf.Repeat(yawDeg + half, 360f);
+            float bay = Mathf.Asin(BayHalf / ChamberR) * Mathf.Rad2Deg;                    // the side bay's mouth (its jambs fill the rest of its panels)
+            bool Open(float a) => a < 12f || a > 348f || (a > 180f - bay && a < 180f + bay);
+            for (int k = 0; k <= 8; k++) { float a = Mathf.Repeat(yawDeg - half + 2f * half * k / 8f, 360f); if (Open(a)) return false; }
+            return !Open(a0) && !Open(a1);
+        }
         public static readonly Vector3 PlatformAt = ChamberC;                            // the central archive surface
         public const float PlatformR = 2.2f, PlatformH = 0.9f;
         /// <summary>The seven sockets round the chamber (yaw from the entrance, clockwise): the Moon's at the entrance.</summary>
@@ -82,7 +99,7 @@ namespace Seven
         public static readonly Vector3 ConduitAt = new Vector3(0.2f, Y, -156.9f);        // the conduit Tunneler damages (west), 294 deg (rc2's place: no screen behind its column; the wall drill moved off it)
         /// <summary>QF30 (6): the big mining drills boring into the old structure - round the chamber (yaw from +z, height) and along the
         /// service route (position, boring direction).</summary>
-        public static readonly (float yaw, float h, float scale)[] ChamberDrills = { (231.4f, 3.6f, 1f), (334.3f, 5.4f, 0.85f), (25.7f, 2.8f, 0.9f) };   // QF31: each in a gap between two screens, clear of the two controls (128.6 / 282.9 deg)
+        public static readonly (float yaw, float h, float scale)[] ChamberDrills = { (231.4f, 3.6f, 1f), (334.3f, 5.4f, 0.85f), (38.0f, 2.8f, 0.9f) };   // QF31: each in a gap between two screens, clear of the two controls (128.6 / 282.9 deg); QF69 (24): the third 25.7 -> 38 deg (the Moon's screen is at 23 now)
         public static readonly (Vector3 at, Vector3 dir)[] RouteDrills = { (new Vector3(1.3f, Y + 2.9f, -116.5f), Vector3.right), (new Vector3(18.6f, Y + 3.5f, -135.6f), Vector3.left) };
         public static Vector3 ChamberDrillAt(int i) { var d = ChamberDrills[i]; float a = d.yaw * Mathf.Deg2Rad; return ChamberC + new Vector3(Mathf.Sin(a) * (ChamberR + 0.3f), d.h, Mathf.Cos(a) * (ChamberR + 0.3f)); }
         /// <summary>QF30 (4): where people stand round the platform: the platform's base reaches PlatformR + 0.3, a body needs 0.25 more.</summary>

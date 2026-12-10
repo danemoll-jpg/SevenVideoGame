@@ -460,49 +460,8 @@ namespace Seven
         }
         IEnumerator ShotLater(string n, float s) { yield return Wait(s); yield return Shot(n); }
 
-        /// <summary>QF63 (4) / QF62 VEN_C12_01: "These came from different worlds." pointed at nothing (the dodecahedron in her pocket,
-        /// the cube secured). Now an insert first: the dodecahedron out of her pocket onto her right palm (the C03 palm grip), the cube
-        /// in her left hand (the QF28 hold), side by side in front of her - over her shoulder, looking down at her hands - and the
-        /// line plays over it. Then both are put away again and the talk goes on as before.</summary>
-        IEnumerator BothInHands(SevenTableIK ik)
-        {
-            // QF63 fast loop: one arm on the IK and the other on HoldPose never came up together (her right arm stayed at her hip and two
-            // camera spots framed her body). Now the two crystals sit side by side on one holder in front of her chest and she holds them
-            // in both cupped hands - the C10 cube hold - filmed like C10's insert of the cube in her hands.
-            var fw = Flat(Seven.transform.forward).normalized; var rt = Vector3.Cross(Vector3.up, fw);
-            var heldAt = P7 + Vector3.up * 1.12f + fw * 0.42f;
-            _keepCube = false; yield return null;
-            var pair = new GameObject("C12_BothCrystals").transform; pair.position = heldAt; pair.rotation = Quaternion.LookRotation(fw);
-            Transform dodeca = null; Transform cubeParent = Cube != null ? Cube.parent : null; Vector3 cubeScale = Cube != null ? Cube.localScale : Vector3.one;
-            if (Cube != null) { Cube.gameObject.SetActive(true); Cube.SetParent(pair, true); Cube.position = heldAt + rt * 0.075f; }
-            if (_carry != null && _carry.Shape != null)
-            {
-                dodeca = Instantiate(_carry.Shape.gameObject, pair).transform; dodeca.gameObject.SetActive(true);
-                dodeca.position = heldAt - rt * 0.075f; dodeca.localScale = _carry.Shape.lossyScale;
-                foreach (var r in dodeca.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
-                foreach (var mb in dodeca.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(mb);   // (its glow script re-lit it every frame)
-                foreach (var lt in dodeca.GetComponentsInChildren<Light>(true)) Destroy(lt);   // (the copy's glow light blew the insert out)
-                foreach (var r in dodeca.GetComponentsInChildren<Renderer>(true)) foreach (var m in r.materials) { if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", m.GetColor("_EmissionColor") * 0.25f); if (m.HasProperty("_Glow")) m.SetFloat("_Glow", m.GetFloat("_Glow") * 0.25f); }
-            }
-            var hold = HoldPose.On(Seven.gameObject);
-            QF30Watch.HoldAllowed = true;   // the C12 talk reads as "control" (its objective is already up), so HoldPose let go after 1 s (QF38 1): a scripted hold
-            hold.Hold(pair, true, true, "the dodecahedron and the cube side by side (C12)", 0.15f);
-            yield return Wait(1.5f);
-            Shoot(heldAt + fw * 1.1f + Seven.transform.right * 0.55f + Vector3.up * 0.3f, heldAt + Vector3.up * 0.1f, 34f, 0.01f);
-            ImageGate.ExpectPoint(heldAt, "the dodecahedron and the cube side by side in her hands", 0f, "qf63_c12");
-            yield return Wait(0.4f);
-            yield return Shot("qf63_c12_insert_both_in_her_hands");
-            Log($"C12 (QF63 4): before 'These came from different worlds.' both are in her hands, side by side - the dodecahedron {(dodeca != null ? "yes" : "MISSING")}, the cube {(Cube != null ? "yes" : "MISSING")}");
-            yield return DialogueFraming.Over("VEN_C12_01: the dodecahedron and the cube in her hands (QF63 4)", Dlg.PlayLines(Lines("VEN_C12", 1, 1), false));
-            // put away again (secured, as before)
-            hold.Release("C12: both crystals put away again");
-            yield return Wait(0.45f);
-            if (Cube != null) { Cube.SetParent(cubeParent, true); Cube.localScale = cubeScale; Cube.gameObject.SetActive(false); }
-            Destroy(pair.gameObject);
-            QF30Watch.HoldAllowed = false;
-            ik.RightW = 0f; ik.LookW = 0f; ik.Alive = true;
-            yield return Wait(0.3f);
-        }
+        // QF69 (6): QF63's BothInHands (a second take of the cube + a copy of the dodecahedron, then let go in mid-air) is gone -
+        // C12_01 plays over the two crystals in her case (VenusDirectorQF69.BothInCaseQF69).
 
         IEnumerator C12()
         {
@@ -511,12 +470,17 @@ namespace Seven
             Seven.Lock(true);
             var ik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
             ik.enabled = true; ik.Alive = true;
-            if (Vector3.Distance(P7, VenusLayout.CubeView) > 3f) Seven.Place(VenusLayout.CubeView, Vector3.forward);
+            // QF69 (6): only when she is not already at the cage (C10 hands over with her holding her case at the touch spot, 3.5 m
+            // from CubeView: placing her there moved her with the case in her hands), and Place frees her - locked again AFTER it
+            // (the Lock above came before the Place, so rc24's C12 ran with her free: she walked off and left the crystals hanging)
+            if (Vector3.Distance(P7, VenusLayout.CubeView) > 3f && (_cubeCase == null || Flat(P7 - VenusLayout.CubeAt).magnitude > 4.5f)) { Seven.Place(VenusLayout.CubeView, Vector3.forward); Seven.Lock(true); }
             if (Guardian != null) { Guardian.Stop(); Guardian.transform.position = VenusLayout.CubeView + new Vector3(1.8f, 0f, 2f); Guardian.Face(P7); }
-            for (float t = 0f; t < 0.4f; t += Time.deltaTime) { if (Guardian != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 300f * Time.deltaTime); yield return null; }
+            bool caseHeld = _cubeCase != null;                              // QF69 (6): she turns to him only once the case is put away
+            if (!caseHeld) for (float t = 0f; t < 0.4f; t += Time.deltaTime) { if (Guardian != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 300f * Time.deltaTime); yield return null; }
             BuildProjection();
-            yield return Wait(0.5f);
-            yield return BothInHands(ik);                                   // QF63 (4): "These came from different worlds." - over the two of them
+            yield return Wait(caseHeld ? 0.1f : 0.5f);
+            yield return BothInCaseQF69(ik);                                // QF63 (4) / QF69 (6): "These came from different worlds." - over the two in her case
+            if (caseHeld) for (float t = 0f; t < 0.6f; t += Time.deltaTime) { if (Guardian != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 300f * Time.deltaTime); yield return null; }
             yield return SayC12(2, 3);
             // the guardian raises a hand: the temple's record projects two glowing places over the open cage
             if (Guardian != null) Guardian.Play(Guardian.HasState("point") ? "point" : "lift");

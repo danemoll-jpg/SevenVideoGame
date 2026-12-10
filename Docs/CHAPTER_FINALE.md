@@ -470,7 +470,7 @@ No archive announcements interrupt them.
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| FIN_10_06 | Panther | Don’t worry… I have eight more. | A faint trace of his familiar dry humour; whispered. |
+| FIN_10_06 | Panther | Don’t worry… I have eight more. | Struggling, breathless: a pained inhale before "Don't worry", a catch / wince in the pause, "I have eight more" pushed out on what breath he has, barely above a whisper; the dry humour still just there. *(QF69 26)* |
 | FIN_10_07 | — | — | A tiny, involuntary laugh escapes her through tears. |
 | FIN_10_08 | 7 | You’d better. | Barely manages it. |
 

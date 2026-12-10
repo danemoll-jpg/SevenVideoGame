@@ -354,7 +354,7 @@ namespace Seven
             HideGuide();
             yield return Cutscene(true);
             // QF18 (20): the shared touch -> vision -> return - she steps to arm's reach and touches the rune
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 0.62f, Vector3.forward); Seven.Lock(true); }
+            StandAtRuneQF69("the touch");                       // QF69 (14): from the pedestal's real shape (was a fixed 0.62 m)
             Shoot(L.RuneView + new Vector3(2.2f, 1.6f, 0.6f), L.RuneAt, 38f, 0.01f);
             yield return Wait(0.5f);
             yield return Shot("m34_she_touches_the_rune");
@@ -377,7 +377,7 @@ namespace Seven
             // QF50 (2): she lifts the tetrahedron itself off its pedestal (like every other rune: QF43 20, the Venus cube), it goes into her
             // case beside the others and the pedestal stays empty - QF45 9 read "a counterpart while the original remains" into the spec
             // and kept a 1.8 m tetrahedron on the pedestal with a copy rising out of it
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf - Vector3.forward * 0.62f, Vector3.forward); Seven.Lock(true); }
+            StandAtRuneQF69("the take");                        // QF69 (14): RuneTake checks it again (STAND SPOT) and watches her hands (HAND CLEAR)
             _runeHere = true;
             yield return RuneTake.Take("Mars", 3, Seven, Cam, Rune, RuneHolder, "m37", MarsState.AwardRecord, 0.3f, false);
             Log($"Mars's record: awards {MarsState.RecordAwards} (must be 1)");

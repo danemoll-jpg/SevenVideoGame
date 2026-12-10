@@ -899,8 +899,9 @@ namespace Seven
             yield return Until(() => Seven.transform.position.x > MoonLayout.Scene3TriggerX, "corridor: scene 3 trigger", 40f);
             _scene3 = true;
             // Scene 3 as a walk-and-talk (the first safe pause after the cell).
-            yield return Dlg.PlayScene(3);
+            yield return Dlg.PlayLines(Dlg.Bank.Scene(3).FindAll(l => !l.Id.StartsWith("s03_C")), false);   // QF69 12: the s03_C joke plays at the climb
             _scene3 = false;
+            StartCoroutine(FloatJoke());
             yield return Until(() => Seven.transform.position.x > 14.0f && Seven.transform.position.y > 2.0f || Seven.transform.position.x > 15.3f, "on top of the bulkhead (the gate in view)", 120f);
             yield return TunnelerOnScreen();                    // QF40 (5): seen and heard (replaces the "Guards at the gate ahead." hint)
             yield return Shot("s04_guarded_route");
@@ -929,6 +930,30 @@ namespace Seven
             Checkpoint(2);
         }
 
+        // QF69 (12): her power's rule said once with a joke at the first climb - she moves things, not herself.
+        bool _floatJokeDone;
+        IEnumerator FloatJoke()
+        {
+            for (float t0 = Time.time; Time.time - t0 < 60f; )
+            {
+                var p = Seven.transform.position;
+                if (p.y > 2.0f || p.x > 15.3f) yield break;                 // already over it: the cracked wall takes the joke
+                if (Cat != null && Cat.transform.position.y > 2.0f && p.x > 12.9f && !_scene3 && !Dlg.Busy) break;
+                yield return null;
+            }
+            if (_floatJokeDone || Seven.transform.position.y > 2.0f) yield break;
+            _floatJokeDone = true;
+            if (Auto || DemoBoot.PlayerSim) Cap?.Log("FLOAT JOKE (QF69 12): at the bulkhead, the cat looking down from its top");
+            yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7", "s03_C3_cat");   // Couldn't you just float up there? / I move things. Not me. / A pity...
+        }
+        IEnumerator FloatJokeAtWall()
+        {
+            if (_floatJokeDone) yield break;
+            _floatJokeDone = true;
+            if (Auto || DemoBoot.PlayerSim) Cap?.Log("FLOAT JOKE (QF69 12): at the cracked wall (she was over the bulkhead first)");
+            yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7", "s03_C3_cat");
+        }
+
         /// <summary>QF6: scene 5 is two checkpoints now - the old passage + ruins (up to the hall door), then the hall.</summary>
         IEnumerator Scene5Ruins()
         {
@@ -937,6 +962,7 @@ namespace Seven
             // he questions it, she trusts where it goes, he agrees to follow it
             _guideOn = true;
             yield return Dlg.PlayIds("s04_G1_cat", "s04_G2_7", "s04_G3_cat");   // What is that light? / I don't know... / Then I suppose we follow it.
+            if (!_floatJokeDone) StartCoroutine(FloatJokeAtWall());   // QF69 12: she went over the bulkhead too fast for it - say it at the cracked wall
             Objective("Follow the old passage");
             // Round 9: up the cracked wall, along the shaft lip over the dark drop, down into the ruins, across the broken
             // terraces, telekinesis on the fallen slab, down the stair to the hall door. The cat shows the way.

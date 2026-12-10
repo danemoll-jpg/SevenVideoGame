@@ -160,6 +160,7 @@ namespace Seven
             }
             if (_dh != null) _dh.Want = Mathf.Max(0f, DrillSpeed);
             if (Rig != null && !inFight) Rig.ArmDrillWant = _rigUp ? Mathf.Clamp(DrillSpeed, 0f, 600f) : 0f;
+            TickQF69Rig();                                                                                       // QF69 (25): the drill rig's cone + ONE RIG
         }
         /// <summary>His voice drives the drill (louder syllables = faster), as on Europa.</summary>
         IEnumerator TunnelerTalks(VoiceBank.Line l)

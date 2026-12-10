@@ -206,8 +206,8 @@ VEN_B01_08 | 7 — a small, surprised laugh
 VEN_B01_09 | Panther, telepathic — dryly  
 “Ahem. You could say it without looking down at me.”
 
-VEN_B01_10 | 7 — teasing  
-“I’d have to lie on the floor.”
+VEN_B01_10 | 7 — playfully, teasing, a laugh in her voice  
+“I’d have to lie down on the floor to not look down at you.”
 
 **Wide two-shot (keep him fully in frame, large, the whole time).** Panther holds her gaze. Then he stretches — and grows
 smoothly into a large, powerful cat.
@@ -310,7 +310,7 @@ Delivery: In gameplay. **Carries VEN_C02** (its trigger moves here; its lines ar
 Ahead, workers signal for 7 to slow down. Water spills from a damaged channel across the route. **(Dan, 2026-11-19: the
 tremor must be obvious.)** A strong tremor hits — deep rumble, camera shake, the bike wobbles, dust and stones fall, water
 slops from the channel, workers stumble — and in front of her **the path cracks and collapses** into a gully; she brakes
-hard. → VEN_C02_01 “Something’s wrong here.” / VEN_C02_02 “I felt that from here.”
+hard. → VEN_C02_01 “Something’s wrong here.” / VEN_C02_02 “I felt that. Through you.”
 
 The player reaches a clear stopping area before a collapsed walkway, with enough distance to brake comfortably.
 Gameplay **(changed by Dan, 2026-11-18)**: dismount and inspect the gap. A long fallen slab / broken column lies beside
@@ -421,18 +421,17 @@ VEN_C01_03 | 7 — quietly, the view taking her in
 
 Pause on the view. *(QF43 6: “It’s beautiful.” cut; “Land somewhere with a roof.” / “Why?” / “Experience.” replaced.)*
 
-VEN_C01_05 | Cat, telepathic — his head tracking the flying creatures, tail twitching  
-“Hm.”
+*(QF55 5 cut VEN_C01_05-08 - the flat kite birds read as a grey diamond up close. QF64 3 restores them: Dan's four-winged Venus flyer (Meshy, wings on pivots) flutters past Panther, his head follows it. QF69 4 (Dan): the joke is that he's distracted and not listening - "Don't even think about it." / "I was admiring the wildlife." cut, VEN_C01_08 cut.)*
 
-*(QF55 5 cut VEN_C01_05-08 - the flat kite birds read as a grey diamond up close. QF64 3 restores them: Dan's four-winged Venus flyer (Meshy, wings on pivots) flutters past Panther, his head follows it.)*
+A flyer drifts past; Panther's head follows it, ears forward.
 
-VEN_C01_06 | 7  
-“Don’t even think about it.”
+VEN_C01_05 | 7 — a little pointedly  
+“Are you even listening?”
 
-VEN_C01_07 | Cat, telepathic  
-“I was admiring the wildlife.”
+VEN_C01_06 | Cat, telepathic — his eyes still on the flyer  
+“Mm? Yes. Dust. Machinery.”
 
-VEN_C01_08 | 7 — amused  
+VEN_C01_07 | 7 — amused  
 “Mm-hmm.”
 
 Return control at the landing platform.
@@ -448,7 +447,7 @@ VEN_C02_01 | 7
 “Something’s wrong here.”
 
 VEN_C02_02 | Cat, telepathic  
-“I felt that from here.”
+“I felt that. Through you.”
 
 The player follows an alternate route to the temple. This route must be usable with existing movement abilities.
 
@@ -621,7 +620,7 @@ it: a hang off the edge and a shimmy, the shelf, the root chasm jumped between p
 lifted into place with telekinesis as a step, then the gate's inner release in the pit - the gate opens behind her.)*
 
 VEN_C05_P1 | Cat, telepathic  
-“That’s not opening from this side.”
+“That’s not opening from this side. It’s jammed from below, where you can’t see.”
 
 VEN_C05_P2 | 7  
 “The root wall beside it goes down. I’ll go around.”

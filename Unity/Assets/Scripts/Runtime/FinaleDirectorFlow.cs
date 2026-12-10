@@ -57,7 +57,7 @@ namespace Seven
             if (TunnelerCraft != null)
             {
                 TunnelerCraft.gameObject.SetActive(cp > L.CpChamber && cp <= L.CpAfter);
-                if (cp > L.CpConfront) { TunnelerCraft.position = L.BayCentre; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward); }
+                if (cp > L.CpConfront) { TunnelerCraft.position = L.BayCentre; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward); if (cp <= L.CpAfter) MountDrillRig(false); }   // QF69 (25): his drill rig is the platform held in the bay
             }
             DrillSpeed = cp > L.CpConfront ? 0f : 160f;
             if (MiningDrills != null) _drillsOn = cp <= L.CpChamber;
@@ -136,29 +136,9 @@ namespace Seven
         // softly lit caption (FIN_12's montage keeps its cards too). It appears with the vision and stays lit with it: all seven lit =
         // seven named worlds. The one other exception to "show, don't caption" (CLAUDE.md).
         public static readonly string[] WorldNames = { "The Moon", "Venus", "Europa", "Mars", "The Asteroid", "The Biavian Mothership", "Cattalus" };
-        readonly TextMesh[] _wallNames = new TextMesh[7]; Vector3 _wallsMid; bool _wallsMidSet;
-        void WallName(int i, float a)
-        {
-            if (i >= 7 || ProjectionWalls == null || ProjectionWalls[i] == null) return;
-            var r = ProjectionWalls[i];
-            if (_wallNames[i] == null)
-            {
-                if (a <= 0.01f) return;
-                if (!_wallsMidSet) { var c = Vector3.zero; int n = 0; foreach (var w in ProjectionWalls) if (w != null) { c += w.bounds.center; n++; } _wallsMid = n > 0 ? c / n : r.bounds.center; _wallsMidSet = true; }
-                var b = r.bounds; var inward = _wallsMid - b.center; inward.y = 0f; inward = inward.sqrMagnitude > 1e-3f ? inward.normalized : -r.transform.forward;
-                float h = Mathf.Max(0.22f, b.size.y * 0.09f);
-                var go = new GameObject("QF55_WallName_" + (i + 1)); go.transform.SetParent(r.transform.parent, true);
-                go.transform.position = new Vector3(b.center.x, b.min.y - h * 0.9f, b.center.z) + inward * 0.04f;
-                go.transform.rotation = Quaternion.LookRotation(-inward, Vector3.up);
-                var tm = go.AddComponent<TextMesh>(); var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                tm.font = font; tm.text = WorldNames[i].ToUpperInvariant(); tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
-                tm.fontSize = 96; tm.characterSize = h / 9.6f; tm.fontStyle = FontStyle.Bold;
-                var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterial = font.material; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                _wallNames[i] = tm;
-                Log($"WALL NAME (QF55 29): '{WorldNames[i]}' set into the wall under its vision ({h:0.00} m letters)");
-            }
-            var col = new Color(0.92f, 0.92f, 0.92f, Mathf.Clamp01(a)); _wallNames[i].color = col; _wallNames[i].gameObject.SetActive(a > 0.01f);
-        }
+        // QF69 (23, Dan): QF55's TextMesh drew with the font's own text shader - it ignores depth, so "THE MOON" drew over 7 standing in
+        // front of it, unlit, bold white Arial. Now carved into the wall, lit and depth-tested: FinaleDirectorQF69.QF69WallName.
+        void WallName(int i, float a) => QF69WallName(i, a);
         void OpenDoorNow()
         {
             if (DoorLeafL != null) DoorLeafL.localPosition = new Vector3(-L.DoorLeafOpen, 0f, 0f);   // QF40 (4): as Chapter 1's door, from its home
@@ -458,6 +438,7 @@ namespace Seven
             ScreenViewCheck("all seven lit (the chamber, wide)", L.ChamberC + new Vector3(8.6f, 4.2f, 8.2f));
             ScreenViewCheck("all seven lit (from the entrance)", new Vector3(11.5f, L.Y + 1.6f, -151.6f));
             ScreenViewCheck("all seven lit (from the archive)", L.Stand(0f) + Vector3.up * 1.6f);
+            yield return QF69AllNames();                                                // QF69 (23): the seven carved names, wide
             Seven.Place(L.PlatformAt + new Vector3(0f, 0f, L.PlatformR + 1.6f), Vector3.back);
             if (Cat != null) Cat.Place(L.PlatformAt + new Vector3(1.0f, 0f, L.PlatformR + 1.9f), Vector3.back);
             ImageGate.ExpectPoint(L.ChamberC + Vector3.up * 2f, "the chamber assembling its display");
@@ -515,6 +496,7 @@ namespace Seven
             yield return Wait(1.1f);
             yield return Shot($"f16_rune_{i + 1}_{L.SocketRunes[i]}_placed_{L.SocketWorlds[i].Replace(" ", "_")}");
             ScreenViewCheck($"rune {i + 1} placed (the shot)", Cam.transform.position);
+            if (i == L.MoonScreen) yield return QF69MoonChecks(stand, toS);          // QF69 (23 / 24): the Moon's vision on solid wall, its name behind her
             yield return Cutscene(false);
             yield return null; yield return null;
             ScreenViewCheck($"rune {i + 1} placed (control back)", Cam.transform.position);

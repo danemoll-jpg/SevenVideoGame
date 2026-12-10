@@ -190,9 +190,20 @@ picks premade voices) and lists which in the status. Voices match the looks.
   QF60: he also calls every Grand Circuit race (`GC_ANN_*` in `Resources/GrandCircuit/gc_lines.json`, voiced with the same saved
   "TeedOff Barker" voice, Eleven v3, tags "excited sports announcer" / "excited showman" / "amused"; see `Docs/RACING_MODE.md` "QF60").
 
-## The Moon finale (Round 19) — voice names `Archive`, `ScreeElder` (QF55 30; was `ScreeWorker2`), `RestVoice`
+## The Moon finale (Round 19) — voice names `Archive`, `ScreeElderQF69b` (QF69 27; was `ScreeElder`, QF55 30; was `ScreeWorker2`), `RestVoice`
 
 **QF55 (30, Dan): the elder Scree sounded too much like Tunneler.** New voice `ScreeElder` (Voice Design, `Tools/Voice/design_voice.py ScreeElder high`, the highest of three previews, ~320 Hz vs Tunneler's deep bass): "An old, small, wiry humanoid worker with a thin, dry, slightly reedy voice, mid-to-high pitched for an old being, a gentle tremor and breathy edges, warm and kind underneath, slow and careful with small pauses, like a respected grandparent who has seen too much. Not deep, not gravelly, no growl. Gender-neutral." FIN_03_C5, FIN_07_04, FIN_11_05c, FIN_12_02 re-voiced; the network comms filter stays. QF55 (1): no Scree noise is layered under any Scree line any more.
+
+**QF69 (27, Dan): the elder now sounded like the Barker.** Why: not a name mix-up (`ScreeElder` is its own voice, its own id) - QF55 kept the
+HIGHEST-pitched of three design previews (~320 Hz), which put the elder in the Barker's own band (measured with `Tools/Voice/voice_traits.py`:
+old elder lines 350-364 Hz, the Barker's GC_ANN lines 364-372 Hz), and his lines were Eleven v3 with emotive tags ([Realization],
+[Purposeful]), which push v3 toward a performed, announcer-like read. New voice **`ScreeElderQF69b`** (`Tools/Voice/design_elder_qf69.py`,
+one of three candidates `ScreeElderQF69a/b/c`, all saved): "a very old, tired, kind humanoid labourer; thin, dry, slightly reedy, soft and
+unhurried, small pauses, plain; not theatrical, no announcer energy, not deep, not gravelly". The elder's lines are Eleven v3 with NO tag
+(this designed voice renders true to its preview on v3; on multilingual v2 it came out ~300 Hz), slowed with written pauses in
+`Tools/Voice/speak_text.json`: ~112-126 Hz, a narrow pitch range (1.3-1.8 semitones vs the Barker's showman swing), darker than the Scree
+worker. Comparison: `Docs/Previews/qf69/elder/elder_vs_others.mp3` (the new elder, the Barker, Tunneler, the Scree worker, candidates a and c, the
+old elder).
 
 **Status: all three created and saved by Dan in ElevenLabs (2026-11-22).**
 Everyone else reuses an existing voice: 7, Panther, Tunneler, the Scree worker (`ScreeWorker`), the Venus Guardian (the "Elarim

@@ -137,7 +137,7 @@ namespace Seven.EditorTools
             var shs = new SphericalHarmonicsL2(); shs.AddAmbientLight(RenderSettings.ambientLight); RenderSettings.ambientProbe = shs;
             var atmo = (GameObject)PrefabUtility.InstantiatePrefab(atmoP); atmo.name = "Atmosphere_Europa";
             var world = new GameObject("Europa").transform;
-            var rnd = new System.Random(14);
+            var rnd = new System.Random(14); _qf69DockBore = null;
             var m = new EuMats
             {
                 ice = Dissolve("Europa_ice", Gray(0.86f), 0.7f, false), iceDark = Dissolve("Europa_ice_dark", Gray(0.55f), 0.6f, false),
@@ -536,30 +536,9 @@ namespace Seven.EditorTools
                 if (drig != null)
                 {
                     drig.transform.position = E.TunnelerDock + new Vector3(0f, 0f, 0.3f); drig.transform.rotation = Quaternion.LookRotation(Vector3.forward); craft = drig.transform;
-                    // the ice wall the dock was cut into, and the bore he leaves in it (hidden until he drills)
-                    var dk0 = E.TunnelerDock;
-                    { var iv = new List<Vector3>(); var it = new List<int>(); var icv = new List<Vector3>(); var ict = new List<int>();
-                      Strata(iv, it, icv, ict, -7.6f, 7.6f, -0.6f, 7.4f, 0f, 1.1f, 1, 64, 1e9f, -1e9f, false);
-                      // across the dock's far (north) end, in front of the old craft passage: seen straight on through the window
-                      var iw = MeshObject("TunnelerDock_IceWall", SaveMesh(Finish(iv, it), "Europa_DockIceWall"), m.ice, bs); intactIce = iw; iw.transform.position = new Vector3(dk0.x + 2f, dk0.y, dk0.z + E.TunnelerIceZ); iw.transform.rotation = Quaternion.LookRotation(Vector3.back);
-                      if (ict.Count > 0) { var ic = MeshObject("TunnelerDock_IceCracks", SaveMesh(Finish(icv, ict), "Europa_DockIceCracks"), m.iceDark, iw.transform, false); ic.transform.localPosition = Vector3.zero; ic.transform.localRotation = Quaternion.identity; } }
-                    var hole = new GameObject("TunnelerBore").transform; hole.SetParent(bs, false); hole.position = new Vector3(dk0.x, dk0.y + 1.4f, dk0.z + E.TunnelerIceZ - 0.02f); hole.rotation = Quaternion.LookRotation(Vector3.back);
-                    // QF65 (Dan: "the bore reads as a ring"): a real opening - the ice wall swaps (behind the spray) for one built round a 2.9 m
-                    // gap, and the tunnel behind it is ribbed by the drill and goes dark with depth
-                    MeshObject("BoreMouth", SaveMesh(Lathe(new[] { new Vector2(2.1f, 0.02f), new Vector2(1.7f, 0f), new Vector2(1.45f, -0.25f) }, 0f, 360f, 28, null, Vector3.zero), "Europa_BoreMouth"), m.iceDark, hole, false).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    Vector2[] Ribbed(float z0, float z1) { var pts = new List<Vector2>(); for (float z = z0; z > z1 - 0.01f; z -= 0.25f) pts.Add(new Vector2(Mathf.Abs(Mathf.Round((z0 - z) / 0.25f)) % 2 == 0 ? 1.45f : 1.34f, Mathf.Max(z, z1))); return pts.ToArray(); }
-                    // one long tube (a short one reads as a ball to the blob check), dark ice ribbed by the drill
-                    MeshObject("BoreTube", SaveMesh(Lathe(Ribbed(-0.25f, -4.1f), 0f, 360f, 28, null, Vector3.zero), "Europa_BoreTube"), Dissolve("Europa_bore_tube", Gray(0.09f), 0.1f, false), hole, false).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    MeshObject("BoreDark", SaveMesh(Lathe(new[] { new Vector2(0f, -4.05f), new Vector2(1.45f, -4.05f) }, 0f, 360f, 28, null, Vector3.zero), "Europa_BoreDark"), Dissolve("Europa_bore_dark", Gray(0.01f), 0.1f, false), hole, false).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    { var bv = new List<Vector3>(); var bt = new List<int>(); var bcv = new List<Vector3>(); var bct = new List<int>();
-                      // the same wall round the opening (x 0.55..3.45, y up to 2.85; nothing under it: its beds grew up into the gap, the floor covers it)
-                      Strata(bv, bt, bcv, bct, -7.6f, 0.55f, -0.6f, 7.4f, 0f, 1.1f, 1, 65, 1e9f, -1e9f, false, true);
-                      Strata(bv, bt, bcv, bct, 3.45f, 7.6f, -0.6f, 7.4f, 0f, 1.1f, 1, 66, 1e9f, -1e9f, false, true);
-                      Strata(bv, bt, bcv, bct, 0.55f, 3.45f, 2.85f, 7.4f, 0f, 1.1f, 1, 68, 1e9f, -1e9f, false, true);
-                      var bw = MeshObject("BoredIceWall", SaveMesh(Finish(bv, bt), "Europa_DockIceWallBored"), m.ice, hole, false);
-                      bw.transform.localPosition = new Vector3(-2f, -1.4f, -0.02f); bw.transform.localRotation = Quaternion.identity;
-                      if (bct.Count > 0) { var bc = MeshObject("BoredIceCracks", SaveMesh(Finish(bcv, bct), "Europa_DockIceCracksBored"), m.iceDark, bw.transform, false); bc.transform.localPosition = Vector3.zero; bc.transform.localRotation = Quaternion.identity; } }
-                    hole.gameObject.SetActive(false); bore = hole; boreIntact = intactIce;
+                    // QF69 (9, Dan): the dock's outer wall - ice over rock with frost in the base's riveted frame (QF40's Strata courses read as
+                    // brick) - and a bore cut round the rig's real size at runtime (QF65's fixed 2.9 m ring was half its size): FightDemoBuilderEuropaQF69
+                    EuropaDockWall(bs, m); bore = null; boreIntact = intactIce;
                 }
                 else { var crT = SmallCraft("TunnelerCraft", bs, 7.2f, 3.0f, 2.2f, m, "Europa_TunnelerCraft", true, true); crT.position = E.TunnelerDock + new Vector3(2f, 1.2f, 3f); craft = crT; }
                 PointLight("TunnelerDockLight", E.TunnelerDock + Vector3.up * 3f, 12f, 2f, bs);
@@ -753,6 +732,7 @@ namespace Seven.EditorTools
             d.Scree = screeIn.ToArray(); d.Transports = transports.ToArray(); d.DeviceSlots = devSlots.ToArray(); d.BasePanels = panels.ToArray(); d.SchematicTerminal = schematicTerminal; d.CameraFixture = cameraFixture; d.CameraLens = cameraLens;
             d.EscapeSupports = supports.ToArray(); d.EscapeCollapse = collapse; d.Ruptures = ruptures; d.Bubbles = bubbles; hb.Streaks = streaks;
             d.EscapeBlast = blast; d.EscapeDebris = debris.ToArray();
+            d.DockBore = _qf69DockBore; _qf69DockBore = null; d.BaseBlast = EuropaBaseExterior(m);   // QF69 (9, 10)
             d.Rune = rune; d.RuneHolder = runeHolderT; d.RecordIco = recordIco; d.BaseLights = baseLights.ToArray(); d.GuideLight = guideLight.transform;
             d.Vision3 = LoadVideoWebm("Assets/Video/vision_03_europa.mp4");
             AddProbe(new Vector3(0f, -60f, 220f), new Vector3(300f, 100f, 240f), Vector3.zero);

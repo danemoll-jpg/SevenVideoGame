@@ -15,7 +15,7 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 - `VEN_B01_07` **Panther** (telepathic): Panther.
 - `VEN_B01_08` **7** (spoken): Panther?
 - `VEN_B01_09` **Panther** (telepathic): Ahem. You could say it without looking down at me.
-- `VEN_B01_10` **7** (spoken): I’d have to lie on the floor.
+- `VEN_B01_10` **7** (spoken): I’d have to lie down on the floor to not look down at you.
 - `VEN_B01_11` **Panther** (telepathic): There. Saved you the trouble.
 - `VEN_B01_12` **7** (spoken): You can do that?
 - `VEN_B01_13` **Panther** (telepathic): Surprise.
@@ -71,16 +71,15 @@ Camera: Extreme wide of saucer emerging beneath clouds.; Over 7’s shoulder tow
 - `VEN_C01_01` **7** (spoken): Someone still lives here. — *cue: over 7's shoulder toward the gardens*
 - `VEN_C01_02` **Cat** (telepathic): You sound surprised. — *cue: medium two-shot of 7 and Cat*
 - `VEN_C01_03` **7** (spoken): After all that dust and machinery… I’d forgotten a place could look like this.
-- `VEN_C01_05` **Cat** (telepathic): Hm. — *cue: cat head tracking flying creatures*
-- `VEN_C01_06` **7** (spoken): Don’t even think about it.
-- `VEN_C01_07` **Cat** (telepathic): I was admiring the wildlife.
-- `VEN_C01_08` **7** (spoken): Mm-hmm.
+- `VEN_C01_05` **7** (spoken): Are you even listening? — *cue: cat head tracking a flyer*
+- `VEN_C01_06` **Cat** (telepathic): Mm? Yes. Dust. Machinery.
+- `VEN_C01_07` **7** (spoken): Mm-hmm.
 
 ## VEN_C02 — GARDEN TREMOR (R11, in-gameplay)
 Trigger: First approach to the damaged outer walkway — **now during the ride, see VEN_B03**.  
 
 - `VEN_C02_01` **7** (in-gameplay): Something’s wrong here.
-- `VEN_C02_02` **Panther** (telepathic): I felt that from here.
+- `VEN_C02_02` **Panther** (telepathic): I felt that. Through you.
 
 ## VEN_C03 — MEET THE GUARDIAN (R11, cutscene)
 Trigger: Interact with guardian before help is accepted.  
@@ -132,7 +131,7 @@ Result: Set VEN_S04_CONTROL_DISCOVERED.
 - `VEN_C05_03` **7** (in-gameplay): That. Every time it pulses, they move toward it.
 - `VEN_C05_04` **7** (in-gameplay): Someone down there is calling them.
 - `VEN_C05_05` **Panther** (telepathic): Then that’s where you’re going.
-- `VEN_C05_P1` **Panther** (telepathic): That’s not opening from this side.
+- `VEN_C05_P1` **Panther** (telepathic): That’s not opening from this side. It’s jammed from below, where you can’t see.
 - `VEN_C05_P2` **7** (in-gameplay): The root wall beside it goes down. I’ll go around.
 - `VEN_C05_P3` **Panther** (telepathic): Wait for the next one… now.
 - `VEN_C05_P4` **Panther** (telepathic): Good. Now you have a way back.

@@ -56,6 +56,7 @@ namespace Seven
         /// <summary>Open the hold. onSeam: the seam is fully lit (before the panel moves); onSlide(0..1) every frame of the slide.</summary>
         public IEnumerator Open(Action onSeam = null, Action<float> onSlide = null)
         {
+            ArrivalOrder.HoldOpening();                                 // QF69 (18): ARRIVAL ORDER - 7 must have landed first
             if (Seam != null) Seam.enabled = true;
             DoorSweep.Begin("the bike hold's panel", Panel, 2.4f);      // QF46 (8)
             AudioKit.Play("hatch_iris", Mouth, 0.7f);

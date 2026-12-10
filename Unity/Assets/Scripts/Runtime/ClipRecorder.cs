@@ -63,7 +63,7 @@ namespace Seven
         }
         public static bool AllDone { get { Parse(); return _done.Count >= _clips.Count + _stills.Count && !Recording; } }
 
-        static List<Canvas> TextOff() { var l = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.enabled).ToList(); foreach (var c in l) c.enabled = false; return l; }
+        internal static List<Canvas> TextOff() { var l = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.enabled).ToList(); foreach (var c in l) c.enabled = false; return l; }
 
         // ---- QF34 (2): the memory's own camera - 7 and Panther TOGETHER in every frame (rc6's clips recorded whatever the check run's
         // camera happened to show at the capture: an energy-point close-up, a hand in a grip - Panther was missing from most)
@@ -131,6 +131,8 @@ namespace Seven
         static IEnumerator Record(ChapterCapture cap, Camera cam, string name, float secs)
         {
             Recording = true;
+            // QF69 (28): "<name>@rec" = a moving FIN_12 "Received" shot (its own camera, 7 / Panther hidden, the record arriving): ReceivedRecorderQF69
+            if (name.EndsWith("@rec")) { yield return ReceivedRecorderQF69.Record(cap, cam, name.Substring(0, name.Length - 4), secs); Recording = false; if (AllDone) cap.Finish("QF69 (28): every Received clip of this run recorded"); yield break; }
             // T1 (the trailer): "<name>@tr" = the scene's own camera (what the player sees in that moment), 1920x1080 at 30 fps, no screen
             // text and no guide light, into <capture dir>/trailer/<name>/ (Tools/Video/make_trailer.py cuts them)
             // T2b: "<name>@trcat" = a trailer clip from a fixed low camera right in front of Panther, framed for his full-grown size (Venus's
@@ -194,7 +196,7 @@ namespace Seven
         }
 
         /// <summary>The roots that must never be in a "Received" still: 7, Panther, their bike, the saucer (+ Panther's aboard cutaways).</summary>
-        static List<GameObject> Theirs()
+        internal static List<GameObject> Theirs()
         {
             var l = new List<GameObject>();
             foreach (var c in Object.FindObjectsByType<ChapterSeven>(FindObjectsSortMode.None)) l.Add(c.gameObject);

@@ -36,7 +36,9 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `CAT_02_07` | Panther | I’m assessing the workmanship. |  |
 | `CAT_02_08` | 7 | With your feet? | Suppressed giggle |
 | `CAT_02_09` | Panther | Thoroughly. |  |
-| `CAT_02_P1` | Panther | The square with the big screen is that way. Everyone ends up there eventually. |  |
+| `CAT_02_P1` | Panther | The records brought us to Cattalus, not to a street. If anyone knows where something old is kept, it's the Steward. His desk is on the square. |  |
+| `CAT_02_P1b` | 7 | Then we start with the Steward. |  |
+| `CAT_02_P1c` | Panther | And the square has the best sunbeam in the city. Purely a coincidence. | Dry |
 
 ## CAT_03 — He asked to go
 

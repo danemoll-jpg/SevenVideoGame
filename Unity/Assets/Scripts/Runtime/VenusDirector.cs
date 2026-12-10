@@ -295,6 +295,7 @@ namespace Seven
                 case "over 7's shoulder toward the gardens": Shoot(h - f * 1.6f + r * 0.75f + Vector3.up * 0.1f, h + f * 30f + Vector3.down * 4f, 48f); break;
                 case "medium two-shot of 7 and Cat": if (Cat != null) Shoot((P7 + Cat.transform.position) * 0.5f + f * 3.4f + r * 1.2f + Vector3.up * 1.3f, (P7 + Cat.transform.position) * 0.5f + Vector3.up * 0.8f, 46f); break;
                 case "landscape insert": Shoot(P7 + f * 2f + Vector3.up * 3.5f, VenusLayout.GuardianSpot + Vector3.up * 30f, 55f, 2f); break;
+                case "cat head tracking a flyer": C01NotListeningShot(); break;      // QF69 (4): VEN_C01_05-07
                 case "cat head tracking flying creatures": if (Cat != null) Shoot(Cat.transform.position + r * 1.4f + f * 1.2f + Vector3.up * 0.5f, Cat.transform.position + Vector3.up * 0.35f, 40f); break;
                 case "wide two-shot at temple entrance": if (Guardian != null) TwoShot(Guardian, 1f, 7.5f, 0.01f); else Shoot(VenusLayout.MeetSpot + new Vector3(7f, 2.4f, -5f), VenusLayout.MeetSpot + new Vector3(0f, 1.8f, 2f), 50f); break;
                 case "insert of dodecahedron": { var at = _carry != null ? _carry.Palm : P7 + Vector3.up * 1.1f + f * 0.4f; Shoot(at + r * 0.7f + Vector3.up * 0.2f - f * 0.1f, at, 34f, 0.01f); break; }
@@ -430,6 +431,7 @@ namespace Seven
             Saucer.position = land;
             yield return Wait(0.6f);
             // Round 13 (0b): no ramp - the iris opens, the beam comes down, she floats down in it, then the cat
+            ArrivalOrder.Begin("Venus");                                      // QF69 (18): 7 lands here; the hold opens later (B01) - checked then
             yield return BeamDown();
             Shoot(VenusLayout.StepOut + new Vector3(3.5f, 1.6f, 4.5f), VenusLayout.StepOut + new Vector3(0f, 1.2f, -1f), 50f, 0.01f);
             if (Cat != null) Cat.GoTo(VenusLayout.StepOut + new Vector3(-1.0f, 0f, 0.4f), Cat.StrollSpeed, VenusLayout.VistaSpot + Vector3.forward * 20f);
@@ -447,18 +449,27 @@ namespace Seven
             Cue("landscape insert");                                          // the pause on the view
             yield return Wait(1.6f);
             yield return Shot("v04_c01_landscape_insert");
-            // QF55 (5) / QF64 (3, Dan): "Don't even think about it." - one of the garden's flyers (Dan's four-winged creature) flutters past
-            // Panther; the camera shows it, his head follows it, ears forward, the tail tip twitching; then "Hm." and her line
+            // QF69 (4, Dan): he's distracted, not listening. Right after her line a flyer (Dan's four-winged creature) drifts past Panther;
+            // the camera shows it, his head follows it, ears forward, the tail tip twitching - and stays on it through the lines:
+            // 05 7 "Are you even listening?" / 06 Panther (eyes still on the flyer) "Mm? Yes. Dust. Machinery." / 07 7 "Mm-hmm." (amused).
+            // ("Hm." / "Don't even think about it." / "I was admiring the wildlife." are cut; VEN_C01_08 no longer exists.)
             bool af0 = ChapterCamera.AutoFollowOff; ChapterCamera.AutoFollowOff = true;
             if (Cat != null) Cat.Place(Cat.transform.position, Flat(Cat.transform.position - P7));
             var bird = FlyerPast();
-            StartCoroutine(CatTracksFlyers(12f, bird));
+            _c01Bird = bird; _c01Track = true;
+            StartCoroutine(CatTracksFlyers(30f, bird));
             yield return Wait(1.9f);
             if (bird != null) { var cm = Cam.GetComponent<Camera>(); var vp = cm != null ? cm.WorldToViewportPoint(bird.position) : Vector3.zero; Log($"VENUS BIRD (QF64 3): at the shot the flyer is {Vector3.Distance(bird.position, Cat.transform.position):0.0} m from Panther, on screen at ({vp.x:0.00}, {vp.y:0.00}) depth {vp.z:0.0} m, wings {(bird.Find("WingL") != null ? "rigged" : "KITE")}"); }
             yield return Shot("v05a_c01_bird_flutters_past");
-            yield return DialogueFraming.Over("Panther watching the flyer (QF64 3)", Say("VEN_C01", 5, 5));   // Hm.
+            if (Auto && bird != null && Cat != null)
+            {
+                // QF69 (4): his eyes stay on the flyer through her question and his answer (LINE LOOK, QF46 10)
+                var ov = Cat.GetComponentInChildren<CatPoseOverlay>();
+                if (ov != null && ov.Head != null) { LineLook.Check("VEN_C01_05", "the flyer (Panther, not listening)", ov.Head, ov.HeadFwdLocal, bird); LineLook.Check("VEN_C01_06", "the flyer (Panther, eyes still on it)", ov.Head, ov.HeadFwdLocal, bird); }
+            }
+            yield return Say("VEN_C01", 5, 7);                                // Are you even listening? / Mm? Yes. Dust. Machinery. / Mm-hmm.
+            _c01Track = false;
             ChapterCamera.AutoFollowOff = af0;
-            yield return Say("VEN_C01", 6, 8);                                // Don't even think about it. / I was admiring the wildlife. / Mm-hmm.
             yield return Shot("v05_c01_after_the_view");
             Log("after C01: " + ChapterCat.SpeedReport());
             Complete("VEN_C01", VenusState.Stage.Landed);
@@ -519,15 +530,49 @@ namespace Seven
             Log("beam (Round 13, no ramp): back aboard by the tractor beam");
         }
 
+        // QF69 (4): VEN_C01_05-07 - the flyer copy and whether Panther still tracks it
+        Transform _c01Bird; bool _c01Track;
+
+        /// <summary>QF69 (4): one held two-shot for "Are you even listening?" / "Mm? Yes. Dust. Machinery." / "Mm-hmm.": low and in front,
+        /// on the side away from the flyer - Panther in the foreground, head turned up after it, 7 behind him looking down at him (both
+        /// speakers in frame: her face for her lines, him for his telepathic one), the flyer circling in the background. The candidates are
+        /// tried for a clear line to both heads and a camera outside any mesh; DialogueFraming still checks every line.</summary>
+        void C01NotListeningShot()
+        {
+            if (Cat == null) { Shoot(P7 + Flat(Seven.transform.forward).normalized * 3f + Vector3.up * 1.5f, P7 + Vector3.up * 1.4f, 46f, 0.01f); return; }
+            var c = Cat.transform.position; var ax = Flat(c - P7); float gap = ax.magnitude; ax = gap > 0.05f ? ax / gap : Flat(Seven.transform.forward).normalized;
+            var side = Vector3.Cross(Vector3.up, ax);
+            if (_c01Bird != null && Vector3.Dot(Flat(_c01Bird.position - c), side) > 0f) side = -side;      // the flyer behind them, not behind the camera
+            var catHead = c + Vector3.up * 0.3f; var herHead = P7 + Vector3.up * 1.55f;
+            var look = Vector3.Lerp(catHead, herHead, 0.55f);
+            foreach (var (fw, sd, up) in new[] { (2.2f, 1.6f, 0.75f), (2.6f, 1.2f, 0.9f), (1.8f, 2.2f, 0.7f), (2.8f, 0.6f, 1.1f) })
+                foreach (var sg in new[] { 1f, -1f })
+                {
+                    var cam = c + ax * fw + side * sd * sg + Vector3.up * up;
+                    cam.y = Mathf.Max(cam.y, Mathf.Max(Ground.Height(cam.x, cam.z), VenusTerrain.Height(cam.x, cam.z)) + 0.4f);
+                    if (RideProbe.Overlap(cam, 0.25f, null, null, false)) continue;
+                    if (!ChapterCamera.ClearLine(cam, catHead) || !ChapterCamera.ClearLine(cam, herHead)) continue;
+                    Shoot(cam, look, 46f, 0.01f);
+                    ImageGate.Expect(Seven.transform, "7 and Panther, his eyes on the flyer", 0f, "v05b_");
+                    Log($"VEN_C01 (QF69 4): the 'not listening' two-shot from {(sg > 0f ? "the side away from the flyer" : "the flyer's side")}, {fw:0.0} m in front of Panther, both heads in clear view");
+                    StartCoroutine(Shot("v05b_c01_are_you_even_listening"));
+                    return;
+                }
+            Shoot(c + ax * 2.6f + side * 1.2f + Vector3.up * 1.0f, look, 46f, 0.01f);
+            Log("VEN_C01 (QF69 4): the 'not listening' two-shot - no clear candidate, the default one (DialogueFraming re-checks the line)");
+        }
+
         IEnumerator CatTracksFlyers(float seconds, Transform bird = null)
         {
             if (Cat == null || ((Flyers == null || Flyers.Length == 0) && bird == null)) yield break;
             var ov = Cat.GetComponentInChildren<CatPoseOverlay>();
             if (ov != null && bird != null)
             {
-                // QF55 (5): through his pose overlay - head on the bird, ears toward it, the tail tip twitching
-                for (float t = 0f; t < seconds && bird != null; t += Time.deltaTime) { ov.LookAt = bird.position; ov.EarToward = bird.position; ov.TailTwitch = 1f; yield return null; }
-                ov.LookAt = null; ov.EarToward = null; ov.TailTwitch = 0f; yield break;
+                // QF55 (5): through his pose overlay - head on the bird, the tail tip twitching; QF69 (4): both ears pricked forward, the look
+                // aimed from his head's real direction (his idle clip turns it aside), and it lasts until VEN_C01_07 has played
+                ov.LookAbsolute = true; ov.EarsForward = 1f; ov.LookDownMax = 35f; ov.NeckPitch = 0.6f;
+                for (float t = 0f; t < seconds && bird != null && (_c01Track || t < 3f); t += Time.deltaTime) { ov.LookAt = bird.position; ov.EarToward = null; ov.TailTwitch = 1f; yield return null; }
+                ov.LookAt = null; ov.EarToward = null; ov.TailTwitch = 0f; ov.LookAbsolute = false; ov.EarsForward = 0f; ov.LookDownMax = 20f; ov.NeckPitch = 0f; yield break;
             }
             Transform head = null;
             foreach (var t in Cat.GetComponentsInChildren<Transform>()) if (t.name == "head") { head = t; break; }

@@ -29,7 +29,8 @@ namespace Seven
         [Header("The people")]
         public ScreeGuard Worker, Elder; public ScreeGuard[] Workers;
         public Transform Tunneler, TunnelerDrill, TunnelerCraft;
-        /// <summary>QF64 (5): his drill rig - bores in through the side bay with him at the levers, then stays parked beside the breach.</summary>
+        /// <summary>QF64 (5): his drill rig - bores in through the side bay with him at the levers. QF69 (25): it then IS his fighting
+        /// platform (mounted on the Hover / TunnelerRig: FinaleDirectorQF69.MountDrillRig); the old built rig is retired.</summary>
         public TunnelerDrillRig DrillRig;
         [Header("FIN_03 / FIN_04")]
         public Renderer PowerPanelLamp, TerminalScreen; public Transform PowerLever, GateLockT, GateLeaf;
@@ -154,10 +155,10 @@ namespace Seven
             // floor after a stun may she jump up onto its deck (item 8)
             if (TunnelerCraft != null && TunnelerCraft.gameObject.activeInHierarchy && Rig != null)
             {
-                var c = TunnelerCraft.position; bool onDeck = Rig.DeckZone != null && Rig.DeckZone.Enabled && Flat(P7 - c).magnitude < Rig.DeckR + 0.1f;
+                var c = Rig.DeckC; bool onDeck = Rig.DeckZone != null && Rig.DeckZone.Enabled && Flat(P7 - c).magnitude < Rig.DeckR + 0.1f;   // QF69 (25): the deck round his levers
                 bool hop = Seven.InFight && Seven.Act == ChapterSeven.FightAct.Hop;
                 bool walkOn = Rig.WalkOn && Rig.DeckZone != null && Rig.DeckZone.Enabled;                // QF31 (10): settled flush - she walks straight on
-                if (!onDeck && !hop && !walkOn) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(c.x, c.z), R = Rig.Radius });
+                if (!onDeck && !hop && !walkOn) Rig.Footprint(Ground.Obstacles);                          // QF69 (25): the drill rig's long footprint (the old rig: its round rim)
             }
             // QF30 (11): the controls are solid too
             foreach (var cp in new[] { L.BarrierControl, L.ConduitAt }) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(cp.x, cp.z), R = 0.62f });

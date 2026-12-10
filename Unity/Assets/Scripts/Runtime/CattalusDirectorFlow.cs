@@ -70,6 +70,18 @@ namespace Seven
         }
 
         // ------------------------------------------------------------------------------------------ CAT_02: a door problem
+        IEnumerator CatSevenDown()
+        {
+            Shoot(L.SaucerAt + new Vector3(9f, 2.4f, -9f), L.SaucerAt + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
+            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
+            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
+            if (Cat != null) { Cat.gameObject.SetActive(true); Cat.Place(L.SaucerAt + new Vector3(0.8f, 1.4f, 0.3f), Vector3.forward); Cat.Floating(); }
+            bool s3 = false;
+            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (Cat != null) Cat.transform.position = Seven.transform.position + new Vector3(0.8f, -0.2f + 0.4f * (1f - t), 0.3f); if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("c02_7_and_panther_down_the_beam")); } });
+            Seven.EndFloat(); Seven.Place(L.SaucerAt + new Vector3(0f, 0f, 2f), Vector3.forward); Seven.Lock(true);
+            if (Cat != null) { Cat.Place(L.SaucerAt + new Vector3(1.1f, 0f, 2.4f), Vector3.forward); Cat.Follow(); }
+            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+        }
         IEnumerator Arrive()
         {
             yield return Cutscene(true);
@@ -80,16 +92,8 @@ namespace Seven
             yield return Wait(1.4f);
             if (Saucer != null) ImageGate.Expect(Saucer, "the saucer at the public berth");   // QF26 (2)
             yield return Shot("c01_the_public_berth");
-            yield return HoldBikeOut(L.BikePad, 90f);
-            Shoot(L.SaucerAt + new Vector3(9f, 2.4f, -9f), L.SaucerAt + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
-            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
-            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
-            if (Cat != null) { Cat.gameObject.SetActive(true); Cat.Place(L.SaucerAt + new Vector3(0.8f, 1.4f, 0.3f), Vector3.forward); Cat.Floating(); }
-            bool s3 = false;
-            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (Cat != null) Cat.transform.position = Seven.transform.position + new Vector3(0.8f, -0.2f + 0.4f * (1f - t), 0.3f); if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("c02_7_and_panther_down_the_beam_the_bike_on_its_pad")); } });
-            Seven.EndFloat(); Seven.Place(L.SaucerAt + new Vector3(0f, 0f, 2f), Vector3.forward); Seven.Lock(true);
-            if (Cat != null) { Cat.Place(L.SaucerAt + new Vector3(1.1f, 0f, 2.4f), Vector3.forward); Cat.Follow(); }
-            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+            // QF69 (18): one order on every world (ArrivalOrder.Run) - 7 and Panther down the beam first, THEN the bike out of the hold
+            yield return ArrivalOrder.Run("Cattalus", CatSevenDown(), HoldBikeOut(L.BikePad, 90f));
             // the public gate: a cat waits for the attendant to open it
             yield return Cutscene(false);
             Objective(null);
@@ -116,7 +120,7 @@ namespace Seven
             TwoShot((P7 + (Cat != null ? Cat.transform.position : P7)) * 0.5f, Vector3.right, 2.2f, 0.7f, 0.7f, 40f, 0.4f);
             yield return Say("CAT_02", 1, 5);                     // Is he going in? / He wanted it open. / Oh. Not to go through. / That's a separate decision. / Right. I'll try to keep up.
             SetZone("GateZ", true); CattalusState.DoStep("gate");
-            yield return SayIds("CAT_02_P1");                    // The square with the big screen is that way. Everyone ends up there eventually.
+            yield return SayIds("CAT_02_P1", "CAT_02_P1b", "CAT_02_P1c");   // QF69 22: the records point to Cattalus, not a street - the Steward keeps the old things; his desk is on the square
             if (Cat != null) Cat.Follow();
             Complete("CAT_02");
             yield return Cutscene(false);
@@ -127,7 +131,7 @@ namespace Seven
         IEnumerator City()
         {
             // free exploration toward the square (the seven vignettes along the avenue loop on their own; no prompts, no text)
-            Objective("Walk into the city with Panther - the big screen's square is ahead");
+            Objective("Find the Steward in the square");   // QF69 22
             bool box = false;
             StartCoroutine(BoxInspection(() => box = true));
             yield return GuideWalk(new[] { new Vector3(0f, 0f, 44f), L.JuniperMeet + new Vector3(0f, 0f, -5f) }, "along the avenue", 3.5f);
@@ -145,7 +149,7 @@ namespace Seven
             yield return CrateTalk();                             // QF46 (9): lines 04-20 on the crate
             Complete("CAT_03");
             yield return Cutscene(false);
-            Objective("Walk on to the square with the big screen");
+            Objective("Find the Steward in the square");   // QF69 22
         }
         public CloseUpFocus Focus;
         Vector3 HerHead() => Seven.Bone(HumanBodyBones.Head) != null ? Seven.Bone(HumanBodyBones.Head).position : P7 + Vector3.up * 1.6f;
@@ -185,7 +189,7 @@ namespace Seven
         IEnumerator Catatron()
         {
             if (Cat != null) Cat.Follow();
-            Objective("Walk on to the square with the big screen");
+            Objective("Find the Steward in the square");   // QF69 22
             yield return GuideWalk(P7.z > 100f ? new[] { L.ScreenView } : P7.z > 66f ? new[] { new Vector3(0f, 0f, 110f), L.ScreenView } : L.WalkToSquare, "to the Cat-a-tron square", 3f);
             // QF42 (Dan: no glitch): the screen is running its commercials; she keeps control while the ad on now plays to its end
             // (no new one starts), THEN the race ad plays once - the announcer, the trophy with the sphere, the mark, the Deluxe

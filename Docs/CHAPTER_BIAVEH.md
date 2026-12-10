@@ -79,10 +79,10 @@ A Biavian voice reaches them.
 
 | ID | Speaker | Dialogue | Direction |
 |---|---|---|---|
-| BIA_02_01 | Guide | Welcome to Veyra. I am Nela. Please hold your course. Our guardians will let you through. | Calm, telepathic. |
-| BIA_02_02 | 7 | Oh—hello. | Straightens, briefly looking around. |
-| BIA_02_03 | Guide | Forgive me. Was that too sudden? | Gentle concern. |
-| BIA_02_04 | 7 | A little. Usually there’s a cat attached to that voice. | Glances down at Panther. |
+| BIA_02_01 | Guide | Welcome to Veyra. I am Nela. Please hold your course. Our guardians will let you through. | Calm, telepathic. Plays with the telepathy effect (as Panther's link lines); 7 startles - a jump, a hand to her temple, a quick look round the cabin; Panther's ears go up. *(QF69 15)* |
+| BIA_02_02 | 7 | Oh! Hello. | Startled, not casual; still looking round the cabin. *(QF69 15)* |
+| BIA_02_03 | Guide | Forgive me. I should have warned you before speaking in your mind. | Gentle concern. *(QF69 15)* |
+| BIA_02_04 | 7 | A little. Usually the voice in my head comes with a cat attached. | Glances down at Panther. *(QF69 15)* |
 | BIA_02_05 | Panther | A considerable improvement, generally. | Composure returning. |
 
 **Exterior tracking shot:** the orb moves aside. The saucer approaches what appears to be an unbroken section of hull.
@@ -248,13 +248,13 @@ As the bridge settles, waiting residents cross. One struggles with a container o
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
 | BIA_06_N1 | Guide | He cut the cable that held our bridge in line. The span drifted apart, and our people are stranded on the far side. | Concerned. *(QF23, new - Dan to review)* |
-| BIA_06_N2 | Guide | The bridge's service controls are up on the relay housing, above the junction. Bring the segments back together. | Precise. *(QF23, new - Dan to review)* |
+| BIA_06_N2 | Guide | The bridge's service controls are up on the relay housing, above the junction. Like the relays, they answer only a hand. | Precise. *(QF23, new - Dan to review)* |
 | BIA_06_01 | Resident | Thank you. We thought we might be here all day. | Adjusts the container. |
-| BIA_06_02 | 7 | What are you carrying? | Looks at the overflowing tray (the camera shows the tray). *(QF24 11: replaces "Are those all yours?")* |
+| BIA_06_02 | 7 | What are you carrying? | Looks at the overflowing tray (the camera shows the tray: plants clearly too big for seedlings, tall leaves spilling over the edge, one drooping over the resident's shoulder - QF69 16). *(QF24 11: replaces "Are those all yours?")* |
 | BIA_06_02a | Resident | Seedlings for the upper gardens. Every district grows a few for the others. | Explains them - the connected people. *(QF24 11, new)* |
-| BIA_06_02b | 7 | They look ready to plant themselves. | A small smile. *(QF24 11, new)* |
-| BIA_06_03 | Resident | They were smaller when I left home. | Weary amusement. |
-| BIA_06_04 | 7 | Heh. Good luck. | Steps aside. |
+| BIA_06_02b | 7 | They look a bit big for seedlings. | Eyeing the leaves spilling over. *(QF69 16)* |
+| BIA_06_03 | Resident | They were seeds when the bridge broke. | Deadpan, weary; a leaf flops onto their face. *(QF69 16)* |
+| BIA_06_04 | 7 | Heh. Then you'd better get them up there. | Steps aside. *(QF69 16)* |
 
 **Result:** the first district reconnects. Distant lights return. A security partition closes across one of Ratwing’s escape routes.
 
@@ -329,6 +329,7 @@ The third relay lies beyond a shielded passage that blocks external communicatio
 | BIA_08_08 | 7 | See you on the other side. | Opens the door. |
 | BIA_08_N2 | 7 | An airlock. One door at a time. | Quietly, to herself. *(QF23, new - Dan to review)* |
 | BIA_08_N3 | 7 | No power. The coupling's knocked loose… all the way up there. | To herself; looks up. *(QF46 7: was "No power. Its coupling's on the floor.")* |
+| BIA_08_N3b | 7 | And the shielding swallows my reach too. By hand, then. | She raises her hand toward it; her glow flickers and dies. *(QF69 12: why she climbs)* |
 | BIA_08_N4 | — | — | *(QF63: cut - a third announcement of the same reconnection; the relay's lights and the barrier closing show it)* |
 
 **Gameplay:** a quiet, careful climb, alone *(QF46 7)*. The airlock is a tall shielded chamber; the outer door seals behind her. The inner door has no power: its coupling has been knocked loose high up where the conduit runs in. Up the conduit brackets → a shimmy along the narrow ledge → a jump to the hanging service frame → up beside the coupling, which she pushes home by hand: a heavy clunk, the light runs down the conduit and the inner door cycles open below. Down again by a controlled hang and drop. A fall lands her on the chamber floor, unhurt. The absence of Panther’s voice is noticeable, but this is not a horror sequence.
@@ -494,9 +495,9 @@ The emotional meaning is **a personal memory entrusted willingly**.
 | BIA_11_08 | 7 | Someone recording a memory. They waited a long time before they did it. | Quiet reflection. |
 | BIA_11_09 | 7 | I remember waiting with them. | Gentle recognition, not panic. |
 | BIA_11_10 | — | — | Hold on her still posture. |
-| BIA_11_11 | Guide | Would you like to share what you saw? | Unpressured. |
-| BIA_11_12 | 7 | Not yet. | Looks up. |
-| BIA_11_13 | Guide | Then not yet. | Inclines their head. |
+| BIA_11_11 | Guide | You could leave it here, as they did. The archive would keep it. | Unpressured; a glance at the empty position 7 noticed in BIA_11_04. *(QF69 17)* |
+| BIA_11_12 | 7 | Not yet. | Looks at the empty place, then at her hand. |
+| BIA_11_13 | Guide | Then it will wait for you. | Inclines her head. *(QF69 17)* |
 
 7 receives the **octahedron key and preserved Biavian history**. Keep the collection mechanism consistent with the other temples.
 
@@ -524,7 +525,7 @@ Her tone becomes more reflective.
 
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
-| BIA_12_08 | 7 | They asked if I wanted to share the vision. | Watches her hand move through his fur. |
+| BIA_12_08 | 7 | Nela asked if I wanted to leave it in their archive. | Watches her hand move through his fur. *(QF69 17)* |
 | BIA_12_09 | Panther | Did you? | Gentle. |
 | BIA_12_10 | 7 | No. Not with everyone. | A beat. |
 | BIA_12_11 | Panther | You don’t have to tell me either. | Looks up. |

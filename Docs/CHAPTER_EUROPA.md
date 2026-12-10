@@ -80,6 +80,10 @@ A beat.
 
 The player guides the bike down a gentle ice passage into the water. Teach underwater steering, ascent, descent, and braking in a safe space.
 
+*(QF69 8: Panther's link under the ice = her voice only. Plays once the bike is under the water, during the dive.)*
+
+**PANTHER [EUR_02_P1] — the link thinning:** The ice is thick. I can hear you, but I can't see through your eyes down there. You'll have to describe things.
+
 ---
 
 **3. FIRST DESCENT — WONDER**
@@ -119,7 +123,7 @@ A low, complex call travels through the water.
 
 **7:** I wish you could see this.
 
-**PANTHER — perfectly content:** I'm sure it's lovely. I'm also sure it's wet. I'll admire it from up here.
+**PANTHER — perfectly content:** I'm sure it's lovely. I'm also sure it's wet. I'll take your word for it from up here.
 
 *(QF45 1: a cut to him curled up warm and dry aboard, in the saucer's real interior; then back to her under the ice, a small smile.)*
 
@@ -191,7 +195,7 @@ No important historical reward requires winning here. Cattalus remains the requi
 
 **7:** Ha!
 
-**PANTHER:** Was that a racing line or a near-death experience? Either way - educational.
+**PANTHER:** That sounded like a racing line. Or a near-death experience. Either way - educational.
 
 **7:** Very.
 
@@ -362,7 +366,7 @@ The worker indicates an isolated machinery section and the evacuation passages (
 
 **7 [EUR_09_08]:** Then nobody stays in it.
 
-**PANTHER [EUR_09_S1] — privately:** Then you'll want to know who's in it. There are more of them behind that door.
+**PANTHER [EUR_09_S1] — privately:** Then you'll want to know who's in it. Listen - more voices, behind that door.
 
 The camera finds the barred door of the worker pen down the room.
 
@@ -373,7 +377,7 @@ The camera finds the barred door of the worker pen down the room.
 The workers are locked in their pen behind a barred door with a window. As 7 comes up, they shrink back from the door (heads down,
 huddled), the way they would for a guard. She stops at the window.
 
-**PANTHER [EUR_09_P1] — privately:** They think you're one of his.
+**PANTHER [EUR_09_P1] — privately:** They sound frightened. They think you're one of his.
 
 **7 [EUR_09_P2] — gently, through the window:** It's all right. I'm not with him.
 

@@ -239,7 +239,9 @@ namespace Seven.EditorTools
                 // QF34 (3): Europa's screen (2) stood at 102.9 deg with its north metre inside the mouth of the barrier alcove (open 79-101 deg):
                 // the alcove's frame post and top beam, its glowing BarrierFrameLines, the BarrierField sheet, the ExternalLock, the rig and
                 // the crew parked there all crossed it. It moves round the wall to 114 deg (108-120 deg: solid wall, clear of the alcove).
-                var dir = i == F.EuropaScreen ? Quaternion.Euler(0f, F.EuropaScreenYaw, 0f) * Vector3.forward : Flat(sp - c0).normalized; var wp = c0 + dir * (F.ChamberR - 0.05f) + Vector3.up * 4.2f;
+                // QF69 (24): the Moon's (0) faced the entrance - it hung across the doorway; it moves onto the solid wall beside it (F.ScreenYaw)
+                var dir = Quaternion.Euler(0f, F.ScreenYaw(i), 0f) * Vector3.forward; var wp = c0 + dir * (F.ChamberR - 0.05f) + Vector3.up * 4.2f;
+                Log($"PROJECTION WALLS (QF69 24): screen {i + 1} ({F.SocketWorlds[i]}) at {F.ScreenYaw(i):0.0} deg - {(F.ScreenOnSolidWall(F.ScreenYaw(i), 3.2f) ? "solid wall behind it" : "FAIL: OVER AN OPENING (the entrance / the side bay)")}");
                 var pq = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(pq.GetComponent<Collider>()); pq.name = "ProjectionWall" + i; pq.transform.SetParent(chamber, false); pq.transform.position = wp; pq.transform.rotation = Quaternion.LookRotation(dir); pq.transform.localScale = new Vector3(3.2f, 4.4f, 1f);
                 var pm = new Material(Shader.Find("Seven/GalleryScreen") ?? Shader.Find("Universal Render Pipeline/Unlit")) { name = "Fin_projection_" + i }; pq.GetComponent<Renderer>().sharedMaterial = pm; pq.GetComponent<Renderer>().enabled = false; proj.Add(pq.GetComponent<Renderer>());
             }
@@ -369,6 +371,7 @@ namespace Seven.EditorTools
             d.PowerCable = powerCable; d.BarrierCable = barrierCable;
             d.ArchivePlatform = platform; d.WellRim = wellRim; d.BreachPieces = bay.back;                      // QF31 (8)
             d.VisionLoops = VisionLoops(); d.Heaven = HeavenClips(); d.MemoriesVideo = MemoriesVideo(); d.MemoryClips = MemoryClipsIn();   // QF31 (9 / A)
+            d.ReceivedClips = ReceivedClipsIn();                                                // QF69 (28): FIN_12's moving shots
             StagingMarksCheck();
             d.Visions = visions; d.MeadowGray = meadow; d.MeadowColour = colour;
             d.Memories = Directory.GetFiles(Path.Combine(ProjectRoot, "Assets/Resources/Finale/Memories"), "*.png").OrderBy(x => x).Select(p => (Texture)AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Finale/Memories/" + Path.GetFileName(p))).Where(x => x != null).ToArray();

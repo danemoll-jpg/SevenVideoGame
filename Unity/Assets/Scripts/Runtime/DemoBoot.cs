@@ -99,6 +99,9 @@ namespace Seven
         /// arc-blade body check run (idle / walk / run / between strikes, from the player's camera).</summary>
         public static bool NoQf21Fix { get; private set; }
         public static bool Qf21Blades { get; private set; }
+        /// <summary>QF69 (19 / 21): -qf69 = the blades' new crescent captured mid-swing in the -qf21blades run, and the Machinist's
+        /// stacks captured front / side / back the first time he is in each of his idle / walk / attack clips (MachinistStacks).</summary>
+        public static bool Qf69 { get; private set; }
         public static bool VenusStopAtShip { get; private set; }
         public static bool Quick2 { get; private set; }
         /// <summary>Round 12: -venusplay2 = the player-style run of Venus part 2 (VenusPlaytest2), from the observation area to
@@ -253,6 +256,7 @@ namespace Seven
                 if (args[i] == "-novideo") NoVideo = true;
                 if (args[i] == "-noqf21fix") NoQf21Fix = true;
                 if (args[i] == "-qf21blades") Qf21Blades = true;
+                if (args[i] == "-qf69") Qf69 = true;
                 if (args[i] == "-venusstopatship") VenusStopAtShip = true;
                 if (args[i] == "-venusquick2") Quick2 = true;
                 if (args[i] == "-r13" && i + 1 < args.Length)

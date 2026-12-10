@@ -144,14 +144,13 @@ Only 7 and the cat / Panther react (not the guardian, the attendant, Wormmaster 
 | after line id | line (short) | who | reaction | cue | why |
 |---|---|---|---|---|---|
 | `VEN_C01_04` | It's beautiful. | cat | mm | ears | quiet agreement with "It's beautiful." |
-| `VEN_C01_07` | Experience. | 7 | nose_laugh | shoulders | "Experience." is a joke about the Moon |
 
 ## VEN_B01 Unpacking the bike (name reveal)
 
 | after line id | line (short) | who | reaction | cue | why |
 |---|---|---|---|---|---|
 | `VEN_B01_04` | I'm establishing that my advice is useful. | 7 | nose_laugh | shoulders | his advice is useful, he insists |
-| `VEN_B01_10` | I'd have to lie on the floor. | Panther | hm | ears | dry answer to her tease, before he stretches |
+| `VEN_B01_10` | I'd have to lie down on the floor to not look down at you. | Panther | hm | ears | dry answer to her tease, before he stretches |
 | `VEN_B01_11` | There. Saved you the trouble. | 7 | laugh (scripted in B01_12) | - | "breathless, followed by a disbelieving laugh" is in her line |
 | `VEN_B01_15` | An excellent time to be small. | 7 | chuckle (scripted in B01_16) | - | "a reluctant little chuckle" before "Mm. Fair point." is her take |
 | `VEN_B01_17` | You're not getting a bigger bowl. | Panther | hum (scripted in B01_18) | - | "with a thoughtful hum" is in his line |

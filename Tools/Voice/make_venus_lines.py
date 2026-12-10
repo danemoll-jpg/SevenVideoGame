@@ -80,7 +80,7 @@ def main():
         i += 1
     # C02's trigger moved into the ride (VEN_B03); C01 cues on its first lines (presentation only)
     first_cue = {"VEN_C01_01": "over 7's shoulder toward the gardens", "VEN_C01_02": "medium two-shot of 7 and Cat",
-                 "VEN_C01_05": "cat head tracking flying creatures",
+                 "VEN_C01_05": "cat head tracking a flyer",
                  "VEN_C03_01": "wide two-shot at temple entrance", "VEN_C03_03": "insert of dodecahedron",
                  "VEN_C03_04": "over 7's shoulder toward guardian", "VEN_C03_10": "close view of object between them",
                  "VEN_C04_01": "over 7's shoulder toward cube", "VEN_C04_02": "matching inserts of related markings",

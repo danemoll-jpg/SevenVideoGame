@@ -111,16 +111,9 @@ namespace Seven
             if (OuterGate != null) yield return OuterGate.Move(true, 3.2f);
             if (OuterGate != null) ImageGate.Expect(OuterGate.transform, "the outer gate, shut", 0f, "a01_");   // QF26 (2)
             yield return Shot("a01_the_receiving_chamber_the_outer_gate_shut");
-            // the bike lowers out of the bike hold onto its pad; 7 comes down the beam onto hers (no ramp)
-            yield return HoldBikeOut(L.BikePad, 270f);
-            Shoot(L.SaucerAt + new Vector3(9f, 2.4f, -9f), L.SaucerAt + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
-            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
-            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
-            if (Helmet != null) Helmet.On = true;
-            bool s3 = false;
-            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("a02_7_down_the_beam_onto_her_pad_bike_on_its_pad")); } });
-            Seven.EndFloat(); Seven.Place(L.SevenDown, Vector3.forward); Seven.Lock(true);
-            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+            // QF69 (18): one order on every world (ArrivalOrder.Run) - 7 comes down the beam onto her pad first (no ramp), THEN the bike
+            // lowers out of the bike hold onto its pad (it came out first here until QF69)
+            yield return ArrivalOrder.Run("the asteroid", AstSevenDown(), HoldBikeOut(L.BikePad, 270f));
             // the chamber pressurizes before she takes the helmet off
             AudioKit.Play("ast_pressurize", L.SevenDown, 1f, 0f, AudioKit.Bus.Sfx, 60f);
             if (PressureVents != null) foreach (var v in PressureVents) Glow(v, 1.6f);
@@ -254,6 +247,17 @@ namespace Seven
             Container.position = L.SortingAt + new Vector3(4f, -20f, 0f);           // through the sorting slot
             if (MaintBot != null) MaintBot.Goal = L.MaintBotHome;
             Log("AST_02: the container went into sorting; the maintenance machine escorted it");
+        }
+        IEnumerator AstSevenDown()
+        {
+            Shoot(L.SaucerAt + new Vector3(9f, 2.4f, -9f), L.SaucerAt + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
+            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
+            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
+            if (Helmet != null) Helmet.On = true;
+            bool s3 = false;
+            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("a02_7_down_the_beam_onto_her_pad")); } });
+            Seven.EndFloat(); Seven.Place(L.SevenDown, Vector3.forward); Seven.Lock(true);
+            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
         }
         IEnumerator HoldBikeOut(Vector3 settle, float settleYaw)
         {

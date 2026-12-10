@@ -64,6 +64,13 @@ namespace Seven
             _kept.Clear(); CenterOverride = null;
         }
         public int KeptCount => _kept.Count;
+        // ---- QF69 (11): for the vanish view's hide list (VanishSet)
+        /// <summary>The wave's centre right now (her seat).</summary>
+        public Vector3 CenterNow => CenterPos;
+        /// <summary>How far the wave reaches when the ship is fully revealed.</summary>
+        public float MaxRadiusNow => MaxRadius + (CenterOverride != null ? 6f : 0f);
+        /// <summary>Does the reveal itself switch this (non-dissolving) part off as the wave passes?</summary>
+        public bool Handles(Renderer r) => r != null && _solid.Contains(r) && !_kept.Contains(r);
         public void Set(bool revealed) => Target = revealed ? 1f : 0f;
 
         void Awake()
@@ -103,7 +110,7 @@ namespace Seven
         void Apply()
         {
             float e = Mathf.SmoothStep(0f, 1f, Progress);
-            Radius = e <= 0.0005f ? -1f : Mathf.Lerp(0f, MaxRadius + (CenterOverride != null ? 6f : 0f), e);   // QF21: from the front seat the far wall is further
+            Radius = e <= 0.0005f ? -1f : Mathf.Lerp(0f, MaxRadiusNow, e);   // QF21: from the front seat the far wall is further
             var c = CenterPos;
             Shader.SetGlobalVector(DissolveId, new Vector4(c.x, c.y, c.z, Radius));
             Shader.SetGlobalVector(EdgeId, new Vector4(EdgeWidth, EdgeGlow, NoiseScale, NoiseAmplitude));

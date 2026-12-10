@@ -199,7 +199,7 @@ The player retains control while she climbs to safety.
 | AST_06_08 | Panther | Take it. | Quiet. |
 | AST_06_09 | 7 | I’m all right. | Softer, once she has checked herself. |
 | AST_06_10 | Panther | Good. | Audible exhale. |
-| AST_06_11 | 7 | I heard you. I just couldn't answer. | Looks toward the distant saucer marker. *(QF63)* |
+| AST_06_11 | 7 | I heard you. The machinery drowned me out. | Looks toward the distant saucer marker. *(QF63)* |
 | AST_06_12 | Panther | I noticed. | Dry; a beat of silence afterward. *(QF63)* |
 | AST_06_13 | 7 | I’ll keep talking. | Small, reassuring smile in her voice. |
 | AST_06_14 | Panther | An unusual thing for me to request, but… yes. | Dryness returning gently. |
@@ -474,7 +474,7 @@ The script's tables plus these, voiced with the existing voices (`Tools/Voice/ma
 | AST_05_P2 | Panther | Security machines. They want to escort you somewhere. | Wry. |
 | AST_05_P3 | 7 | I'll pass. | Under her breath. |
 | AST_05_P4 | Panther | The coolant valve is held by a powered clamp. Your new tool cuts power lines. | Practical. |
-| AST_05_P5 | Panther | No stairs, I'm afraid. The diverter's up on that terrace. Rungs on the west wall. | Dry. *(QF63)* |
+| AST_05_P5 | Panther | No stairs, I'm afraid. The diverter's geared into the works - it wants hands. Rungs on the west wall. | Dry. *(QF63; QF69 12: why she climbs)* |
 | AST_07_P1 | Panther | When he overreaches, he's open. Stun him, then hit the glowing couplings. They power his arms. | Focused; what the couplings are for (QF48 10). |
 | AST_07_P2 | Panther | Those clamps held his arms for repairs. Get his arms into them, and he can't fight. | As the fight starts: the three clamps on screen (QF48 10). |
 | AST_07_P3 | 7 | So we hold him still. Nobody gets hurt. | Steady. |

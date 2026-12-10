@@ -787,7 +787,9 @@ noted). Race call-outs (`_CALL`) may repeat (a restart, a second crash).
 |---|---|---|---|
 | CAT_01_P1 | Panther | The public berths are below the transit tower. Bring us in slowly. | Before guiding the saucer down (the objective). |
 | CAT_01_P2 | 7 | Slowly. Got it. | Takes the controls. |
-| CAT_02_P1 | Panther | The square with the big screen is that way. Everyone ends up there eventually. | After the gate joke: where to go (exploring is free). |
+| CAT_02_P1 | Panther | The records brought us to Cattalus, not to a street. If anyone knows where something old is kept, it's the Steward. His desk is on the square. | After the gate joke: the reason to head to the square (QF69 22). |
+| CAT_02_P1b | 7 | Then we start with the Steward. | QF69 22. |
+| CAT_02_P1c | Panther | And the square has the best sunbeam in the city. Purely a coincidence. | Dry; begins walking. Objective "Find the Steward in the square" (QF69 22). |
 | CAT_04_P2 | Panther | Seven. The screen. | QF42: the race ad starts while she has wandered away from the square: draws her back. |
 | CAT_04_P1 | Panther | Registration is at the steward's desk, under the screen. | After CAT_04_13: the objective "Register for the Grand Circuit". |
 | CAT_05_P1 | Steward | The course is open for a practice lap, if you'd like one. Same gates, nobody to beat. | After CAT_05_13: the optional practice lap. |

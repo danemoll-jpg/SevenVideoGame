@@ -152,8 +152,9 @@ namespace Seven
                 if (!InEggChair && ShipConsole.I != null && ShipConsole.I.PilotChair != null) keep.AddRange(ShipConsole.I.PilotChair.GetComponentsInChildren<Renderer>(true));
                 if (InEggChair) { var ped = GameObject.Find("ChairPedestal"); if (ped != null) keep.AddRange(ped.GetComponentsInChildren<Renderer>(true)); }
                 if (_recordDisplay != null) keep.AddRange(_recordDisplay.GetComponentsInChildren<Renderer>(true));
-                // QF50 (18): the console whose monitor shows the talk stays (its picture is on the screen now, not floating over it)
-                if (HoloDisplay.OnScreen && ShipConsole.I != null) foreach (var cr in ShipConsole.I.GetComponentsInChildren<Renderer>(true)) if (cr.bounds.size.magnitude < 2.6f) keep.Add(cr);
+                // QF69 (7 / 11): nothing is "shown on a monitor" while the ship is invisible - the console and its screen vanish with the
+                // rest (QF50 18 kept them for the hologram's picture); a talk shows its place in the world instead (LookOutAt)
+                if (HoloDisplay.I != null && HoloDisplay.I.gameObject.activeSelf) { HoloDisplay.I.Hide(); if (DemoBoot.CaptureDir != null) Cap?.Log($"{tag} (QF69 7): the navigation picture put away before the vanish view (no monitor while the ship is invisible)"); }
                 var catSeat = PilotHips + PilotFwd * 0.62f - PilotRight * 0.42f;
                 var ship = GameObject.Find("Ship");
                 if (ship != null)
@@ -164,21 +165,36 @@ namespace Seven
                     }
                 foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.name.StartsWith("AsteroidRecordCopy") || r.name.EndsWith("RecordCopy")) keep.Add(r);
                 rev.KeepSolid(keep);
+                // QF69 (11): the anchors - her chair (+ its pedestal / the pilot chair's seat parts), 7, Panther, her records; everything
+                // else of the saucer (built from its own hierarchy, "Ship", + whatever stands in the cabin) goes as the wave passes
+                var anchors = new System.Collections.Generic.List<Renderer>(keep);
+                if (rev.ChairPivot != null && InEggChair) anchors.AddRange(rev.ChairPivot.GetComponentsInChildren<Renderer>(true));
+                _vanishSet = new VanishSet(tag, rev, anchors, Seven != null ? Seven.transform : null, Cat != null ? Cat.transform : null);
+                int nChair = 0; foreach (var r in anchors) if (r != null && (_recordDisplay == null || !r.transform.IsChildOf(_recordDisplay.transform)) && !r.name.EndsWith("RecordCopy")) nChair++;
+                string kept = $"{(InEggChair ? "7's egg chair + its pedestal" : "the pilot's chair + Panther's seat beside it")} ({nChair} renderers), 7, Panther, her records ({anchors.Count - nChair} renderers: story items on their side table, QF24 2)";
                 float d0 = rev.Duration; rev.Duration = 6.5f;                                  // slow and elegant
                 rev.Set(true);
                 if (DemoBoot.CaptureDir != null) Cap?.Log($"{tag} (QF21 1 / QF23 3): the hull dissolves round them - the ship-reveal effect from the pilot's seat, {rev.KeptCount} renderers kept solid (her chair, his seat, the records)");
-                for (float t = 0f; t < 10f && rev.Progress < 0.22f; t += Time.deltaTime) yield return null;
+                var vs = _vanishSet;
+                for (float t = 0f; t < 10f && rev.Progress < 0.22f; t += Time.deltaTime) { vs.Step(); yield return null; }
+                vs.Step();
                 yield return ShotV(shot + "_mid_dissolve_the_shimmering_edge");
-                for (float t = 0f; t < 10f && rev.Progress < 0.999f; t += Time.deltaTime) yield return null;
+                for (float t = 0f; t < 10f && rev.Progress < 0.999f; t += Time.deltaTime) { vs.Step(); yield return null; }
+                vs.Step();
                 rev.Duration = d0;
                 if (DemoBoot.CaptureDir != null) Cap?.Log($"{tag} (QF21 1 / QF23 3): open space round them (reveal {rev.Progress:0.00})");
+                if (_vanishSet == vs && rev.Progress >= 0.999f) { vs.ReportLeaks(kept); vs.Check("the vanish complete"); }
                 yield return ArrivalView(tag, shot);
             }
             else
             {
+                var vs = _vanishSet;
+                if (vs != null) vs.Check("the end of the talk, before the hull returns");
+                ClearLookOut();
                 float d0 = rev.Duration; rev.Duration = 4.5f;
                 rev.Set(false);
-                for (float t = 0f; t < 10f && rev.Progress > 0.001f; t += Time.deltaTime) yield return null;
+                for (float t = 0f; t < 10f && rev.Progress > 0.001f; t += Time.deltaTime) { vs?.Step(); yield return null; }
+                vs?.RestoreAll(); _vanishSet = null;
                 rev.Duration = d0; rev.ClearKeep();
                 if (DemoBoot.CaptureDir != null) Cap?.Log($"{tag} (QF21 1 / QF23 3): the hull is back (reveal {rev.Progress:0.00}) before she goes to disembark");
             }

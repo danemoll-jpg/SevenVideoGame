@@ -716,25 +716,9 @@ namespace Seven
                 yield return null;
             }
             Saucer.position = land;
-            // QF13 (5): the bike comes out of the bike hold (as on Venus) and settles on the shelf; then 7 comes down in the
-            // beam (in her bubble helmet); Panther watches from inside
-            yield return HoldBikeOut(EuropaLayout.BikeDown, 0f);
-            Shoot(land + new Vector3(10f, 2.2f, 9f), land + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
-            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
-            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
-            _helmetForced = true;
-            bool s2 = false;
-            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (!s2 && t > 0.5f) { s2 = true; StartCoroutine(Shot("e02_beam_bike_and_7_helmet")); } });
-            Seven.EndFloat(); Seven.Place(EuropaLayout.SevenDown, Vector3.forward); Seven.Lock(true);
-            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
-            // insert: the helmet seal check - a soft tone
-            var head = Seven.Bone(HumanBodyBones.Head);
-            if (head != null) Shoot(head.position + Seven.transform.forward * 0.85f + Seven.transform.right * 0.35f, head.position, 30f, 0.01f);
-            yield return Wait(0.6f);
-            AudioKit.Play("europa_seal_tone", null, 0.6f);
-            if (Helmet != null) Helmet.Pulse();
-            yield return Shot("e03_insert_helmet_seal");
-            yield return Wait(0.6f);
+            // QF69 (18): one order on every world (ArrivalOrder.Run) - 7 comes down in the beam first (in her bubble helmet; Panther
+            // watches from inside), THEN the bike comes out of the bike hold and settles on the shelf beside her (QF13 5 had the bike first)
+            yield return ArrivalOrder.Run("Europa", EuropaSevenDown(land), HoldBikeOut(EuropaLayout.BikeDown, 0f));
             // she walks to the bike; insert: her hands settle into the fairing's recessed grips
             yield return WalkSeven(EuropaLayout.BikeDown - Bike.transform.right * 1.05f, 6f);
             Seven.Lock(true);
@@ -751,10 +735,40 @@ namespace Seven
             // gameplay: a gentle passage down through the ice into the water - teach steering, ascent, descent, braking
             Objective("Dive through the passage in the ice");
             StartCoroutine(TeachSwim());
+            StartCoroutine(IceLinkLine());                     // QF69 8: under the ice Panther only hears her
             MusicSystem.Play("europa_underwater", 4f);
             yield return RideRoute(EuropaLayout.Dive, "the ice passage", 6f);
             Teach();
             Log($"dive done: bike at {Bike.transform.position} (under water: {Bike.transform.position.y < EuropaLayout.WaterY})");
+        }
+        /// <summary>QF69 (8): once the bike is under the water, Panther says the link is down to her voice (EUR_02_P1) - once.</summary>
+        IEnumerator IceLinkLine()
+        {
+            float t0 = Time.time;
+            while (Bike != null && Bike.transform.position.y > EuropaLayout.WaterY - 1.5f && Time.time - t0 < 40f) yield return null;
+            yield return Wait(1.2f);
+            Log("PANTHER LINK (QF69 8): under the ice - voice only (EUR_02_P1)");
+            yield return Dlg.PlayLines(EuropaDialogue.Ids("EUR_02_P1"), false);
+        }
+        /// <summary>QF69 (18): the arrival's first half - 7 down the beam onto the shelf, the helmet seal check.</summary>
+        IEnumerator EuropaSevenDown(Vector3 land)
+        {
+            Shoot(land + new Vector3(10f, 2.2f, 9f), land + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
+            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
+            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
+            _helmetForced = true;
+            bool s2 = false;
+            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (!s2 && t > 0.5f) { s2 = true; StartCoroutine(Shot("e02_beam_7_helmet")); } });
+            Seven.EndFloat(); Seven.Place(EuropaLayout.SevenDown, Vector3.forward); Seven.Lock(true);
+            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+            // insert: the helmet seal check - a soft tone
+            var head = Seven.Bone(HumanBodyBones.Head);
+            if (head != null) Shoot(head.position + Seven.transform.forward * 0.85f + Seven.transform.right * 0.35f, head.position, 30f, 0.01f);
+            yield return Wait(0.6f);
+            AudioKit.Play("europa_seal_tone", null, 0.6f);
+            if (Helmet != null) Helmet.Pulse();
+            yield return Shot("e03_insert_helmet_seal");
+            yield return Wait(0.6f);
         }
         // ---- QF13 (5): the bike hold (Saucer prefab, SaucerHold) - the same opening, glide and close as Venus B01 / B07
         void ShowBike(bool on)

@@ -199,7 +199,7 @@
    "label": "Nela",
    "text": "Welcome to Veyra. I am Nela. Please hold your course. Our guardians will let you through.",
    "direction": "Calm",
-   "action": "Calm, telepathic.",
+   "action": "Calm, telepathic. Plays with the telepathy effect (as Panther's link lines); 7 startles - a jump, a hand to her temple, a quick look round the cabin; Panther's ears go up. *(QF69 15)*",
    "voice": "nela"
   },
   {
@@ -207,9 +207,9 @@
    "scene": "BIA_02",
    "speaker": "seven",
    "label": "7",
-   "text": "Oh—hello.",
-   "direction": "",
-   "action": "Straightens, briefly looking around.",
+   "text": "Oh! Hello.",
+   "direction": "Startled, not casual",
+   "action": "Startled, not casual; still looking round the cabin. *(QF69 15)*",
    "voice": "Seven"
   },
   {
@@ -217,9 +217,9 @@
    "scene": "BIA_02",
    "speaker": "nela",
    "label": "Nela",
-   "text": "Forgive me. Was that too sudden?",
+   "text": "Forgive me. I should have warned you before speaking in your mind.",
    "direction": "Gentle concern",
-   "action": "Gentle concern.",
+   "action": "Gentle concern. *(QF69 15)*",
    "voice": "nela"
   },
   {
@@ -227,9 +227,9 @@
    "scene": "BIA_02",
    "speaker": "seven",
    "label": "7",
-   "text": "A little. Usually there’s a cat attached to that voice.",
+   "text": "A little. Usually the voice in my head comes with a cat attached.",
    "direction": "",
-   "action": "Glances down at Panther.",
+   "action": "Glances down at Panther. *(QF69 15)*",
    "voice": "Seven"
   },
   {
@@ -777,7 +777,7 @@
    "scene": "BIA_06",
    "speaker": "nela",
    "label": "Nela",
-   "text": "The bridge's service controls are up on the relay housing, above the junction. Bring the segments back together.",
+   "text": "The bridge's service controls are up on the relay housing, above the junction. Like the relays, they answer only a hand.",
    "direction": "Precise",
    "action": "Precise. *(QF23, new - Dan to review)*",
    "voice": "nela"
@@ -799,7 +799,7 @@
    "label": "7",
    "text": "What are you carrying?",
    "direction": "",
-   "action": "Looks at the overflowing tray (the camera shows the tray). *(QF24 11: replaces \"Are those all yours?\")*",
+   "action": "Looks at the overflowing tray (the camera shows the tray: plants clearly too big for seedlings, tall leaves spilling over the edge, one drooping over the resident's shoulder - QF69 16). *(QF24 11: replaces \"Are those all yours?\")*",
    "voice": "Seven"
   },
   {
@@ -817,9 +817,9 @@
    "scene": "BIA_06",
    "speaker": "seven",
    "label": "7",
-   "text": "They look ready to plant themselves.",
-   "direction": "A small smile",
-   "action": "A small smile. *(QF24 11, new)*",
+   "text": "They look a bit big for seedlings.",
+   "direction": "",
+   "action": "Eyeing the leaves spilling over. *(QF69 16)*",
    "voice": "Seven"
   },
   {
@@ -827,9 +827,9 @@
    "scene": "BIA_06",
    "speaker": "resident1",
    "label": "Resident",
-   "text": "They were smaller when I left home.",
-   "direction": "Weary amusement",
-   "action": "Weary amusement.",
+   "text": "They were seeds when the bridge broke.",
+   "direction": "Deadpan, weary",
+   "action": "Deadpan, weary; a leaf flops onto their face. *(QF69 16)*",
    "voice": "resident1"
   },
   {
@@ -837,9 +837,9 @@
    "scene": "BIA_06",
    "speaker": "seven",
    "label": "7",
-   "text": "Heh. Good luck.",
+   "text": "Heh. Then you'd better get them up there.",
    "direction": "",
-   "action": "Steps aside.",
+   "action": "Steps aside. *(QF69 16)*",
    "voice": "Seven"
   },
   {
@@ -1180,6 +1180,16 @@
    "text": "No power. The coupling's knocked loose… all the way up there.",
    "direction": "",
    "action": "To herself; looks up. *(QF46 7: was \"No power. Its coupling's on the floor.\")*",
+   "voice": "Seven"
+  },
+  {
+   "id": "BIA_08_N3b",
+   "scene": "BIA_08",
+   "speaker": "seven",
+   "label": "7",
+   "text": "And the shielding swallows my reach too. By hand, then.",
+   "direction": "",
+   "action": "She raises her hand toward it; her glow flickers and dies. *(QF69 12: why she climbs)*",
    "voice": "Seven"
   },
   {
@@ -1687,9 +1697,9 @@
    "scene": "BIA_11",
    "speaker": "nela",
    "label": "Nela",
-   "text": "Would you like to share what you saw?",
+   "text": "You could leave it here, as they did. The archive would keep it.",
    "direction": "Unpressured",
-   "action": "Unpressured.",
+   "action": "Unpressured; a glance at the empty position 7 noticed in BIA_11_04. *(QF69 17)*",
    "voice": "nela"
   },
   {
@@ -1699,7 +1709,7 @@
    "label": "7",
    "text": "Not yet.",
    "direction": "",
-   "action": "Looks up.",
+   "action": "Looks at the empty place, then at her hand.",
    "voice": "Seven"
   },
   {
@@ -1707,9 +1717,9 @@
    "scene": "BIA_11",
    "speaker": "nela",
    "label": "Nela",
-   "text": "Then not yet.",
+   "text": "Then it will wait for you.",
    "direction": "",
-   "action": "Inclines their head.",
+   "action": "Inclines her head. *(QF69 17)*",
    "voice": "nela"
   },
   {
@@ -1777,9 +1787,9 @@
    "scene": "BIA_12",
    "speaker": "seven",
    "label": "7",
-   "text": "They asked if I wanted to share the vision.",
+   "text": "Nela asked if I wanted to leave it in their archive.",
    "direction": "",
-   "action": "Watches her hand move through his fur.",
+   "action": "Watches her hand move through his fur. *(QF69 17)*",
    "voice": "Seven"
   },
   {

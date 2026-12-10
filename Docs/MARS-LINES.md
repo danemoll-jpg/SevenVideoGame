@@ -41,7 +41,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_03_12` | 7 | Can the transport get through? |  |
 | `MAR_03_13` | Worker | Not anymore. The service gate's been dead for years. |  |
 | `MAR_03_14` | 7 | Then I'll take a look. |  |
-| `MAR_03_15` | Panther | I see it from here. A ramp cut into the bank, east of you. |  |
+| `MAR_03_15` | Panther | Look east. There's a ramp cut into the bank. |  |
 
 ## MAR_04 — Both sides of the ravine
 

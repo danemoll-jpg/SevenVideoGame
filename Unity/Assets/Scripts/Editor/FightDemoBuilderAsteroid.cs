@@ -98,7 +98,7 @@ namespace Seven.EditorTools
                     { bw[i] = new BoneWeight { boneIndex0 = bi, weight0 = 1f }; n++; }
                 }
                 mesh.boneWeights = bw; mesh.bindposes = bind.ToArray();
-                RemoveModelStacks(mesh, bv, smr, root, hips);
+                // QF69 (21): the model's stacks are no longer folded away (MachinistStacksPostprocessor re-weights them to Spine2)
                 var mp = MachinistDir + "/machinist_plate_hinged.asset";
                 AssetDatabase.DeleteAsset(mp); AssetDatabase.CreateAsset(mesh, mp);
                 smr.bones = bones.ToArray(); smr.sharedMesh = mesh;
@@ -146,7 +146,7 @@ namespace Seven.EditorTools
             Coupling("ShoulderL", HumanBodyBones.LeftUpperArm, new Vector3(0.1f, 0.05f, 0f), new Vector3(-0.2f, 0.5f, 0.8f), 0.11f);
             Coupling("ShoulderR", HumanBodyBones.RightUpperArm, new Vector3(-0.1f, 0.05f, 0f), new Vector3(0.2f, 0.5f, 0.8f), 0.11f);
             b.couplings = coup.ToArray();
-            BackStacks(an, root, skin, m);
+            StackSteam(an, root, skin);   // QF69 (21): the model's own stacks (rigid on Spine2) + steam + STACKS UP
             // the tool assemblies: a cutter disc on the right forearm, a two-jaw clamp tool on the left
             var lr = an.GetBoneTransform(HumanBodyBones.RightLowerArm); var hr = an.GetBoneTransform(HumanBodyBones.RightHand);
             if (lr != null && hr != null)
@@ -171,112 +171,42 @@ namespace Seven.EditorTools
             return b;
         }
 
-        // ---------------------------------------------------------------- QF55 (21): the exhaust stacks rise from his upper back
-        // The generated model carries its two stacks on top of the collar's back corners, weighted 100 % to the HEAD bone (measured in
-        // Blender on machinist_body_mixamo.fbx: 795 vertices above 3.745 m at |x| 0.20-0.62 m, all mixamorig:Head) - so they rode on his
-        // head and read as sitting on his shoulders. They are folded away (each one's vertices collapse onto the middle of the ring where
-        // it met the collar: the triangles round it become a small cap, no hole) and two new stacks are built on the back surface between
-        // the shoulder blades, fixed to the upper-chest bone, with steam from their tops.
-        static void RemoveModelStacks(Mesh mesh, Vector3[] bv, SkinnedMeshRenderer smr, Transform root, Transform hips)
-        {
-            var verts = mesh.vertices; var nrm = mesh.normals; var bw = mesh.boneWeights; var tris = mesh.triangles;
-            if (verts.Length != bv.Length) { Log($"MACHINIST STACKS (QF55 21): mesh / bake vertex counts differ ({verts.Length} / {bv.Length}) - the model's own stacks are left"); return; }
-            Vector3 W(int i) => smr.transform.position + smr.transform.rotation * bv[i];
-            float top = 0f; for (int i = 0; i < bv.Length; i++) top = Mathf.Max(top, W(i).y - root.position.y);
-            float k = Mathf.Max(0.5f, top) / 4.0f;          // the model is 4.0 m: the Blender measures scale with it
-            var sel = new bool[bv.Length]; int ns = 0;
-            for (int i = 0; i < bv.Length; i++)
-            {
-                var w = W(i); var rel = w - root.position;
-                float lx = Vector3.Dot(rel, root.right), depth = Vector3.Dot(hips.position - w, root.forward);
-                if (rel.y > 3.745f * k && Mathf.Abs(lx) > 0.25f * k && depth > 0.3f * k) { sel[i] = true; ns++; }
-            }
-            if (ns == 0) { Log("MACHINIST STACKS (QF55 21): no model stacks found above the collar (nothing folded away)"); return; }
-            // the rim: kept vertices that share a triangle with a stack vertex, per side
-            var rim = new[] { new HashSet<int>(), new HashSet<int>() };
-            for (int t = 0; t < tris.Length; t += 3)
-            {
-                int a = tris[t], b2 = tris[t + 1], c = tris[t + 2];
-                if (!(sel[a] || sel[b2] || sel[c]) || (sel[a] && sel[b2] && sel[c])) continue;
-                foreach (var q in new[] { a, b2, c }) if (!sel[q]) rim[Vector3.Dot(W(q) - root.position, root.right) > 0f ? 1 : 0].Add(q);
-            }
-            int moved = 0;
-            for (int side = 0; side < 2; side++)
-            {
-                if (rim[side].Count == 0) continue;
-                // the cap's middle in the mesh's own space (the rim is all on one bone, so its mean maps to the mean in the world)
-                Vector3 c = Vector3.zero, n = Vector3.zero; foreach (var q in rim[side]) { c += verts[q]; if (nrm.Length == verts.Length) n += nrm[q]; }
-                c /= rim[side].Count; n = n.sqrMagnitude > 1e-8f ? n.normalized : Vector3.up;
-                Vector3 cw = Vector3.zero; foreach (var q in rim[side]) cw += W(q); cw /= rim[side].Count;
-                int anchor = rim[side].OrderBy(q => (W(q) - cw).sqrMagnitude).First();
-                for (int i = 0; i < verts.Length; i++)
-                {
-                    if (!sel[i] || (Vector3.Dot(W(i) - root.position, root.right) > 0f ? 1 : 0) != side) continue;
-                    verts[i] = c; if (nrm.Length == verts.Length) nrm[i] = n; if (bw.Length == verts.Length) bw[i] = bw[anchor]; moved++;
-                }
-                Log($"MACHINIST STACKS (QF55 21): the model's {(side == 1 ? "right" : "left")} stack folded onto its collar ring ({rim[side].Count} rim vertices, cap at {cw.y - root.position.y:0.00} m)");
-            }
-            mesh.vertices = verts; if (nrm.Length == verts.Length) mesh.normals = nrm; if (bw.Length == verts.Length) mesh.boneWeights = bw;
-            mesh.RecalculateBounds();
-            Log($"MACHINIST STACKS (QF55 21): {ns} vertices of the model's head-weighted stacks found, {moved} folded away");
-        }
-
-        /// <summary>QF55 (21): two exhaust stacks on his upper back, between the shoulder blades and behind the collar, angled up and a
-        /// little back (and splayed a little apart), on the upper-chest bone so they move with his torso; their bases sit on the back
-        /// surface (the rearmost skin there, measured on the baked rest pose) with a feed pipe sunk into it; steam from their tops.</summary>
-        static void BackStacks(Animator an, Transform root, List<Vector3> skin, AsMats m)
+        // ---------------------------------------------------------------- QF69 (21): the model's own stacks, rigid on his chest
+        // QF55 folded the model's stacks away (they rode the HEAD bone) and built two lower ones between the shoulder blades; the
+        // head-weighted stubs and the collar back still swung forward with every nod, onto his chest (Dan, QF69 21). Now the cause is
+        // fixed at the source (MachinistStacksPostprocessor: the collar back + both stacks re-weighted from the Head to Spine2 on
+        // import), so the model's own stacks stay: rising up and a little outward behind the shoulders, above the shoulder plates,
+        // as in Art/Reference/machinist_ref_front.png. Here: steam from their mouths and the STACKS UP markers (MachinistStacks).
+        /// <summary>QF69 (21): finds the two stack mouths on the baked rest pose (the highest skin either side behind the helmet),
+        /// puts a marker + the steam at each mouth on the Spine2 / upper-chest bone (the stacks are skinned rigidly to it), and adds
+        /// the MachinistStacks check (STACKS UP).</summary>
+        static void StackSteam(Animator an, Transform root, List<Vector3> skin)
         {
             var chest = an.GetBoneTransform(HumanBodyBones.UpperChest) ?? an.GetBoneTransform(HumanBodyBones.Chest);
-            if (chest == null || skin.Count == 0) { Log("MACHINIST STACKS (QF55 21): no upper-chest bone / skin - no stacks"); return; }
-            float kH = skin.Max(p => p.y - root.position.y) / 4.0f;
-            Vector3 back = -root.forward, up = root.up, right = root.right;
-            const float TiltBack = 16f, Splay = 9f;
-            float r = 0.075f * kH, L = 0.8f * kH;
+            var headB = an.GetBoneTransform(HumanBodyBones.Head);
+            if (chest == null || headB == null || skin.Count == 0) { Log("MACHINIST STACKS (QF69 21): no upper-chest / head bone or skin - no steam, no STACKS UP markers"); return; }
+            float y0 = skin.Min(p => p.y), kH = (skin.Max(p => p.y) - y0) / 4.0f;
+            Vector3 back = -root.forward, right = root.right;
             var steamMat = AdditiveMatTex("Ast_machinist_steam", 0.32f);
+            var tops = new Transform[2];
             foreach (var s in new[] { -1f, 1f })
             {
                 string sideName = s < 0f ? "L" : "R";
-                // the back surface between the shoulder blades: the rearmost skin round (x, y)
-                float tx = 0.16f * kH * s, ty = 3.22f * kH; Vector3 B = Vector3.zero; float bd = float.MinValue;
-                for (float win = 0.04f; win <= 0.17f && bd == float.MinValue; win *= 2f)
-                    foreach (var p in skin)
-                    {
-                        var q = p - root.position;
-                        if (Mathf.Abs(Vector3.Dot(q, right) - tx) < win * kH && Mathf.Abs(q.y - ty) < win * kH) { float d = Vector3.Dot(q, back); if (d > bd) { bd = d; B = p; } }
-                    }
-                if (bd == float.MinValue) { Log($"MACHINIST STACKS (QF55 21): no back surface found for stack {sideName}"); continue; }
-                var axis = Quaternion.AngleAxis(s * Splay, back) * (up * Mathf.Cos(TiltBack * Mathf.Deg2Rad) + back * Mathf.Sin(TiltBack * Mathf.Deg2Rad));
-                axis.Normalize();
-                var P0 = B + back * (r * 0.55f);            // the stack's front wall sinks 0.45 r into the back surface at its foot
-                var go = new GameObject("Machinist_Stack" + sideName).transform;
-                go.SetParent(chest, false);
-                go.SetPositionAndRotation(P0, Quaternion.LookRotation(Vector3.ProjectOnPlane(back, axis).normalized, axis));
-                // the stack: foot ring, a band, the flared mouth with its lip, a dark inside
-                var prof = new[]
-                {
-                    new Vector2(0f, 0f), new Vector2(r * 1.14f, 0f), new Vector2(r * 1.14f, 0.05f * kH), new Vector2(r, 0.07f * kH),
-                    new Vector2(r, 0.34f * L), new Vector2(r * 1.12f, 0.35f * L), new Vector2(r * 1.12f, 0.39f * L), new Vector2(r, 0.40f * L),
-                    new Vector2(r * 1.03f, 0.80f * L), new Vector2(r * 1.30f, 0.93f * L), new Vector2(r * 1.38f, L), new Vector2(r * 1.06f, L),
-                    new Vector2(r * 0.95f, 0.9f * L), new Vector2(0f, 0.9f * L),
-                };
-                var sv = new List<Vector3>(); var st = new List<int>();
-                Append(sv, st, Lathe(prof, 0f, 360f, 18));
-                // the feed pipe: from inside his back into the stack's foot
-                var bIn = go.InverseTransformPoint(B - back * 0.05f * kH); var bOut = new Vector3(0f, 0.11f * kH, 0f);
-                var dir = bOut - bIn; float len = dir.magnitude;
-                if (len > 0.01f)
-                {
-                    var pipe = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.048f * kH, 0f), new Vector2(0.048f * kH, len), new Vector2(0f, len) }, 0f, 360f, 12);
-                    var rot = Quaternion.FromToRotation(Vector3.up, dir / len); var pv = pipe.vertices;
-                    for (int i = 0; i < pv.Length; i++) pv[i] = bIn + rot * pv[i];
-                    int b0 = sv.Count; sv.AddRange(pv); st.AddRange(pipe.triangles.Select(i => i + b0));
-                }
-                var mo = MeshObject("Machinist_Stack" + sideName + "_Mesh", SaveMesh(Finish(sv, st), "Ast_MachinistStack" + sideName), m.metal, go);
-                mo.transform.localPosition = Vector3.zero; mo.transform.localRotation = Quaternion.identity;
-                // steam from the top (soft white wisps, world space so they trail when he moves)
+                // the stack's points: beside the helmet (|x| > 0.25 m), behind the head bone (> 0.3 m), above the collar (3.745 m)
+                var pts = skin.Where(p => Vector3.Dot(p - root.position, right) * s > 0.25f * kH && Vector3.Dot(p - headB.position, back) > 0.3f * kH && p.y - y0 > 3.745f * kH).ToList();
+                if (pts.Count < 12) { Log($"MACHINIST STACKS (QF69 21): stack {sideName} not found on the model ({pts.Count} points) - no steam there"); continue; }
+                float ytop = pts.Max(p => p.y);
+                var mouthPts = pts.Where(p => p.y > ytop - 0.05f * kH).ToList(); var lowPts = pts.Where(p => p.y < ytop - 0.18f * kH).ToList();
+                var mouth = mouthPts.Aggregate(Vector3.zero, (a, p) => a + p) / mouthPts.Count;
+                var low = lowPts.Count > 0 ? lowPts.Aggregate(Vector3.zero, (a, p) => a + p) / lowPts.Count : mouth - Vector3.up;
+                var axis = (mouth - low).normalized;
+                var top = new GameObject("Machinist_StackTop" + sideName).transform; top.SetParent(chest, false);
+                top.SetPositionAndRotation(mouth, Quaternion.LookRotation(axis, back));
+                tops[s < 0f ? 0 : 1] = top;
                 var ps = new GameObject("Machinist_StackSteam" + sideName).AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                ps.transform.SetParent(go, false); ps.transform.localPosition = new Vector3(0f, 0.93f * L, 0f); ps.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                ps.transform.SetParent(top, false); ps.transform.localPosition = Vector3.zero; ps.transform.localRotation = Quaternion.identity;   // the cone emits along +z = up the stack
                 {
+                    float r = 0.07f * kH;
                     var mm = ps.main; mm.loop = true; mm.playOnAwake = true; mm.duration = 4f; mm.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.2f);
                     mm.startSpeed = new ParticleSystem.MinMaxCurve(0.45f, 0.85f); mm.startSize = new ParticleSystem.MinMaxCurve(0.16f * kH, 0.3f * kH);
                     mm.startColor = new Color(1f, 1f, 1f, 0.28f); mm.maxParticles = 60; mm.simulationSpace = ParticleSystemSimulationSpace.World; mm.gravityModifier = -0.03f;
@@ -288,15 +218,12 @@ namespace Seven.EditorTools
                     col.color = gr;
                     var pr = ps.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = steamMat; pr.shadowCastingMode = ShadowCastingMode.Off; pr.receiveShadows = false;
                 }
-                // the proof: where the foot sits against the back, the angles, and nothing of his body inside the stack above its foot
-                float wallGap = Vector3.Dot(P0 - B, back) - r;            // < 0 = the front wall is sunk into the back
-                int inside = 0; foreach (var p in skin) { var q = p - P0; float a = Vector3.Dot(q, axis); if (a > 0.12f * L && a < L && (q - axis * a).magnitude < r * 0.9f) inside++; }
-                float tilt = Vector3.Angle(axis, up), backA = Mathf.Atan2(Vector3.Dot(axis, back), Vector3.Dot(axis, up)) * Mathf.Rad2Deg, splayA = Mathf.Atan2(Vector3.Dot(axis, right) * s, Vector3.Dot(axis, up)) * Mathf.Rad2Deg;
-                var topW = P0 + axis * L;
-                Log($"MACHINIST STACKS (QF55 21): stack {sideName} on '{chest.name}' - base on the back surface at ({Vector3.Dot(B - root.position, right):0.00}, {B.y - root.position.y:0.00} m up, {Vector3.Dot(B - root.position, back):0.00} m behind the root), " +
-                    $"base offset from the back surface: front wall {wallGap * 100f:0.0} cm (sunk), feed pipe 5 cm into it; angle {tilt:0.0} deg from vertical ({backA:0.0} back, {splayA:0.0} out); " +
-                    $"top {topW.y - root.position.y:0.00} m up, {Vector3.Dot(topW - root.position, back):0.00} m behind; body vertices inside the stack above its foot {inside} (must be 0)");
+                float tilt = Vector3.Angle(axis, Vector3.up), outA = Mathf.Atan2(Vector3.Dot(axis, right) * s, axis.y) * Mathf.Rad2Deg, backA = Mathf.Atan2(Vector3.Dot(axis, back), axis.y) * Mathf.Rad2Deg;
+                var lsh = an.GetBoneTransform(s < 0f ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                Log($"MACHINIST STACKS (QF69 21): the model's stack {sideName} kept, mouth {mouth.y - root.position.y:0.00} m up ({(lsh != null ? mouth.y - lsh.position.y : 0f):+0.00;-0.00} m vs the shoulder bone), {Vector3.Dot(mouth - root.position, back):0.00} m behind the root; axis {tilt:0} deg from vertical ({outA:0} out, {backA:0} back); steam + STACKS UP marker on '{chest.name}'");
             }
+            var st = an.gameObject.AddComponent<Seven.MachinistStacks>();
+            st.Anim = an; st.TopL = tops[0]; st.TopR = tops[1];
         }
 
         static void BuildAsteroidScene(AnimatorController sevenCtl, Seven.VoiceBank bank, GameObject atmoP, GameObject mach, AnimatorController machCtl, Material machMat, GameObject bike)

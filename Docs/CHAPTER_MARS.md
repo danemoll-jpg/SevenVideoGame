@@ -120,7 +120,7 @@ objective changes.*
 | MAR_03_12 | 7 | Can the transport get through? | |
 | MAR_03_13 | Worker | Not anymore. The service gate's been dead for years. | |
 | MAR_03_14 | 7 | Then I'll take a look. | |
-| MAR_03_15 | Panther | I see it from here. A ramp cut into the bank, east of you. | telepathic |
+| MAR_03_15 | Panther | Look east. There's a ramp cut into the bank. | telepathic |
 
 **OBJECTIVE:** Find another way across → (after the shot of the entrance) Take the old maintenance route down into the ravine.
 
@@ -266,7 +266,12 @@ from below) are the short way back.
 | MAR_06_H2 | 7 | The other side is ready. Hold until I say. | to the worker beside her |
 | MAR_06_H3 | Worker | Holding. | hands on the wheel |
 
-(QF44 6) The power surges - the span sections grind and lock part-way into line round one that jams out of line, stuck at an
+(QF69 13) After "Holding." the worker grips his wheel and **keeps still** - he does not turn it until she says "Now!". The surge
+comes from the far bank: the caretaker's control comes live (his lamp flares, a short turn of the east wheel, the control's glow,
+a power hum through the span); the camera shows the worker still holding as it starts. Check runs log `HOLD KEPT (QF69 13)` (the
+worker's wheel turned 0 deg between MAR_06_H3 and MAR_06_H6).
+
+(QF44 6) The power surges (from the far control) - the span sections grind and lock part-way into line round one that jams out of line, stuck at an
 angle, grinding. The camera holds on it.
 
 | id | who | line | direction |
@@ -280,7 +285,7 @@ She raises her hand and turns it into line with telekinesis; it locks with a clu
 | --- | --- | --- | --- |
 | MAR_06_H6 | 7 | Now! | a short, relieved laugh |
 
-The two inhabitants activate their controls together.
+Only now does the worker turn his wheel: the two inhabitants activate their controls together.
 
 **WIDE — THE BRIDGE**
 

@@ -346,10 +346,25 @@ namespace Seven
             LineTarget.Check("BIA_08_N3", "the loose coupling high up on the wall", LockCoupling != null ? LockCoupling : (Transform)null, true);
             StartCoroutine(ShotSoonB("q46_7_02_the_loose_coupling_all_the_way_up", 0.1f));
             yield return DialogueFraming.Over("the loose coupling high up on the wall (QF46 7)", SayIds("BIA_08_N3"));   // No power. The coupling's knocked loose... all the way up there.
+            yield return ReachSwallowed();                      // QF69 12: her telekinesis dies in the shielding - the reason she climbs
             yield return Cutscene(false);
             yield return AirlockClimb();
         }
         IEnumerator ShotSoonB(string n, float s) { yield return Wait(s); yield return Shot(n); }
+
+        /// <summary>QF69 (12): she raises her hand toward the coupling, her glow flickers and dies in the shielding (BIA_08_N3b) -
+        /// telekinesis needs a clear reach, so the climb has its reason on screen.</summary>
+        IEnumerator ReachSwallowed()
+        {
+            Vector3 at = LockCoupling != null ? LockCoupling.position : P7 + Vector3.up * 6f;
+            float e0 = Seven.EnergyPoint;
+            Seven.Gesture(at); Seven.SetEnergyPoint(1.7f, 0.3f);
+            yield return Wait(0.45f);
+            foreach (var lv in new[] { 0.5f, 1.4f, 0.3f, 0.9f, 0.1f }) { Seven.SetEnergyPoint(lv, 0.06f); yield return Wait(0.12f); }
+            Log("TK SHIELDED (QF69 12): her reach dies in the airlock's shielding - she climbs to the coupling");
+            yield return DialogueFraming.Over("7 lowering her hand, the glow gone (QF69 12)", SayIds("BIA_08_N3b"));   // And the shielding swallows my reach too. By hand, then.
+            Seven.SetEnergyPoint(e0, 0.8f);
+        }
 
         IEnumerator AirlockClimb()
         {

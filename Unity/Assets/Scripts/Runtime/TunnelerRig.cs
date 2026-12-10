@@ -25,6 +25,23 @@ namespace Seven
         public bool ThrustersOn = true;
         /// <summary>QF31 (10): settled flush after a stun - the whole rig (to its rim) is walkable, no jump needed.</summary>
         public bool WalkOn;
+        /// <summary>QF69 (25, Dan): his drill rig (TunnelerDrillRig, the races' model) IS this platform - mounted on the Hull by
+        /// FinaleDirector.MountDrillRig. Long, not round: the footprint is a capsule along the hull's forward (HalfLen / HalfWidth),
+        /// the deck is the real one round the levers (DeckCentre, raised: she jumps up onto it, never walks onto a high plane), the
+        /// tilt is scaled so its nose never digs into the floor.</summary>
+        public bool HighDeck;
+        public Transform DeckCentre;
+        public float HalfLen, HalfWidth, TiltScale = 1f;
+        public Vector3 DeckC => DeckCentre != null ? new Vector3(DeckCentre.position.x, transform.position.y, DeckCentre.position.z) : transform.position;
+        /// <summary>QF69 (25): the solid footprint on the ground (the old round rim, or three circles along the long rig).</summary>
+        public void Footprint(System.Collections.Generic.List<Ground.Circle> into)
+        {
+            var c = transform.position;
+            if (HalfLen <= 0.01f) { into.Add(new Ground.Circle { C = new Vector2(c.x, c.z), R = Radius }); return; }
+            var h = Hull != null ? Hull : transform; var f = h.forward; f.y = 0f; f = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward;
+            float step = Mathf.Max(0f, HalfLen - HalfWidth);
+            foreach (var k in new[] { -1f, 0f, 1f }) { var p = c + f * (k * step); into.Add(new Ground.Circle { C = new Vector2(p.x, p.z), R = HalfWidth + 0.08f }); }
+        }
         public bool Dropped { get; private set; }
         public float ArmDrillSpeed { get; private set; }
         public int ArmDrillReversals { get; private set; }
@@ -106,11 +123,11 @@ namespace Seven
             if (_deck == null)
             {
                 _deck = new Ground.Zone { Name = "RigDeck", Enabled = false };
-                _deck.Mask = (x, z) => { var c = transform.position; float r = WalkOn ? Radius + 0.05f : DeckR; return (new Vector2(x - c.x, z - c.z)).sqrMagnitude < r * r; };
+                _deck.Mask = (x, z) => { var c = DeckC; float r = WalkOn ? Radius + 0.05f : DeckR; return (new Vector2(x - c.x, z - c.z)).sqrMagnitude < r * r; };
                 _deck.Field = (x, z) => DeckHeight(new Vector3(x, 0f, z));
                 Ground.Zones.Insert(0, _deck);
             }
-            var p = transform.position;
+            var p = DeckC;
             float rr = WalkOn ? Radius + 0.05f : DeckR;
             _deck.Min = new Vector2(p.x - rr, p.z - rr); _deck.Max = new Vector2(p.x + rr, p.z + rr);
             _deck.Enabled = on;

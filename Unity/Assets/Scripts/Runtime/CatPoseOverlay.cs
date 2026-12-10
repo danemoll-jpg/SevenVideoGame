@@ -43,6 +43,18 @@ namespace Seven
         /// <summary>QF7: head (and a little neck) turned toward this point - he lifts his head and looks at her when he
         /// speaks. Null = none.</summary>
         public Vector3? LookAt;
+        /// <summary>QF69 (2): how far down the look may pitch (deg; 20 = a glance, 45 = down at a thing on the table in front of him) and how
+        /// much of the pitch the neck takes (0 = the head alone, as before; 1 = the neck bends too, so the eyes really reach a low point).</summary>
+        [System.NonSerialized] public float LookDownMax = 20f, NeckPitch;
+        /// <summary>QF69 (2): both ears pricked forward (attention on something in front of him), 0..1, eased.</summary>
+        [System.NonSerialized] public float EarsForward;
+        /// <summary>QF69 (2): aim the look from his head's real direction after the clip (true) or add it to the clip's pose (false, as before).</summary>
+        [System.NonSerialized] public bool LookAbsolute;
+        float _earsFwd;
+        /// <summary>QF69 (2): the head bone and its forward in its own space (read once at the start) - for the look checks.</summary>
+        public Transform Head => _head;
+        public Vector3 HeadFwdLocal { get; private set; } = Vector3.forward;
+        public float LookError { get; private set; } = -1f;
         /// <summary>QF7: small life - an ear flick now and then, a slow head drift.</summary>
         public bool Alive = true;
         public int EarFlicks { get; private set; }
@@ -110,6 +122,7 @@ namespace Seven
                 float k = transform.localScale.x;
                 _muzzleLocal = _head.InverseTransformPoint(_head.position + (transform.forward * 0.036f + Vector3.down * 0.027f) * k);
                 _eyesLocal = _head.InverseTransformPoint(_head.position + (transform.forward * 0.022f + Vector3.up * 0.004f) * k);
+                HeadFwdLocal = _head.InverseTransformDirection(transform.forward).normalized;
             }
         }
 
@@ -156,10 +169,30 @@ namespace Seven
                 var to = LookAt.Value - _head.position;
                 var flat = new Vector3(to.x, 0f, to.z);
                 float yaw = Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(fwd, Vector3.up), flat, Vector3.up), -70f, 70f);
-                float pitch = Mathf.Clamp(Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg, -20f, 35f);
+                float pitch = Mathf.Clamp(Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg, -Mathf.Max(20f, LookDownMax), 35f);
+                if (LookAbsolute)
+                {
+                    // QF69 (2): aim from where the clip (+ the eat / lean) left his head, not from his body's forward: an idle clip that turns
+                    // his head aside is corrected, never added to
+                    var hf = _head.TransformDirection(HeadFwdLocal); var hfl = new Vector3(hf.x, 0f, hf.z);
+                    if (hfl.sqrMagnitude > 1e-6f)
+                    {
+                        yaw -= Vector3.SignedAngle(Vector3.ProjectOnPlane(fwd, Vector3.up), hfl, Vector3.up);
+                        pitch -= Mathf.Atan2(hf.y, hfl.magnitude) * Mathf.Rad2Deg;
+                    }
+                    float np = 0.4f * NeckPitch;
+                    Rot(_neck, Vector3.up, yaw * 0.35f * _look);
+                    if (np > 0.001f) Rot(_neck, right, -pitch * np * _look);
+                    Rot(_head, Vector3.up, yaw * 0.65f * _look);
+                    Rot(_head, right, -pitch * (1f - np) * _look);
+                }
+                else
+                {
                 Rot(_neck, Vector3.up, yaw * 0.35f * _look);
+                if (NeckPitch > 0.001f) Rot(_neck, right, -pitch * 0.4f * NeckPitch * _look);     // QF69 (2): the neck bends down too
                 Rot(_head, Vector3.up, yaw * 0.6f * _look);
                 Rot(_head, right, -pitch * 0.6f * _look);
+                }
             }
             if (_head != null && _tilt > 0.001f) _head.rotation = Quaternion.AngleAxis(TiltDeg * _tilt, fwd) * _head.rotation;
             if (Alive && !EarToward.HasValue && !EarsStill && EarTwitch <= 0.01f) FlickEar();
@@ -168,6 +201,13 @@ namespace Seven
                 // QF48 (13): always his LEFT ear (both are in the shot). The right ear's bone stands 15 mm off its ear (the left one 2 mm),
                 // so any turn of it folds the ear over like paper, 18 degrees too; the left one stays clean past 40
                 _earL.rotation = Quaternion.AngleAxis(-30f * EarTwitch, right) * Quaternion.AngleAxis(-22f * EarTwitch, Vector3.up) * _earL.rotation;
+            }
+            // QF69 (2): ears pricked forward at what he watches (the left ear more: the right ear's bone folds it past ~10 deg, QF48 13)
+            _earsFwd = Mathf.MoveTowards(_earsFwd, EarsForward, dt * 3f);
+            if (_earsFwd > 0.001f && _earL != null && _earR != null)
+            {
+                _earL.rotation = Quaternion.AngleAxis(15f * _earsFwd, right) * _earL.rotation;
+                _earR.rotation = Quaternion.AngleAxis(8f * _earsFwd, right) * _earR.rotation;
             }
             // QF16 (4): the paw reaching out (a soft bat: it bobs a little) and the tail
             _paw = Mathf.MoveTowards(_paw, PawTo.HasValue ? PawW : 0f, dt * 3f);
@@ -191,6 +231,8 @@ namespace Seven
             }
             Stillness(dt, right, fwd);
             CradlePose(dt);
+            // QF69 (2): how far his drawn head points off the look target this frame (-1 = no look target)
+            LookError = LookAt.HasValue && _head != null ? Vector3.Angle(_head.TransformDirection(HeadFwdLocal), LookAt.Value - _head.position) : -1f;
             if (_ear > 0.001f && EarToward.HasValue && _head != null)
             {
                 // the ear nearer to her turns toward her (yaw about up) and gives a small flick

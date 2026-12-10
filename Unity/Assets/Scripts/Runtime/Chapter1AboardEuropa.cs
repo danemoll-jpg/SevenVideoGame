@@ -86,27 +86,14 @@ namespace Seven
             CutPilot("lap");
             yield return Wait(1.2f);
             yield return ShotV("ea02_she_strokes_his_back");
-            // insert: the navigation display - a passage through the ice near the temple coordinates
-            NavHand(true);
-            CutPilot("ots");
-            // QF18 (2): the display SHOWS it - a hologram of Europa's actual ice field, the passage through the ice marked, the
-            // temple's coordinates marked below it
-            var holo = HoloDisplay.Get();
-            if (holo != null)
-            {
-                holo.Show("europa", 1.15f, 560f, new Vector3(-60f, 0f, 90f));
-                holo.Mark(EuropaLayout.OpeningAt, 12f, "the passage through the ice");
-                holo.Mark(EuropaLayout.TempleCentre, 14f, "the temple coordinates", false);
-                Cut(holo.transform.position + PilotFwd * -0.95f + PilotRight * 0.3f + Up * 0.32f, holo.transform.position, 38f);
-            }
-            yield return Wait(1.0f);
-            yield return ShotV("ea03_insert_navigation_display");
-            yield return DialogueFraming.Over("the passage through the ice on the display (QF24 7)", SayE("EUR_01", 5, 5));   // There. A way down.
+            // QF69 (7): the way down is shown IN THE WORLD (the ship is invisible - no monitor): the camera looks out and down through
+            // the vanished hull at the real opening in the ice below, picked out with a soft pulsing ring, and holds on it while she
+            // says it (was QF18 2's hologram on the navigation monitor, which the vanish view had hidden)
+            yield return LookOutAt("EUR_01", "ea03_lookout_the_way_down_through_the_ice", new[] { EuropaLayout.OpeningAt }, 7f, "the opening in the ice",
+                SayE("EUR_01", 5, 5));                           // There. A way down.
             Cat.LapNudge(-14f);                                  // Panther looks up at her
             CutPilot("lap");
             yield return SayE("EUR_01", 6, 7);                   // You said that rather enthusiastically. / Mm-hmm.
-            NavHand(false);
-            holo?.Hide();
             CutPilot("wide");
             yield return HullAway(false, "EUR_01");                             // the hull comes back as the talk ends
             if (_strokeRoutine != null) StopCoroutine(_strokeRoutine);

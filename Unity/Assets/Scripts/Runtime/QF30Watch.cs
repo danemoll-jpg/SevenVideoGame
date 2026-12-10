@@ -125,7 +125,32 @@ namespace Seven
                 foreach (var t in cat.GetComponentsInChildren<Transform>()) { if (t.name == "spine" || t.name == "chest") spine = spine ?? t; if (t.name == "head" || t.name.EndsWith("_foot")) ends.Add(t); }
                 if (spine != null) foreach (var e in ends) Seg("Panther", e.name, spine.position, e.position, cat.transform, found);
             }
+            Flyers(found);
             if (found.Count > 0) { BodyHits++; Log($"BODY vs PROPS (QF30 4) {name}: {string.Join("; ", found)}"); }
+        }
+        /// <summary>QF69 (3): the Venus flyers - under the ground, or their body (wings out) inside a plant / building / prop.</summary>
+        static readonly Collider[] _cols = new Collider[16];
+        static void Flyers(List<string> found)
+        {
+            var cam = Camera.main;
+            foreach (var fl in FindObjectsByType<VenusFlyer>(FindObjectsSortMode.None))
+            {
+                if (fl == null || !fl.isActiveAndEnabled) continue;
+                var p = fl.transform.position;
+                if (cam != null && Vector3.Distance(cam.transform.position, p) > 150f) continue;
+                float g = Mathf.Max(VenusTerrain.Height(p.x, p.z), Ground.Height(p.x, p.z));
+                if (p.y < g + 0.1f) { found.Add($"flyer {fl.name} is {(g - p.y) * 100f:0} cm into the ground at {p}"); continue; }
+                Bounds b = default; bool any = false;
+                foreach (var r in fl.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                float rad = any ? Mathf.Max(b.extents.x, b.extents.z) * 0.6f : 0.3f;
+                int n = CameraOccluders.OverlapSphere(p, rad, _cols, CameraOccluders.SolidMask);
+                for (int i = 0; i < n; i++)
+                {
+                    var r = CameraOccluders.RendererOf(_cols[i]); var tr = r != null ? r.transform : _cols[i].transform;
+                    if (tr.IsChildOf(fl.transform)) continue;
+                    found.Add($"flyer {fl.name} passes through {tr.name}"); break;
+                }
+            }
         }
         static void Seg(string who, string bone, Vector3 a, Vector3 b, Transform self, List<string> found)
         {
@@ -140,6 +165,6 @@ namespace Seven
         }
 
         public static string Summary() =>
-            $"QF30 CHECKS: HAND IK LEFT ON (QF30 3) {HandLeftOn} (must be 0); BODY vs PROPS (QF30 4) {BodyHits} of {BodyShots} captures (must be 0); NO NEXT STEP (QF30 17) {NoNextStep}; AUDIO CARRY (QF30 22) {AudioCarry}; OBJECTIVE VIEW (QF30 9) {ObjViews} objectives, marker on screen at once {ObjOnScreen}; {SevenRestPose.DriftReport()}; posed-body wall push that rc1 applied (never now): {ChapterSeven.PosedPushWanted * 100f:0.0} cm {ChapterSeven.PosedPushBy}";
+            $"QF30 CHECKS: HAND IK LEFT ON (QF30 3) {HandLeftOn} (must be 0); BODY vs PROPS (QF30 4) {BodyHits} of {BodyShots} captures (must be 0); NO NEXT STEP (QF30 17) {NoNextStep}; AUDIO CARRY (QF30 22) {AudioCarry}; OBJECTIVE VIEW (QF30 9) {ObjViews} objectives, marker on screen at once {ObjOnScreen}; {SevenRestPose.DriftReport()}; posed-body wall push that rc1 applied (never now): {ChapterSeven.PosedPushWanted * 100f:0.0} cm {ChapterSeven.PosedPushBy}{(VenusFlyer.Summary() is string fs ? "; " + fs : "")}";
     }
 }

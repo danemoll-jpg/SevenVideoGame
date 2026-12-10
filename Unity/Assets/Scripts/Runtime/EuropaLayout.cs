@@ -85,6 +85,11 @@ namespace Seven
         public static readonly Vector3 EscapeNarrow = new Vector3(-224f, -90f, 320f);
         public static readonly Vector3 EscapeMouth = new Vector3(-229f, -87f, 262f);      // she bursts out here
         public static readonly Vector3 OpenWaterStop = new Vector3(-232f, -84f, 226f);
+        /// <summary>QF69 (10): the base's core - the middle of its superstructure's stack, where it blows (FightDemoBuilderEuropaQF69).</summary>
+        public static readonly Vector3 BlastCore = new Vector3(-190f, -72f, 470f);
+        /// <summary>QF69 (10): where she stops in the open water and looks back (~290 m from the core; the line of sight passes ~10 m+
+        /// over the escape tunnel and clear of the temple).</summary>
+        public static readonly Vector3 BlastWatchAt = new Vector3(-290f, -68f, 200f);
         public static readonly Vector3[] ToTemple = { new Vector3(-226f, -88f, 206f), new Vector3(-214f, -94f, 186f), new Vector3(-204f, -98f, 170f) };
         public static readonly Vector3 TempleCentre = new Vector3(-196f, -104f, 150f);
         /// <summary>QF38 (3): the temple's entrance - an open gap in the hall's wall (Lathe angle, deg: x = cos, z = sin) facing the

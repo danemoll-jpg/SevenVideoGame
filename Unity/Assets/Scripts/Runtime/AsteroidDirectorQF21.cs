@@ -163,6 +163,20 @@ namespace Seven
             yield return Both("qf21_b03_blades_drawn_running");
             yield return Wait(1.2f);
             Seven.ScriptMove = Vector3.zero; Seven.ScriptRun = false; yield return Wait(1.2f);
+            if (DemoBoot.Qf69)
+            {
+                // QF69 (19): the crescent mid-swing (front + side of the same frames): two moments of one on-foot slash
+                var sf = Flat(Seven.transform.forward).normalized;
+                for (int sw = 0; sw < 2; sw++)
+                {
+                    Seven.BladeSwing(P7 + sf * 2f + Vector3.up * 1.1f);
+                    yield return Wait(sw == 0 ? 0.16f : 0.30f);
+                    yield return Both(sw == 0 ? "qf69_b05_blades_mid_swing_early" : "qf69_b06_blades_mid_swing_late");
+                    yield return Wait(1.4f); Seven.Release();
+                    yield return Wait(0.6f);
+                }
+                Log(ChapterSeven.EdgeSummary());
+            }
             Seven.DrawBlades(false); yield return Wait(1.0f);
             if (Shots) { var f = Flat(Seven.transform.forward).normalized; yield return Cap.ShotFrom("qf21_b04_sheathed_hilts_on_her_back", P7 - f * 2.4f + Vector3.up * 1.4f, P7 + Vector3.up * 1.2f, 40f); }
             Cap.Finish("QF21 BLADES CHECK done: " + ChapterSeven.BladeSummary());

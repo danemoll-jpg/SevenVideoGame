@@ -34,7 +34,7 @@ namespace Seven
         }
         /// <summary>QF64 (5): where his drill rig stops - its nose just through the side bay's back wall on the bay's west side, its body in
         /// the cavern beside the breach (his mining craft passes it on the east; the bay's shutters close in front of the craft, not the rig).</summary>
-        Vector3 RigPark() => new Vector3(L.BayX - 3.1f, L.Y, L.BayRearZ - 0.1f - DrillRig.Length * 0.5f);
+        Vector3 RigPark() => new Vector3(L.BayX, L.Y, L.BayRearZ + 0.5f - DrillRig.Length * 0.5f);   // QF69 (25): on the bay's axis, its cone just through the wall - it goes on through the bay into the chamber
         void KeyOff() { if (_faceKey != null) _faceKey.enabled = false; }
 
         // ------------------------------------------------------------------------------------------ FIN_08: Tunneler arrives
@@ -45,13 +45,13 @@ namespace Seven
             if (!FinaleState.SceneDone("FIN_08_entrance"))
             {
                 // he forces his way through the mining access passage: debris, the shake, the craft lit from beneath
-                TunnelerCraft.gameObject.SetActive(true);
-                var a = L.BayCentre + new Vector3(DrillRig != null ? 0.8f : 0f, 0f, -7.2f); TunnelerCraft.position = a; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward);
+                TunnelerCraft.gameObject.SetActive(true); OneRigStart(); HideOldRig();                 // QF69 (25): one vehicle - the old built rig never shows
+                var a = L.BayCentre + new Vector3(0f, 0f, -7.2f); TunnelerCraft.position = a; TunnelerCraft.rotation = Quaternion.LookRotation(Vector3.forward);
                 Vector3 rigFrom = Vector3.zero, rigPark = Vector3.zero;
                 if (DrillRig != null)
                 {
                     // QF64 (5, Dan): he comes in on his drill rig - at its levers, the mining craft following it up the bore
-                    DrillRig.gameObject.SetActive(true); DrillRig.Fit(Tunneler, 7.4f); rigPark = RigPark(); rigFrom = rigPark + Vector3.back * 7f;
+                    DrillRig.gameObject.SetActive(true); FitRig(); rigPark = RigPark(); rigFrom = rigPark + Vector3.back * 7f;
                     DrillRig.transform.SetPositionAndRotation(rigFrom, Quaternion.LookRotation(Vector3.forward)); DrillRig.Board(Tunneler);
                 }
                 Seven.Place(L.HerFightStart, Vector3.back); if (Cat != null) Cat.Place(L.HerFightStart + new Vector3(1.0f, 0f, 0.6f), Vector3.back);
@@ -70,12 +70,14 @@ namespace Seven
                     if (!opened) yield return TearOpen();
                     ImageGate.ExpectPoint(new Vector3(rigPark.x, L.Y + 1.2f, L.BayRearZ + 0.4f), "Tunneler's drill rig broken through the side bay's back wall");
                     yield return Shot("qf64_05d_his_drill_rig_breaks_through");
-                    // a cut: he has climbed down off the rig onto his mining craft beside it; the rig stays where it stopped
-                    Shoot(L.ChamberC + new Vector3(4.6f, 1.1f, -6.4f), a + Vector3.up * 2.2f, 50f, 0.01f);
-                    DrillRig.StepDown(Tunneler);
-                    float hw = DrillRig.Length * 0.17f + 0.25f;
-                    L.RigProps = new[] { new Vector3(rigPark.x, rigPark.z - DrillRig.Length * 0.3f, hw), new Vector3(rigPark.x, rigPark.z, hw), new Vector3(rigPark.x, rigPark.z + DrillRig.Length * 0.3f, hw * 0.8f) };
-                    Log($"FIN_08 (QF64 5): he drilled in on his rig through the side bay's back wall, stepped down onto his mining craft behind a cut; the rig parked at ({rigPark.x:0.0}, {rigPark.z:0.0}), {DrillRig.Length:0.0} m, beside the breach (solid: {L.RigProps.Length} circles)");
+                    // QF69 (25, Dan): ONE vehicle - the rig itself lifts off the breach (its thrusters) and carries him on into the chamber:
+                    // it is his fighting platform from here to the barrier (QF64 parked it here and he fought on the old built rig)
+                    MountDrillRig(true); a = TunnelerCraft.position;
+                    Shoot(new Vector3(L.BayX + 3.0f, L.Y + 1.6f, L.BayFrontZ - 0.9f), a + Vector3.up * 1.5f, 58f, 0.01f);
+                    yield return Wait(0.7f);
+                    ImageGate.Expect(DrillRig.transform, "Tunneler's drill rig lifting off the breach (his fighting platform)");
+                    yield return Shot("q69_25_his_drill_rig_lifts_off_the_breach");
+                    Log($"FIN_08 (QF64 5 / QF69 25): he drilled in on his rig through the side bay's back wall; the rig lifts off at ({rigPark.x:0.0}, {rigPark.z:0.0}), {DrillRig.Length:0.0} m - him still at its levers, into the chamber");
                 }
                 else yield return TearOpen();                                              // QF31 (8): the wall round the access torn open onto the cavern
                 if (Chimes != null) Chimes.Gust(L.BayCentre, 1f); bool torn = false;
@@ -110,7 +112,7 @@ namespace Seven
             else
             {
                 TunnelerCraft.gameObject.SetActive(true); TunnelerCraft.position = L.TunnelerStart; Seven.Place(L.HerFightStart, Vector3.back); if (!_breached) BreachNow();
-                if (DrillRig != null) { DrillRig.gameObject.SetActive(true); DrillRig.Fit(Tunneler, 7.4f); var pk = RigPark(); DrillRig.transform.SetPositionAndRotation(pk, Quaternion.LookRotation(Vector3.forward)); float hw = DrillRig.Length * 0.17f + 0.25f; L.RigProps = new[] { new Vector3(pk.x, pk.z - DrillRig.Length * 0.3f, hw), new Vector3(pk.x, pk.z, hw), new Vector3(pk.x, pk.z + DrillRig.Length * 0.3f, hw * 0.8f) }; }
+                if (DrillRig != null) { OneRigStart(); MountDrillRig(false); }                                    // QF69 (25): his drill rig is the platform
             }
             // the confrontation: the three objectives while he attacks; Panther calls from the chamber's edge
             if (Cat != null) { Cat.Place(L.PantherEdge, Vector3.right); Cat.Hold(L.ChamberC, "sit"); }
@@ -140,6 +142,7 @@ namespace Seven
             _fight.Begin(BossFight.Load("tunneler"), Seven, Cam);
             ThemeNow = "moon_tunneler";
             if (Shots) StartCoroutine(ArenaShots());
+            if (Shots) StartCoroutine(QF69FightShots());                                                       // QF69 (25): at the levers / the sag / her on its deck
             StartCoroutine(FightPrompts(_fight));
             if (Auto && Seven.BladesOwned) Seven.DrawBlades(true);                           // QF46 (21)
             _fight.Moment += FightMoment;
@@ -157,6 +160,7 @@ namespace Seven
             _fight.Moment -= FightMoment;
             SetZone("DoorZ", true);
             Log(_fight.Summary());
+            OneRigReport(_fight.Dazed ? "his defeat (dazed)" : "the fight's end");                             // QF69 (25)
             Log($"STUN REACH (QF31 10): stuns {_fight.StunTries}, reached and hit in {_fight.StunReached} (first blow on average {(_fight.StunReached > 0 ? _fight.StunFirstHitSum / _fight.StunReached : 0f):0.0} s after the stun); she stepped onto its edge {_fight.DeckLandings}x (no jump), {_fight.DeckStrikes} blows there; whiffed blows {_fight.Whiffs}; {string.Join("; ", _fight.StunLog)}; beats seen from the player's camera: {string.Join(", ", _stunShots)}");
             Log($"TUNNELER FIGHT (Round 19 8): objectives - kept off the platform (phase 1 by her blows), barrier {(_fight.BarrierOpen ? "open" : "CLOSED")}, conduit {(_fight.ConduitRestored ? "restored" : "NOT restored")}; Panther's calls {_calls}, his distraction {(_distracted ? "used once" : "not used")}; retries {FinaleState.Retries}");
             Objective(null);
@@ -259,21 +263,49 @@ namespace Seven
         }
         IEnumerator Received(string still, string what, System.Func<IEnumerator> lines, string sfx, float hold = 2.4f, string place = null)
         {
-            var tex = Resources.Load<Texture2D>("Finale/Received/" + still);
-            if (tex == null) { Log("FIN_12 montage: MISSING " + still); yield break; }
-            float asp = tex.width / (float)tex.height;
+            // QF69 (28): the world's moving shot (Art/Video/received/<still>.mp4 -> WebM); the still only as the fallback
+            var clip = ReceivedClip(still); UnityEngine.Video.VideoPlayer vp = null; RenderTexture vrt = null; Texture tex = null; float asp = 1f;
+            if (clip != null)
+            {
+                vp = MakeVp(clip); vp.isLooping = false; vrt = vp.targetTexture;
+                for (float w = 0f; w < 3f && !vp.isPrepared; w += Time.deltaTime) yield return null;
+                if (vp.isPrepared) { vp.time = 0; vp.Play(); tex = vrt; asp = clip.width / (float)clip.height; }
+                else { Log($"FIN_12 montage: {still} clip did not prepare in 3 s - the still"); Destroy(vp.gameObject); vrt.Release(); vp = null; vrt = null; }
+            }
+            if (tex == null)
+            {
+                var st = Resources.Load<Texture2D>("Finale/Received/" + still);
+                if (st == null) { Log("FIN_12 montage: MISSING " + still); yield break; }
+                tex = st; asp = st.width / (float)st.height;
+            }
+            _recCalls++; if (vp != null) _recVideos++; else _recStills.Add(still);
             if (place != null) StartCoroutine(UI.PlaceCardIn(place));          // QF50 (20): the place's name, in ~0.4 s after the cut
-            for (float t = 0f; t < 0.5f; t += Time.deltaTime) { UI.SetVideo(tex, asp, t / 0.5f); yield return null; }
+            float[] first = null;
+            for (float t = 0f; t < 0.5f; t += Time.deltaTime)
+            {
+                UI.SetVideo(tex, asp, t / 0.5f); _recShown = tex;
+                if (vp != null && first == null && vp.frame >= 0) first = ReceivedFrameGate(vrt, still, "first");   // QF69 (28): the clip's first frame
+                yield return null;
+            }
             UI.SetVideo(tex, asp, 1f);
+            if (vp != null && first == null) first = ReceivedFrameGate(vrt, still, "first");
             if (place != null) { yield return Wait(0.35f); Log($"PLACE CARD (QF50 20): \"{place}\" over {still}"); }
             if (sfx != null) AudioKit.Play(sfx, null, 0.6f);
             yield return Shot($"f52_received_video_frame_{still}");
-            Log($"FIN_12 montage: {what}");
+            Log($"FIN_12 montage: {what} ({(vp != null ? $"the moving shot, {clip.length:0.0} s" : "the still")})");
             DialogueFraming.VoiceOver = "FIN_12's montage (the received record, " + what + ")";
             if (lines != null) yield return lines(); else yield return Wait(Auto ? 1.0f : hold);
             DialogueFraming.VoiceOver = null;
+            if (vp != null)
+            {
+                // QF69 (28): the shot plays to its end (4-6 s) even when the line is shorter; its last frame gated
+                for (float w = 0f; w < 7f && vp.isPlaying && vp.time < clip.length - 0.12; w += Time.deltaTime) yield return null;
+                ReceivedFramesCompared(still, first, ReceivedFrameGate(vrt, still, "last"));
+            }
             if (place != null) yield return UI.PlaceCardOut(0.5f);            // QF50 (20): out ~0.5 s before the next cut
             yield return VideoHandoff.Cover("FIN_12 " + still, UI, 0f, 0.4f);      // QF46 (15): to black between the records (the Scree's shot showed through between them)
+            if (vp != null) { vp.Pause(); StartCoroutine(ReceivedRelease(vp, vrt)); }
+            ReceivedSummaryIfDone();
         }
 
         bool _softShot;

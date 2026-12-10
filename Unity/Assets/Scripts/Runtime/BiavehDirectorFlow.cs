@@ -164,14 +164,8 @@ namespace Seven
             yield return Wait(1.4f);
             if (Saucer != null) ImageGate.Expect(Saucer, "the saucer in the receiving berth", 0f, "b01_"); else ImageGate.ExpectPoint(new Vector3(0f, 2.5f, 4f), "the receiving berth", 0f, "b01_");   // QF26 (2)
             yield return Shot("b01_the_receiving_berth");
-            yield return HoldBikeOut(L.BikePad, 90f);
-            Shoot(L.SaucerAt + new Vector3(9f, 2.4f, -9f), L.SaucerAt + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
-            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
-            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
-            bool s3 = false;
-            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("b02_7_down_the_beam_the_bike_on_its_pad")); } });
-            Seven.EndFloat(); Seven.Place(L.SevenDown, Vector3.forward); Seven.Lock(true);
-            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+            // QF69 (18): one order on every world (ArrivalOrder.Run) - 7 down the beam first, THEN the bike out of the hold onto its pad
+            yield return ArrivalOrder.Run("the mothership", BiaSevenDown(), HoldBikeOut(L.BikePad, 90f));
             // Nela waits beside the overlook (BIA_02_14: "Follow the lights to the receiving berth")
             Shoot(P7 + new Vector3(-2.2f, 1.7f, -2.4f), L.NelaAt + Vector3.up * 1.3f, 44f, 0.5f);
             yield return Wait(1.2f);
@@ -482,7 +476,9 @@ namespace Seven
                 yield return DialogueFraming.Over("the overflowing tray of seedlings (QF24 11)", SayIds("BIA_06_02"));   // What are you carrying? (QF25 3: the id alone - Say(2, 2) also took the inserted 02a / 02b, which then played again)
                 yield return Shot("qf24_11_what_are_you_carrying_the_tray");
                 if (r1 != null) TwoShot((P7 + r1.transform.position) * 0.5f, Vector3.Cross(Vector3.up, Flat(r1.transform.position - P7).normalized), 3.0f, 1.2f, 1.2f, 42f, 0.4f);
-                yield return SayIds("BIA_06_02a", "BIA_06_02b"); yield return Say("BIA_06", 3, 4);   // (02a) Seedlings for the upper gardens... / (02b) They look ready to plant themselves. / They were smaller when I left home. / Heh. Good luck.
+                yield return SayIds("BIA_06_02a", "BIA_06_02b");   // Seedlings for the upper gardens... / They look a bit big for seedlings.
+                StartCoroutine(LeafFlop(0.9f));                    // QF69 (16): a leaf flops onto the resident's face on the punchline
+                yield return Say("BIA_06", 3, 4);                  // They were seeds when the bridge broke. / Heh. Then you'd better get them up there.
                 if (r1 != null) r1.WalkTo(new Vector3(60f, 0f, 3.6f), 1.2f);   // she carries on, the tray in her arms
                 // the first district reconnects: distant lights return; a security partition closes across one of his routes
                 // QF46 (4): the pay-off - its lights come back one after another, the memory of the old span fades, Nela says what it
@@ -733,6 +729,16 @@ namespace Seven
         }
 
         // ------------------------------------------------------------------------------------------ the bike hold (as the asteroid)
+        IEnumerator BiaSevenDown()
+        {
+            Shoot(L.SaucerAt + new Vector3(9f, 2.4f, -9f), L.SaucerAt + new Vector3(0f, 2.2f, 0f), 46f, 0.01f);
+            if (SaucerBeam != null) { yield return SaucerBeam.Iris(true); yield return SaucerBeam.BeamOn(true); }
+            Seven.gameObject.SetActive(true); Seven.Lock(true); Seven.BeginFloat();
+            bool s3 = false;
+            if (SaucerBeam != null) yield return SaucerBeam.Lower(Seven.transform, 3.4f, Vector3.forward, t => { if (!s3 && t > 0.5f) { s3 = true; StartCoroutine(Shot("b02_7_down_the_beam")); } });
+            Seven.EndFloat(); Seven.Place(L.SevenDown, Vector3.forward); Seven.Lock(true);
+            if (SaucerBeam != null) StartCoroutine(SaucerBeam.Open(false));
+        }
         IEnumerator HoldBikeOut(Vector3 settle, float settleYaw)
         {
             if (Hold == null) { Bike.gameObject.SetActive(true); Bike.Place(settle, settleYaw); yield break; }
@@ -846,5 +852,17 @@ namespace Seven
                 yield return null;
             }
         }
-    }
+    
+        /// <summary>QF69 (16): the long leaf on the seedling tray swings down onto the carrier's face, then hangs there.</summary>
+        IEnumerator LeafFlop(float delay)
+        {
+            yield return Wait(delay);
+            var f = Seedlings != null ? Seedlings.Find("SeedlingsFlop") : null;
+            Log($"LEAF FLOP (QF69 16): the long leaf {(f != null ? "found" : "NOT FOUND")} on the seedling tray");
+            if (f == null) yield break;
+            var from = f.localRotation; var to = from * Quaternion.Euler(0f, 0f, -55f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f) { float k = 1f - (1f - t) * (1f - t); f.localRotation = Quaternion.SlerpUnclamped(from, to, k + Mathf.Sin(t * Mathf.PI) * 0.15f); yield return null; }
+            f.localRotation = to;
+        }
+}
 }

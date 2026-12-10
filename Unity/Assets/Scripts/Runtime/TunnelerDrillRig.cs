@@ -83,13 +83,16 @@ namespace Seven
             if (Spray != null) Spray.Play(true);
             bool hit = false; var face = Quaternion.LookRotation(b - a == Vector3.zero ? transform.forward : (b - a).normalized, Vector3.up);
             transform.rotation = face;
+            var fit = BoreFit.Begin(this, a, b);              // QF69 (9): the rig (and him) vs the opening, every frame - BORE FIT
             for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.1f, secs))
             {
                 float u = Mathf.SmoothStep(0f, 1f, t); transform.position = Vector3.Lerp(a, b, u) + Random.insideUnitSphere * 0.015f;
                 if (!hit && wallAlong >= 0f && Vector3.Distance(a, b) * u + Length * 0.5f >= wallAlong) { hit = true; CameraShake.Quake(0.5f, 1.2f); onWall?.Invoke(); }
+                fit?.Step();
                 yield return null;
             }
             transform.position = b;
+            fit?.Step(); fit?.End();
             if (Spray != null) Spray.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) { if (Cone != null) Cone.Rpm = Mathf.Lerp(520f, stopRpm, t / 0.7f); yield return null; }
             if (Cone != null) Cone.Rpm = stopRpm;

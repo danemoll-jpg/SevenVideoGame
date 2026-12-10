@@ -59,7 +59,8 @@ namespace Seven
         protected override Vector3 ClampBoss(Vector3 p)
         {
             // QF31 (8): the chamber's open floor (never onto the archive's well), the breach and the mining cavern beyond
-            var q = L.ClampArena(p, 2.2f, 3.8f);                                   // QF31 (10): his rim stays ~1 m clear of the well's ring (a body fits between)
+            float wm = Rig != null && Rig.HighDeck ? Mathf.Max(2.2f, Rig.HalfLen + 0.3f) : 2.2f;              // QF69 (25): the long drill rig turns within the wall
+            var q = L.ClampArena(p, wm, Mathf.Max(3.8f, wm + 1.1f));               // QF31 (10): his rim stays ~1 m clear of the well's ring (a body fits between)
             q = L.NearestWalkable(q, 1.2f); q.y = L.Y;                                           // QF31 (10): only where she can walk up to him
             if (!L.InCavern(q) && q.z > -153.5f) q.z = -153.5f;                                  // never in the doorway's mouth
             return q;
@@ -217,7 +218,7 @@ namespace Seven
             if (Rig != null)
             {
                 if (down && !_wasDown) { Rig.Drop(true); _settled = false; StunTries++; _stunAt = Time.time; _stunHit = false; Log($"boss {Def.id}: QF31 (10) stunned - the rig settles flush onto the floor, tilted toward her (a walk-on edge)"); StunBeat?.Invoke("drop"); }
-                if (down) { if (!_settled && _h < 0.06f && Mathf.Abs(_tilt - 12f) < 1f && Vector3.Angle(Flat(transform.forward), Flat(Her - transform.position)) < 8f) { _settled = true; Rig.WalkOn = true; Rig.UpdateDeck(true); Log($"boss {Def.id}: QF31 (10) settled - its near edge {NearEdge():0.00} m above the floor (walk-on, no jump)"); } Rig.WalkOn = _settled; Rig.UpdateDeck(_settled); }
+                if (down) { if (!_settled && _h < 0.06f && Mathf.Abs(_tilt - 12f) < 1f && Vector3.Angle(Flat(transform.forward), Flat(Her - transform.position)) < 8f) { _settled = true; Rig.WalkOn = !Rig.HighDeck; Rig.UpdateDeck(true); Log($"boss {Def.id}: QF31 (10) settled - its near edge {NearEdge():0.00} m above the floor (walk-on, no jump)"); } Rig.WalkOn = _settled && !Rig.HighDeck; Rig.UpdateDeck(_settled); }
                 if (!down && _wasDown)
                 {
                     // back up: she is pushed off its edge first (never left inside it), then the thrusters fire and it rises
@@ -227,7 +228,7 @@ namespace Seven
                     StunLog.Add(_stunHit ? $"stun {StunTries}: reached, first blow {_firstHit:0.0} s after the stun" : $"stun {StunTries}: NOT reached");
                 }
                 _wasDown = down;
-                if (down && _settled && Rig.DeckZone != null && Rig.DeckZone.Enabled && Flat(Her - transform.position).magnitude < Rig.Radius && Her.y > transform.position.y + 0.06f && !_onDeck) { _onDeck = true; DeckLandings++; Log($"boss {Def.id}: QF31 (10) she stepped up onto his rig's edge (no jump)"); StunBeat?.Invoke("deck"); }
+                if (down && _settled && Rig.DeckZone != null && Rig.DeckZone.Enabled && Flat(Her - Rig.DeckC).magnitude < (Rig.HighDeck ? Rig.DeckR + 0.1f : Rig.Radius) && Her.y > transform.position.y + 0.06f && !_onDeck) { _onDeck = true; DeckLandings++; Log($"boss {Def.id}: QF31 (10) she stepped up onto his rig's edge (no jump)"); StunBeat?.Invoke("deck"); }
                 if (!down || Her.y < transform.position.y + 0.03f) _onDeck = false;
                 Rig.ArmDrillWant = st == St.Active ? 1700f : st == St.Telegraph ? 900f : down ? 0f : 220f;
                 if (Rig.Arms != null) for (int i = 0; i < Rig.Arms.Length; i++) if (Rig.Arms[i] != null) { float sw = st == St.Active ? -28f : st == St.Telegraph ? 12f : down ? 20f : 0f; Rig.Arms[i].localRotation = Quaternion.Slerp(Rig.Arms[i].localRotation, Quaternion.Euler(sw, 0f, 0f), Time.deltaTime * 6f); }
@@ -235,7 +236,7 @@ namespace Seven
             if (st != St.Active) _yawKick = Mathf.MoveTowards(_yawKick, 0f, 200f * Time.deltaTime);
             _h = Mathf.MoveTowards(_h, h, (st == St.Active ? 9f : st == St.Staggered || st == St.Dazed ? 4f : 2.5f) * Time.deltaTime);
             _tilt = Mathf.MoveTowards(_tilt, tilt, 60f * Time.deltaTime);
-            if (Body != null) { Body.localPosition = Vector3.up * _h; Body.localRotation = Quaternion.Euler(_tilt, _yawKick, 0f); }
+            if (Body != null) { Body.localPosition = Vector3.up * _h; Body.localRotation = Quaternion.Euler(_tilt * (Rig != null ? Rig.TiltScale : 1f), _yawKick, 0f); }   // QF69 (25): the long drill rig tilts less (its nose stays off the floor)
             if (Dir != null && st != St.Hold) Dir.DrillSpeed = drill;
         }
     }
