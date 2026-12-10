@@ -56,6 +56,12 @@
      - The Moon finale: he's with her in person.
    - Go through **every Panther line aboard** in every chapter against the rule and list the ones changed (with the new wording,
      proposed). Write the rule into Docs/STORY.md (and the claude.ai project docs if they hold the story bible).
+9. **Europa, the rig's escape (QF64 5 / QF65): the wall it drills through is a brick wall, out of place in an ice base, and the hole is far
+   too small for the rig** (Dan). Make it his base's **ice / rock wall** (the dock's outer wall: blue-grey ice over rock, frost, the base's
+   riveted frame around it), not brick (brick can stay for the finale's chamber). The bore is **bigger than the whole rig** (its full width
+   and height plus a margin): as he drills in, the hole grows with the cone and the body slides into it without clipping, ice chunks and
+   spray blowing out; afterwards a dark, round, ribbed tunnel the rig's size, with frost on the rim. Check the rig's bounds against the
+   hole at every frame (`BORE FIT`); the same check for the finale's entrance.
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
