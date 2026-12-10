@@ -81,6 +81,19 @@
     pilot's chair and Panther** (the chair can stay as the one anchor). Build the hide list from the saucer prefab itself (everything under
     it except the chair / characters), not a hand-made list, so new parts are covered automatically. Say which parts stayed visible and
     why. Check every arrival / talk that uses the vanish view in every chapter (`VANISH CLEAN`: no saucer renderer visible but the chair).
+12. **Explain why she sometimes has to climb / platform instead of using telekinesis** (Dan). Set one clear rule for her power early, then
+    let each climb follow from it (proposed, use unless Dan changes it):
+    - **The rule:** she can move **things, not herself**; she has to **see what she's moving** and be **within reach** (a few tens of
+      metres); and big, anchored or powered things (bolted machinery, live controls, heavy doors) **resist** her (she can trip a release
+      or nudge a lever, but not rip a bulkhead off). It also tires her for a moment after a big lift.
+    - **Say it once, early, with a joke** (the first climb in Chapter 1): Panther: "Couldn't you just float up there?" → 7: "I move
+      things. Not me." → Panther: "A pity. It would save us both a lot of watching." (Voice with Panther / 7.)
+    - **Every climb gets a reason that fits the rule**, said or shown in one beat where it isn't obvious: the control is **out of sight**
+      (round a corner, above a ledge she can't see over), **too far**, or **bolted / powered** so it needs her hands; once she's up there,
+      she can use telekinesis on what she can now see (many climbs end that way already). Go through every climb (Chapter 1, Venus's way
+      down, Mars under the bridge, the asteroid's diverter, the mothership's relay housing and airlock) and list each one's reason; add a
+      short line or a camera beat where the reason isn't clear (e.g. the camera showing the control hidden behind the ledge first).
+    - Write the rule into Docs/STORY.md / the character notes, next to Panther's link rule (item 8).
 
 ## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
 Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
