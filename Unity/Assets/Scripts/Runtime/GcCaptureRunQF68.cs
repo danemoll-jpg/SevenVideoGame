@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -18,9 +19,21 @@ namespace Seven
                     if (t.text.Contains(": ") && !t.text.Contains(" / ")) n++;   // a caption = "Name: line"
             return n;
         }
+        // QF68b: any text on a HUD that is not one of its fixed readouts (place, lap, time, speed, held pickup, countdown / result,
+        // distance to the finish, the Seeker's distance) = a pop-up note
+        static readonly HashSet<string> Readouts = new HashSet<string> { "Position", "Lap", "Time", "Speed", "Item", "Center", "ToGo", "SeekerWarning" };
+        int PopupsOnScreen()
+        {
+            int n = 0;
+            foreach (var h in Object.FindObjectsByType<GcHud>(FindObjectsSortMode.None))
+                foreach (var t in h.GetComponentsInChildren<Text>(false))
+                    if (t.text.Length > 0 && t.transform.parent != null && !Readouts.Contains(t.transform.parent.name)) { n++; GcGame.Log($"GC POPUP (QF68b): '{t.text}' on {t.transform.parent.name}"); }
+            return n;
+        }
         IEnumerator QF68Run()
         {
-            MakePads(); int shots = 0, linesSeen = 0, captionFrames = 0;
+            MakePads(); int shots = 0, linesSeen = 0, captionFrames = 0, popupFrames = 0, notedEvents = 0;
+            System.Action<GcRacer, string> noted = (r, e) => { if (e == "lap" || e == "shortcut" || e == "slid" || e == "pushed" || e == "gateboost" || e.StartsWith("reset:") || e.StartsWith("fall:") || e == "bolt_hit" || e == "seeker_hit" || e == "shielded" || e.StartsWith("use:")) notedEvents++; };
             foreach (var tid in new[] { "cattalus", "mars#split" })
             {
                 string id = tid.Split('#')[0]; bool split = tid.EndsWith("#split");
@@ -32,7 +45,7 @@ namespace Seven
                 while (!Game.Running) yield return null;
                 var cams = Game.Cams.Select(c => c.GetComponent<Camera>()).ToArray();
                 yield return GameWait(3f);
-                var h = Game.Humans[0];
+                var h = Game.Humans[0]; h.Event += noted;
                 yield return Shot($"gc_qf68_{id}_{(split ? "split_" : "")}start", Subj(h), "the finish bar at the start", cams); shots++;
                 if (split) { yield return GameWait(20f); yield return Shot($"gc_qf68_{id}_split_lap1", Subj(h), "each half its own finish bar", cams); shots++; }
                 else
@@ -41,6 +54,7 @@ namespace Seven
                     while (Game.Results == null && !Game.Over && !h.Finished)
                     {
                         if (CaptionsOnScreen() > 0) captionFrames++;
+                        if (PopupsOnScreen() > 0) popupFrames++;
                         if (!lineShot && GcVoice.Played > seen0 && Time.time < GcVoice.SubtitleUntil) { lineShot = true; yield return Shot($"gc_qf68_{id}_while_a_line_plays", Subj(h), "a racer speaking - nothing written", cams); shots++; }
                         if (!lapShot && h.Lap >= Game.Laps && h.Progress > Game.Track.Length * 0.5f) { lapShot = true; yield return Shot($"gc_qf68_{id}_final_lap", Subj(h), "the finish bar near the flag", cams); shots++; }
                         yield return null;
@@ -56,6 +70,7 @@ namespace Seven
             }
             GcGame.LapsOverride = 0; GcPads.Device[1] = null;
             Log($"GC CAPTIONS (QF68): {linesSeen} racer / announcer lines played in the race, frames with a caption on screen {captionFrames} (must be 0)");
+            Log($"GC POPUPS (QF68b): {notedEvents} events that used to show a note (laps, shortcuts, slides, hits, resets, pickups), frames with a pop-up note on screen {popupFrames} (must be 0)");
             Log($"GC QF68 TEST: {shots} captures");
         }
     }

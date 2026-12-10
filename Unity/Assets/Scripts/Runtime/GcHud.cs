@@ -5,12 +5,12 @@ namespace Seven
 {
     /// <summary>Round 20: one player's HUD on that player's camera (Screen Space - Camera: it fills that camera's viewport, so split
     /// screen gets one per half): position, lap, race time, speed, the held pickup with its button, the countdown, the finish card,
-    /// the finish bar (QF68). No captions in a race (QF68, Dan): the voices play, nothing is written.
+    /// the finish bar (QF68). No captions and no pop-up notes in a race (QF68, Dan): the voices play, nothing is written.
     /// Monochrome, every text on a soft dark panel with a shadow (ChapterUI's rule). Controller buttons only.</summary>
     public class GcHud : MonoBehaviour
     {
-        public GcGame Game; public GcRacer R; Text _pos, _lap, _time, _speed, _item, _center, _note, _warn, _toGo; Image _itemBox, _icon, _fade; int _players; float _fadeT;
-        float _noteUntil; Font _font;
+        public GcGame Game; public GcRacer R; Text _pos, _lap, _time, _speed, _item, _center, _warn, _toGo; Image _itemBox, _icon, _fade; int _players; float _fadeT;
+        Font _font;
         public static GcHud Make(Camera cam, GcGame game, GcRacer r, int players)
         {
             var go = new GameObject("Hud_" + cam.name);
@@ -48,7 +48,6 @@ namespace Seven
             { var fg = new GameObject("ResetFade", typeof(RectTransform)); fg.transform.SetParent(transform, false); fg.transform.SetAsFirstSibling(); var frt = (RectTransform)fg.transform; frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero; _fade = fg.AddComponent<Image>(); _fade.color = new Color(0f, 0f, 0f, 0f); _fade.raycastTarget = false; }
             _center = T("Center", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), 72, TextAnchor.MiddleCenter, new Vector2(520f, 110f));
             BuildFinishBar();   // QF68 (Dan): no captions in a race - the bottom centre shows how far it is to the finish
-            _note = T("Note", new Vector2(0.5f, 1f), new Vector2(0f, -16f), 22, TextAnchor.MiddleCenter, new Vector2(460f, 38f));
         }
         // ---- QF68 (Dan): race captions are gone (unreadable while driving). In their place, bottom centre: how close she is to the
         // finish - one line for the whole race (lap marks on it, the chequered finish at its right end), her marker riding along it,
@@ -69,7 +68,7 @@ namespace Seven
             var root = new GameObject("FinishBar", typeof(RectTransform)); root.transform.SetParent(transform, false);
             _barRoot = (RectTransform)root.transform; _barRoot.anchorMin = _barRoot.anchorMax = _barRoot.pivot = new Vector2(0.5f, 0f);
             _barRoot.anchoredPosition = new Vector2(0f, 18f); _barRoot.sizeDelta = new Vector2(620f, 42f);
-            var bg = root.AddComponent<Image>(); bg.color = new Color(0f, 0f, 0f, 0.58f);   // a little darker than the other panels: the white track lines run behind it bg.raycastTarget = false;
+            var bg = root.AddComponent<Image>(); bg.color = new Color(0f, 0f, 0f, 0.58f); bg.raycastTarget = false;   // a little darker than the other panels: the white track lines run behind it
             Box("Track", root.transform, new Vector2(BarX0, 0f), new Vector2(BarLen, 4f), new Color(0.45f, 0.45f, 0.45f, 0.9f), new Vector2(0f, 0.5f));
             _barFill = Box("Done", root.transform, new Vector2(BarX0, 0f), new Vector2(0f, 4f), new Color(0.95f, 0.95f, 0.95f, 1f), new Vector2(0f, 0.5f));
             // the finish: a small chequered flag square at the line's end
@@ -133,23 +132,13 @@ namespace Seven
             if (R.Finished && !_barLogged) { _barLogged = true; GcGame.Log($"GC FINISH BAR (QF68): {R.Label} reached {_barMax * 100f:0}% at the finish, {_barBack} frames behind its furthest point (resets), race captions drawn 0"); }
         }
         float _barMax; int _barBack; bool _barLogged;
+        // QF68b (Dan): no text pops up in a race at all - the old top-centre notes ("Final lap", "Shortcut", "Slick!" ...) are gone.
+        // Only the reset fades stay (a picture, not words).
         void OnEvent(GcRacer r, string e)
         {
-            if (e == "lap" && r.Lap > 1 && r.Lap <= Game.Laps) Note(r.Lap == Game.Laps ? "Final lap" : $"Lap {r.Lap}   {GcGame.Fmt(r.LastLap)}", 2.5f);
-            else if (e == "shortcut") Note("Shortcut", 1.6f);
-            else if (e == "pushed") Note("Pushed!", 1.2f);
-            else if (e == "use:comet") Note("Comet!", 1.6f);
-            else if (e == "comet_end") Note("Back in control", 1.2f);
-            else if (e == "slid") Note("Slick!", 1.2f);
-            else if (e == "bolt_hit") Note("Hit by a bolt", 1.2f);
-            else if (e == "seeker_hit") Note("The Seeker got you", 1.6f);
-            else if (e == "gateboost") Note("Gate boost!", 1.4f);
-            else if (e.StartsWith("reset:")) { Note("Back on the track", 1.4f); _fadeT = 0.45f; }
+            if (e.StartsWith("reset:")) _fadeT = 0.45f;
             else if (e == "respawn") _fadeT = 0.35f;
-            else if (e == "shielded") Note("Shield held", 1.2f);
-            else if (e.StartsWith("fall:")) Note("Back on the track", 1.6f);
         }
-        void Note(string s, float t) { _note.text = s; _noteUntil = Time.time + t; }
         static string Ord(int n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th");
         void LateUpdate()
         {
@@ -173,7 +162,6 @@ namespace Seven
             string c = Game.Countdown > 0 ? Game.Countdown.ToString() : Game.Countdown == 0 ? "GO" : R.Finished && !trial ? $"{Ord(R.Place)} place" : R.Finished ? GcGame.Fmt(R.FinishTime) : R.RespawnT > 0f ? "" : "";
             _center.text = c; _center.transform.parent.gameObject.SetActive(c.Length > 0);
             UpdateFinishBar();
-            bool note = Time.time < _noteUntil; _note.transform.parent.gameObject.SetActive(note);
         }
     }
 }

@@ -1,5 +1,16 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF68b: no pop-up notes in a race either (Dan, 2026-12-09)
+Dan: "remove them. No captions at all during races" - the top-centre notes ("Final lap", "Lap 2 1:23.4", "Shortcut", "Slick!", "Comet!",
+"Hit by a bolt", "Back on the track" ...) go too.
+
+## QF68b — in plain words (Code, 2026-12-09): 1.1.0-rc27 (build 2034)
+- **No text pops up in a race at all.** `GcHud`'s note box is gone; the events still play their sounds / voices / fades. What stays on
+  screen is only the fixed readouts a driver glances at: place, lap n / N, race time, speed, the held pickup's icon, the 3-2-1-GO
+  countdown and the result, the finish bar, and the Seeker's distance when it is coming for her (a live warning with a number, like the
+  speed - say if that should go too). Check `-gcqf68`: `GC POPUPS (QF68b)` (frames with any other text on screen: must be 0).
+- **Published:** 1.1.0-rc27 (build 2034, `game-2034`, Latest) + `starter-2034` (the artwork in the zip's `Seven/` folder; the GameHub card points at it, pushed). The proof: one full build, `-gcqf68` (25 events that used to show a note, 0 frames with a pop-up; 0 captions; the finish bar 100 % at the finish; 6 shots pass the gate), whole-game run A PASS (9 / 9 pieces, 0 soft-locks, the race won, the credits; 28 min), the release gate PASS. The round took about 1.5 hours.
+
 ## Quick fix QF68: no captions in a race, a finish indicator (Dan, 2026-12-09)
 1. **No captions in Grand Circuit races** (Dan: impossible to read while driving, they get in the way). The racers' and the
    announcer's lines still play; nothing is written on screen.
