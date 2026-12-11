@@ -14,6 +14,44 @@
    - Panther (over the link, aboard): **"The line goes dark under the bridge. Whatever broke it is down there."**
    - 7: **"And I can't move what I can't see. Down we go."** (light, already swinging a leg over)
    - Voice both (Panther / 7); add them to Docs/CHAPTER_MARS.md, MARS-LINES.md and the STORY.md climb table's Mars row.
+3. **Venus arrival (QF69 4): it isn't obvious Panther is distracted by the flyers** (Dan). Why QF69 4 failed: the new lines only work if
+   we *see* him watching a flyer, and the flyer is small, brief and off to the side, so "Mm? Yes. Dust. Machinery." just sounds vague.
+   Make the distraction unmistakable before and during the lines (proposed):
+   - Cut to a **close flyer** drifting slowly right past the window / him (bigger in frame, wings fluttering), then to **Panther locked
+     on it**: head tracking, ears forward, pupils wide, tail tip twitching, and the classic **cat chatter** at birds (a soft
+     "ek-ek-ek" chirp, ElevenLabs sound effect) - every cat owner knows that sound.
+   - 7's "Are you even listening?" over a two-shot: she looks at him, he's still turned to the window.
+   - His "Mm? Yes. Dust. Machinery." without looking away from it (a second flyer joins the first); her "Mm-hmm." with an amused look
+     at the camera / at him. Then he finally glances back.
+   - Check: image-gate frames of the flyer close up and of Panther's head following it during VEN_C01_05-07 (log **FLYER WATCH** = his
+     look-at is on a flyer for those lines).
+4. **Mars pedestal: her hand STILL clips through it** (Dan). Why QF69 14 failed: she stands from the holder's measured edge and the
+   crystal rises a little before her hands close, but her reach still dips into the pedestal (the check measured bounds the hand
+   didn't cross, while the visible stone is wider / higher than what was measured, or the reach animation passes through on the way).
+   Fix it so her hands never need to go near the stone (proposed):
+   - **She lifts it with telekinesis**: she raises a hand, the crystal floats up off the pedestal (the TK glow), drifts to her at chest
+     height **in front of the pedestal**, and only then do her hands close on it. Her hands stay above the pedestal top and outside
+     its footprint the whole time. Use this for every rune take (all chapters share RuneTake), it fits her power and the rule.
+   - Check **HAND CLEAR** against the pedestal's **real visible mesh** (every renderer under it, a vertical volume over its full
+     footprint), every frame; image-gate frames from the side and front during the take at Mars and one other chapter.
+5. **Mothership, BIA_11_09 "I remember waiting with them." is too early** (Dan): at this point she shouldn't know the visions are her
+   own memories (she only begins to understand on Cattalus, CAT_12_13 "But I remember things.", and learns it in the finale FIN_06).
+   Soften to a feeling she can't explain (proposed):
+   - BIA_11_09 7: **"It felt like I was waiting with them."** (puzzled, gentle)
+   - BIA_12_15 Panther: **"As if you'd been there."** (replaces "But you remember being there.")
+   - Check every vision reaction before Cattalus (Venus, Mars, Europa, asteroid, mothership) for any line where she says she
+     *remembers* or *was there*; soften those the same way ("it felt like...", "as if..."). Re-voice the changed lines.
+6. **Finale, FIN_06_09 "Living testimony available." reads as if another crystal is needed** (Dan: "there is no other crystal"). It means
+   **7 herself**: her own memories are the living testimony. Make that clear (proposed):
+   - Before the line, the archive's light **turns to her**: a soft scan passes over 7 and stays on her.
+   - FIN_06_09 Archive: **"A living witness is present."** (replaces "Living testimony available.")
+   - FIN_06_10 Archive: **"Permission to preserve and share her memories?"** (replaces "Permission to preserve and share?"), or if the
+     archive addresses her directly: "Permission to preserve and share your memories?" (use the one that fits how it speaks elsewhere).
+   - Re-voice with the Archive voice; update CHAPTER_FINALE.md / FINALE-LINES.md.
+7. **Mars bridge, MAR_06_H5 Panther "Gently. Everyone's watching." makes no sense** (Dan: "Why???"). Nothing explains why watching
+   matters. Give the warning a real reason, the danger of the jammed section (proposed):
+   - MAR_06_H5 Panther: **"Carefully. If it snaps, the whole span goes with it."** (quick, tense)
+   - Re-voice; update CHAPTER_MARS.md / MARS-LINES.md.
 
 ## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — done, rc28 (status below)
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing
