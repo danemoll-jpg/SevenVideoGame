@@ -50,6 +50,10 @@
    - **The take**: once the crystal is in her hands (QF70's telekinetic lift), she lifts the flap with one hand and slides the crystal
      into the bag at her hip with the other (hand IK onto the flap and the opening); a soft glow from inside the bag as it settles,
      the flap falls closed. About 1.5 s. No tray, no box, nothing spawned.
+   - **Still show the whole collection each time** (Dan): as she opens the flap, a **close-up looking down into the satchel**: inside,
+     a padded insert with seven shaped slots (one for each crystal's shape); the ones she already has sit in their slots, softly lit;
+     the new one goes into its slot and settles, and **each crystal glows in turn** (a ripple of light from the new one through the
+     others), the empty slots still dark so you can see how many are left. Then the flap closes. About 3 s with the close-up.
    - **Out again in the finale (FIN_05)**: she takes each crystal out of the same satchel to place it on its pedestal.
    - Fix the body clipping for good: the bag sits on the outside of her hip and her arms' reach goes to its opening, not through her;
      check the bag against her body and legs while walking, running, climbing, riding and sitting (adjust its offset per pose if
