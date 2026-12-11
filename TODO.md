@@ -1,5 +1,41 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — Dan may add items — wait for the prompt
+1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across
+   her body are always in view and too large. Use the saucer's tech: **it's bigger on the inside than the outside** (proposed, use
+   unless Dan changes it):
+   - Outside: only a **small flat clasp / disc on her belt at the hip** (about 5 cm, the saucer's iris pattern on it, flush with her
+     outfit, matching its grey), easy to miss in play. No bag, no strap. Remove the QF71 bag and strap everywhere.
+   - When she stows a crystal: she touches the clasp, it **opens like the saucer's iris** into a small glowing aperture; the crystal,
+     held over it, is drawn in (it slips through into a space far bigger than the opening, no shrinking-on-screen trick needed: it
+     just goes in), and the **look inside** follows: the camera looks into the aperture and sees the inner space with the seven
+     shaped slots, the ones she has lit, the new one settling, the ripple of light, the empty slots dark (QF71 3's insert, now inside
+     a roomy glowing space). The iris closes; only the clasp again.
+   - Finale (FIN_05): she takes each crystal out of the same aperture.
+   - Fixes QF71's leftovers with it: no flap to lift (her hand went into the bag), nothing a kick can hit. Hide the objective text
+     during the look inside.
+   - Check: image-gate frames of her in Chapter 1, Venus and on the bike (the clasp barely visible), the opening at Venus and Mars, the
+     look inside, and the finale take-out; log **POUCH SMALL** (the clasp's size) and **IN POUCH** (replaces IN SATCHEL).
+2. **The tear looks awful - make it a natural tear that rolls down, not a thing stuck on her eye** (Dan). QF71 1 put a drop on her right
+   cheek in FIN_10 that stays there for about two minutes into FIN_11, and up close it doesn't read as a tear at first, just "some weird
+   thing on her eye". Fix (proposed):
+   - **No tear sitting on her face.** At the moment it falls (FIN_11, after "Yes."), a tear **wells up at the lower lid**, then **rolls
+     down her cheek** following the face (about 1.5 s), small, clear and glistening (a tiny highlight, refraction, a faint wet trail
+     behind it that fades), and drops from her jaw. In FIN_10 at most a glisten in her eyes (wet highlight on the lower lids), no
+     drop.
+   - The fall to the archive and the crystal forming stay (QF71 1), but give the teardrop crystal a **closer shot** so its shape reads
+     (QF71 leftover: it was just a glow at her knee).
+   - Check: a short frame strip of the tear rolling (5 frames) for Dan in Docs/Previews/qf72/.
+3. **All the memories of Panther should have the dreamlike memory blur, not just some** (Dan). In the finale's memory reel (FIN_11's
+   memories of Panther, Unity/Assets/Video/panther_memories_gray.webm and its sources), some shots have the soft memory look and
+   others are plain game footage. Give **every** shot the same dreamlike treatment: soft blurred, glowing edges (vignette blur),
+   gentle bloom / haze, a slight softness overall, matching the shots that already have it, and soft dissolves between them.
+4. **Remove or replace the old Venus memory clip where her arm is wrong** (Dan). One shot in the memory reel is Venus footage from
+   before her arm was fixed (the old arm pose). **Re-capture it from the current build** (the same moment, her arm right) and put it in
+   with the item 3 look; if the moment can't be re-captured cleanly, **cut the shot** from the reel. Check every other shot in the reel
+   for the same problem (old-build footage) and say in the report which were replaced.
+   - Check: a contact sheet of every reel shot (one frame each) in Docs/Previews/qf72/ so Dan can see all of them have the memory look.
+
 ## Quick fix QF71: the tear crystal, the first tree, the satchel (Dan, 2026-12-11) — done, rc30 (status below)
 1. **Finale FIN_11: her memories of Panther go into the archive as a tear that becomes a crystal** (Dan's idea). The seven crystals hold
    memories other peoples chose to keep; her time with Panther is in no crystal, it lives only in her. So the last piece of the record
@@ -86,7 +122,7 @@ sapling grew into; 7 wears a satchel the whole game and puts each crystal into i
    closes; the finale takes each out. `RuneCase` gone; `IN CASE` -> `IN SATCHEL`. `SATCHEL CLEAR (QF71 3)`: 0 frames inside her body
    (walking, riding, kneeling, idle).
 
-## QF72: leftovers from QF71's checks
+## QF71 leftovers (from its checks; not part of Quick fix QF72)
 - **SATCHEL CLEAR in fights:** after the fix, 3 frames of 85,497 (run A, 1.2 cm deep) and 1 of 86,475 (run B, 0.5 cm) - a fast kick
   reaches the bag before it swings clear. Climbing (was 468 frames, 8 cm) and riding are now 0.
 - **Chapter 1, the dodecahedron in her hand:** `HOLD (QF28 5)` wrist bend 127-149 deg (natural <= 70). Not new: the same number is in
