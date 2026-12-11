@@ -173,7 +173,19 @@ ITEMS_QF69 = [
     ("26", r"LINE FIN_10_06", "08_", '"Don\'t worry... I have eight more." - struggling, breathless'),
     ("28", r"LINE FIN_12_01", "08_", '"Received": every world animated'),
 ]
-ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69}
+ITEMS_QF70 = [
+    ("1", r"LINE s08_02_cat", "01_", '"Into the glowing beam?" - Dan\'s own take'),
+    ("3", r"FLYER \(QF70 3\): a ", "02_", "the flyer over Panther, his head locked on it, \"Are you even listening?\""),
+    ("5", r"LINE VEN_C11_08", "02_", '"I wish I could have seen their face."'),
+    ("4", r"TK TAKE \(QF70 4\) Europa", "03_", "the icosahedron lifted by telekinesis, her hands clear of the holder"),
+    ("2", r"WHY CLIMB \(QF70 2\)", "04_", "why she climbs down under the old bridge (MAR_06_P1a / P1b)"),
+    ("7", r"LINE MAR_06_H5", "04_", '"Carefully. If it snaps, the whole span goes with it."'),
+    ("4", r"TK TAKE \(QF70 4\) Mars", "04_", "the tetrahedron lifted by telekinesis, her hands clear of the pedestal"),
+    ("5", r"LINE BIA_11_09", "05_", '"It felt like I was waiting with them."'),
+    ("5", r"LINE BIA_12_15", "05_", '"As if you\'d been there."'),
+    ("6", r"ARCHIVE RUN \(QF70 6\): the archive", "08_", "the archive's light turns to her and scans her, \"A living witness is present.\""),
+]
+ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):
