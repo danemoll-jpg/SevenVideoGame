@@ -63,11 +63,14 @@
 ## QF70 — in plain words (Code, 2026-12-11): 1.1.0-rc29 (build 2036)
 - All 7 items are in (status below). Every changed or new line was voiced and transcribed against its subtitle
   (`Docs/Previews/qf70/line_text_match.txt`: all match). s08_02_cat is Dan's own take, not re-voiced.
-- **How long / builds:** about TIME_TOTAL from the start to the publish, **1 full build**, and 4 player-only rebuilds in the fast loop
-  (the last one after the proof, for the finale's scan light and one Grand Circuit test shot).
+- **How long / builds:** about 3 h 50 min from the start (00:08) to the publish (03:58), then the walkthrough. **2 full builds** and 4 player-only
+  rebuilds in the fast loop. The second full build was needed because the proof found the finale's scan too faint to see, and the
+  finale-only rebuild for that fix put Y Bot placeholders in place of the Scree (see the leftovers).
 - **Proof:** whole-game run A (Mars first, the asteroid first, the race won) PASS and run B (Europa first, the mothership first, the
   race lost) PASS: 9 / 9 pieces each, 0 soft-locks, 0 voice overlaps (1165 / 1159 lines), every crystal collected, HAND CLEAR 5 takes, 0
-  frames inside a holder; about 28 min each; no shot fails that didn't fail in QF69's runs. Release gate: GATE_RESULT.
+  frames inside a holder; about 28 min each; no shot fails that didn't fail in QF69's runs. Release gate PASS on the second full build (baseline 8, nothing new or worse, no NaN), with a finale check run on the same build.
+  The whole-game runs were on the first full build; the second one changed only the finale's scan light and one Grand Circuit test
+  capture. The walkthrough plays the whole game again on the published build.
 - **Why the two repeats failed before, and what's different now:**
   - **Item 3 (the Venus flyer, QF69 4):** QF69's flyer was small (80 cm), crossed the shot in 4 s about 5 m to the side and then circled
     5 m away, so it was mostly out of frame. And the Venus level's Panther had **no pose overlay**: QF69's "head follows the flyer" fell
@@ -83,8 +86,8 @@
     holder in her glow and floats to her in front of it, and only then do her hands close on it. `HAND CLEAR` now tests her hand bones
     against a vertical volume over that whole footprint, every frame: 0 frames inside, at Mars, Europa, the asteroid, the mothership and
     the Moon finale.
-- **Previews for Dan:** the frames in `Docs/Previews/qf70/` (copied from run A): the flyer over Panther, "Are you even listening?",
-  the Mars crystal rising in her glow, the archive's scan over 7, the Mars bridge edge.
+- **Previews for Dan** (`Docs/Previews/qf70/`): `venus_flyer_over_panther.png`, `venus_she_looks_down_at_him.png`,
+  `mars_crystal_rises_in_her_glow.png`, `mars_crystal_in_her_hands.png`, `mars_bridge_edge.png`, `finale_archive_scans_her.png`.
 - **The walkthrough:** WALKTHROUGH_LINE
 
 ## QF70 — status (Code, 2026-12-11)
@@ -117,6 +120,11 @@
   with no other racer within 6 m of the camera or across its view (`GcCaptureRun.PackClear`). The player's chase camera can still be
   blocked by a racer right behind; not changed.
 - Panther's pupils aren't modelled, so "pupils wide" (item 3) isn't shown.
+- **`-onlyscenes finale` builds the Scree as Y Bot placeholders** (`Scree_placeholder_Worker / _Elder` in the build log): never
+  publish after a finale-only rebuild; do a full build. (Found because the gate's alarm shot showed a Y Bot.)
+- **A check run froze before its first capture** (the gate's Cattalus run on the second build: the log stopped at 0.34 s, killed at
+  the 15 min timeout, no crash dump). The same run alone passed (38 shots). Like QF69's walkthrough freeze: still unexplained. If it
+  comes back, log what the render thread / GPU readback is doing at the first capture.
 
 ## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — done, rc28 (status below)
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing

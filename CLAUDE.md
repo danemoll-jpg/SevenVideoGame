@@ -667,6 +667,14 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF70 (2026-12-11): 1.1.0-rc29 (build 2036, `game-2036`) PUBLISHED, Latest + `starter-2036` - Dan's 7 fixes (s08_02_cat = Dan's own take,
+protected from re-voicing by `Tools/Voice/own_takes.json`; Mars's climb reason `MarsDirectorConduit.WhyClimb`; the Venus flyer distraction
+`VenusDirectorQF70.cs` + `FLYER WATCH`; every crystal taken by telekinesis from past the holder's footprint, `RuneTake` + `Footprint` + `HAND
+CLEAR` on a vertical volume; softened memory lines; the Archive's living witness `FinaleDirectorQF70.cs`; MAR_06_H5). Status, the walkthrough and
+"QF71: leftovers" in `TODO.md`.**
+Rules learned: a Venus Panther has no `CatPoseOverlay` (add one for a scripted look, or the head turn is invisible). `-onlyscenes finale` builds
+the Scree as Y Bot placeholders: never publish after it, do a full build. A gate shot filmed through a pack of racers needs a clear pack
+(`GcCaptureRun.PackClear`): the races aren't step-identical between runs.
 **QF69 (2026-12-10): 1.1.0-rc28 (build 2035, `game-2035`) PUBLISHED, Latest + `starter-2035` - Dan's 28 small fixes (crystals taken once,
 `CrystalWatch` / `HandClearCheck`; the vanish view hides the whole ship + a look-out in the world; one arrival order `ArrivalOrder`; Europa's
 bore + the base blast from 288 m; Tunneler fights on the new rig; carved wall names; the Received montage as clips `Tools/Run-ReceivedCaptures.ps1`;
