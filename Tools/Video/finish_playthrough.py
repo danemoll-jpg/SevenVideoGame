@@ -185,7 +185,20 @@ ITEMS_QF70 = [
     ("5", r"LINE BIA_12_15", "05_", '"As if you\'d been there."'),
     ("6", r"ARCHIVE RUN \(QF70 6\): the archive", "08_", "the archive's light turns to her and scans her, \"A living witness is present.\""),
 ]
-ROUNDS = {"qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+ITEMS_QF71 = [
+    ("3", r"IN SATCHEL \(QF71 3\) dodecahedron:", "01_", "the satchel's first crystal: the flap lifted, the dodecahedron slid in, the look inside"),
+    ("2", r"LINE VEN_B04_01", "02_", "the great tree on her arrival: the roots, the camera lifting up the trunk, \"That tree's older...\""),
+    ("2", r"FIRST TREE \(QF71 2\) match cut", "02_", "the vision's sapling cut straight to the great tree"),
+    ("2", r"LINE VEN_C09_01", "02_", '"That sapling... it was the great tree outside." - she turns toward it'),
+    ("3", r"IN SATCHEL \(QF71 3\) cube:", "02_", "the cube into the satchel (side, front, the look inside)"),
+    ("3", r"IN SATCHEL \(QF71 3\) tetrahedron:", "04_", "the tetrahedron into the satchel (Mars)"),
+    ("3", r"OUT OF THE SATCHEL \(QF71 3\): crystal 0", "08_", "the finale: each crystal taken out of the satchel"),
+    ("1", r"TEAR \(QF71 1\): a tear on her right cheek", "08_", "FIN_10: the tear on her cheek"),
+    ("1", r"TEAR CRYSTAL \(QF71 1\): formed", "08_", "FIN_11: the tear falls and hardens into the crystal"),
+    ("1", r"LINE FIN_11_07b", "08_", '"Received." - "All of it." with her hand beside it'),
+    ("1", r"TEAR CRYSTAL \(QF71 1\) at FIN_13", "08_", "FIN_13: the eight lights"),
+]
+ROUNDS = {"qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):
