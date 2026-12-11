@@ -65,13 +65,19 @@ namespace Seven
             var toEnd = Flat(end - P7); if (toEnd.sqrMagnitude < 0.01f) toEnd = Vector3.back;
             var r0 = Seven.transform.rotation; var r1 = Quaternion.LookRotation(toEnd.normalized);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { Seven.transform.rotation = Quaternion.Slerp(r0, r1, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-            // over her shoulder from behind and above: her in the foreground, the line running on and vanishing under the bridge
-            var look = Vector3.Lerp(P7 + Vector3.up * 1.2f, end, 0.62f);
-            var back = -toEnd.normalized;
-            var cands = ViewPick.Ring(P7 + Vector3.up * 0.4f, ViewPick.Fan(back, 22f, 3), new[] { 3.2f, 4.2f, 5.4f }, new[] { 1.9f, 2.6f });
-            string how = "no camera"; var camAt = P7 + back * 4f + Vector3.up * 2.2f;
-            if (Camera.main != null) { ViewPick.Pick(Camera.main, cands, look, 50f, out var at, out how); camAt = at; }
-            Shoot(camAt, look, 50f, 0.01f);
+            // QF70 (2): from out over the ravine, east of the rim - her at the bridge edge on one side of the frame, the line running down
+            // the bank wall and vanishing into the dark under the bridge on the other (the first try, from behind her, showed only the rim)
+            var look = Vector3.Lerp(P7 + Vector3.up * 1.0f, end, 0.5f);
+            var cands = new System.Collections.Generic.List<Vector3>();
+            // loop 2: first a ring round the middle of the shot, side-on to her line of sight (both sides), then the fixed spots
+            var sideA = Vector3.Cross(Vector3.up, toEnd.normalized);
+            cands.AddRange(ViewPick.Ring(look, ViewPick.Fan(sideA, 20f, 2), new[] { 7f, 10f, 13f }, new[] { 1.5f, 3.5f }));
+            cands.AddRange(ViewPick.Ring(look, ViewPick.Fan(-sideA, 20f, 2), new[] { 7f, 10f, 13f }, new[] { 1.5f, 3.5f }));
+            foreach (var x in new[] { -34f, -36.5f, -39f }) foreach (var z in new[] { 163f, 166f, 160f }) foreach (var y in new[] { 1.8f, 0.6f, 3.2f }) cands.Add(new Vector3(x, y, z));
+            string how = "no camera"; var camAt = cands[0];
+            camAt = new Vector3(-34f, 1.8f, 163f);                                // loop 1's frame (gate PASS) if nothing scores clear
+            if (Camera.main != null && ViewPick.Pick(Camera.main, cands, look, 52f, out var at, out how)) camAt = at;
+            Shoot(camAt, look, 52f, 0.01f);
             Log($"WHY CLIMB (QF70 2): at the bridge edge, 7 at ({P7.x:0.0}, {P7.y:0.0}, {P7.z:0.0}), the line ends at ({end.x:0.0}, {end.y:0.0}, {end.z:0.0}); shot {how}");
             ImageGate.ExpectPoint(end, "the power line dying under the bridge", 0f, "qf70_02_");
             yield return Wait(0.5f);

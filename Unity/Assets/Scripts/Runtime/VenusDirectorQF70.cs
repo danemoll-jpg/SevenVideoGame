@@ -38,7 +38,10 @@ namespace Seven
             var c = Cat.transform.position; var ax = Flat(c - P7); if (ax.sqrMagnitude < 0.04f) ax = Seven.transform.right; ax.Normalize();
             var side = Vector3.Cross(Vector3.up, ax);
             var catHead = c + Vector3.up * 0.3f;
-            var hover = c + ax * 0.75f + Vector3.up * 1.25f;                     // about a metre over his face, just in front of him
+            // QF70 (3) loop 2: the hover sits between him and her, off to one side, a metre up - inside the two-shot (the first try put it on
+            // the camera's side of him, above the top of the frame) - and he turns his body to it, so his head never hits its turn limit
+            float gap0 = Flat(c - P7).magnitude;
+            var hover = c - ax * Mathf.Clamp(gap0 * 0.35f, 0.3f, 0.8f) + side * 0.6f + Vector3.up * 1.3f;
             // 1. the flyer flutters slowly down past them and settles into its hover
             var b1 = CopyFlyer("QF70_FlyerClose", 1.1f);
             if (b1 != null)
@@ -58,7 +61,11 @@ namespace Seven
             Shoot(cam1, look1, 50f, 0.01f);
             Log($"FLYER (QF70 3): a {1.1f:0.0} m flyer flutters down to hover {Vector3.Distance(hover, catHead):0.0} m over Panther's face; shot {how}");
             // 2. Panther locks on: head up and round after it, ears forward, a stalking crouch, the tail tip twitching, chattering
-            var ov = Cat.GetComponentInChildren<CatPoseOverlay>();
+            // QF70 (3): the Venus level's Panther had no pose overlay - QF69's look fell back to turning his head bone after the frame was
+            // drawn (WaitForEndOfFrame), so on screen his head never followed the flyer. He gets one for this moment.
+            var ov = Cat.GetComponentInChildren<CatPoseOverlay>(); bool added = ov == null;
+            if (added) { ov = Cat.gameObject.AddComponent<CatPoseOverlay>(); yield return null; }
+            Log($"FLYER (QF70 3): Panther's pose overlay {(added ? "added for the moment (the level had none)" : "found")}, head bone {(ov.Head != null ? ov.Head.name : "MISSING")}");
             _c01Track = true;
             StartCoroutine(CatLockedOn(ov));
             yield return Wait(2.2f);
@@ -72,6 +79,7 @@ namespace Seven
             // 3. her question over the two-shot: she looks down at him; his head stays up on the flyer
             var ik = Seven.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
             ik.enabled = true; ik.LookPos = catHead; ik.LookW = 0.85f;
+            StartCoroutine(TurnHerTo(Cat.transform.position, 0.7f));            // loop 3: she turns to him (an animated turn) before asking
             C01NotListeningShot();
             if (ov != null && ov.Head != null) foreach (var id in new[] { "VEN_C01_05", "VEN_C01_06", "VEN_C01_07" }) LineLook.Check(id, "the flyer (Panther, not listening)", ov.Head, ov.HeadFwdLocal, b1 != null ? b1.transform : null);
             StartCoroutine(FlyerWatch(ov));
@@ -103,6 +111,7 @@ namespace Seven
             yield return Shot("qf70_03d_he_looks_back_at_her");
             ik.LookW = 0f;
             if (ov != null) { ov.LookAt = null; ov.LookAbsolute = false; ov.LookUpMax = 35f; ov.LookDownMax = 20f; ov.NeckPitch = 0f; }
+            if (added && ov != null) { yield return Wait(0.6f); Destroy(ov); }      // eased back first
             Log($"FLYER WATCH (QF70 3): {_fwSummary}");
         }
 
@@ -114,12 +123,25 @@ namespace Seven
             while (_c01Track)
             {
                 var t = NearestFlyer(ov.Head != null ? ov.Head.position : Cat.transform.position);
-                if (t != null) ov.LookAt = t.position;
+                if (t != null)
+                {
+                    ov.LookAt = t.position;
+                    var d = Flat(t.position - Cat.transform.position);              // his body turns to it (after ChapterCat's Update)
+                    if (d.sqrMagnitude > 0.01f) Cat.transform.rotation = Quaternion.RotateTowards(Cat.transform.rotation, Quaternion.LookRotation(d), 160f * Time.deltaTime);
+                }
                 ov.EarToward = null; ov.TailTwitch = 1f; ov.Stalk = 9f;
                 chat -= Time.deltaTime;
                 if (chat <= 0f && !Dlg.Busy) { chat = 5.5f; AudioKit.Play("cat_chatter", Cat.transform.position + Vector3.up * 0.3f, 0.7f, 0.06f, AudioKit.Bus.Voice, 8f); }
                 yield return null;
             }
+        }
+
+        IEnumerator TurnHerTo(Vector3 p, float secs)
+        {
+            var d = Flat(p - P7); if (d.sqrMagnitude < 0.01f) yield break;
+            var a = Seven.transform.rotation; var b = Quaternion.LookRotation(d.normalized);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / secs) { Seven.transform.rotation = Quaternion.Slerp(a, b, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            Seven.transform.rotation = b;
         }
 
         Transform NearestFlyer(Vector3 from)

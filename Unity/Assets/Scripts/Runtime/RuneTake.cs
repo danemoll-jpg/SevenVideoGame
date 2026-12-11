@@ -47,7 +47,7 @@ namespace Seven
             // the holder and only then do her hands close on it. (QF69 14 stood her just outside the holder's edge below the crystal and
             // lifted it 10 cm before her hands cupped it: the cup still dipped a fingertip ~1 cm into the stone on a few frames.)
             var foot = Footprint.Of(rune, holder, s.transform.position.y);
-            float edge = foot.Support(rune.position, -fw), standD = Mathf.Clamp(edge + TkStand, 0.6f, 1.6f);
+            float edge = foot.Support(rune.position, -fw), standD = Mathf.Clamp(edge + TkStand, 0.6f, 1.9f);
             {
                 float cur = Flat(rune.position - s.transform.position).magnitude;
                 bool move = cur < standD - 0.03f;                                    // only ever a step back (never closer)
@@ -196,8 +196,8 @@ namespace Seven
         // ---- QF69 (14): the holder's real shape -----------------------------------------------------------------------------
         /// <summary>Room under a cupped crystal for her hands (the palm under its side, the fingers round it).</summary>
         public const float HandsUnder = 0.10f;   // QF69: 0.13 tried - the wrist dipped lower (Mars 2.2 cm)
-        /// <summary>QF70 (4): how far past the holder's footprint edge she stands for the telekinetic take (her raised hand reaches ~0.6 m).</summary>
-        public const float TkStand = 0.85f;
+        /// <summary>QF70 (4): how far past the holder's footprint edge she stands for the telekinetic take (her two-handed telekinesis push reaches ~0.95 m (QF70 first check run: 0.85 m left fingertips over the pedestal)).</summary>
+        public const float TkStand = 1.2f;
         static IEnumerable<Vector3> HolderPoints(Transform rune, Transform holder)
         {
             foreach (var mf in HandClearCheck.HolderMeshes(rune, holder))
