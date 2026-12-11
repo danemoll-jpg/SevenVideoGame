@@ -1,5 +1,29 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF71: the tear crystal (Dan, 2026-12-11) — Dan may add items — wait for the prompt
+1. **Finale FIN_11: her memories of Panther go into the archive as a tear that becomes a crystal** (Dan's idea). The seven crystals hold
+   memories other peoples chose to keep; her time with Panther is in no crystal, it lives only in her. So the last piece of the record
+   is one she makes herself. FIN_10 already sets it up (the tiny laugh through tears at "I have eight more"): make that tear visible
+   on her cheek there. Restage FIN_11's "Final memory contribution":
+   - FIN_11_06 Archive: "Continue?" (unchanged)
+   - FIN_11_07 7: "Yes." (a pause, then certainty; unchanged)
+   - She leans over the archive's surface, Panther beside her. A close-up: **a tear falls from her cheek** (slow, catching the light).
+   - Where it lands it **hardens into a small clear crystal, teardrop-shaped**, glowing softly (a crystallising ripple / frost spreading
+     from the impact, a soft chime). It is the only new crystal in the game, and the one she made herself.
+   - The archive draws its light in, and the **Panther memories flow out of it** (the existing montage: their first meeting, his bowl,
+     his head in her lap, the relief after danger, the race, his silhouette in the meadow, her head against him), the ancient visions
+     briefly first as now.
+   - New FIN_11_07b Archive (softly, no fanfare): **"Received."**
+   - FIN_11_08 7: "All of it." (her hand settles on the surface beside the tear crystal; unchanged)
+   - **The tear crystal stays** on the archive afterwards, glowing beside the seven, through FIN_13; it is the last thing the camera
+     rests on before the pale light (one held shot of the eight lights, the small one nearest Panther).
+   - Fits QF70 6 (FIN_06: "Your memories were sealed until the seven crystals came home"): the old history comes through the seven
+     crystals; the last, most personal part through hers. Check no line contradicts that.
+   - Monochrome like the rest of the finale (the crystal clear / white). Voice FIN_11_07b with the Archive voice; update
+     CHAPTER_FINALE.md, FINALE-LINES.md and STORY.md (the crystals section: the tear crystal).
+   - Check: image-gate frames of the tear on her cheek (FIN_10), the tear falling, the crystal forming, and the final held shot with
+     it beside the seven (log **TEAR CRYSTAL** = formed on the archive and still there at FIN_13).
+
 ## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — done, rc29 (status below)
 1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's
    re-voice still sounded excited, not like a question). Planning chat already put it in: his original is kept at
