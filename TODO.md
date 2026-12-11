@@ -8,6 +8,12 @@
    - check the scene timing fits the longer clip (7's answer doesn't start over it; any timing table / line length updated);
    - keep the text "Into the glowing beam?" (subtitle, DIALOGUE.md, VOICE-LINES.md unchanged), and protect it from any batch re-voice
      (mark it as Dan's own take wherever the voice tools keep that list).
+2. **Mars, the climb under the old bridge: say why she climbs** (Dan). The reason (the loose conduit section is on the pier's cap, out of
+   her sight from above; the telekinesis rule in Docs/STORY.md) is only shown, and it doesn't come across. Add two lines as she reaches
+   the bridge edge where the power line dies into the dark, before the climb down (the camera shows the line vanishing under the bridge):
+   - Panther (over the link, aboard): **"The line goes dark under the bridge. Whatever broke it is down there."**
+   - 7: **"And I can't move what I can't see. Down we go."** (light, already swinging a leg over)
+   - Voice both (Panther / 7); add them to Docs/CHAPTER_MARS.md, MARS-LINES.md and the STORY.md climb table's Mars row.
 
 ## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — done, rc28 (status below)
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing
