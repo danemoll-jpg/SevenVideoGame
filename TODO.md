@@ -88,7 +88,7 @@
     the Moon finale.
 - **Previews for Dan** (`Docs/Previews/qf70/`): `venus_flyer_over_panther.png`, `venus_she_looks_down_at_him.png`,
   `mars_crystal_rises_in_her_glow.png`, `mars_crystal_in_her_hands.png`, `mars_bridge_edge.png`, `finale_archive_scans_her.png`.
-- **The walkthrough:** WALKTHROUGH_LINE
+- **The walkthrough:** Walkthrough: `Builds/Playthrough/rc29/` (8 MP4s, 2 h 3 min, recorded in 76 min on the published build; order Europa first, the race won; PASS 9 / 9, soft-locks 0, the credits rolled). `README.txt` there has the times for each QF70 item. The rc28 recording was deleted.
 
 ## QF70 — status (Code, 2026-12-11)
 1. **s08_02_cat**, Dan's own take: kept as he made it. The scene's timing follows each clip's length (`DialoguePlayer.PlayOne`), so 7's
