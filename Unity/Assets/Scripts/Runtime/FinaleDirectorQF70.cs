@@ -29,22 +29,27 @@ namespace Seven
             ImageGate.Expect(Seven.transform, "7 under the archive's light", 0f, "qf70_06_");
             var lgo = new GameObject("QF70_ArchiveScanLight"); lgo.transform.position = src;
             _scanLight = lgo.AddComponent<Light>(); _scanLight.type = LightType.Spot; _scanLight.color = Color.white; _scanLight.range = 12f;
-            _scanLight.spotAngle = 26f; _scanLight.innerSpotAngle = 10f; _scanLight.intensity = 0f; _scanLight.shadows = LightShadows.None;
+            _scanLight.spotAngle = 24f; _scanLight.innerSpotAngle = 12f; _scanLight.intensity = 0f; _scanLight.shadows = LightShadows.None;
             _scanBand = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.Destroy(_scanBand.GetComponent<Collider>()); _scanBand.name = "QF70_ArchiveScanBand";
-            var br = _scanBand.GetComponent<Renderer>(); br.sharedMaterial = Markers.Additive(0.55f); br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            _scanBand.transform.localScale = new Vector3(1.05f, 0.012f, 1.05f);
+            var br = _scanBand.GetComponent<Renderer>(); br.sharedMaterial = Markers.Additive(0.9f); br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _scanBand.transform.localScale = new Vector3(0.95f, 0.03f, 0.95f);      // loop 4: thicker + brighter (rc29's first was too faint to see)
             AudioKit.Play("ast_scanner_turn", src, 0.7f, 0f, AudioKit.Bus.Sfx, 30f);
             // the light swings from the display onto her, then the band passes down over her: head -> feet, and back up to her chest
             var from = L.PlatformAt + Vector3.up * 1.2f + Flat(L.PlatformAt - P7).normalized * 2f;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f)
             {
                 var aim = Vector3.Lerp(from, chest, Mathf.SmoothStep(0f, 1f, t));
-                lgo.transform.rotation = Quaternion.LookRotation(aim - src); _scanLight.intensity = Mathf.Lerp(0f, 6f, t);
+                lgo.transform.rotation = Quaternion.LookRotation(aim - src); _scanLight.intensity = Mathf.Lerp(0f, 28f, t);
                 _scanBand.transform.position = new Vector3(P7.x, -100f, P7.z); yield return null;
             }
             float top = HerHead.y + 0.12f, bottom = P7.y + 0.03f, mid = P7.y + 1.15f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { _scanBand.transform.position = new Vector3(P7.x, Mathf.Lerp(top, bottom, Mathf.SmoothStep(0f, 1f, t)), P7.z); yield return null; }
-            yield return Shot("qf70_06_the_archive_scans_her");
+            bool shot = false;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)
+            {
+                _scanBand.transform.position = new Vector3(P7.x, Mathf.Lerp(top, bottom, Mathf.SmoothStep(0f, 1f, t)), P7.z);
+                if (!shot && t >= 0.4f) { shot = true; StartCoroutine(Shot("qf70_06_the_archive_scans_her")); }     // the band across her body
+                yield return null;
+            }
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { _scanBand.transform.position = new Vector3(P7.x, Mathf.Lerp(bottom, mid, Mathf.SmoothStep(0f, 1f, t)), P7.z); yield return null; }
             Log("ARCHIVE RUN (QF70 6): the archive's light turned to her (scan band over her, head to feet); its light stays on her");
             // 3. the rest of the run with its light on her: 09, 10a, then 10 last
@@ -58,7 +63,7 @@ namespace Seven
         IEnumerator BandFade()
         {
             var r = _scanBand != null ? _scanBand.GetComponent<Renderer>() : null;
-            for (float t = 0f; t < 1f && _scanBand != null; t += Time.deltaTime / 2.5f) { _scanBand.transform.localScale = new Vector3(1.05f + t * 0.4f, 0.012f, 1.05f + t * 0.4f); if (r != null) { var m = r.sharedMaterial; float k = 0.55f * (1f - t); if (m.HasProperty("_Intensity")) m.SetFloat("_Intensity", k); if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white * k); } yield return null; }
+            for (float t = 0f; t < 1f && _scanBand != null; t += Time.deltaTime / 2.5f) { _scanBand.transform.localScale = new Vector3(0.95f + t * 0.4f, 0.03f, 0.95f + t * 0.4f); if (r != null) { var m = r.sharedMaterial; float k = 0.9f * (1f - t); if (m.HasProperty("_Intensity")) m.SetFloat("_Intensity", k); if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white * k); } yield return null; }
             if (_scanBand != null) Destroy(_scanBand);
         }
         /// <summary>The archive's light on her goes out with her answer.</summary>

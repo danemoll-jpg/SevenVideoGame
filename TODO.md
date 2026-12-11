@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — to do (items 1–7)
+## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — done, rc29 (status below)
 1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's
    re-voice still sounded excited, not like a question). Planning chat already put it in: his original is kept at
    Art/Source/voice/s08_02_cat_dan.mp3, and the game file Unity/Assets/Audio/Voice/s08_boarding/s08_02_cat.mp3 is replaced with it
@@ -59,6 +59,64 @@
    matters. Give the warning a real reason, the danger of the jammed section (proposed):
    - MAR_06_H5 Panther: **"Carefully. If it snaps, the whole span goes with it."** (quick, tense)
    - Re-voice; update CHAPTER_MARS.md / MARS-LINES.md.
+
+## QF70 — in plain words (Code, 2026-12-11): 1.1.0-rc29 (build 2036)
+- All 7 items are in (status below). Every changed or new line was voiced and transcribed against its subtitle
+  (`Docs/Previews/qf70/line_text_match.txt`: all match). s08_02_cat is Dan's own take, not re-voiced.
+- **How long / builds:** about TIME_TOTAL from the start to the publish, **1 full build**, and 4 player-only rebuilds in the fast loop
+  (the last one after the proof, for the finale's scan light and one Grand Circuit test shot).
+- **Proof:** whole-game run A (Mars first, the asteroid first, the race won) PASS and run B (Europa first, the mothership first, the
+  race lost) PASS: 9 / 9 pieces each, 0 soft-locks, 0 voice overlaps (1165 / 1159 lines), every crystal collected, HAND CLEAR 5 takes, 0
+  frames inside a holder; about 28 min each; no shot fails that didn't fail in QF69's runs. Release gate: GATE_RESULT.
+- **Why the two repeats failed before, and what's different now:**
+  - **Item 3 (the Venus flyer, QF69 4):** QF69's flyer was small (80 cm), crossed the shot in 4 s about 5 m to the side and then circled
+    5 m away, so it was mostly out of frame. And the Venus level's Panther had **no pose overlay**: QF69's "head follows the flyer" fell
+    back to turning his head bone after the frame was drawn, so on screen his head never moved. Now a 1.1 m flyer flutters down and
+    hovers about a metre over him, between him and 7, inside the two-shot. He gets the pose overlay for this moment, turns his body to
+    it, tracks it with his head (ears forward, a stalking crouch, the tail tip twitching) and chatters at it. A second flyer joins on his
+    answer. 7 turns and looks down at him; the flyers drift off and he looks back at her. Check `FLYER WATCH`: his look is on a flyer
+    100 % of the frames of VEN_C01_05-07, in both whole-game runs.
+  - **Item 4 (the hand through the Mars pedestal, QF69 14):** QF69 stood her at the holder's measured edge and closed her hands under
+    the crystal after a 10 cm rise, so a fingertip still dipped about 1 cm into the stone. The check only measured the mesh she touched,
+    not the space over the pedestal. Now every crystal take (all chapters, `RuneTake`) is telekinetic: she stands 1.2 m beyond the
+    holder's whole visible footprint (`Footprint`: the outline of every mesh of the holder), raises her hands, the crystal rises off the
+    holder in her glow and floats to her in front of it, and only then do her hands close on it. `HAND CLEAR` now tests her hand bones
+    against a vertical volume over that whole footprint, every frame: 0 frames inside, at Mars, Europa, the asteroid, the mothership and
+    the Moon finale.
+- **Previews for Dan:** the frames in `Docs/Previews/qf70/` (copied from run A): the flyer over Panther, "Are you even listening?",
+  the Mars crystal rising in her glow, the archive's scan over 7, the Mars bridge edge.
+- **The walkthrough:** WALKTHROUGH_LINE
+
+## QF70 — status (Code, 2026-12-11)
+1. **s08_02_cat**, Dan's own take: kept as he made it. The scene's timing follows each clip's length (`DialoguePlayer.PlayOne`), so 7's
+   answer waits for the 2.3 s clip (Chapter 1 check from checkpoint 7: `VOICE OVERLAP` 0). Protected from any batch re-voice:
+   `Tools/Voice/own_takes.json` + `own_takes.py`; `generate_voices.py` skips it even with `--force`, `make_takes.py` and
+   `retake_no_pause.py` refuse it. The source and game files are stored in Git LFS now (they had been committed raw).
+2. **Mars, why she climbs:** at the bridge edge (`MarsDirectorConduit.WhyClimb`) the power line flickers out, she turns to where it
+   ends, and MAR_06_P1a (Panther) + MAR_06_P1b (7) play before the climb down. Check `WHY CLIMB (QF70 2)`. Added to CHAPTER_MARS.md,
+   MARS-LINES.md and STORY.md's climb table.
+3. **Venus, Panther distracted:** see above (`VenusDirectorQF70.cs`, `VenusFlyer.Hover`, `CatPoseOverlay.Stalk / LookUpMax`).
+4. **The crystal takes:** see above (`RuneTake`, `Footprint.cs`, `HandClearCheck`). Checks `TK STAND`, `TK TAKE`, `HAND CLEAR` per take.
+5. **Too-early memory lines:** BIA_11_09 "It felt like I was waiting with them.", BIA_12_15 "As if you'd been there.". The audit of
+   every vision reaction before Cattalus found one more: VEN_C11_08 "I wish I could remember their face." -> "I wish I could have seen
+   their face.". Kept (puzzled feelings, not memory claims): AST_08_07, EUR_17_03, VEN_C04_05, BIA_12_16, s10_16.
+6. **The Archive's run (FIN_06):** 08a "Record incomplete." over the gaps; then the archive's light swings onto 7 and a scan band
+   passes down over her (`FinaleDirectorQF70.ArchiveRunQF70`), 09 "A living witness is present.", 10a "Observer: witness to every
+   age. Your memories were sealed until the seven crystals came home. They have.", 10 "Permission to preserve and share your
+   memories?" last; the light goes out with her answer. Check `ARCHIVE RUN (QF70 6)`. No other finale line says a crystal is missing.
+7. **MAR_06_H5:** "Carefully. If it snaps, the whole span goes with it." (quick, tense).
+
+## QF71: leftovers from QF70's checks
+- **Mars, the climb shot (QF70 2):** `ViewPick` found no clear candidate of 87 round the bridge edge. The shot falls back to a fixed
+  view from over the ravine (gate PASS): the steps down, the pier and the loose conduit section, 7 small at the top. The line itself
+  isn't easy to see vanishing in it.
+- **The objective during the take** still says "Go to the crystal" (Mars) / "Touch the crystal" (the mothership) while she lifts it.
+- **The mothership's octahedron** has almost no holder (its footprint reaches 5 cm): she stands 0.95 m from it, and it rises 14 cm.
+- **Grand Circuit gate shot `gc_biaveh_corkscrew`:** in rc29's first gate run the observer camera sat against a pack-mate's hull
+  (the races aren't step-identical between runs: different bolts, different spectators' speeds). The capture now waits for a frame
+  with no other racer within 6 m of the camera or across its view (`GcCaptureRun.PackClear`). The player's chase camera can still be
+  blocked by a racer right behind; not changed.
+- Panther's pupils aren't modelled, so "pupils wide" (item 3) isn't shown.
 
 ## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — done, rc28 (status below)
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing

@@ -164,7 +164,7 @@ namespace Seven
                     var ff = focus.On.Flags(focus.S); float into = 0f;
                     if (!loopShot && (ff & GcTrack.F.Loop) != 0 && Upside(focus)) { loopShot = true; yield return Shot($"gc_{id}_loop_upside_down", Subj(focus), "racing upside down in the loop", cam); }
                     if (!sideLoop && loopShot && (ff & GcTrack.F.Loop) != 0 && !Upside(focus)) { sideLoop = true; yield return SideShot($"gc_{id}_loop_side", focus, new Vector3(-9f, 2.5f, 1f), 60f); }
-                    if (!corkShot && (ff & GcTrack.F.Cork) != 0 && Upside(focus)) { corkShot = true; yield return Shot($"gc_{id}_corkscrew", Subj(focus), "rolling through the corkscrew", cam); }
+                    if (!corkShot && (ff & GcTrack.F.Cork) != 0 && Upside(focus) && PackClear(cam, focus)) { corkShot = true; yield return Shot($"gc_{id}_corkscrew", Subj(focus), "rolling through the corkscrew", cam); }
                     if (!jumpShot && focus.Air && focus.AirTime > 0.5f) { jumpShot = true; yield return Shot($"gc_{id}_the_jump", Subj(focus), "in the air over the gap", cam); yield return SideShot($"gc_{id}_the_jump_side", focus, new Vector3(-9f, -1f, 2f), 60f); }
                     if (jumpShot && !landShot && !focus.Air && focus.Landings > 0) { landShot = true; yield return Shot($"gc_{id}_landing", Subj(focus), "landed after the jump", cam); }
                     if (!packShot && Time.time - t0 > 6f) { packShot = true; yield return Shot($"gc_{id}_the_pack", Subj(focus), "the pack", cam); }
@@ -209,6 +209,20 @@ namespace Seven
         /// <summary>How far into a run of samples with that flag s is (0 = not in one).</summary>
         static float FlagRun(GcTrack t, float s, GcTrack.F f) { int i = t.Idx(s), n = 0; while (n < t.Count && (t.Flag[(i - n + t.Count) % t.Count] & f) != 0) n++; return n * GcTrack.Step; }
         static bool Upside(GcRacer r) => Vector3.Dot(r.transform.up, Vector3.up) < -0.3f;
+        /// <summary>QF70: the observer's frame is not filled by another racer's body: none within 6 m of the camera or across the line to the
+        /// one filmed (rc29's gate caught the corkscrew shot with a pack-mate's hull against the lens; the races aren't step-identical).</summary>
+        bool PackClear(Camera cam, GcRacer focus)
+        {
+            if (cam == null) return true; var c = cam.transform.position; var to = focus.transform.position - c; float len = to.magnitude;
+            foreach (var r in Game.Racers)
+            {
+                if (r == focus) continue; var p = r.transform.position;
+                if ((p - c).sqrMagnitude < 36f) return false;
+                float t = Vector3.Dot(p - c, to) / Mathf.Max(0.01f, len * len);
+                if (t > 0f && t < 1f && Vector3.Distance(p, c + to * t) < 3f) return false;
+            }
+            return true;
+        }
         void Count(GcRacer r, string e)
         {
             if (e == "jump") Inc(_jumps, r); if (e == "shortcut") Inc(_cuts, r);
