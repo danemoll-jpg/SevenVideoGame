@@ -16,13 +16,13 @@
    - Voice both (Panther / 7); add them to Docs/CHAPTER_MARS.md, MARS-LINES.md and the STORY.md climb table's Mars row.
 3. **Venus arrival (QF69 4): it isn't obvious Panther is distracted by the flyers** (Dan). Why QF69 4 failed: the new lines only work if
    we *see* him watching a flyer, and the flyer is small, brief and off to the side, so "Mm? Yes. Dust. Machinery." just sounds vague.
-   Make the distraction unmistakable before and during the lines (proposed):
-   - Cut to a **close flyer** drifting slowly right past the window / him (bigger in frame, wings fluttering), then to **Panther locked
-     on it**: head tracking, ears forward, pupils wide, tail tip twitching, and the classic **cat chatter** at birds (a soft
-     "ek-ek-ek" chirp, ElevenLabs sound effect) - every cat owner knows that sound.
-   - 7's "Are you even listening?" over a two-shot: she looks at him, he's still turned to the window.
-   - His "Mm? Yes. Dust. Machinery." without looking away from it (a second flyer joins the first); her "Mm-hmm." with an amused look
-     at the camera / at him. Then he finally glances back.
+   They are **outside**, on the landing platform (no window). Make the distraction unmistakable before and during the lines (proposed):
+   - A **close flyer** flutters slowly down past them and hovers / circles just above Panther, near enough to fill a good part of the
+     frame (wings fluttering), then **Panther locked on it**: head tracking it round, ears forward, pupils wide, crouched a little, tail
+     tip twitching, and the classic **cat chatter** at birds (a soft "ek-ek-ek" chirp, ElevenLabs sound effect).
+   - 7's "Are you even listening?" over a two-shot: she looks down at him, his head is still turned up to the flyer.
+   - His "Mm? Yes. Dust. Machinery." without taking his eyes off it (a second flyer joins the first); her "Mm-hmm." amused. Then the
+     flyers drift off and he finally looks back at her.
    - Check: image-gate frames of the flyer close up and of Panther's head following it during VEN_C01_05-07 (log **FLYER WATCH** = his
      look-at is on a flyer for those lines).
 4. **Mars pedestal: her hand STILL clips through it** (Dan). Why QF69 14 failed: she stands from the holder's measured edge and the
@@ -41,13 +41,20 @@
    - BIA_12_15 Panther: **"As if you'd been there."** (replaces "But you remember being there.")
    - Check every vision reaction before Cattalus (Venus, Mars, Europa, asteroid, mothership) for any line where she says she
      *remembers* or *was there*; soften those the same way ("it felt like...", "as if..."). Re-voice the changed lines.
-6. **Finale, FIN_06_09 "Living testimony available." reads as if another crystal is needed** (Dan: "there is no other crystal"). It means
-   **7 herself**: her own memories are the living testimony. Make that clear (proposed):
-   - Before the line, the archive's light **turns to her**: a soft scan passes over 7 and stays on her.
+6. **Finale, FIN_06: the Archive's lines make it sound like another crystal is still needed** (Dan: "there is no other crystal"). Today
+   the Archive says, in one run (FinaleDirectorFlow.cs, SayIds FIN_06_08a, 09, 10, 10a): "Record incomplete." / "Living testimony
+   available." / "Permission to preserve and share?" / "Observer: witness to every age. Testimony withheld until all crystals
+   returned." - so "living testimony" + "until all crystals returned" reads as "go find another crystal", though all seven are already
+   in. The living testimony is **7 herself**. **Replace that whole run** with (proposed):
+   - FIN_06_08a Archive: "Record incomplete." (unchanged; the camera holds on the gaps)
+   - Then the archive's light **turns to her**: a soft scan passes over 7 and stays on her.
    - FIN_06_09 Archive: **"A living witness is present."** (replaces "Living testimony available.")
-   - FIN_06_10 Archive: **"Permission to preserve and share her memories?"** (replaces "Permission to preserve and share?"), or if the
-     archive addresses her directly: "Permission to preserve and share your memories?" (use the one that fits how it speaks elsewhere).
-   - Re-voice with the Archive voice; update CHAPTER_FINALE.md / FINALE-LINES.md.
+   - FIN_06_10a Archive: **"Observer: witness to every age. Your memories were sealed until the seven crystals came home. They have."**
+     (replaces "...Testimony withheld until all crystals returned.")
+   - FIN_06_10 Archive: **"Permission to preserve and share your memories?"** (replaces "Permission to preserve and share?"); play it
+     **last** of the run (order: 08a, 09, 10a, 10), so 7's later "Yes. Share it." answers it.
+   - No other line in the finale may say a crystal is still missing (search all finale lines, subtitles and display text for
+     "crystal" / "testimony" and fix any that do). Re-voice with the Archive voice; update CHAPTER_FINALE.md / FINALE-LINES.md.
 7. **Mars bridge, MAR_06_H5 Panther "Gently. Everyone's watching." makes no sense** (Dan: "Why???"). Nothing explains why watching
    matters. Give the warning a real reason, the danger of the jammed section (proposed):
    - MAR_06_H5 Panther: **"Carefully. If it snaps, the whole span goes with it."** (quick, tense)
