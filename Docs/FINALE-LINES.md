@@ -100,9 +100,9 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_06_07` | 7 | They’re all gone. And I’m still here. | Quietly |
 | `FIN_06_08` | Panther | You’re here. | Simple reassurance |
 | `FIN_06_08a` | Archive | Record incomplete. | Restrained |
-| `FIN_06_09` | Archive | Living testimony available. | Restrained |
-| `FIN_06_10` | Archive | Permission to preserve and share? |  |
-| `FIN_06_10a` | Archive | Observer: witness to every age. Testimony withheld until all crystals returned. | Restrained |
+| `FIN_06_09` | Archive | A living witness is present. | Restrained |
+| `FIN_06_10` | Archive | Permission to preserve and share your memories? |  |
+| `FIN_06_10a` | Archive | Observer: witness to every age. Your memories were sealed until the seven crystals came home. They have. | Restrained |
 | `FIN_06_11` | 7 | That’s why it’s incomplete. |  |
 | `FIN_06_12` | 7 | The records tell us what they built. But not everything it meant to them. |  |
 | `FIN_06_13` | Panther | You remember that part. | Softly |

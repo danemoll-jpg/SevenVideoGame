@@ -13,6 +13,7 @@ namespace Seven
     [DefaultExecutionOrder(1000)]
     public class HandClearCheck : MonoBehaviour
     {
+        Footprint _foot;                                           // QF70 (4): the holder's footprint volume (null = the meshes as in QF69)
         string _chapter, _what; Animator _an; SphereCollider _probe; readonly List<MeshCollider> _h = new List<MeshCollider>();
         int _frames, _hitFrames; float _deepest; string _worst = "-";
         public static int Watched, Failed; static readonly List<string> _lines = new List<string>();
@@ -51,11 +52,11 @@ namespace Seven
             return l;
         }
 
-        public static HandClearCheck Watch(string chapter, Animator an, Transform rune, Transform holder, string what)
+        public static HandClearCheck Watch(string chapter, Animator an, Transform rune, Transform holder, string what, Footprint foot = null)
         {
             if (an == null || rune == null) return null;
             var go = new GameObject("QF69_HandClearCheck"); go.layer = 2;
-            var c = go.AddComponent<HandClearCheck>(); c._chapter = chapter; c._what = what; c._an = an;
+            var c = go.AddComponent<HandClearCheck>(); c._chapter = chapter; c._what = what; c._an = an; c._foot = foot != null && foot.Count >= 3 ? foot : null;
             c._probe = go.AddComponent<SphereCollider>(); c._probe.isTrigger = true; c._probe.radius = 0.012f;
             foreach (var mf in HolderMeshes(rune, holder))
             {
@@ -77,6 +78,13 @@ namespace Seven
                 var t = _an.GetBoneTransform(b); if (t == null) continue;
                 bool wrist = b == HumanBodyBones.LeftHand || b == HumanBodyBones.RightHand;
                 _probe.radius = wrist ? 0.022f : 0.010f;                         // the wrist's / a finger's skin round its bone
+                if (_foot != null)
+                {
+                    // QF70 (4): the vertical volume over the holder's whole visible footprint (all heights over the floor)
+                    float sd = _foot.Signed(t.position) - _probe.radius;
+                    if (t.position.y > _foot.Floor - 0.05f && sd < 0f) { hit = true; if (-sd > _deepest) { _deepest = -sd; _worst = $"{b} {(-sd * 100f):0.0} cm inside the footprint at {t.position.y - _foot.Floor:0.00} m"; } }
+                    continue;
+                }
                 foreach (var h in _h)
                 {
                     if (h == null) continue;
@@ -93,7 +101,7 @@ namespace Seven
         public bool Stop()
         {
             bool ok = _hitFrames == 0;
-            string s = $"HAND CLEAR (QF69 14) {_chapter}: {_what} - {_frames} frames from the reach to the lift-away, {_h.Count} holder mesh(es), a hand inside in {_hitFrames}, deepest {_deepest * 100f:0.0} cm{(_hitFrames > 0 ? " (" + _worst + ")" : "")} - {(ok ? "PASS" : "FAIL")}";
+            string s = $"HAND CLEAR (QF69 14{(_foot != null ? " / QF70 4: the footprint's vertical volume, " + _foot.Count + " outline points" : "")}) {_chapter}: {_what} - {_frames} frames from the reach to the lift-away, {_h.Count} holder mesh(es), a hand inside in {_hitFrames}, deepest {_deepest * 100f:0.0} cm{(_hitFrames > 0 ? " (" + _worst + ")" : "")} - {(ok ? "PASS" : "FAIL")}";
             if (!ok) Failed++;
             _lines.Add(s); Log(s);
             Cleanup(); Destroy(gameObject);

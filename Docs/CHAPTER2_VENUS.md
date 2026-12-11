@@ -946,7 +946,7 @@ VEN_C11_07 | 7
 Pause.
 
 VEN_C11_08 | 7
-“I wish I could remember their face.”
+“I wish I could have seen their face.”
 
 Cat settles closer. Hold the silence.
 

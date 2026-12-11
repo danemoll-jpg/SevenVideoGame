@@ -53,6 +53,42 @@ namespace Seven
             Seven.Lock(false);
         }
 
+        /// <summary>QF70 (2): Dan - the reason for the climb didn't come across (only shown). At the top of the old steps the camera looks
+        /// past her at the power line dying into the dark under the bridge; Panther (over the link): "The line goes dark under the
+        /// bridge. Whatever broke it is down there." 7 (light, turning to the steps): "And I can't move what I can't see. Down we go."
+        /// (the telekinesis rule, Docs/STORY.md). Logs WHY CLIMB (QF70 2).</summary>
+        IEnumerator WhyClimb()
+        {
+            yield return Cutscene(true);
+            var end = ChannelWA != null ? ChannelWA.Point(ChannelWA.Count - 1) : L.PierConduit;
+            if (ChannelWA != null) StartCoroutine(ChannelWA.Flicker(ChannelWA.Count - 1, 5f));
+            var toEnd = Flat(end - P7); if (toEnd.sqrMagnitude < 0.01f) toEnd = Vector3.back;
+            var r0 = Seven.transform.rotation; var r1 = Quaternion.LookRotation(toEnd.normalized);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { Seven.transform.rotation = Quaternion.Slerp(r0, r1, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            // over her shoulder from behind and above: her in the foreground, the line running on and vanishing under the bridge
+            var look = Vector3.Lerp(P7 + Vector3.up * 1.2f, end, 0.62f);
+            var back = -toEnd.normalized;
+            var cands = ViewPick.Ring(P7 + Vector3.up * 0.4f, ViewPick.Fan(back, 22f, 3), new[] { 3.2f, 4.2f, 5.4f }, new[] { 1.9f, 2.6f });
+            string how = "no camera"; var camAt = P7 + back * 4f + Vector3.up * 2.2f;
+            if (Camera.main != null) { ViewPick.Pick(Camera.main, cands, look, 50f, out var at, out how); camAt = at; }
+            Shoot(camAt, look, 50f, 0.01f);
+            Log($"WHY CLIMB (QF70 2): at the bridge edge, 7 at ({P7.x:0.0}, {P7.y:0.0}, {P7.z:0.0}), the line ends at ({end.x:0.0}, {end.y:0.0}, {end.z:0.0}); shot {how}");
+            ImageGate.ExpectPoint(end, "the power line dying under the bridge", 0f, "qf70_02_");
+            yield return Wait(0.5f);
+            yield return Shot("qf70_02_the_line_goes_dark_under_the_bridge");
+            yield return SayIds("MAR_06_P1a");                   // The line goes dark under the bridge. Whatever broke it is down there.
+            // her answer, light, already turning to the steps
+            var r2 = Seven.transform.rotation; var r3 = Quaternion.LookRotation(Vector3.back);
+            StartCoroutine(TurnSeven(r2, r3, 0.8f));
+            yield return SayIds("MAR_06_P1b");                   // And I can't move what I can't see. Down we go.
+            Log("WHY CLIMB (QF70 2): MAR_06_P1a + MAR_06_P1b played before the climb down");
+            yield return Cutscene(false);
+        }
+        IEnumerator TurnSeven(Quaternion a, Quaternion b, float secs)
+        {
+            for (float t = 0f; t < 1f; t += Time.deltaTime / secs) { Seven.transform.rotation = Quaternion.Slerp(a, b, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+        }
+
         /// <summary>The route to the conduit and back (replaces the plain walk down the steps + the ledge walk).</summary>
         IEnumerator PierRoute()
         {
@@ -62,6 +98,11 @@ namespace Seven
             Objective("Climb down under the old bridge to the pier - the loose conduit section is lying on top of it");
             if (Auto || DemoBoot.PlayerSim) StartCoroutine(PierBot(DemoBoot.PlayerSim));
             StartCoroutine(PierWatch());
+            // QF70 (2): at the bridge edge, before the climb down - why she climbs (she can't move what she can't see)
+            ShowGuide(L.PierStairTop);
+            yield return Until(() => Flat(P7 - L.PierStairTop).magnitude < 2.4f || P7.y < -0.6f || OnPierZone("PierLedge1") || OnPierZone("PierLedge2") || OnPierZone("PierFoot") || OnPierZone("PierCap"),
+                "pier route: at the bridge edge", 150f, "Walk to the old steps at the bridge edge", L.PierStairTop, () => Seven.Place(L.PierStairTop, Vector3.back));
+            yield return WhyClimb();
             // 1. the broken steps -> ledge 1
             ShowGuide(L.BrokenStairDown.Spot);
             yield return Until(() => OnPierZone("PierLedge1") || OnPierZone("PierLedge2") || OnPierZone("PierFoot") || OnPierZone("PierCap"), "pier route: down off the broken steps", 150f,

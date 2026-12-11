@@ -178,7 +178,7 @@ against them before voicing.
 |---|---|
 | Chapter 1 - the bulkhead, the cracked wall, the shaft lip, the ruin terraces, the mining cut, the broken ramp and scaffolds | It's the escape route itself: she has to move herself (the joke at the bulkhead). The fallen slab in the ruins is the first telekinesis - a thing moved, not her. |
 | Venus - the root wall beside the gate | The gate is jammed from below and its release is in the pit, out of sight; she climbs down round it, lifts the fallen slab as a step (telekinesis), then pulls the release by hand. |
-| Mars - under the old bridge to the pier | The power line dies into the dark under the bridge; the loose conduit section lies on the pier's cap where she can't see it from above. From the cap she sees it and lifts it back into its sockets (telekinesis). |
+| Mars - under the old bridge to the pier | The power line dies into the dark under the bridge; the loose conduit section lies on the pier's cap where she can't see it from above. From the cap she sees it and lifts it back into its sockets (telekinesis). Said at the bridge edge before the climb (QF70 2): Panther "The line goes dark under the bridge. Whatever broke it is down there." / 7 "And I can't move what I can't see. Down we go." (MAR_06_P1a / P1b) |
 | The asteroid - the diverter on the west works' terrace | The diverter is geared, powered machinery (it needs hands) up on a terrace behind the carriers; rungs on the west wall. |
 | The asteroid - the stalled gantry (the jammed junction lever) | The lever is jammed in its cab up on the gantry, out of sight from the floor: hands, not reach. |
 | The asteroid - after the missed answer (AST_06) | She has fallen onto a maintenance ledge and climbs back up. |

@@ -16,6 +16,7 @@ Energy score = pitch std + 0.5 * pitch range / 12 + 0.25 * LRA (+ laugh seconds 
 rule are never chosen. The chosen take is copied over the game's file (Unity/Assets/Audio/Voice/<dir>/<id>.mp3).
 """
 import base64, json, os, re, shutil, subprocess, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import own_takes     # QF70 (1)
 import numpy as np
 
 ROOT = os.getcwd()
@@ -119,6 +120,7 @@ def voiced_before(x, t, sr=16000):
 
 def main():
     lid = sys.argv[1]
+    if own_takes.protected(lid): sys.exit(1)     # QF70 (1)
     cfg = TAKES[lid]
     venus = lid.startswith("VEN_")       # QF43: Venus lines come from venus_dialogue.json and live in Resources/VenusVoice
     src = "Unity/Assets/Resources/Venus/venus_dialogue.json" if venus else "Unity/Assets/Audio/Voice/voice_lines.json"

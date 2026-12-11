@@ -455,20 +455,7 @@ namespace Seven
             // ("Hm." / "Don't even think about it." / "I was admiring the wildlife." are cut; VEN_C01_08 no longer exists.)
             bool af0 = ChapterCamera.AutoFollowOff; ChapterCamera.AutoFollowOff = true;
             if (Cat != null) Cat.Place(Cat.transform.position, Flat(Cat.transform.position - P7));
-            var bird = FlyerPast();
-            _c01Bird = bird; _c01Track = true;
-            StartCoroutine(CatTracksFlyers(30f, bird));
-            yield return Wait(1.9f);
-            if (bird != null) { var cm = Cam.GetComponent<Camera>(); var vp = cm != null ? cm.WorldToViewportPoint(bird.position) : Vector3.zero; Log($"VENUS BIRD (QF64 3): at the shot the flyer is {Vector3.Distance(bird.position, Cat.transform.position):0.0} m from Panther, on screen at ({vp.x:0.00}, {vp.y:0.00}) depth {vp.z:0.0} m, wings {(bird.Find("WingL") != null ? "rigged" : "KITE")}"); }
-            yield return Shot("v05a_c01_bird_flutters_past");
-            if (Auto && bird != null && Cat != null)
-            {
-                // QF69 (4): his eyes stay on the flyer through her question and his answer (LINE LOOK, QF46 10)
-                var ov = Cat.GetComponentInChildren<CatPoseOverlay>();
-                if (ov != null && ov.Head != null) { LineLook.Check("VEN_C01_05", "the flyer (Panther, not listening)", ov.Head, ov.HeadFwdLocal, bird); LineLook.Check("VEN_C01_06", "the flyer (Panther, eyes still on it)", ov.Head, ov.HeadFwdLocal, bird); }
-            }
-            yield return Say("VEN_C01", 5, 7);                                // Are you even listening? / Mm? Yes. Dust. Machinery. / Mm-hmm.
-            _c01Track = false;
+            yield return C01FlyerDistractionQF70();
             ChapterCamera.AutoFollowOff = af0;
             yield return Shot("v05_c01_after_the_view");
             Log("after C01: " + ChapterCat.SpeedReport());

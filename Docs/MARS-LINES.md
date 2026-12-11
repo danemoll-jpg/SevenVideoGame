@@ -80,6 +80,8 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_06_V5` | 7 | Thank you. | warmly |
 | `MAR_06_V6` | Panther | Two volunteers. Practically a treaty. | dry |
 | `MAR_06_P1` | Panther | The power stops under the bridge. Something down there's knocked loose. |  |
+| `MAR_06_P1a` | Panther | The line goes dark under the bridge. Whatever broke it is down there. |  |
+| `MAR_06_P1b` | 7 | And I can't move what I can't see. Down we go. |  |
 | `MAR_06_P2` | Panther | Good. Now the pier - the loose section's on top of it. |  |
 | `MAR_06_D1` | Viper | You've been busy. Let's see how you manage several things at once. | cold, amused |
 | `MAR_06_D2` | Worker | Those are his sentries — they'll wreck the control! | alarmed |
@@ -91,7 +93,7 @@ Voices: 7 = Seven (Eleven v3, directions as audio tags) · Panther = Cat (telepa
 | `MAR_06_H2` | 7 | The other side is ready. Hold until I say. |  |
 | `MAR_06_H3` | Worker | Holding. |  |
 | `MAR_06_H4` | 7 | That section's stuck. Let me fix it. | quick and practical |
-| `MAR_06_H5` | Panther | Gently. Everyone's watching. | dry, quiet |
+| `MAR_06_H5` | Panther | Carefully. If it snaps, the whole span goes with it. | quick |
 | `MAR_06_H6` | 7 | Now! | relieved laugh |
 
 ## MAR_07 — Viper’s intervention

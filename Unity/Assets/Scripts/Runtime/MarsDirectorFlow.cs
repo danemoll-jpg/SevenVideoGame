@@ -1010,7 +1010,7 @@ namespace Seven
             yield return Shot("m19b_a_section_jams_out_of_line");
             Log($"SPAN JAM (QF44 6): the sections locked part-way round one jammed out of line at {jam:0} deg (grinding) - shown before her line");
             OverHerShoulderUp(L.SwingSegment);
-            yield return SayIds("MAR_06_H4", "MAR_06_H5");       // That section's stuck. Let me fix it. / Gently. Everyone's watching.
+            yield return SayIds("MAR_06_H4", "MAR_06_H5");       // That section's stuck. Let me fix it. / Carefully. If it snaps, the whole span goes with it. (QF70 7)
             yield return Cutscene(false);
             Objective("Turn the jammed section into line with telekinesis (RT)");
             yield return Telekinesis(L.SwingSegment, 30f, "turn the jammed span section into line (telekinesis)", "Look at the jammed section of the old bridge and use telekinesis (RT)", null, null, true, seg, 28f);   // QF44 (6): tracked = the TK audit watches the section itself (QF43's one TK AUDIT miss: the 24 nearest small renderers filled its list before it)

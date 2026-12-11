@@ -237,7 +237,17 @@ old bridge, where a section of the conduit hangs knocked out of line, sparking.
 (QF44 4) The shot shows the empty sockets on the bank wall and the section lying on the old pier under the bridge. The way there
 is a climb: the carved steps end broken - she hangs and drops onto a ledge, jumps up to a carved frieze and shimmies along it over
 the stretch where the ledge has fallen away, lets go onto the next ledge, jumps the gap to the old pier's foot and climbs its
-handholds to the cap. Mid-way:
+handholds to the cap.
+
+(QF70 2) Why she climbs, said at the top of the old steps before the climb down: the camera looks past her at the power line
+running on and vanishing into the dark under the bridge.
+
+| id | who | line | direction |
+| --- | --- | --- | --- |
+| MAR_06_P1a | Panther | The line goes dark under the bridge. Whatever broke it is down there. | telepathic |
+| MAR_06_P1b | 7 | And I can't move what I can't see. Down we go. | light, already turning to the steps |
+
+Mid-way:
 
 | id | who | line | direction |
 | --- | --- | --- | --- |
@@ -277,7 +287,7 @@ angle, grinding. The camera holds on it.
 | id | who | line | direction |
 | --- | --- | --- | --- |
 | MAR_06_H4 | 7 | That section's stuck. Let me fix it. | quick and practical, seeing it |
-| MAR_06_H5 | Panther | Gently. Everyone's watching. | dry, quiet |
+| MAR_06_H5 | Panther | Carefully. If it snaps, the whole span goes with it. | quick, tense |
 
 She raises her hand and turns it into line with telekinesis; it locks with a clunk.
 

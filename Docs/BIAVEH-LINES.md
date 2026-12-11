@@ -217,7 +217,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_11_06` | 7 | They weren’t sure they wanted to leave it. |  |
 | `BIA_11_07` | Nela | What did you see? |  |
 | `BIA_11_08` | 7 | Someone recording a memory. They waited a long time before they did it. | Quiet reflection |
-| `BIA_11_09` | 7 | I remember waiting with them. | Gentle recognition, not panic |
+| `BIA_11_09` | 7 | It felt like I was waiting with them. | Puzzled, gentle |
 | `BIA_11_11` | Nela | You could leave it here, as they did. The archive would keep it. | Unpressured |
 | `BIA_11_12` | 7 | Not yet. |  |
 | `BIA_11_13` | Nela | Then it will wait for you. |  |
@@ -239,7 +239,7 @@ Voices: 7 = Seven (Eleven v3, performance notes as audio tags) · Panther = Cat 
 | `BIA_12_12` | 7 | I know. | Softly |
 | `BIA_12_13` | 7 | I think that’s why I want to. |  |
 | `BIA_12_14` | 7 | Someone was leaving a memory behind. Something that mattered to them. I couldn’t see exactly what. | Reflective |
-| `BIA_12_15` | Panther | But you remember being there. | Quiet |
+| `BIA_12_15` | Panther | As if you'd been there. | Quiet |
 | `BIA_12_16` | 7 | Mm-hmm. Waiting. Making sure they weren’t alone. |  |
 | `BIA_12_18` | 7 | You’re very good at that. |  |
 | `BIA_12_19` | Panther | Waiting? | Mildly curious |

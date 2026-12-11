@@ -46,6 +46,11 @@ namespace Seven
         /// <summary>QF69 (2): how far down the look may pitch (deg; 20 = a glance, 45 = down at a thing on the table in front of him) and how
         /// much of the pitch the neck takes (0 = the head alone, as before; 1 = the neck bends too, so the eyes really reach a low point).</summary>
         [System.NonSerialized] public float LookDownMax = 20f, NeckPitch;
+        /// <summary>QF70 (3): how far up the look may pitch (deg; 35 as before, more for a bird hovering over him).</summary>
+        [System.NonSerialized] public float LookUpMax = 35f;
+        /// <summary>QF70 (3): a stalking front crouch (deg, spine nose-down, front paws planted) while he watches prey - eased, independent of
+        /// eating.</summary>
+        [System.NonSerialized] public float Stalk; float _stalk;
         /// <summary>QF69 (2): both ears pricked forward (attention on something in front of him), 0..1, eased.</summary>
         [System.NonSerialized] public float EarsForward;
         /// <summary>QF69 (2): aim the look from his head's real direction after the clip (true) or add it to the clip's pose (false, as before).</summary>
@@ -146,7 +151,8 @@ namespace Seven
             float nod = chew ? Mathf.Sin(_t * 2f * Mathf.PI * 2.6f) * 3.5f + Mathf.Sin(_t * 2f * Mathf.PI * 0.4f) * 2f : 0f;
             // + angle about the cat's right axis = nose down
             // QF7 front crouch: remember where the clip put the front paws, pitch the spine, then plant the paws again
-            float crouch = Crouch * _eat;
+            _stalk = Mathf.MoveTowards(_stalk, Stalk, dt * 20f);
+            float crouch = Mathf.Max(Crouch * _eat, _stalk);          // QF70 (3): + the stalking crouch
             Vector3 a0 = Vector3.zero, a1 = Vector3.zero; Quaternion f0 = Quaternion.identity, f1 = Quaternion.identity;
             bool legs = crouch > 0.01f && _spine != null && _legU[0] != null && _legL[0] != null && _legF[0] != null && _legU[1] != null && _legL[1] != null && _legF[1] != null;
             if (legs) { a0 = _legF[0].position; a1 = _legF[1].position; f0 = _legF[0].rotation; f1 = _legF[1].rotation; }
@@ -169,7 +175,7 @@ namespace Seven
                 var to = LookAt.Value - _head.position;
                 var flat = new Vector3(to.x, 0f, to.z);
                 float yaw = Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(fwd, Vector3.up), flat, Vector3.up), -70f, 70f);
-                float pitch = Mathf.Clamp(Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg, -Mathf.Max(20f, LookDownMax), 35f);
+                float pitch = Mathf.Clamp(Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg, -Mathf.Max(20f, LookDownMax), Mathf.Max(35f, LookUpMax));
                 if (LookAbsolute)
                 {
                     // QF69 (2): aim from where the clip (+ the eat / lean) left his head, not from his body's forward: an idle clip that turns

@@ -225,7 +225,7 @@ Result: Set VEN_S08_COMPLETE; enable normal destination selection.
 - `VEN_C11_05` **7** (spoken): There was something else. Something the guardian said wasn’t in their record.
 - `VEN_C11_06` **Panther** (telepathic): What did you see?
 - `VEN_C11_07` **7** (spoken): Someone giving me a seed.
-- `VEN_C11_08` **7** (spoken): I wish I could remember their face.
+- `VEN_C11_08` **7** (spoken): I wish I could have seen their face.
 - `VEN_C11_09` **7** (spoken): Two temples left in their records. Mars and Europa.
 - `VEN_C11_10` **Panther** (telepathic): I have them ready on the map. Whenever you are.
 

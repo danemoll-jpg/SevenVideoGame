@@ -493,7 +493,7 @@ The emotional meaning is **a personal memory entrusted willingly**.
 | BIA_11_06 | 7 | They weren’t sure they wanted to leave it. | Fingers lift slowly from the octahedron. |
 | BIA_11_07 | Guide | What did you see? | Gives her room. |
 | BIA_11_08 | 7 | Someone recording a memory. They waited a long time before they did it. | Quiet reflection. |
-| BIA_11_09 | 7 | I remember waiting with them. | Gentle recognition, not panic. |
+| BIA_11_09 | 7 | It felt like I was waiting with them. | Puzzled, gentle (QF70 5: she can't know yet that the visions are her own memories). |
 | BIA_11_10 | — | — | Hold on her still posture. |
 | BIA_11_11 | Guide | You could leave it here, as they did. The archive would keep it. | Unpressured; a glance at the empty position 7 noticed in BIA_11_04. *(QF69 17)* |
 | BIA_11_12 | 7 | Not yet. | Looks at the empty place, then at her hand. |
@@ -537,7 +537,7 @@ She tells him.
 | ID | Speaker | Dialogue | Performance / camera |
 |---|---|---|---|
 | BIA_12_14 | 7 | Someone was leaving a memory behind. Something that mattered to them. I couldn’t see exactly what. | Reflective. |
-| BIA_12_15 | Panther | But you remember being there. | Quiet. |
+| BIA_12_15 | Panther | As if you'd been there. | Quiet (QF70 5). |
 | BIA_12_16 | 7 | Mm-hmm. Waiting. Making sure they weren’t alone. | Looks toward the window. |
 | BIA_12_17 | — | — | Panther presses his head into her hand. |
 | BIA_12_18 | 7 | You’re very good at that. | Looks down. |

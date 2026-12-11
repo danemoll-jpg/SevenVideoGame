@@ -42,13 +42,17 @@ namespace Seven
             var rec = RecordSet.All[Mathf.Clamp(index, 0, RecordSet.All.Length - 1)];
             var fw = Flat(rune.position - s.transform.position).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(s.transform.forward).normalized;
             var r = Vector3.Cross(Vector3.up, fw);
-            // QF69 (14): she stands where the holder's real shape lets her (its meshes, not a fixed number): just outside it, facing it
+            // QF70 (4): she lifts it with telekinesis - she stands back from the holder's whole visible footprint (every renderer under it,
+            // all heights) far enough that her raised hand and the crystal's way to her stay outside it; it floats to her chest in front of
+            // the holder and only then do her hands close on it. (QF69 14 stood her just outside the holder's edge below the crystal and
+            // lifted it 10 cm before her hands cupped it: the cup still dipped a fingertip ~1 cm into the stone on a few frames.)
+            var foot = Footprint.Of(rune, holder, s.transform.position.y);
+            float edge = foot.Support(rune.position, -fw), standD = Mathf.Clamp(edge + TkStand, 0.6f, 1.6f);
             {
-                var spot = StandSpot(rune, holder, fw, s.transform.position.y, out float need, out string why);
                 float cur = Flat(rune.position - s.transform.position).magnitude;
-                bool move = cur < need - 0.03f && need <= 0.8f;                  // only ever a step back out of the holder (never further than her reach)
-                if (move) s.Place(spot, fw);
-                Log($"STAND SPOT (QF69 14) {chapter}: the {rec.Name}'s holder needs her {need:0.00} m from its axis ({why}); she was at {cur:0.00} m{(move ? " - placed there" : " - kept")}");
+                bool move = cur < standD - 0.03f;                                    // only ever a step back (never closer)
+                if (move) s.Place(new Vector3(rune.position.x, s.transform.position.y, rune.position.z) - fw * standD, fw);
+                Log($"TK STAND (QF70 4) {chapter}: the {rec.Name}'s holder footprint ({foot.Count} points) reaches {edge:0.00} m toward her; she stands {standD:0.00} m from its axis (was {cur:0.00} m{(move ? ", stepped back" : ", kept")})");
             }
             s.Lock(true);
             for (float t = 0f; t < 0.8f && Vector3.Angle(Flat(s.transform.forward), fw) > 1f; t += Time.deltaTime) { s.transform.rotation = Quaternion.RotateTowards(s.transform.rotation, Quaternion.LookRotation(fw), 300f * Time.deltaTime); yield return null; }
@@ -66,58 +70,48 @@ namespace Seven
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f) { float u = Mathf.SmoothStep(0f, 1f, t); rune.localScale = scale0 * Mathf.Clamp01(u * 1.6f); rune.position = Vector3.Lerp(from, to, u); yield return null; }
                 rune.localScale = scale0; rune.position = to; p0 = to; rise = 0.04f;
             }
-            // QF69 (14): her cupped hands go UNDER a small crystal's sides (HandHold.Cup) - while it still sat on its holder they went
-            // into the holder's top (Mars: the pedestal's lip, 12-15 cm in radius, is wider than the tetrahedron's 7 cm base). It answers
-            // her reach first: it rises just clear of the holder (the measured top + room for her hands under it), then her hands close.
             var chk = holder != null && !grow ? RuneHolderCheck.Watch(rune, holder, $"{chapter}: the {rec.Name} lifted out") : null;
-            var hands = HandClearCheck.Watch(chapter, s.GetComponentInChildren<Animator>(), rune, holder, $"her hands on the {rec.Name}");
+            var hands = HandClearCheck.Watch(chapter, s.GetComponentInChildren<Animator>(), rune, holder, $"her hands during the {rec.Name}'s telekinetic lift", foot);
+            // QF70 (4): she raises a hand; the crystal rises off its holder in her glow, drifts to her at chest height in front of the holder
+            // (outside its footprint) and only there do her hands close on it
+            var held = feet + Vector3.up * 1.16f + fw * 0.30f;
+            float heldOut = Flat(held - rune.position).magnitude;
+            s.Gesture(p0);
+            TkAudit.Watch(s, $"the {rec.Name} lifted off its holder ({chapter})", p0, rune);
+            CrystalWatch.Carry(rune, true);                                      // her telekinesis carries it (never a drop)
+            var halo = QF45Fx.HaloOn(rune, 0.42f); var glow = new GameObject("QF70_TkGlow").AddComponent<Light>();
+            glow.type = LightType.Point; glow.color = Color.white; glow.range = 1.6f; glow.intensity = 0f; glow.shadows = LightShadows.None;
+            AudioKit.Play("energy_point", p0, 0.6f);
+            float topY = Mathf.Max(foot.Top + RuneSizes.R + 0.08f, p0.y + 0.12f);
+            var up = new Vector3(p0.x, Mathf.Max(topY, held.y + 0.12f, p0.y + Mathf.Min(rise, 0.3f)), p0.z);
+            var over = new Vector3(held.x, up.y, held.z);
+            void Glow(float k) { if (s.Current == ChapterSeven.Mode.Free) s.Lock(true); if (halo != null) halo.Strength = k; if (glow != null) { glow.transform.position = rune.position; glow.intensity = 2.4f * k; } }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f) { Glow(t); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.0f) { rune.position = Vector3.Lerp(p0, up, Mathf.SmoothStep(0f, 1f, t)); rune.rotation *= Quaternion.Euler(0f, 40f * Time.deltaTime, 0f); Glow(1f); yield return null; }
+            ImageGate.Expect(rune, $"the {rec.Name} rising off its holder in her glow", 0f, prefix + "_a");
+            yield return Shot(prefix + "_a_the_" + rec.Name + "_rises_in_her_glow");
+            // the front view: it drifts toward her over the holder's edge, the holder in view under it
             {
-                float bottom0 = RuneBottom(rune), top = HolderTop(rune, holder, RuneSizes.R + 0.16f), lift = 0f;
-                if (top > -1e8f) lift = Mathf.Clamp(top + HandsUnder - bottom0, 0f, 0.25f);
-                if (lift > 0.005f)
-                {
-                    AudioKit.Play("energy_point", p0, 0.45f);
-                    var to = p0 + Vector3.up * lift;
-                    for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { rune.position = Vector3.Lerp(p0, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-                    rune.position = to; p0 = to; rise = Mathf.Max(0.04f, rise - lift);
-                }
-                Log($"HAND ROOM (QF69 14) {chapter}: the holder's top {(top > -1e8f ? ((bottom0 - top) * 100f).ToString("0") + " cm under the crystal's base" : "not found under it")} - it rose {lift * 100f:0} cm (room for her hands {HandsUnder * 100f:0} cm) before her hands closed");
+                var lookP = Vector3.Lerp(up, held, 0.5f) + Vector3.down * 0.15f;
+                cam.Shot(ClearCam(lookP, lookP + fw * 2.2f + r * 0.5f + Vector3.up * 0.55f, lookP + r * 1.6f + fw * 0.6f + Vector3.up * 0.3f, lookP - r * 1.6f + fw * 0.6f + Vector3.up * 0.3f, lookP + r * 1.2f - fw * 0.6f + Vector3.up * 0.45f), lookP, 0.01f, true, 42f);
             }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f)
+            {
+                rune.position = Vector3.Lerp(up, over, Mathf.SmoothStep(0f, 1f, t)); rune.rotation *= Quaternion.Euler(0f, 40f * Time.deltaTime, 0f); Glow(1f);
+                if (t > 0.45f && t - Time.deltaTime / 1.1f <= 0.45f) { ImageGate.Expect(rune, $"the {rec.Name} floating to her in front of its holder", 0f, prefix + "_a2"); yield return Shot(prefix + "_a2_the_" + rec.Name + "_floats_to_her_holder_in_view"); }
+                yield return null;
+            }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { rune.position = Vector3.Lerp(over, held, Mathf.SmoothStep(0f, 1f, t)); Glow(1f - t * 0.4f); yield return null; }
+            rune.position = held;
+            // her hands close on it here, in front of the holder
             var hold = HoldPose.On(s.gameObject);
             hold.Hold(rune, true, true, $"the {rec.Name} ({chapter})");
-            for (float t = 0f; t < 0.7f; t += Time.deltaTime) yield return null;
-            ImageGate.Expect(rune, $"her hands on the {rec.Name}", 0f, prefix + "_a");
-            yield return Shot(prefix + "_a_her_hands_on_the_" + rec.Name);
-            // QF69 (14): the proof frame - her hands on the crystal with its holder in view (from the side, a little low)
-            {
-                var lookP = rune.position + Vector3.down * 0.2f;
-                cam.Shot(ClearCam(lookP, lookP + r * 1.4f + fw * 0.3f + Vector3.up * 0.3f, lookP - r * 1.4f + fw * 0.3f + Vector3.up * 0.3f, lookP + r * 1.1f - fw * 0.5f + Vector3.up * 0.45f, lookP - r * 1.1f - fw * 0.5f + Vector3.up * 0.45f), lookP, 0.01f, true, 42f);
-                ImageGate.Expect(rune, $"her hands on the {rec.Name}, its holder in view", 0f, prefix + "_a2");
-                for (float t = 0f; t < 0.25f; t += Time.deltaTime) yield return null;
-                yield return Shot(prefix + "_a2_hands_on_the_" + rec.Name + "_holder_in_view");
-            }
-            // lifted straight up out of its holder, over to her at that height, then down between her hands (never back through it)
-            AudioKit.Play("energy_point", p0, 0.6f);
-            var up = p0 + Vector3.up * rise; var held = feet + Vector3.up * 1.16f + fw * 0.37f;
-            if (holder != null && !grow)
-            {
-                // clear of the pedestal's top where the rune hangs over its edge
-                var rb = rune.GetComponentInChildren<Renderer>(); float rr = rb != null ? Mathf.Min(rb.bounds.extents.x, rb.bounds.extents.y) : 0.2f, lift = 0f;
-                foreach (var hr in holder.GetComponentsInChildren<Renderer>())
-                {
-                    if (rb != null && hr.transform.IsChildOf(rune)) continue;
-                    var b = hr.bounds; var n = new Vector2(Mathf.Clamp(held.x, b.min.x, b.max.x) - held.x, Mathf.Clamp(held.z, b.min.z, b.max.z) - held.z);
-                    if (n.magnitude < rr && b.max.y > held.y - rr && b.max.y < held.y + rr) lift = Mathf.Max(lift, b.max.y - (held.y - rr) + 0.02f);
-                }
-                held.y += Mathf.Min(lift, 0.15f);
-            }
-             var over = new Vector3(held.x, up.y, held.z);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f) { rune.position = Vector3.Lerp(p0, up, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { rune.position = Vector3.Lerp(up, over, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { rune.position = Vector3.Lerp(over, held, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            for (float t = 0f; t < 0.6f; t += Time.deltaTime) { rune.position = held; Glow(0.6f * (1f - t / 0.6f)); yield return null; }
+            Glow(0f); if (halo != null) UnityEngine.Object.Destroy(halo.gameObject); if (glow != null) UnityEngine.Object.Destroy(glow.gameObject);
+            CrystalWatch.Carry(rune, false);
+            Log($"TK TAKE (QF70 4) {chapter}: the {rec.Name} rose {(up.y - p0.y) * 100f:0} cm off its holder in her glow and floated to her chest {heldOut:0.00} m out from its axis (footprint edge {edge:0.00} m) before her hands closed on it");
             rune.position = held;
             if (chk != null) chk.Stop();
-            if (hands != null) st.HandsClear = hands.Stop();
             st.Empty = true;
             var look = Vector3.Lerp(held, feet + Vector3.up * 1.5f, 0.4f);
             cam.Shot(ClearCam(look, look + r * 1.25f + fw * 0.75f + Vector3.up * 0.15f, look - r * 1.25f + fw * 0.75f + Vector3.up * 0.15f, look + r * 1.5f + Vector3.up * 0.2f, look - r * 1.5f + Vector3.up * 0.2f), look, 0.01f, true, 40f);
@@ -136,6 +130,7 @@ namespace Seven
                 }
                 yield return null;
             }
+            if (hands != null) st.HandsClear = hands.Stop();                  // QF70 (4): watched from the raised hand to her hands on it
             st.Held = st.HeldFrames >= 8; sizeHands = RuneSizes.Measure(rune);
             // it answers her: it draws itself in to the size of the other records, and goes into its place in the case
             bool first = award != null && award(); st.Awarded = true;
@@ -201,6 +196,8 @@ namespace Seven
         // ---- QF69 (14): the holder's real shape -----------------------------------------------------------------------------
         /// <summary>Room under a cupped crystal for her hands (the palm under its side, the fingers round it).</summary>
         public const float HandsUnder = 0.10f;   // QF69: 0.13 tried - the wrist dipped lower (Mars 2.2 cm)
+        /// <summary>QF70 (4): how far past the holder's footprint edge she stands for the telekinetic take (her raised hand reaches ~0.6 m).</summary>
+        public const float TkStand = 0.85f;
         static IEnumerable<Vector3> HolderPoints(Transform rune, Transform holder)
         {
             foreach (var mf in HandClearCheck.HolderMeshes(rune, holder))

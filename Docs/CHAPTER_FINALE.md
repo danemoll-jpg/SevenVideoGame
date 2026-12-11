@@ -288,12 +288,17 @@ Return to 7 between fragments. Use her hand, breathing and posture rather than d
 
 The display distinguishes surviving records from the memories now returning through her.
 
+(QF70 6) The Archive's run is 08a, 09, 10a, 10 - in that order. After "Record incomplete." (the camera on the gaps) the archive's light
+turns to her: a soft scan band passes down over 7 and a white light stays on her - the living witness is 7 herself (all seven crystals are
+already in; no line may say one is missing). "Permission to preserve and share your memories?" is the last of the run, on her face, so
+her "Yes. Share it." answers it.
+
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
 | FIN_06_08a | Archive | Record incomplete. | Restrained. *(QF63: sets up FIN_06_11; the camera holds on the gaps)* |
-| FIN_06_09 | Archive | Living testimony available. | Restrained. |
-| FIN_06_10 | Archive | Permission to preserve and share? | Waits. |
-| FIN_06_10a | Archive | Observer: witness to every age. Testimony withheld until all crystals returned. | Restrained. *(QF63: answers FIN_05_07 "Observer?")* |
+| FIN_06_09 | Archive | A living witness is present. | Restrained. |
+| FIN_06_10a | Archive | Observer: witness to every age. Your memories were sealed until the seven crystals came home. They have. | Restrained. *(QF63: answers FIN_05_07 "Observer?")* |
+| FIN_06_10 | Archive | Permission to preserve and share your memories? | Waits. |
 | FIN_06_11 | 7 | That’s why it’s incomplete. | Looks at the gaps. *(QF63: over the held shot of the gaps)* |
 | FIN_06_12 | 7 | The records tell us what they built. But not everything it meant to them. | Watches the workshop fragment. |
 | FIN_06_13 | Panther | You remember that part. | Softly. |

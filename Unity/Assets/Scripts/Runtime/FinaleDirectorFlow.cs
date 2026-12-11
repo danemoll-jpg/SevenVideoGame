@@ -536,8 +536,8 @@ namespace Seven
             ImageGate.ExpectPoint(L.ChamberC + Vector3.up * 2.5f, "the display: records and the gaps between them");
             // QF63 (QF62 FIN_05_06/07 + FIN_06_11): the Archive says the record is incomplete (her "That's why it's incomplete." needs it) and
             // answers her "Observer?" from FIN_05; the camera holds on the gaps through her line, then her face
-            yield return DialogueFraming.Over("the display (the Archive's voice)", SayIds("FIN_06_08a", "FIN_06_09", "FIN_06_10", "FIN_06_10a"));   // Record incomplete. / Living testimony available. / Permission to preserve and share? / Observer: witness to every age...
-            yield return Shot("f27_the_display_the_gaps");
+            yield return ArchiveRunQF70();                          // QF70 (6): Record incomplete. / (its light turns to her) A living witness is present. / Observer... They have. / Permission to preserve and share your memories?
+            Shoot(L.ChamberC + new Vector3(-6f, 3f, 6f), L.ChamberC + new Vector3(4f, 3.2f, -6f), 54f, 0.6f);
             yield return DialogueFraming.Over("the gaps in the display she looks at (QF63, FIN_06_11)", Say("FIN_06", 11, 11));   // That's why it's incomplete.
             HerFaceCloseUp();
             yield return Say("FIN_06", 12, 14);                     // The records tell us what they built... / You remember that part. / Someone should.
@@ -552,6 +552,7 @@ namespace Seven
             SetPrompt(null); Objective(null);
             HerFaceCloseUp();
             yield return Say("FIN_06", 15, 15);                     // Yes. Share it.
+            StartCoroutine(ScanLightOff());                         // QF70 (6)
             yield return HandOnSurface(false);                      // QF30 (3): the touch ends with her answer
             Log("FIN_06: the release confirmed by one press");
             Complete("FIN_06");

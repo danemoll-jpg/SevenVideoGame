@@ -37,6 +37,9 @@ namespace Seven
         /// <summary>QF55 (5): a scripted fly-past (a quadratic curve a -> b -> c over PathDur s), then it circles Centre low.</summary>
         public Vector3 PathA, PathB, PathC; public float PathDur, PathT = -1f;
         public void FlyPast(Vector3 a, Vector3 b, Vector3 c, float secs) { PathA = a; PathB = b; PathC = c; PathDur = secs; PathT = 0f; transform.position = a; _y = float.NaN; }
+        /// <summary>QF70 (3): a close hover - after its fly-past (or at once) it flutters in a small slow circle round HoverC (radius HoverR,
+        /// a small bob), wings beating all the time; it eases onto the circle (1.5 m/s), never under its clearance.</summary>
+        [System.NonSerialized] public bool Hover; [System.NonSerialized] public Vector3 HoverC; [System.NonSerialized] public float HoverR = 0.35f;
 
         // ---- QF69 (3): the lift table round the orbit
         const int N = 120;
@@ -64,7 +67,20 @@ namespace Seven
                 var cm = Camera.main; var up = cm != null && !Wings ? (cm.transform.position - q).normalized : Vector3.up;
                 var fw = q - transform.position; if (fw.sqrMagnitude > 1e-5f) transform.rotation = Quaternion.LookRotation(fw, Vector3.Slerp(Vector3.up, up, Wings ? 0f : 0.8f));
                 transform.position = q; _y = q.y;
-                if (PathT >= 1f) { Centre = PathC - new Vector3(Mathf.Cos(Phase + Time.time * Speed) * Radius, Height, Mathf.Sin(Phase + Time.time * Speed) * Radius * 0.6f); }
+                if (PathT >= 1f && !Hover) { Centre = PathC - new Vector3(Mathf.Cos(Phase + Time.time * Speed) * Radius, Height, Mathf.Sin(Phase + Time.time * Speed) * Radius * 0.6f); }
+                Watch();
+                return;
+            }
+            if (Hover)
+            {
+                float ha = Phase + Time.time * 1.1f;
+                var hp = HoverC + new Vector3(Mathf.Cos(ha) * HoverR, 0.12f * Mathf.Sin(ha * 2.3f), Mathf.Sin(ha) * HoverR);
+                hp.y = Mathf.Max(hp.y, Tops.Under(hp, _span * 0.5f) + 0.5f);
+                Beat(Mathf.Sin(Time.time * Mathf.Max(Flap, 4f) * 6.283f));
+                var np = Vector3.MoveTowards(transform.position, hp, 1.5f * Time.deltaTime);
+                var tg = new Vector3(-Mathf.Sin(ha), 0f, Mathf.Cos(ha));
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(tg), 4f * Time.deltaTime);
+                transform.position = np; _y = np.y;
                 Watch();
                 return;
             }

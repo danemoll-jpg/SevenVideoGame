@@ -21,6 +21,7 @@ Models / settings (Round 7):
   given explicitly together with --speaker cat.
 """
 import json, os, re, sys, time, urllib.request, urllib.error
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import own_takes     # QF70 (1)
 
 ROOT = os.getcwd()
 KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
@@ -90,6 +91,9 @@ def main():
         if only and l["id"] not in only:
             continue
         if speaker and l["speaker"] != speaker:
+            continue
+        if own_takes.protected(l["id"]):     # QF70 (1): Dan's own takes are never re-generated
+            skipped += 1
             continue
         out = os.path.join(ROOT, "Unity/Assets/Audio/Voice", l["dir"], l["id"] + ".mp3")
         if os.path.exists(out) and not force:

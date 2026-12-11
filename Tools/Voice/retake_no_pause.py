@@ -14,6 +14,7 @@ The best take replaces Unity/Assets/Audio/Voice/<dir>/<id>.mp3 (the old one is k
 Docs/Previews/qf8/voice/); every take and its numbers go to Docs/Previews/qf8/voice/<id>_takes.txt.
 """
 import base64, json, os, re, subprocess, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import own_takes     # QF70 (1)
 
 ROOT = os.getcwd()
 KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
@@ -45,6 +46,7 @@ def silences(mp3):
 
 def main():
     lid, word = sys.argv[1], sys.argv[2]
+    if own_takes.protected(lid): sys.exit(1)     # QF70 (1)
     takes = int(sys.argv[sys.argv.index("--takes") + 1]) if "--takes" in sys.argv else 6
     lines = json.load(open(os.path.join(ROOT, "Unity/Assets/Audio/Voice/voice_lines.json"), encoding="utf-8"))
     lines = lines if isinstance(lines, list) else lines["lines"]
