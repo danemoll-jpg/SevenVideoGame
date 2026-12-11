@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — Dan may add items — wait for the prompt
+## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — to do (items 1–7)
 1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's
    re-voice still sounded excited, not like a question). Planning chat already put it in: his original is kept at
    Art/Source/voice/s08_02_cat_dan.mp3, and the game file Unity/Assets/Audio/Voice/s08_boarding/s08_02_cat.mp3 is replaced with it
