@@ -1,17 +1,13 @@
 # Active Development Plan — 7: The Observer
 
 ## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — Dan may add items — wait for the prompt
-1. **Chapter 1, s08_02_cat "Into the glowing beam?" still doesn't sound like a question** (Dan: "it sounds like he is just excited to
-   say it"). Why QF69 1 failed: only the question mark changed; the voice model reads a short noun phrase like this as a statement /
-   exclamation whatever the punctuation, so the re-voice came out upbeat. Fix (proposed, use unless Dan changes it):
-   - Reword so it **can only be read as a doubtful question**: Panther: **"Into the glowing beam? On purpose?"** (wary, flat and dry,
-     ears back, eyeing it; the pitch rising on "beam?" and again on "purpose?"). 7's "It's a tractor beam. It's perfectly safe." and his
-     "That's what they all say right before an abduction." follow unchanged.
-   - Generate several takes with Panther's voice using delivery tags (sceptical / wary / questioning, calm not excited; Eleven v3 if
-     his voice supports it), and **pick by ear and by pitch**: keep a take whose pitch rises at the end of each question (measure it)
-     and that has no excited energy.
-   - Check: put the chosen take next to the QF69 one in the report as a preview file; log **QUESTION RISE** with the end-of-phrase pitch
-     change. Update the subtitle, DIALOGUE.md and VOICE-LINES.md.
+1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's
+   re-voice still sounded excited, not like a question). Planning chat already put it in: his original is kept at
+   Art/Source/voice/s08_02_cat_dan.mp3, and the game file Unity/Assets/Audio/Voice/s08_boarding/s08_02_cat.mp3 is replaced with it
+   (raised ~5.5 dB with a limiter to match the other lines' loudness; 2.3 s, was 1.5 s). **Do not re-generate this line.** Only:
+   - check the scene timing fits the longer clip (7's answer doesn't start over it; any timing table / line length updated);
+   - keep the text "Into the glowing beam?" (subtitle, DIALOGUE.md, VOICE-LINES.md unchanged), and protect it from any batch re-voice
+     (mark it as Dan's own take wherever the voice tools keep that list).
 
 ## Quick fix QF69: Dan's small fixes (Dan, 2026-12-10) — done, rc28 (status below)
 1. **Chapter 1, s08_02_cat: "Into the glowing beam." should be a question** (Dan): Panther, wary, eyeing the beam: **"Into the glowing
