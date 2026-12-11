@@ -519,9 +519,27 @@ This should be a simple deliberate interaction, not a difficult puzzle or timed 
 |---|---|---|---|
 | FIN_11_06 | Archive | Continue? | Quiet. |
 | FIN_11_07 | 7 | Yes. | A pause, then certainty. |
+| FIN_11_07b | Archive | Received. | Softly, no fanfare. |
 | FIN_11_08 | 7 | All of it. | Places her hand on the surface. |
 
-### Final memory contribution
+### Final memory contribution — the tear crystal (QF71 1, Dan's idea)
+
+The seven crystals hold memories other peoples chose to keep. Her time with Panther is in no crystal: it lives only in her. So the
+last piece of the record is one she makes herself.
+
+- FIN_10 sets it up: at "I have eight more" (the tiny laugh through tears) a tear is visible on her cheek, and it stays there.
+- FIN_11 (as played since QF31 she stays kneeling with him; the archive's light runs out along the floor to them): the Archive asks
+  "Continue?" (FIN_11_06); a pause; 7: "Yes." (FIN_11_07). She leans out over the archive's light, Panther beside her. A close-up: the
+  tear falls from her cheek (slow, catching the light).
+- Where it lands it hardens into a small clear crystal, teardrop-shaped, glowing softly (a crystallising ripple / frost spreading from
+  the impact, a soft chime). It is the only new crystal in the game, and the one she made herself.
+- The archive draws its light in, and the memories below flow out of it.
+- The Archive, softly, no fanfare: "Received." (FIN_11_07b). 7: "All of it." (FIN_11_08) - her hand settles on the surface beside the
+  tear crystal.
+- The tear crystal stays there, glowing beside the seven, through FIN_13: the last thing the camera rests on before the pale light is one
+  held shot of the eight lights, the small one nearest Panther.
+- It fits FIN_06 ("Your memories were sealed until the seven crystals came home"): the old history came through the seven crystals; the
+  last, most personal part through hers.
 
 The ancient visions return briefly.
 

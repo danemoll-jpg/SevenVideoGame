@@ -39,6 +39,7 @@ namespace Seven
             base.Awake();
             Play("idle", 0f);
             FindEnergyPoint();
+            Satchel.Of(gameObject);                                  // QF71 (3): her crystal satchel, worn everywhere
         }
 
         // ---------------------------------------------------------------- Round 7: energy point (forehead dot)

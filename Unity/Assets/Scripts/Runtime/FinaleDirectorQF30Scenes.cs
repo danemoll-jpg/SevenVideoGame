@@ -46,6 +46,7 @@ namespace Seven
             yield return Cutscene(true);
             NoHud(true);
             QF30Watch.Free("FIN_10 - Panther's death and the long silence (scripted)");
+            CalibrateTear();                                            // QF71 (1): her cheek measured while she stands
             MusicSystem.Silence("FIN_10 - Panther's death, the long hold", 240f);
             if (Cat == null) yield break;
             if (Cat.enabled || Cat.transform.localScale.x < 2f) PantherFallen(true);
@@ -79,13 +80,19 @@ namespace Seven
             Shoot(P7 + fwd * 1.0f + side * 1.3f + Vector3.up * 0.95f, HerHead + Vector3.down * 0.3f, 38f, 0.01f);
             yield return Shot("f45a_just_stay_with_me");
             yield return Say("FIN_10", 5, 5);                           // Just stay with me.
+            TearOnCheek();                                              // QF71 (1): a tear on her cheek (it stays there until FIN_11)
             Shoot(HandR() + side * 0.85f + Vector3.up * 0.35f, HandR(), 32f, 0.01f);
             yield return Wait(2.0f);
             yield return Shot("f45b_insert_her_hands_on_his_fur");
             Shoot(P7 + fwd * 0.55f + side * 2.5f + Vector3.up * 0.9f, P7 + fwd * 0.5f + Vector3.up * 0.4f, 40f, 0.01f);
             yield return Say("FIN_10", 6, 6);                           // Don't worry... I have eight more.
             PlayReaction("seven", "laugh_soft");                      // a tiny, involuntary laugh through tears
-            yield return Wait(1.0f);
+            // QF71 (1): her face close - the tear on her cheek through the laugh
+            TearCloseUp(26f);
+            ImageGate.Expect(_tear != null ? _tear : Seven.transform, "a tear on her cheek (FIN_10)", 0f, "f45c_");
+            yield return Wait(0.6f);
+            yield return Shot("f45c_insert_a_tear_on_her_cheek");
+            yield return Wait(0.6f);
             yield return Say("FIN_10", 8, 8);                           // You'd better.
             if (ov != null) ov.LookAt = null;
             // his breathing slows; as the life leaves him he shrinks, slowly, back to his ordinary size - her arms follow him in

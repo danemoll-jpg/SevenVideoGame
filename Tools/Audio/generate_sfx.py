@@ -274,6 +274,10 @@ SFX = [
     ("gc_engine_drill", "Heavy mining machine engine with a large drill spinning: a grinding mechanical whirr over a deep diesel-like motor hum, steady.", 5, True, "Grand Circuit: the Tunneler's drill rig (loop)"),
     ("gc_engine_jet", "Small fast hover jet engine, a smooth high turbine whine with a soft roaring exhaust, steady, futuristic.", 5, True, "Grand Circuit: Ratwing's jet, Viper's and the Scree's bikes (loop)"),
     ("gc_engine_aquarium", "Low soft hover engine hum with water sloshing and gentle bubbles in a glass tank, steady.", 5, True, "Grand Circuit: the Cetacean's aquarium (loop)"),
+    # QF71: the satchel and the tear crystal
+    ("satchel_flap", "A soft canvas and leather shoulder bag flap lifted open, a quiet cloth rustle and a soft leather creak, close and gentle.", 1, False, "Every chapter: her satchel's flap opens (a crystal goes in / comes out)"),
+    ("satchel_close", "A soft leather bag flap falling closed with a muted cloth pat and a faint buckle tick, close and quiet.", 1, False, "Every chapter: her satchel's flap closes"),
+    ("tear_crystal", "A single tiny drop landing on smooth stone, then a delicate crystalline crackle of frost spreading and a soft pure glassy ring fading out, intimate and quiet.", 2.5, False, "Finale FIN_11: her tear hardens into the tear crystal"),
 ]
 
 

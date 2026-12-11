@@ -667,6 +667,13 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF71 (2026-12-11): 1.1.0-rc30 (build 2037, `game-2037`) PUBLISHED, Latest + `starter-2037` - the tear crystal (FIN_10 / FIN_11 / FIN_13,
+`FinaleDirectorQF71.cs`, logs `TEAR` / `TEAR CRYSTAL`), Venus's great tree (`FightDemoBuilderVenusQF71.cs`, `VenusLayout.GreatTree*`,
+`VenusDirectorQF71.cs`, `FIRST TREE`), the satchel (`Satchel.cs` replaces `RuneCase`: `RuneTake.Stow`, `SatchelInside`, `IN SATCHEL`, `SATCHEL CLEAR`).
+Status + "QF72: leftovers" in `TODO.md`.**
+Rules learned: a set-up coroutine started from `Start` dies for good if the object is switched off mid-wait (Venus hides 7 on arrival) - restart
+it from `OnEnable` and fit on demand. A worn prop must clear the body in climbing and fight poses too, not just walking: try several push-out
+directions. A close-up of a glowing thing on a lit floor whites out: dim the floor for the insert.
 **QF70 (2026-12-11): 1.1.0-rc29 (build 2036, `game-2036`) PUBLISHED, Latest + `starter-2036` - Dan's 7 fixes (s08_02_cat = Dan's own take,
 protected from re-voicing by `Tools/Voice/own_takes.json`; Mars's climb reason `MarsDirectorConduit.WhyClimb`; the Venus flyer distraction
 `VenusDirectorQF70.cs` + `FLYER WATCH`; every crystal taken by telekinesis from past the holder's footprint, `RuneTake` + `Footprint` + `HAND

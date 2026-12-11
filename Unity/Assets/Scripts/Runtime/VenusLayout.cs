@@ -64,6 +64,13 @@ namespace Seven
         public static readonly Vector3 GuardianSpot = new Vector3(30f, 0f, 222f);    // C03 at the temple entrance garden
         public static readonly Vector3 MeetSpot = new Vector3(30f, 0f, 217.5f);
         public const float DoorZ = 236f, DoorHalf = 3f, DoorH = 6.2f;
+        // QF71 (2): the great tree - right outside the temple entrance, west of the walk in (the vision's sapling, grown)
+        public static readonly Vector3 GreatTreeAt = new Vector3(19.4f, 0f, 226.8f);
+        public const float GreatTreeTrunkTop = 13.5f, TempleWalkX0 = 25f;
+        public static readonly Vector3[] GreatTreeArchFeet = { new Vector3(38.8f, 0f, 228.6f), new Vector3(9.5f, 0f, 223f), new Vector3(12.8f, 0f, 213.6f) };
+        /// <summary>Where the camera looks to see the tree's trunk / its canopy.</summary>
+        public static Vector3 GreatTreeTrunk => GreatTreeAt + Vector3.up * 4.5f;
+        public static Vector3 GreatTreeCrown => GreatTreeAt + new Vector3(1f, 17f, -1f);
         public static readonly Vector3 CubeAt = new Vector3(30f, 1.35f, 270f);       // the original cube, in its protected structure
         public const float CubeRoomZ = 258f;                                          // C04 at or past this
         public static readonly Vector3 CubeView = new Vector3(30f, 0f, 264.5f);

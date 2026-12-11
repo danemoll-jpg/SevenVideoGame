@@ -40,6 +40,8 @@ Camera: Wide — saucer and landscape: 7 comes down in the beam (no ramp) and lo
 ## VEN_B04 — TEMPLE ARRIVAL: A NATURAL TRANSITION TO WALKING (R11, cutscene)
 Camera: Wide — arrival. She dismounts; the bike settles into a low idle hover as the guardian approaches.
 
+- `VEN_B04_01` **7** (spoken): That tree's older than everything around it.
+- `VEN_B04_02` **Panther** (telepathic): The gardens grew out from it, by the look of it.
 
 ## VEN_B05 — THE LOWER GARDENS: RIDING TOWARD THE SOURCE (R11, cutscene)
 Trigger: After 7 agrees to help (end of VEN_C04).  
@@ -173,13 +175,13 @@ Trigger: Interact with guardian after VEN_S06.
 
 ## VEN_C09 — RECORD AND PERSONAL MEMORY (R12, cutscene)
 Trigger: Interact with cube after VEN_C08.  
-Camera: Over shoulder toward cube.; Hand approaches and touches.; Full-screen vision.; Match cut from the vision’s open palm to 7’s empty palm.; Eye close-up, gaze lowered.; Medium two-shot for the unanswered question.
+Camera: Over shoulder toward cube.; Hand approaches and touches.; Full-screen vision.; Match cut from the vision’s open palm to 7’s empty palm.; QF71 (2): then a match cut from the vision's sapling (its last frames: the young tree in the fresh earth) to the great tree outside, seen through the temple doorway from where she stands; she turns her head toward it.; Eye close-up, gaze lowered.; Medium two-shot for the unanswered question.
 
-- `VEN_C09_01` **7** (spoken): That tree… it was barely up to my knee.
+- `VEN_C09_01` **7** (spoken): That sapling… it was the great tree outside.
 - `VEN_C09_02` **Guardian** (spoken): You saw the first planting.
 - `VEN_C09_03` **7** (spoken): Someone was holding a seed. They were waiting for me to take it.
 - `VEN_C09_04` **Guardian** (spoken): The planting is in our record. That moment is not.
-- `VEN_C09_05` **7** (spoken): I think I knew them.
+- `VEN_C09_05` **7** (spoken): It felt like I knew them.
 
 ## VEN_C10 — RECEIVE THE RECORD (R12, cutscene)
 Trigger: Immediately after VEN_C09.  

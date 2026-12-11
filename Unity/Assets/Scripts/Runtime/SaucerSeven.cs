@@ -63,6 +63,7 @@ namespace Seven
             base.Awake();
             _hips = Bone(HumanBodyBones.Hips);
             Play("idle", 0f);
+            Satchel.Of(gameObject);                                  // QF71 (3): her crystal satchel, worn everywhere
         }
 
         Vector2 MoveInput => ScriptDriven ? ScriptMove : (Input != null ? Input.Move.ReadValue<Vector2>() : Vector2.zero);

@@ -37,6 +37,7 @@ namespace Seven
         public Transform WalkwayIntact;
         public ParticleSystem TremorStones;
         public Transform Saucer, Hatch, Vessel, VesselWater, Cube, CubeCage;
+        public Transform GreatTree;        // QF71 (2): the great tree outside the temple (wired at build time)
         public ElarimNpc Guardian, Attendant;
         public ElarimNpc[] Workers;
         public WormCreature[] Worms;
@@ -1177,6 +1178,7 @@ namespace Seven
             Seven.Place(VenusLayout.ParkSpot - Vector3.right * 1.7f + Vector3.forward * 1f, Vector3.forward);
             Seven.Lock(true);
             VenusState.SaveBike(Bike.transform.position, Bike.transform.eulerAngles.y, false);
+            yield return GreatTreeArrival();                                 // QF71 (2): the great tree, as she arrives
             Shoot(VenusLayout.ParkSpot + new Vector3(10f, 4f, -9f), VenusLayout.MeetSpot + Vector3.up * 2f, 55f);
             // QF23 (9): they walk TOGETHER and briefly - both start a couple of metres from the meeting spot (a cut)
             if (Guardian != null) { var gm = VenusLayout.MeetSpot + Vector3.forward * 1.6f; var gd = Flat(gm - Guardian.transform.position); if (gd.magnitude > 3f) Guardian.transform.position = gm - gd.normalized * 2.6f; Guardian.WalkTo(gm); }

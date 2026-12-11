@@ -1294,20 +1294,18 @@ namespace Seven
             if (probe != null) StartCoroutine(ShotWhileTalking("qf12_01_after_vision_talking", 2.5f));
             yield return Dlg.PlayScene(6, 3, 7);             // lines 3-7 (DIALOGUE.md scene 6)
             if (probe != null) Cap.Log(probe.Report());
-            // she looks at it once more, then puts it away in a pocket of her suit: out of sight, no glow on her at all
+            // she looks at it once more, then puts it away in her satchel (QF71 3: worn from the start; the first of its seven slots)
             ik.LookPos = Shape.position; ik.LookW = 1f;
-            FrameHer("into her pocket", null, 2.2f, 46f, 0.9f);
+            FrameHer("into her satchel", null, 2.2f, 46f, 0.9f);
             yield return Wait(1.0f);
-            var pocket = _carry.HipPoint + Seven.transform.forward * 0.04f;
-            ik.RightPos = pocket; ik.LookPos = pocket; ik.LookW = 0.5f; ik.Ease = 3f;
-            yield return Wait(0.55f);
-            yield return LogGrip("hand at the pocket", 0.05f);
-            { float h = RuneSizes.Measure(Shape); RuneSizes.Report("the Moon", _shapeSize0, h, h); }   // QF50 (9): pocketed as it is
-            _carry.Set(CarriedShape.Where.Pocket, 0.35f);
-            yield return Wait(0.5f);
+            ik.LookW = 0f; ik.RightW = 0f;
+            { float h = RuneSizes.Measure(Shape); RuneSizes.Report("the Moon", _shapeSize0, h, h); }   // QF50 (9): put away as it is
+            _carry.Set(CarriedShape.Where.Away, 0f);                                                      // the satchel's take carries it from her hand
+            yield return Satchel.Of(Seven.gameObject).Stow(Shape, 0, Cam, "qf71_03_moon");
+            Shape.gameObject.SetActive(true); _carry.Set(CarriedShape.Where.Pocket, 0f);                 // in the satchel: out of sight, no glow on her
+            yield return Wait(0.3f);
             yield return Shot("qf7_03_into_her_pocket");
-            ik.RightW = 0f; ik.LookW = 0f;
-            yield return Wait(0.5f);
+            yield return Wait(0.2f);
             Destroy(ik);
             if (Auto) Cap.Log($"dodecahedron into her pocket: in pocket {_carry.InPocket}, renderers shown {Shape.GetComponentInChildren<Renderer>().enabled}, lights on her {CountLightsOn(Seven.transform)}");
             Checkpoint(Chapter1State.CpDoor);

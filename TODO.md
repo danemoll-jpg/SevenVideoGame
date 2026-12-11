@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF71: the tear crystal, the first tree, the satchel (Dan, 2026-12-11) — to do (items 1–3)
+## Quick fix QF71: the tear crystal, the first tree, the satchel (Dan, 2026-12-11) — done, rc30 (status below)
 1. **Finale FIN_11: her memories of Panther go into the archive as a tear that becomes a crystal** (Dan's idea). The seven crystals hold
    memories other peoples chose to keep; her time with Panther is in no crystal, it lives only in her. So the last piece of the record
    is one she makes herself. FIN_10 already sets it up (the tiny laugh through tears at "I have eight more"): make that tear visible
@@ -61,6 +61,45 @@
    - Remove RuneCase (keep the checks' meaning: **IN CASE** becomes **IN SATCHEL**). Update STORY.md / the character notes.
    - Check: image-gate frames of the satchel in Chapter 1, the slide-in at Venus and Mars (side and front), riding the bike, and the
      finale take-out; log **SATCHEL CLEAR** = no bag vertex inside her body capsules in those poses.
+
+### QF71 status (2026-12-11)
+- **Published:** 1.1.0-rc30 (build 2037, `game-2037`, Latest) + `starter-2037` (the install artwork in the zip's `Seven/` folder and the
+  build's `Artwork`; the GameHub card points at it, pushed). The proof: 3 full builds (the 1st failed the HAND IK RELEASE check, the 2nd's
+  whole-game runs found the Venus satchel not fitted and the bag in her leg while climbing), whole-game A + B passed twice, the release
+  gate PASS (no new or worse shot). Walkthrough: `Builds/Playthrough/rc30/`.
+**In plain words:** the finale's last crystal is now her own tear; Venus has its great tree outside the temple, the one the vision's
+sapling grew into; 7 wears a satchel the whole game and puts each crystal into it. Previews in `Docs/Previews/qf71/`.
+1. **Tear crystal: DONE.** `FinaleDirectorQF71.cs`. FIN_10: a tear on her right cheek (measured on her drawn face, 3.5 mm off it).
+   FIN_11: "Continue?" / "Yes." -> the tear slides down and falls (side shot) -> where it lands on the archive's light it hardens
+   (frost ripple, `tear_crystal` + chime; the archive's light dims for the inserts so they don't white out) -> the archive draws its
+   light in -> the memories of Panther (as before) -> FIN_11_07b Archive "Received." -> FIN_11_08 "All of it." with her right hand
+   beside the crystal. It stays through FIN_13; the last held shot is the eight lights. Logs `TEAR (QF71 1)`, `TEAR CRYSTAL (QF71 1)`.
+   New / re-voiced: FIN_11_06, 07, 07b, 08 (transcribed: all match; "Continue?" reads as "Continue." - the question may be flat).
+2. **Great tree: DONE.** `FightDemoBuilderVenusQF71.cs` (trunk of twisted strands, buttress roots, seven limbs, canopy, three grown
+   arches, the court trees round it cleared), `VenusDirectorQF71.cs`: B04 arrival = roots -> the camera lifts up the trunk -> VEN_B04_01
+   (7) + VEN_B04_02 (Panther); C09: the vision's last frame cuts straight to the tree (trunk at x 0.72, the sapling's place), then her
+   empty palm; on VEN_C09_01 she turns toward the doors (an animated turn, 9 deg off the tree's bearing) and back after. VEN_C09_01 /
+   VEN_C09_05 re-voiced. Log `FIRST TREE (QF71 2)`: approach / match cut / look all PASS.
+3. **Satchel: DONE.** `Satchel.cs` (built on 7 in code: the bag on her right hip, the strap from the left shoulder resting on her drawn
+   body, the flap; `SatchelInside` = the close-up's padded insert with seven shaped slots). `RuneTake.Stow` everywhere: left hand lifts the
+   flap, right hand over the crystal palm-down slides it in, the look inside (the ones she has lit, empty slots dark, a ripple), the flap
+   closes; the finale takes each out. `RuneCase` gone; `IN CASE` -> `IN SATCHEL`. `SATCHEL CLEAR (QF71 3)`: 0 frames inside her body
+   (walking, riding, kneeling, idle).
+
+## QF72: leftovers from QF71's checks
+- **SATCHEL CLEAR in fights:** after the fix, 3 frames of 85,497 (run A, 1.2 cm deep) and 1 of 86,475 (run B, 0.5 cm) - a fast kick
+  reaches the bag before it swings clear. Climbing (was 468 frames, 8 cm) and riding are now 0.
+- **Chapter 1, the dodecahedron in her hand:** `HOLD (QF28 5)` wrist bend 127-149 deg (natural <= 70). Not new: the same number is in
+  every Chapter 1 run since QF40 (136 deg in QF40, 149 in beta5).
+- **Satchel flap:** in the Venus front shot her left hand passes 4 cm into the bag's body as it lifts the flap (`BODY vs PROPS`).
+- **Satchel look-inside:** the objective ("Touch the crystal") stays on screen over the close-up (as the QF70 leftover for the take).
+- **The tear-crystal close-up** (FIN_11) reads mostly as a soft glow beside her knee and Panther's head; the teardrop shape is small at
+  that distance.
+- **FIN_11_06 "Continue?"** transcribes as "Continue." - the question may sound flat. Two voice lines sit over 2 LU off the level target
+  (`make_voice_levels.py`).
+- **Chapter 1 from checkpoint 5** (a check run, not the whole-game run): the autopilot logged SOFT-LOCK? at the mining cut's climb-down
+  (it found its way on; the whole-game runs had 0 soft-locks).
+- **SEAT CONTACT** aboard: her soles 4-6 cm over the floor in the kneel / egg-chair sits (seen in both whole-game runs; not new).
 
 ## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — done, rc29 (status below)
 1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's

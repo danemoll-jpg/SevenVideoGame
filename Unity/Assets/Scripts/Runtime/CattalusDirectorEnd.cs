@@ -295,9 +295,11 @@ namespace Seven
             TwoShot((P7 + (Cat != null ? Cat.transform.position : P7)) * 0.5f, Vector3.right, 2.2f, 0.8f, 0.8f, 40f, 0.3f);
             yield return Say("CAT_09", 10, 12);                   // I know that place. / It's still here? / Come with me.
             if (pose != null) pose.EarToward = null;
-            // she puts the sphere safely away (the pocket - as the dodecahedron on the Moon)
+            // QF71 (3): she puts the sphere away in her satchel beside the others (the look inside: the seventh slot)
             LogHold("CAT_09 the sphere, left palm", hold);
             RuneSizes.Report("Cattalus", size0, size1, RuneSizes.Measure(Sphere));   // QF50 (9): put away as it is
+            tik.RightW = 0f;
+            if (Sphere != null) yield return Satchel.Of(Seven.gameObject).Stow(Sphere, 6, Cam, "c44_satchel");
             hold.Release("CAT_09 the sphere put away"); tik.ReleaseAll("CAT_09 the sphere put away");
             if (Sphere != null) Sphere.gameObject.SetActive(false);
             if (Trophy != null) Trophy.gameObject.SetActive(false);

@@ -581,8 +581,15 @@ namespace Seven.EditorTools
             var cube = BuildVenusCube(world, m, em);
             // VEN_03 court + garden: planters, trees, a fountain basin
             var fv = new List<Vector3>(); var ft = new List<int>();
-            for (int i = 0; i < 14; i++) Tree(fv, ft, rnd, new Vector3((i % 4 < 2 ? 15f : 39.5f) + (float)rnd.NextDouble() * 6f, 0f, 205f + (float)rnd.NextDouble() * 8f + (i % 2) * 18f), 7f + (float)rnd.NextDouble() * 5f);   // QF10: clear of the meeting line
+            var gtSkip = new List<Vector3>(); var gtSkipT = new List<int>();
+            for (int i = 0; i < 14; i++)
+            {
+                var tp = new Vector3((i % 4 < 2 ? 15f : 39.5f) + (float)rnd.NextDouble() * 6f, 0f, 205f + (float)rnd.NextDouble() * 8f + (i % 2) * 18f); float th = 7f + (float)rnd.NextDouble() * 5f;   // QF10: clear of the meeting line
+                if (NearGreatTree(tp)) Tree(gtSkip, gtSkipT, rnd, tp, th);      // QF71 (2): where the great tree stands (the same draws, so nothing else moves)
+                else Tree(fv, ft, rnd, tp, th);
+            }
             MeshObject("Court_Trees", SaveMesh(SmoothFinish(fv, ft), "Venus_CourtTrees"), m.leafDark, world);
+            var greatTree = BuildGreatTree(world, m);   // QF71 (2)
             MeshObject("Court_Fountain", SaveMesh(Lathe(new[] { new Vector2(0f, 0.4f), new Vector2(2.6f, 0.4f), new Vector2(2.8f, 0.7f), new Vector2(3.0f, 0f), new Vector2(0f, 0f) }, 0f, 360f, 32, null, new Vector3(22f, 0f, 200f)), "Venus_Fountain"), m.stone, world);
             Block("Court_FountainWater", new Vector3(19.8f, 0.42f, 197.8f), new Vector3(24.2f, 0.5f, 202.2f), m.water, world, false);
 
@@ -624,6 +631,7 @@ namespace Seven.EditorTools
             wg.Shape = Seven.Ground.Shape.Zones;
             wg.Zones = V.Zones.Select(z => new Seven.WorldGround.ZoneDef { Name = z.Name, Min = new Vector2(z.X0, z.Z0), Max = new Vector2(z.X1, z.Z1), Y0 = z.Y0, Y1 = z.Y1, Axis = z.Axis, Enabled = z.On }).ToArray();
             pads.Add(new Vector3(22f, 200f, 3.2f));             // the fountain
+            GreatTreePads(pads);                                 // QF71 (2): the great tree's trunk and its arches' feet
             pads.Add(new Vector3(V.CubeAt.x, V.CubeAt.z, 1.7f));   // the protected structure
             wg.ZoneObstacles = pads.ToArray();
 
@@ -813,7 +821,7 @@ namespace Seven.EditorTools
             var d = dirGo.AddComponent<Seven.VenusDirector>();
             d.Additive = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/Fx_additive.mat");   // QF40 (6): the guide light's halo
             d.Seven = s7; d.Cat = cat; d.Cam = ccam; d.Input = input; d.Dlg = dlg; d.UI = ui; d.Legend = legend; d.Bike = hb;
-            d.Saucer = saucer; d.Hatch = hatch; d.SaucerBeam = beamC; d.Vessel = vessel; d.VesselWater = water; d.Cube = cube; d.CubeCage = cage.transform;
+            d.Saucer = saucer; d.Hatch = hatch; d.SaucerBeam = beamC; d.Vessel = vessel; d.VesselWater = water; d.Cube = cube; d.CubeCage = cage.transform; d.GreatTree = greatTree;
             d.Guardian = guardian; d.Attendant = attendant; d.Workers = workers.ToArray(); d.Worms = worms.ToArray(); d.HerdSource = herdSource; d.HerdSourceLamp = herdLamp; d.CeilingDust = cdust;
             d.Flyers = flyers.ToArray(); d.Shape = shape; d.MaintGate = maintGate; d.Atmo = atmo.GetComponent<Seven.Atmosphere>();
             d.Slab = slab; d.BridgeRamps = ramps; d.WalkwayIntact = walkway; d.TremorStones = stones; d.SlabDust = slabDust; d.TkMotes = tkMotes;                 // QF10: the telekinesis bridge

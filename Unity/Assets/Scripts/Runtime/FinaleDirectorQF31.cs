@@ -529,7 +529,23 @@ namespace Seven
             MusicSystem.EndSilence(); MusicSystem.Level = 0.45f; MusicSystem.Play("moon_transfer", 5f); ThemeNow = "moon_transfer";
             StartCoroutine(Sobs());
             // the archive's light: out of the well along the floor toward her, then under them both
-            var light = StartCoroutine(ArchiveLightToHer(Auto ? 14f : 34f));
+            var light = StartCoroutine(ArchiveLightToHer(Auto ? 7f : 14f));
+            yield return HerOverHim(0, Auto ? 1.4f : 3.0f);
+            yield return HerOverHim(2, Auto ? 1.4f : 3.0f);
+            yield return light;
+            {
+                ImageGate.Expect(Seven.transform, "the archive's light under them both");
+                Shoot(P7 + fwd * 1.2f + side * 3.2f + Vector3.up * 1.6f, P7 + fwd * 0.5f + Vector3.up * 0.2f, 46f, 0.01f);
+                yield return Wait(0.6f);
+                yield return Shot("f51b_the_archive_light_under_them_both");
+            }
+            // QF71 (1): "Continue?" - "Yes." - the tear falls and becomes the crystal she makes herself; the archive draws its light in
+            yield return DialogueFraming.Over("the archive (its voice) over her, kneeling in its light", SayIds("FIN_11_06"));   // Continue?
+            yield return Wait(1.3f);
+            TearCloseUp(30f);
+            yield return SayIds("FIN_11_07");                                                                               // Yes.
+            yield return TearBecomesCrystal();
+            yield return ArchiveDrawsIn();
             // their moments together, intercut with her bowed over him
             int shown = 0; string src;
             if (MemoriesVideo != null && !DemoBoot.NoVideo)
@@ -570,13 +586,24 @@ namespace Seven
                     }
             }
             UI.SetVideo(null, 1f, 0f);
-            yield return HerOverHim(3, Auto ? 1.2f : 2.6f);
-            yield return light;
-            ImageGate.Expect(Seven.transform, "the archive's light under them both");
-            Shoot(P7 + fwd * 1.2f + side * 3.2f + Vector3.up * 1.6f, P7 + fwd * 0.5f + Vector3.up * 0.2f, 46f, 0.01f);
-            yield return Wait(0.6f);
-            yield return Shot("f51b_the_archive_light_under_them_both");
-            Log($"FIN_10 -> FIN_12 (QF31 A3/A4): she stayed kneeling over him, crying softly; the memories of Panther intercut with her bowed over him - {shown} from {src}; the archive's light ran out along the floor to her and under them both (her testimony, Panther included, completes the record - no walk back, no carry)");
+            // QF71 (1): back to her over the tear crystal - "Received." (softly, no fanfare) - "All of it." (her hand beside it)
+            {
+                var toT = Flat(_tearCrystalAt - P7); var tside = Vector3.Cross(Vector3.up, toT.sqrMagnitude > 0.001f ? toT.normalized : fwd);
+                Shoot(_tearCrystalAt + tside * 1.05f - toT.normalized * 0.15f + Vector3.up * 0.75f, Vector3.Lerp(_tearCrystalAt, HerHead, 0.35f), 44f, 0.01f);
+                if (UI.FadeAlpha > 0.5f) yield return VideoHandoff.Reveal("FIN_11 back to the tear crystal", UI, 0.45f, 0f);
+                ImageGate.Expect(_tearCrystal != null ? _tearCrystal : Seven.transform, "7 over the tear crystal (\"Received.\")", 0f, "f51g_");
+                yield return Wait(0.5f);
+                yield return Shot("f51g_received_the_tear_crystal_beside_her");
+                yield return DialogueFraming.Over("the archive (its voice) over her and the tear crystal", SayIds("FIN_11_07b"));   // Received.
+                StartCoroutine(HandBesideTheCrystal());
+                yield return Wait(0.4f);
+                yield return SayIds("FIN_11_08");                                                                                // All of it.
+                ImageGate.Expect(Seven.transform, "7, her hand on the surface beside the tear crystal", 0f, "f51h_");
+                yield return Wait(0.5f);
+                yield return Shot("f51h_all_of_it_her_hand_beside_the_tear_crystal");
+                HandOffTheSurface();
+            }
+            Log($"FIN_10 -> FIN_12 (QF31 A3/A4 + QF71 1): she stayed kneeling over him, crying softly; the archive's light ran out along the floor to her and under them both; \"Continue?\" - \"Yes.\"; her tear became the tear crystal; the memories of Panther flowed out of the archive - {shown} from {src}; \"Received.\" - \"All of it.\" (no walk back, no carry)");
             yield return ReceivedQF31();
         }
         void KneelWithHim()
@@ -742,6 +769,7 @@ namespace Seven
             if (Crew != null) for (int i = 0; i < Crew.Length; i++) if (Crew[i] != null && !Crew[i].gameObject.activeSelf) { Crew[i].gameObject.SetActive(true); Crew[i].transform.position = L.CrewAt(i); Crew[i].transform.rotation = Quaternion.LookRotation(Flat(L.BarrierAt - L.CrewAt(i))); }
             if (Worker != null) { Worker.gameObject.SetActive(true); Worker.transform.position = new Vector3(11.5f, L.Y, -150.9f); Worker.transform.rotation = Quaternion.LookRotation(Flat(P7 - Worker.transform.position)); }
             Restrained(true);
+            yield return EightLights();                                 // QF71 (1): one held view of the eight lights, the small one nearest Panther
             // the light simply begins to fall on her (the Voice speaks once, QF35 - below); she lifts her head toward it
             var colAt = new Vector3(P7.x, L.Y, P7.z);
             var beam = AscentColumn(colAt);

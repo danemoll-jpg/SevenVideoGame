@@ -49,8 +49,8 @@ namespace Seven
 
         static bool InCase(Transform t)
         {
-            for (var p = t; p != null; p = p.parent) if (p.name == "RuneCase") return true;
-            foreach (var c in RuneCase.Live) if (c != null && c.gameObject.activeInHierarchy && Vector3.Distance(c.position, t.position) < RuneCase.R + 0.25f) return true;
+            // QF71 (3): her satchel - a crystal at / in its opening is being put away
+            foreach (var c in Satchel.All) if (c != null && c.Ready && Vector3.Distance(c.Opening, t.position) < 0.25f) return true;
             return false;
         }
 

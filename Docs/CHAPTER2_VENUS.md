@@ -325,6 +325,16 @@ court.
 
 Camera: Wide — arrival. She dismounts; the bike settles into a low idle hover as the guardian approaches.
 
+*(QF71 2, Dan: the great tree. One great ancient tree stands right outside the temple entrance, beside the walk in - clearly the oldest
+thing in the gardens: a massive flared trunk, roots spreading under the paving, the garden's grown arches curving out from it, a broad
+canopy over the walk. As she arrives the camera starts at its roots behind her and lifts up the trunk to the canopy; she looks up at it.)*
+
+VEN_B04_01 | 7 — quietly, looking up  
+“That tree's older than everything around it.”
+
+VEN_B04_02 | Panther, telepathic  
+“The gardens grew out from it, by the look of it.”
+
 Continue with VEN_C03 (“What brings you here?” …) and VEN_C04 as written.
 
 SCENE VEN_B05 — THE LOWER GARDENS: RIDING TOWARD THE SOURCE
@@ -747,6 +757,7 @@ Camera:
 - Hand approaches and touches.
 - Full-screen vision.
 - Match cut from the vision’s open palm to 7’s empty palm.
+- QF71 (2): then a match cut from the vision's sapling (its last frames: the young tree in the fresh earth) to the great tree outside, seen through the temple doorway from where she stands; she turns her head toward it.
 - Eye close-up, gaze lowered.
 - Medium two-shot for the unanswered question.
 
@@ -760,7 +771,7 @@ vision.
 **Dialogue after the vision (updated by Dan, 2026-11-18 — replaces the old C09 lines):**
 
 VEN_C09_01 | 7  
-“That tree… it was barely up to my knee.”
+“That sapling… it was the great tree outside.”
 
 VEN_C09_02 | Guardian  
 “You saw the first planting.”
@@ -773,8 +784,8 @@ A pause.
 VEN_C09_04 | Guardian  
 “The planting is in our record. That moment is not.”
 
-VEN_C09_05 | 7  
-“I think I knew them.”
+VEN_C09_05 | 7 — puzzled, gentle  
+“It felt like I knew them.”
 
 Hold briefly. Avoid a frightened reaction.
 

@@ -168,6 +168,10 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 |---|---|---|---|
 | `FIN_11_05b` | Tunneler | Fine. Keep your history. You'll still need someone to run the drills. | Sneering, still sure of himself |
 | `FIN_11_05c` | Scree elder | We always ran them. Now we'll run them for ourselves. | Calm, not gloating |
+| `FIN_11_06` | Archive | Continue? | Quiet |
+| `FIN_11_07` | 7 | Yes. | A pause, then certainty |
+| `FIN_11_07b` | Archive | Received. | Softly, no fanfare |
+| `FIN_11_08` | 7 | All of it. |  |
 
 ## FIN_12 — Received
 

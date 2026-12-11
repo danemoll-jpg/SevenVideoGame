@@ -102,7 +102,8 @@ for lid, who, said, act in EXTRA: rows.append((lid, who, said, act))
 # QF31 (Dan's rework of the ending): the carry, "You're staying with me", the walk back to the archive, the separate memory step
 # (the Archive's "Continue?" / "Yes." / "All of it.") and the worker's exchange after his death go; "We'll look after him." /
 # "Thank you." go with them (she takes him with her). Their audio is removed by generate_finale_voices.py --prune.
-CUT = {"FIN_11_01", "FIN_11_02", "FIN_11_03", "FIN_11_04", "FIN_11_05", "FIN_11_05a", "FIN_11_06", "FIN_11_06b", "FIN_11_07", "FIN_11_08",
+# QF71 (1, Dan): FIN_11_06 "Continue?" / FIN_11_07 "Yes." / FIN_11_08 "All of it." are back, round the tear crystal, + FIN_11_07b "Received."
+CUT = {"FIN_11_01", "FIN_11_02", "FIN_11_03", "FIN_11_04", "FIN_11_05", "FIN_11_05a", "FIN_11_06b",
        "FIN_13_01", "FIN_13_02", "FIN_13_03",
        "FIN_03_01", "FIN_05_P1"}   # QF46 (18 / 19): replaced by FIN_03_C4-C6 and FIN_05_A1-A9
 for lid, who, said, act in rows:

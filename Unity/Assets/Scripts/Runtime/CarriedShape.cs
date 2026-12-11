@@ -94,6 +94,7 @@ namespace Seven
         {
             get
             {
+                var sat = GetComponent<Satchel>(); if (sat != null && sat.Ready) return sat.Opening;   // QF71 (3): her satchel
                 var basis = transform;
                 var h = _hips != null ? _hips.position : transform.position + Vector3.up * 0.95f;
                 return h + basis.right * HipOffset.x + basis.up * HipOffset.y + basis.forward * HipOffset.z;

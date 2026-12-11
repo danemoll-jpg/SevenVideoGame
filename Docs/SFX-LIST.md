@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-221 sounds.
+224 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -231,3 +231,6 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `gc_engine_drill` | Heavy mining machine engine with a large drill spinning: a grinding mechanical whirr over a deep diesel-like motor hum, steady. | 5 | yes | Grand Circuit: the Tunneler's drill rig (loop) |
 | `gc_engine_jet` | Small fast hover jet engine, a smooth high turbine whine with a soft roaring exhaust, steady, futuristic. | 5 | yes | Grand Circuit: Ratwing's jet, Viper's and the Scree's bikes (loop) |
 | `gc_engine_aquarium` | Low soft hover engine hum with water sloshing and gentle bubbles in a glass tank, steady. | 5 | yes | Grand Circuit: the Cetacean's aquarium (loop) |
+| `satchel_flap` | A soft canvas and leather shoulder bag flap lifted open, a quiet cloth rustle and a soft leather creak, close and gentle. | 1 |  | Every chapter: her satchel's flap opens (a crystal goes in / comes out) |
+| `satchel_close` | A soft leather bag flap falling closed with a muted cloth pat and a faint buckle tick, close and quiet. | 1 |  | Every chapter: her satchel's flap closes |
+| `tear_crystal` | A single tiny drop landing on smooth stone, then a delicate crystalline crackle of frost spreading and a soft pure glassy ring fading out, intimate and quiet. | 2.5 |  | Finale FIN_11: her tear hardens into the tear crystal |

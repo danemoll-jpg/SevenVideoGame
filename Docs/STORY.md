@@ -106,6 +106,14 @@ The shared history becomes accessible through all seven temples. People can expe
 
 She gives the civilizations knowledge without choosing their future for them. Her journey with the cat becomes part of the history she preserves.
 
+**The tear crystal (QF71 1, Dan, 2026-12-11):** the seven crystals hold the memories other peoples chose to keep (the old history comes
+home through them: FIN_06, "Your memories were sealed until the seven crystals came home"). Her time with Panther is in no crystal; it
+lives only in her. So the last piece of the record is one she makes herself: in FIN_11 the Archive asks "Continue?" - "Yes." - she
+leans over its light beside him, and a tear from her cheek (there since her laugh through tears at "I have eight more") falls and
+hardens into a small clear teardrop-shaped crystal, the only new crystal in the game. The archive draws its light in, her memories of
+Panther flow out of it, "Received." - "All of it." The tear crystal stays on the archive beside the seven, the eighth light nearest
+Panther, until the pale light takes them.
+
 Her responsibility is fulfilled.
 
 ## The final scene
@@ -120,6 +128,12 @@ callback": a short arrival, "Panther?" / "Hello.", the selected moments, ending 
 No post-credits scene. **The closing credits roll over Kyle's original art** (`Art/Reference/kyle_*.jpg`, his concept pieces in
 turn, slow fades / gentle drift), after the final held image.
 The credits music is `credits_theme.mp3`, a Suno cover of the menu theme (`Docs/MUSIC.md`).
+
+**Her satchel (QF71 3, Dan, 2026-12-11):** 7 wears a soft shoulder satchel across her body from Chapter 1 on (the strap from her
+left shoulder to her right hip, the bag on the outside of her hip, plain grey and a little worn). It is where the crystals travel:
+after each take she lifts the flap with her left hand and slides the crystal in with her right; inside, a padded insert has seven
+shaped slots, one for each crystal, the ones she has softly lit, the empty ones dark. In the finale (FIN_05) she takes each crystal out
+of the same satchel to set it on its pedestal. (It replaces QF45's lit case that appeared in her hands for each take.)
 
 **The cat's name — Panther (Dan, 2026-11-18):** he has no name in Chapter 1. On Venus, as 7 is about to ride off on the hover bike, she asks what to call him: "Panther." (She looks the small cat up and down; he notices.) From then on he is Panther — subtitles and dialogue labels use "Panther" from that line on.
 

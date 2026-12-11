@@ -38,7 +38,7 @@ namespace Seven
             var l = new List<MeshFilter>();
             if (rune == null) return l;
             var seven = ChapterSeven.Live != null ? ChapterSeven.Live.transform : null;
-            bool Skip(MeshFilter mf) => mf == null || mf.sharedMesh == null || mf.transform.IsChildOf(rune) || (seven != null && mf.transform.IsChildOf(seven)) || mf.name.StartsWith("RuneCase") || mf.GetComponentInParent<BubbleHelmet>() != null || mf.name.Contains("Helmet") || (mf.transform.parent != null && mf.transform.parent.name == "RuneCase");
+            bool Skip(MeshFilter mf) => mf == null || mf.sharedMesh == null || mf.transform.IsChildOf(rune) || (seven != null && mf.transform.IsChildOf(seven)) || mf.name.StartsWith("Satchel") || mf.GetComponentInParent<BubbleHelmet>() != null || mf.name.Contains("Helmet") ;
             if (holder != null) foreach (var mf in holder.GetComponentsInChildren<MeshFilter>()) if (!Skip(mf) && !l.Contains(mf)) l.Add(mf);
             var rb = new Bounds(rune.position, Vector3.one * 0.15f); foreach (var rr in rune.GetComponentsInChildren<Renderer>()) rb.Encapsulate(rr.bounds);
             rb.Expand(0.7f);

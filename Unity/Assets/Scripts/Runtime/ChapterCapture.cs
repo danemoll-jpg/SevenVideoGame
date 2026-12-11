@@ -168,6 +168,7 @@ namespace Seven
             if (ChapterSeven.BladeFrames > 0) Log(ChapterSeven.BladeSummary());   // QF21 (9)
             if (ChapterSeven.EdgeOuter + ChapterSeven.EdgeInner + ChapterSeven.EdgeFlat > 0) Log(ChapterSeven.EdgeSummary());   // QF69 (19)
             if (TkAudit.Done > 0) Log(TkAudit.Summary());                          // QF24 (14)
+            Log(Satchel.ClearSummary());                                           // QF71 (3)
             DialoguePlayer.ReportOverlaps("the whole run");                        // QF24 (3)
             RuneWord.Report("the whole run");                                      // QF51 (1)
             if (CattalusRace.FieldChecks > 0) Log(CattalusRace.FieldSummary());    // QF51 (4)

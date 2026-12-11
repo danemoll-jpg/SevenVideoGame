@@ -231,23 +231,11 @@ namespace Seven
         /// open crystal case out to him (the one case of RuneTake, every crystal she carries in its place) and the line plays over it.</summary>
         IEnumerator CrystalsInHerCase()
         {
+            // QF71 (3): she opens her satchel toward him and the look inside shows every crystal she carries (no case spawned in her hands)
             var fw = Flat(L.WorkerAt - P7).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(Seven.transform.forward).normalized;
-            var r = Vector3.Cross(Vector3.up, fw);
-            var held = P7 + Vector3.up * 1.16f + fw * 0.37f;        // where RuneTake holds the case
-            var box = RuneCase.Make(held, fw, -1, RuneMat(), out _, out int n);
-            var hold = HoldPose.On(Seven.gameObject); hold.Hold(box.transform, true, true, "her crystal case (FIN_03_07)");
-            // from the worker's side, down into the case: her hands, the crystals, her behind them (the first clear line)
-            var cands = new[] { held + fw * 0.62f + r * 0.18f + Vector3.up * 0.48f, held + fw * 0.55f - r * 0.22f + Vector3.up * 0.5f, held + r * 0.55f + Vector3.up * 0.5f, held - r * 0.55f + Vector3.up * 0.5f };
-            var cam = cands[0]; foreach (var c in cands) if (ChapterCamera.ClearLine(c, held) && !RideProbe.Overlap(c, 0.12f, null, null, true)) { cam = c; break; }
-            Shoot(cam, held, 40f, 0.01f);
-            ImageGate.Expect(box.transform, $"the {n} crystals in her open case (FIN_03_07)", 0f, "f05b_");
-            yield return Wait(0.5f);
-            yield return Shot("f05b_insert_the_crystals_in_her_case");
-            Log($"FIN_03_07 (QF63): the worker's \"like those\" over her open crystal case - {n} crystal(s) in it");
-            yield return DialogueFraming.Over("the crystals in her case (QF63, FIN_03_07)", Say("FIN_03", 7, 7));   // This passage is older than the mine. There are marks on the walls like those.
-            hold.Release("the crystal case is put away (FIN_03_07)");
-            foreach (var rr in box.GetComponentsInChildren<Renderer>()) rr.enabled = false;
-            Destroy(box, 1.0f);
+            int n = RecordSet.Collected().Count;
+            Log($"FIN_03_07 (QF63 / QF71 3): the worker's \"like those\" over the crystals in her open satchel - {n} crystal(s) in it");
+            yield return Satchel.Of(Seven.gameObject).ShowInsideDuring(Cam, "f05b", DialogueFraming.Over("the crystals in her satchel (QF63, FIN_03_07)", Say("FIN_03", 7, 7)));   // This passage is older than the mine. There are marks on the walls like those.
         }
 
         // ------------------------------------------------------------------------------------------ FIN_03: the people keeping it running
@@ -466,10 +454,21 @@ namespace Seven
             yield return Cutscene(true);
             var s = L.Socket(i); var toS = Flat(s - L.ChamberC).normalized; var stand = s - toS * 0.95f;
             Seven.Place(stand, toS);
-            var rune = _runes[i]; rune.gameObject.SetActive(true);
+            var rune = _runes[i];
             var hold = HoldPose.On(Seven.gameObject);
-            rune.position = P7 + Vector3.up * 1.05f + toS * 0.34f;
-            hold.Hold(rune, true, true, $"the {L.SocketRunes[i]}", RuneR(i));
+            // QF71 (3): out of her satchel - the flap up, the crystal out into her right hand, then both hands on it
+            {
+                var sat = Satchel.Of(Seven.gameObject); var rr = Vector3.Cross(Vector3.up, toS);
+                var look = sat.Ready ? sat.Opening + Vector3.up * 0.15f : P7 + Vector3.up;
+                Shoot(look + rr * 1.35f + toS * 0.55f + Vector3.up * 0.25f, look, 40f, 0.01f);
+                ImageGate.Expect(sat.Ready ? sat.Bag : Seven.transform, $"the {L.SocketRunes[i]} out of her satchel", 0f, $"f14b_rune_{i + 1}");
+                var take = StartCoroutine(sat.TakeOut(rune, i));
+                yield return Wait(0.55f);
+                yield return Shot($"f14b_rune_{i + 1}_{L.SocketRunes[i]}_out_of_her_satchel");
+                yield return take;
+            }
+            rune.gameObject.SetActive(true);
+            { var r0 = rune.position; var r1 = P7 + Vector3.up * 1.05f + toS * 0.34f; hold.Hold(rune, true, true, $"the {L.SocketRunes[i]}", RuneR(i)); for (float t = 0f; t < 1f; t += Time.deltaTime / 0.3f) { rune.position = Vector3.Lerp(r0, r1, Mathf.SmoothStep(0f, 1f, t)); yield return null; } rune.position = r1; }
             // QF30 (2): Panther waits on the far side of her from the camera, and the shot is the first framing with her hands, the rune
             // and the socket all in clear view (rc1's fixed angle had a column / pedestal between the camera and the third socket)
             var cam = RuneShot(i, stand, toS);

@@ -912,18 +912,20 @@ namespace Seven
             // palm up in front of her at chest height (ready for the match cut)
             var fw = Flat(Seven.transform.forward).normalized;
             StartCoroutine(PalmUpLater(ik, P7 + Vector3.up * 1.22f + fw * 0.42f + Seven.transform.right * 0.06f, 1.2f));
-            yield return Vision2Play(() =>
-            {
-                // match cut: the vision's offered palm -> her empty palm (framed on the hand alone, from above and in front -
-                // the floor beyond it, never her body). QF46 (15): placed while the clip's last frame still covers the screen
-                var palm = Seven.Bone(HumanBodyBones.RightHand) != null ? Seven.Bone(HumanBodyBones.RightHand).position : ik.RightPos;
-                // from straight above the open hand, tight: only her hand and the floor below it (never her body)
-                Shoot(palm + Vector3.up * 0.62f + fw * 0.12f, palm + fw * 0.02f, 24f, 0.01f);
-            });
+            // QF71 (2): the vision's last frame (the sapling in the fresh earth, lower right) cuts straight to the great tree outside,
+            // framed the same way; then her empty palm (QF46 15's palm match follows it)
+            yield return Vision2Play(() => GreatTreeMatchFraming());
             UI.SetFade(0f);
             yield return null;
+            yield return GreatTreeMatchHold();
+            {
+                // her empty palm (framed on the hand alone, from above and in front - the floor beyond it, never her body)
+                var palm = Seven.Bone(HumanBodyBones.RightHand) != null ? Seven.Bone(HumanBodyBones.RightHand).position : ik.RightPos;
+                Shoot(palm + Vector3.up * 0.62f + fw * 0.12f, palm + fw * 0.02f, 24f, 0.01f);
+            }
+            yield return Wait(0.3f);
             yield return Shot("c09_03_match_cut_her_empty_palm");
-            Log("C09 match cut: the vision's offered palm (its last frame) -> a close shot of 7's empty palm, cut straight (no fade)");
+            Log("C09 (QF71 2): the vision's last frame -> the great tree (match on the sapling), then 7's empty palm");
             yield return Wait(1.2f);
             // eye close-up, gaze lowered
             { var hd = Head7; Shoot(hd + fw * 0.85f + Seven.transform.right * 0.22f - Vector3.up * 0.06f, hd + Vector3.up * 0.02f, 30f, 0.01f); }
@@ -933,7 +935,14 @@ namespace Seven
             ik.RightW = 0f; ik.Lean = 0f; ik.Alive = true;   // QF38 (2): the touch is over - she straightens (the lean eases out), her head lives again
             _coverage = true; _lastSpeaker = null;
             var probe = Shots ? BodyProbe.Begin(Seven.gameObject, "Venus, after the second vision (C09 1-5)") : null;
-            yield return Say("VEN_C09", 1, 4);
+            _coverage = false;
+            yield return LookTowardTheTree(ik);                              // QF71 (2): she turns toward the doors - the tree beyond
+            yield return Say("VEN_C09", 1, 1, false);                       // That sapling... it was the great tree outside.
+            ik.LookW = 0f;
+            yield return TurnBackFromTheTree();
+            _coverage = true; _lastSpeaker = null;
+            yield return Say("VEN_C09", 2, 4);
+            FirstTreeSummary();
             // the unanswered question: a medium two-shot; hold briefly (no frightened reaction)
             if (Guardian != null) TwoShot(Guardian, _side, 5.6f);
             yield return Say("VEN_C09", 5, 5, false);

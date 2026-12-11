@@ -23,3 +23,14 @@ look **natural**: Venus is the First Garden Age, a completely **organic** world.
   `kyle_7_riding_city`, `kyle_7_riding_fog`.
 - Check: captures from the riding camera along the whole route and a few high wide shots — no visible platform edges,
   undersides or void; the bike rides smoothly over the terrain (no snagging on slopes).
+
+## The great tree (QF71 2, Dan, 2026-12-11)
+
+One **great ancient tree** stands right outside the temple entrance, west of the walk in (`VenusLayout.GreatTreeAt` (19.4, 226.8),
+built by `Editor/FightDemoBuilderVenusQF71.cs`): the oldest thing in the gardens and the second vision's sapling, grown. A massive
+flared trunk of strands twisting round a core (to 13.5 m, ~4.6 m across at the foot), nine buttress roots spreading out - the ones
+toward the walk run on under its paving (never above it) -, broad limbs and a broadleaf canopy over the walk, and three of the
+garden's grown arches curving out of the trunk (one over the walk, >= 7.4 m above the paving; feet `GreatTreeArchFeet`). The court
+trees that stood there are left out (`NearGreatTree`). Nothing of it is walkable; ground pads on the trunk and the arches' feet.
+Shown as she arrives (B04: the camera lifts up the trunk, VEN_B04_01 / 02) and in C09's match cut from the vision's sapling.
+

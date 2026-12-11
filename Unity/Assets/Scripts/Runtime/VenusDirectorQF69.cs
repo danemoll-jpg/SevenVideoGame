@@ -71,63 +71,24 @@ namespace Seven
             yield return Shot("qf69_06_a_c10_the_cube_in_her_hands_close");
             bool first = VenusState.AwardRecord();
             RuneTake.Note("Venus", true, true, true); _runeHere = true;          // QF45 (9)
-            // into her case, beside the dodecahedron (the case's place is made for it: it keeps its size)
-            hold.Release("C10: the cube goes into her case (QF69 6)");
-            AudioKit.Play("energy_point", heldAt, 0.7f);
-            var above = heldAt + Vector3.up * 0.18f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { Cube.position = Vector3.Lerp(heldAt, above, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-            MakeCaseQF69(heldAt, fw);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.0f) { Cube.position = Vector3.Lerp(above, _cubeSlot.position, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
-            Cube.position = _cubeSlot.position;
-            AudioKit.Play("release_click", heldAt, 0.5f);
+            // QF71 (3): into her satchel (worn since the Moon), beside the dodecahedron: the flap, the slide in, the look inside
+            hold.Release("C10: her right hand alone takes the cube to the satchel (QF71 3)");
+            Cube.SetParent(_cubeParent0, true);
+            yield return Satchel.Of(Seven.gameObject).Stow(Cube, 1, Cam, "qf69_06_b");
             float inCase = RuneSizes.Measure(Cube); RuneSizes.Report("Venus", _cubeSize0, inCase, inCase);
-            ImageGate.Expect(Cube, "the cube in her case beside the dodecahedron", 0f, "qf69_06_b_insert");
-            CaseCloseUpQF69(heldAt, fw, rt);
-            yield return Wait(0.6f);
-            yield return Shot("qf69_06_b_insert_c10_the_cube_in_her_case_beside_the_dodecahedron");
-            yield return Wait(0.5f);
             CrystalWatch.Carry(Cube, false);
-            Log($"C10 (QF69 6): ONE take - the cube rose out of its cup, came to her hands (in them {(hold.Weight > 0.5f ? "yes" : "eased")}), into her case beside the dodecahedron; awarded {(first ? "now (first time)" : "ALREADY (no second award)")}, awards {VenusState.RecordAwards} (must be 1); she keeps the case in her hands into C12 (no control in between)");
-        }
-
-        void MakeCaseQF69(Vector3 at, Vector3 fw)
-        {
-            var body = Cube != null ? Cube.GetComponentInChildren<Renderer>() : null;
-            _cubeCase = RuneCase.Make(at + Vector3.down * 0.03f, fw, 1, body != null ? body.sharedMaterial : null, out _cubeSlot, out int others);
-            HoldPose.On(Seven.gameObject).Hold(_cubeCase.transform, true, true, "her crystal case (QF69 6)");
-            Log($"C10 / C12 (QF69 6): her case in both hands - the cube's place + {others} other crystal(s) (the dodecahedron{(others > 1 ? " and more" : "")})");
-        }
-        void CaseCloseUpQF69(Vector3 at, Vector3 fw, Vector3 rt)
-        {
-            var cands = new[] { at + fw * 0.4f + Vector3.up * 0.5f + rt * 0.08f, at + rt * 0.45f + Vector3.up * 0.5f, at - rt * 0.45f + Vector3.up * 0.5f };
-            var pick = cands[0]; foreach (var c in cands) if (ChapterCamera.ClearLine(c, at)) { pick = c; break; }
-            Shoot(pick, at, 38f, 0.01f);
+            Log($"C10 (QF69 6 / QF71 3): ONE take - the cube rose out of its cup, came to her hands (in them {(hold.Weight > 0.5f ? "yes" : "eased")}), into her satchel beside the dodecahedron; awarded {(first ? "now (first time)" : "ALREADY (no second award)")}, awards {VenusState.RecordAwards} (must be 1)");
         }
 
         /// <summary>C12_01 "These came from different worlds." over the two crystals in her case; then it is put away. If C12 starts
         /// on its own (a reload / Scene Select after C10) she takes the case out first - the cube already in it (not a second take).</summary>
         IEnumerator BothInCaseQF69(SevenTableIK ik)
         {
-            var fw = Flat(Seven.transform.forward).normalized; var rt = Vector3.Cross(Vector3.up, fw);
-            Vector3 at;
-            if (_cubeCase == null)
-            {
-                at = P7 + Vector3.up * 1.12f + fw * 0.42f;
-                QF30Watch.HoldAllowed = true;
-                if (Cube != null) { _cubeParent0 = Cube.parent; CrystalWatch.Track("Venus", Cube); }
-                MakeCaseQF69(at, fw);
-                if (Cube != null) { Cube.gameObject.SetActive(true); Cube.position = _cubeSlot.position; }
-                yield return Wait(0.8f);
-                Log("C12 (QF69 6): started on its own - she takes her case out (the cube already in it, beside the dodecahedron)");
-            }
-            else at = _cubeCase.transform.position + Vector3.up * 0.03f;
-            ImageGate.ExpectPoint(at, "the dodecahedron and the cube side by side in her case", 0f, "qf63_c12");
-            CaseCloseUpQF69(at, fw, rt);
-            yield return Wait(0.4f);
-            yield return Shot("qf63_c12_insert_both_in_her_hands");      // (the name kept: the gate compares it with earlier runs)
-            Log($"C12 (QF63 4 / QF69 6): before 'These came from different worlds.' both are in her hands, in her case - the cube {(Cube != null && Cube.gameObject.activeInHierarchy ? "yes" : "MISSING")}, the dodecahedron in its place");
-            yield return DialogueFraming.Over("VEN_C12_01: the dodecahedron and the cube in her case (QF69 6)", Dlg.PlayLines(Lines("VEN_C12", 1, 1), false));
-            yield return PutCaseAwayQF69("C12: the case put away");
+            // QF71 (3): she opens her satchel and the look inside shows the two (the cube already in it - never a second take)
+            if (Cube != null) { Cube.gameObject.SetActive(false); }
+            Log("C12 (QF63 4 / QF71 3): before 'These came from different worlds.' she opens her satchel - the dodecahedron and the cube in their slots");
+            yield return Satchel.Of(Seven.gameObject).ShowInsideDuring(Cam, "qf63_c12", DialogueFraming.Over("VEN_C12_01: the dodecahedron and the cube in her satchel (QF71 3)", Dlg.PlayLines(Lines("VEN_C12", 1, 1), false)));
+            yield return PutCaseAwayQF69("C12: the satchel closed");
             if (ik != null) { ik.RightW = 0f; ik.LeftW = 0f; ik.LookW = 0f; ik.Alive = true; }
             yield return Wait(0.3f);
         }
@@ -137,7 +98,6 @@ namespace Seven
         {
             AudioKit.Play("release_click", P7 + Vector3.up * 1.1f, 0.4f);
             if (Cube != null) { if (_cubeParent0 != null) Cube.SetParent(_cubeParent0, true); Cube.gameObject.SetActive(false); }
-            if (_cubeCase != null) { foreach (var r in _cubeCase.GetComponentsInChildren<Renderer>()) r.enabled = false; _cubeCase.SetActive(false); Destroy(_cubeCase, 0.5f); }
             _cubeCase = null; _cubeSlot = null;
             HoldPose.On(Seven.gameObject).Release(why);
             yield return Wait(0.5f);
