@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF71: the tear crystal (Dan, 2026-12-11) — Dan may add items — wait for the prompt
+## Quick fix QF71: the tear crystal, the first tree, the satchel (Dan, 2026-12-11) — to do (items 1–3)
 1. **Finale FIN_11: her memories of Panther go into the archive as a tear that becomes a crystal** (Dan's idea). The seven crystals hold
    memories other peoples chose to keep; her time with Panther is in no crystal, it lives only in her. So the last piece of the record
    is one she makes herself. FIN_10 already sets it up (the tiny laugh through tears at "I have eight more"): make that tear visible
@@ -171,7 +171,7 @@
    memories?" last; the light goes out with her answer. Check `ARCHIVE RUN (QF70 6)`. No other finale line says a crystal is missing.
 7. **MAR_06_H5:** "Carefully. If it snaps, the whole span goes with it." (quick, tense).
 
-## QF71: leftovers from QF70's checks
+## QF70 leftovers (from its checks; not part of Quick fix QF71)
 - **Mars, the climb shot (QF70 2):** `ViewPick` found no clear candidate of 87 round the bridge edge. The shot falls back to a fixed
   view from over the ravine (gate PASS): the steps down, the pier and the loose conduit section, 7 small at the top. The line itself
   isn't easy to see vanishing in it.
