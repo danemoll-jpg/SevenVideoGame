@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — Dan may add items — wait for the prompt
+## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — to do (items 1–4)
 1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across
    her body are always in view and too large. Use the saucer's tech: **it's bigger on the inside than the outside** (proposed, use
    unless Dan changes it):
