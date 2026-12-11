@@ -23,6 +23,22 @@
      CHAPTER_FINALE.md, FINALE-LINES.md and STORY.md (the crystals section: the tear crystal).
    - Check: image-gate frames of the tear on her cheek (FIN_10), the tear falling, the crystal forming, and the final held shot with
      it beside the seven (log **TEAR CRYSTAL** = formed on the archive and still there at FIN_13).
+2. **Venus, VEN_C09_01 "That tree… it was barely up to my knee." - and a real tree to go with it** (Dan). Two problems: (1) "up to my
+   knee" says she was there, too early (she only begins to understand on Cattalus; see QF70 5); (2) the line was meant to point at a
+   specific tree outside the temple, and that tree isn't there any more, so it refers to nothing. Fix (proposed, use unless Dan
+   changes it):
+   - **Put the tree in**: one **great ancient tree** right outside the temple entrance, clearly the oldest thing in the gardens (a
+     massive trunk, roots spreading under the paving, the garden's grown arches curving out from it), on her path in so she can't
+     miss it.
+   - **Show and mention it on the way in**: the camera lifts up the trunk as she arrives; 7: **"That tree's older than everything around
+     it."**; Panther (telepathic): **"The gardens grew out from it, by the look of it."**
+   - **The vision's sapling is that tree**: after the vision, a match cut from the sapling in the vision to the great tree (through the
+     temple doorway, or she turns to look at it).
+   - VEN_C09_01 7: **"That sapling… it was the great tree outside."** (replaces "That tree… it was barely up to my knee.")
+   - VEN_C09_02 Guardian: "You saw the first planting." (unchanged)
+   - Also too knowing for this point: VEN_C09_05 "I think I knew them." -> **"It felt like I knew them."** (puzzled, gentle)
+   - Voice the new and changed lines; update CHAPTER2_VENUS.md, VENUS-LINES.md (and VENUS-TERRAIN.md for the tree).
+   - Check: image-gate frames of the tree on her approach, the match cut, and her looking at it on VEN_C09_01 (log **FIRST TREE**).
 
 ## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — done, rc29 (status below)
 1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's
