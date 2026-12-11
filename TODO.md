@@ -39,6 +39,24 @@
    - Also too knowing for this point: VEN_C09_05 "I think I knew them." -> **"It felt like I knew them."** (puzzled, gentle)
    - Voice the new and changed lines; update CHAPTER2_VENUS.md, VENUS-LINES.md (and VENUS-TERRAIN.md for the tree).
    - Check: image-gate frames of the tree on her approach, the match cut, and her looking at it on VEN_C09_01 (log **FIRST TREE**).
+3. **Her crystal case: it appears out of nowhere and clips through her body** (Dan: keep the idea of a way to store them, but the
+   current way is off). Today RuneCase.Make (RuneTake.cs) spawns a 60 cm lit tray in her hands at chest height after each take, the
+   crystal drops into it, then the tray vanishes (Destroy) - no source, and a tray that wide held at the chest cuts into her torso
+   and arms. Replace it with something she **wears all the time** (proposed, use unless Dan changes it):
+   - **A satchel across her body**: a soft shoulder bag on a strap from one shoulder to the opposite hip, simple and fitting her look
+     (monochrome, a little worn), parented to her hips / spine bones so it moves with her, sized for seven 15 cm crystals. Visible on
+     her **from Chapter 1 on** (in every cutscene, on the bike, aboard, in the finale), so it never appears from nowhere. Make it with
+     Meshy (image-to-3D from a generated reference) or build it in code; give it cloth-like sway on the bone, not physics that clips.
+   - **The take**: once the crystal is in her hands (QF70's telekinetic lift), she lifts the flap with one hand and slides the crystal
+     into the bag at her hip with the other (hand IK onto the flap and the opening); a soft glow from inside the bag as it settles,
+     the flap falls closed. About 1.5 s. No tray, no box, nothing spawned.
+   - **Out again in the finale (FIN_05)**: she takes each crystal out of the same satchel to place it on its pedestal.
+   - Fix the body clipping for good: the bag sits on the outside of her hip and her arms' reach goes to its opening, not through her;
+     check the bag against her body and legs while walking, running, climbing, riding and sitting (adjust its offset per pose if
+     needed).
+   - Remove RuneCase (keep the checks' meaning: **IN CASE** becomes **IN SATCHEL**). Update STORY.md / the character notes.
+   - Check: image-gate frames of the satchel in Chapter 1, the slide-in at Venus and Mars (side and front), riding the bike, and the
+     finale take-out; log **SATCHEL CLEAR** = no bag vertex inside her body capsules in those poses.
 
 ## Quick fix QF70: Dan's next fixes (Dan, 2026-12-10) — done, rc29 (status below)
 1. **Chapter 1, s08_02_cat "Into the glowing beam?": DONE by Dan - use his clip** (Dan made the take himself in ElevenLabs; QF69 1's
