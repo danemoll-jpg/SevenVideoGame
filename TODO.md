@@ -1,5 +1,40 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — Dan may add items — wait for the prompt
+1. **The pouch: every stow reaches across / behind her body and clips through her - make it a plain pocket, nothing to open** (Dan:
+   "not sure how this passed on every single instance"). Why it passed: SATCHEL CLEAR / POUCH checks tested the **bag or clasp against
+   her body**, and HAND CLEAR tested hands against the **holders**; nothing tested **her own arm against her own torso**, so a hand
+   reaching round behind her to the clasp went through her body every time without failing a check. Fix (proposed):
+   - **No clasp to touch, no iris to open.** She simply **slips the crystal into her pocket**: the **near hand on the same side**
+     (crystal moved to her right hand, right hip pocket), a short natural down-and-in motion at her side, like pocketing keys. The
+     crystal disappears into the pocket (the QF72 portal clip, bigger on the inside), then **the look inside** as now. Remove the
+     clasp's open / close animation and sound (the clasp itself can go too, or stay as a near-invisible detail; nothing she has to work).
+   - New check **SELF CLIP**: her arm and hand bones (upper arm, forearm, hand, fingers) against her own body capsules (torso, hips,
+     thighs) every frame of every stow and take-out, all chapters - must be 0.
+   - Check: image-gate side and front frames of the pocketing at Chapter 1, Mars and Cattalus.
+2. **The look inside: no ready-made impressions - the space grows as she finds them** (Dan). Today the inside shows seven pre-made
+   shaped slots, and on Mars the tetrahedron lands **off its impression**. Instead (proposed):
+   - The inside starts as a **small, empty, softly glowing space**. **Only when a crystal enters** does an **impression form under it**
+     as it settles (the soft lining presses / flows round its exact shape where it actually lands), so it always fits; the space
+     **grows a little** with each new crystal to make room. No empty slots, nothing waiting for shapes she hasn't found.
+   - The ripple of light still runs from the new one through the ones she has.
+   - Check: frames of the look inside at the 1st, 4th (Mars) and 7th crystal: the new crystal sits exactly in its own new impression
+     (log **IMPRESSION FIT** = the crystal's offset from its impression, ~0), the space larger each time.
+3. **Finale: the crystals are handled twice and the moment we should see them is lost** (Dan). Today she is **already holding the Moon
+   crystal** (the dodecahedron answers the door in FIN_04), then talks about the pedestals (FIN_05_A1-A9), then **takes each one out of
+   the pouch again** to place it. Also Dan saw **a black screen for about a minute** in the finale where he expected to see the crystals
+   (in the walkthrough the only black is ~5 s at 0:17 of 08_finale_and_credits.mp4 - find where a long black can happen in real play:
+   a video or fade not ending, a cutscene camera inside a wall, a load) and fix it. Make one clean flow (proposed):
+   - All seven crystals are **in her pocket** on arrival; she isn't holding any. At the door (FIN_04) she takes **only the Moon crystal**
+     out of her pocket for the door to answer, and **keeps it in her hand** after.
+   - FIN_05: she places the **Moon crystal straight from her hand** (no going back to the pocket for it), then takes **each of the other
+     six out of her pocket once** and places it. Never into and out of the pocket twice.
+   - **Show them**: when she enters the chamber (before or during FIN_05_A1-A9), a short shot of her pocket's light / the look inside
+     with all seven (the moment Dan expected), not black.
+   - Check: log **CRYSTAL HANDLING** = the Moon crystal taken out once and never pocketed again; each other crystal out once; no black
+     frame longer than 1.5 s anywhere in the finale (outside the deliberate fades to white / black at the end), in both runs and the
+     walkthrough.
+
 ## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — done, rc31 (status below)
 1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across
    her body are always in view and too large. Use the saucer's tech: **it's bigger on the inside than the outside** (proposed, use
@@ -65,7 +100,7 @@ Previews in `Docs/Previews/qf72/`.
    shots, 30.7 s. Cut: mem_12 (Cattalus streets: her head cut off by the frame) by eye; mem_01, 04, 05, 08, 09 by the montage's
    both-in-view rule (one of them out of frame in the new capture).
 
-## QF72 leftovers (from its checks; not part of the next quick fix unless Dan says)
+## QF72 leftovers (from its checks; not part of Quick fix QF73)
 - **Five memory clips dropped** (mem_01 first meeting, 04 free range, 05 his head in her lap, 08 guarding the ship, 09 the egg chair): in
   the re-capture 7 and Panther were not both in frame for enough of the clip; their cameras (`ClipRecorder` two-shot) need re-aiming.
   mem_12 (Cattalus streets) cut by eye for the same kind of reason.
