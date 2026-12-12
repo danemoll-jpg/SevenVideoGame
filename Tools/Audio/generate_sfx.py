@@ -275,8 +275,9 @@ SFX = [
     ("gc_engine_jet", "Small fast hover jet engine, a smooth high turbine whine with a soft roaring exhaust, steady, futuristic.", 5, True, "Grand Circuit: Ratwing's jet, Viper's and the Scree's bikes (loop)"),
     ("gc_engine_aquarium", "Low soft hover engine hum with water sloshing and gentle bubbles in a glass tank, steady.", 5, True, "Grand Circuit: the Cetacean's aquarium (loop)"),
     # QF71: the satchel and the tear crystal
-    ("satchel_flap", "A soft canvas and leather shoulder bag flap lifted open, a quiet cloth rustle and a soft leather creak, close and gentle.", 1, False, "Every chapter: her satchel's flap opens (a crystal goes in / comes out)"),
-    ("satchel_close", "A soft leather bag flap falling closed with a muted cloth pat and a faint buckle tick, close and quiet.", 1, False, "Every chapter: her satchel's flap closes"),
+    # QF72 (1): the satchel became a pouch - a small clasp on her belt that opens like the saucer's iris
+    ("pouch_iris_open", "A tiny precise mechanical iris opening: a soft quick whirr of small overlapping metal blades sliding apart, a faint airy shimmer of light as it opens, close and delicate, under one second.", 1, False, "Every chapter: her pouch's clasp opens (a crystal goes in / comes out)"),
+    ("pouch_iris_close", "A tiny precise mechanical iris closing: small metal blades spiralling shut with a soft whirr ending in one tiny clean click, close and delicate.", 1, False, "Every chapter: her pouch's clasp closes"),
     ("tear_crystal", "A single tiny drop landing on smooth stone, then a delicate crystalline crackle of frost spreading and a soft pure glassy ring fading out, intimate and quiet.", 2.5, False, "Finale FIN_11: her tear hardens into the tear crystal"),
 ]
 

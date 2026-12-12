@@ -7,14 +7,25 @@ Usage (repo root): python Tools/Video/make_memory_montage.py
   out: Art/Video/panther_memories_code.mp4 (1920x1044, 25 fps, grayscale, silent) - played in the ending when Dan's own edit
        (Art/Video/panther_memories.mp4) is not there. Each shot SHOT s (its middle part), DISSOLVE s soft dissolves; ~45-60 s total;
        a drifting foggy border + a slight glow mark them as memories (the centre clear).
+  QF72 (3, Dan: "all the memories of Panther should have the dreamlike memory blur, not just some"): the old mist was screen-blended over
+       the whole film, so on bright shots it vanished and those read as plain game footage. Now EVERY shot (the meadow too) gets the same
+       treatment before the dissolves: the edges blurred (a radial mask: centre sharp, edges soft), a glow at the edges, a gentle bloom,
+       a slight softness and haze overall; DISSOLVE 1.0 s. Writes Docs/Previews/qf72/memory_reel_contact.png (one frame of every shot)
+       + memory_reel_shots.txt (each shot's start in the film).
 """
 import glob, os, shutil, subprocess, sys
 
 ROOT = os.getcwd()
 CLIPS = os.path.join(ROOT, "Art", "Video", "memory_clips")
-OUT = os.path.join(ROOT, "Art", "Video", "panther_memories_code.mp4")
-SHOT, DISSOLVE = 4.8, 0.8
+OUT = os.environ.get("MEMREEL_OUT") or os.path.join(ROOT, "Art", "Video", "panther_memories_code.mp4")
+SHOT, DISSOLVE = 4.8, 1.0
+W, H = 1920, 1044
+PREV = os.path.join(ROOT, "Docs", "Previews", "qf72")
 MEADOW = (os.path.join(ROOT, "Art", "Video", "cattalus_meadow.mp4"), 66.5, 5.0)
+# QF72 (4): shots left out of the reel by eye - the streets: the two-shot camera walks in on her, her head is cut off by the frame's top
+# for most of the clip (montage rule: nobody cut off)
+PREFER = {}
+SKIP = {"mem_12_the_cattalus_streets"}
 
 
 def ff(name):
@@ -47,32 +58,58 @@ def main():
                 if best >= n * 0.96: break
             want = n / 25.0; s = bi / 25.0; report.append(f"{os.path.basename(c)[:-4]} {best}/{n}")
             if best < n * 0.96: report[-1] += " DROPPED (7 and Panther must both be in every shot)"; continue
+        nm = os.path.basename(c)[:-4]
+        if nm in SKIP: report[-1] += " DROPPED (her head cut off by the frame - looked at in QF72)"; continue
+        if nm in PREFER: s, want = PREFER[nm]; report[-1] += f" (from {s:.1f} s: she is whole in the frame there)"
         shots.append((c, s, want))
     if os.path.exists(MEADOW[0]): shots.append(MEADOW)
     if len(shots) < 2: sys.exit("not enough clips")
+    # QF72 (3): the memory look's two still layers - the edge mask (0 in the clear centre .. 1 at the edges) and the edge glow
+    os.makedirs(PREV, exist_ok=True)
+    tmp = os.path.join(os.environ.get("TEMP", ROOT), "seven_memreel"); os.makedirs(tmp, exist_ok=True)
+    import numpy as np
+    from PIL import Image
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.hypot((xx / W - 0.5) * 2.0, (yy / H - 0.5) * 2.0 * 0.92)
+    m = np.clip((r - 0.42) / 0.62, 0, 1); m = m * m * (3 - 2 * m)
+    Image.fromarray((m * 255).astype(np.uint8), "L").save(os.path.join(tmp, "mask.png"))
+    Image.fromarray((m * 92).astype(np.uint8), "L").save(os.path.join(tmp, "glow.png"))
     args = [fm, "-y", "-loglevel", "error"]
     for c, s, d in shots: args += ["-ss", f"{s:.2f}", "-t", f"{d:.2f}", "-i", c]
-    parts = []
+    nI = len(shots)
+    args += ["-loop", "1", "-framerate", "25", "-i", os.path.join(tmp, "mask.png"), "-loop", "1", "-framerate", "25", "-i", os.path.join(tmp, "glow.png")]
+    parts = [f"[{nI}:v]format=gray,split={nI}" + "".join(f"[mk{i}]" for i in range(nI)), f"[{nI + 1}:v]format=gray,split={nI}" + "".join(f"[gl{i}]" for i in range(nI))]
     for i, (c, s, d) in enumerate(shots):
         grade = ",eq=contrast=1.35:brightness=0.06:gamma=1.15" if "escape" in os.path.basename(c) else ""   # the prison corridor read as one dark tone
-        parts.append(f"[{i}:v]scale=1920:1044:force_original_aspect_ratio=increase,crop=1920:1044,fps=25{grade},format=gray,format=yuv420p,setpts=PTS-STARTPTS[v{i}]")
-    cur, t = "v0", shots[0][2]
+        parts.append(f"[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps=25{grade},format=gray,setpts=PTS-STARTPTS,split=3[a{i}][b{i}][c{i}]")
+        parts.append(f"[b{i}]gblur=sigma=18[bl{i}];[a{i}][bl{i}][mk{i}]maskedmerge[vm{i}]")              # the edges blurred, the centre clear
+        parts.append(f"[c{i}]gblur=sigma=26[bb{i}];[vm{i}][bb{i}]blend=all_mode=screen:all_opacity=0.24[vb{i}]")  # a gentle bloom
+        parts.append(f"[vb{i}][gl{i}]blend=all_mode=screen:shortest=1[vg{i}]")                             # the glowing edges
+        parts.append(f"[vg{i}]gblur=sigma=1.1,eq=contrast=0.9:brightness=0.025,trim=duration={d:.2f},setpts=PTS-STARTPTS[v{i}]")   # soft overall, a little haze
+    cur, t = "v0", shots[0][2]; starts = [0.0]
     for i in range(1, len(shots)):
         off = t - DISSOLVE
         parts.append(f"[{cur}][v{i}]xfade=transition=fade:duration={DISSOLVE}:offset={off:.2f}[x{i}]")
-        cur = f"x{i}"; t = off + shots[i][2]
-    # QF34 (2, Dan): a foggy border marks them as memories - soft white-gray mist drifting in from the edges (the centre clear), a slight
-    # glow / softened picture. The mist is computed small and scaled up (it is soft anyway); it never goes near white (max ~0.67).
-    fog = ("st(0,(X/W-0.5)*2);st(1,(Y/H-0.5)*2.3);st(2,clip((hypot(ld(0),ld(1))-0.68)/0.55,0,1));st(2,ld(2)*ld(2)*(3-2*ld(2)));"
-           "st(3,0.62+0.22*sin(X*0.055+T*0.33)*cos(Y*0.07-T*0.21)+0.16*sin((X+Y)*0.031-T*0.47));"
-           "170*ld(2)*clip(ld(3),0,1)")
-    parts.append(f"color=c=black:s=384x209:r=25:d={t:.2f},format=gray,geq=lum='{fog}',scale=1920:1044:flags=bicubic,gblur=sigma=10,"
-                 f"fade=t=in:st=0:d=1.2,fade=t=out:st={t - 1.2:.2f}:d=1.2[fog]")
-    parts.append(f"[{cur}]split[ma][mb];[mb]gblur=sigma=7[mg];[ma][mg]blend=all_mode=screen:all_opacity=0.16[mglow]")
-    parts.append(f"[mglow]format=gray[mgg];[mgg][fog]blend=all_mode=screen:shortest=1,format=yuv420p[mem]")
-    parts.append(f"[mem]fade=t=in:st=0:d=0.8,fade=t=out:st={t - 1.0:.2f}:d=1.0[out]")
-    args += ["-filter_complex", ";".join(parts), "-map", "[out]", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", OUT]
+        cur = f"x{i}"; t = off + shots[i][2]; starts.append(off)
+    parts.append(f"[{cur}]format=yuv420p,fade=t=in:st=0:d=0.8,fade=t=out:st={t - 1.0:.2f}:d=1.0[out]")
+    args += ["-filter_complex", ";".join(parts), "-map", "[out]", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", "-t", f"{t:.2f}", OUT]
     subprocess.run(args, check=True)
+    # the contact sheet: one frame from the middle of every shot (clear of the dissolves)
+    names = [os.path.splitext(os.path.basename(c))[0] if c != MEADOW[0] else "meadow (Dan's film, 66.5 s)" for c, _, _ in shots]
+    thumbs = []
+    with open(os.path.join(PREV, "memory_reel_shots.txt"), "w") as fh:
+        for i, (c, s, d) in enumerate(shots):
+            at = starts[i] + d * 0.5; fh.write(f"{i + 1:2d}  {at - d * 0.5:6.2f} s  {names[i]}  (source {os.path.basename(c)} from {s:.2f} s, {d:.2f} s)\n")
+            fpng = os.path.join(tmp, f"t{i:02d}.png")
+            subprocess.run([fm, "-y", "-loglevel", "error", "-ss", f"{at:.2f}", "-i", OUT, "-frames:v", "1", "-vf", "scale=480:-1", fpng], check=True)
+            thumbs.append(fpng)
+    from PIL import ImageDraw
+    cols = 4; rows = (len(thumbs) + cols - 1) // cols; tw, th = 480, int(480 * H / W)
+    sheet = Image.new("L", (cols * tw, rows * (th + 24)), 0); dr = ImageDraw.Draw(sheet)
+    for i, fpng in enumerate(thumbs):
+        im = Image.open(fpng).convert("L"); x, y = (i % cols) * tw, (i // cols) * (th + 24)
+        sheet.paste(im, (x, y)); dr.text((x + 6, y + th + 5), f"{i + 1}. {names[i]}", fill=230)
+    sheet.save(os.path.join(PREV, "memory_reel_contact.png"))
     print("both in view (frames of each shot): " + ", ".join(report))
     print(f"{len(shots)} shots ({', '.join(os.path.splitext(os.path.basename(c))[0] for c, _, _ in shots)}) -> {os.path.relpath(OUT, ROOT)}, {dur(fp, OUT):.1f} s")
 

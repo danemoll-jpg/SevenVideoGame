@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — to do (items 1–4)
+## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — done, rc31 (status below)
 1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across
    her body are always in view and too large. Use the saucer's tech: **it's bigger on the inside than the outside** (proposed, use
    unless Dan changes it):
@@ -35,6 +35,46 @@
    with the item 3 look; if the moment can't be re-captured cleanly, **cut the shot** from the reel. Check every other shot in the reel
    for the same problem (old-build footage) and say in the report which were replaced.
    - Check: a contact sheet of every reel shot (one frame each) in Docs/Previews/qf72/ so Dan can see all of them have the memory look.
+
+### QF72 status (2026-12-11)
+- **Published:** 1.1.0-rc31 (build 2038, `game-2038`, Latest) + `starter-2038`. The proof: 3 full builds, whole-game A (mars -> europa,
+  asteroid -> biaveh, the race won) and B (europa -> mars, biaveh -> asteroid, the race lost) both PASS (9 / 9 pieces, 0 soft-locks, ~29 min
+  each), the release gate PASS after one fix (the first gate run found one new finale shot, `f38c` - the conduit's "restored" framing inside the Tunneler's moving rig, not in `CameraOccluders`; the framing now skips spots inside his rig's pieces and lets `ViewPick` look, `CONDUIT VIEW (QF72)`; this also fixes what the player sees there), the gate and whole-game A + B repeated on the third full build. Walkthrough: `Builds/Playthrough/rc31/` (README gives each QF72 item's time).
+**In plain words:** the satchel is gone - 7 wears a small iris clasp on her belt that is bigger on the inside; the tear in the ending now wells
+up and rolls down her cheek instead of sitting on her face; every memory of Panther has the dreamy look, re-recorded from the current game.
+Previews in `Docs/Previews/qf72/`.
+1. **Pouch: DONE (a repeat of QF71 3).** What was wrong with QF71's: it was a real bag on her hip with a strap across her body, always in
+   view and big; her hand went into the bag lifting the flap, and a fast kick could reach it. Now (`Satchel.cs`, rewritten): a 5 cm iris
+   clasp on her right hip, 4 mm thick, no bag, no strap. She touches it, it opens like the saucer's iris (2.2 cm aperture, `pouch_iris_open`
+   / `_close`), the crystal held over it is drawn in - clipped by the aperture plane (`_PortalClip` / `_SevenPortalPlane` in
+   `SevenDissolveLit`), so it really goes in rather than shrinking - and the look inside shows a roomy glowing space with the seven slots
+   (the objective text hidden for it, `ChapterUI.HoldObjective`). FIN_05 takes each one out of the same aperture. `POUCH SMALL (QF72 1)`:
+   median 9.5 px across on a 720-line screen in play, both runs - PASS; `IN POUCH` replaces `IN SATCHEL` (every chapter OK in both runs).
+2. **Tear: DONE (a repeat of QF71 1).** What was wrong with QF71's: a drop placed on her right cheek in FIN_10 stayed there for about two
+   minutes and, close up, read as "a thing on her eye" (it also sat partly under her skin between vertices and under her hair). Now
+   (`FinaleDirectorQF71.cs`): FIN_10 has nothing on her face (the glisten close-up only); in FIN_11 after "Yes." the tear wells at her LEFT
+   lower lid (her right cheek is under her hair when she bows), rolls ~1.5 s down a path traced on her drawn skin (25 points, ~10 cm, kept on
+   the skin's surface every frame), leaving a thin wet trail that fades, and drops from her jaw; then the crystal forms as before, and a new
+   close shot of the teardrop crystal (24 cm away, the chamber lights dimmed for the insert so it doesn't white out). Strip:
+   `tear_1_strip.png`; crystal: `tear_3_teardrop_crystal_close.png`.
+3. **Memory blur on every shot: DONE.** `Tools/Video/make_memory_montage.py`: every shot gets the same treatment (blurred glowing edges,
+   bloom, a slight softness, 1.0 s dissolves). Contact sheet `memory_reel_contact.png` (+ `memory_reel_shots.txt`).
+4. **The old Venus clip: DONE.** Every code clip (`Art/Video/memory_clips/mem_*.mp4`) re-recorded from the current build - the old reel was
+   all footage from the Nov 24 (QF34) build, the Venus ones with the old arm. The reel now: mem_02 escape, mem_03 galley, mem_06 the naming
+   (Venus, re-captured), mem_07 he grows (Venus, re-captured), mem_10 the floor, mem_11 vibrating, mem_13 after the race, Dan's meadow - 8
+   shots, 30.7 s. Cut: mem_12 (Cattalus streets: her head cut off by the frame) by eye; mem_01, 04, 05, 08, 09 by the montage's
+   both-in-view rule (one of them out of frame in the new capture).
+
+## QF72 leftovers (from its checks; not part of the next quick fix unless Dan says)
+- **Five memory clips dropped** (mem_01 first meeting, 04 free range, 05 his head in her lap, 08 guarding the ship, 09 the egg chair): in
+  the re-capture 7 and Panther were not both in frame for enough of the clip; their cameras (`ClipRecorder` two-shot) need re-aiming.
+  mem_12 (Cattalus streets) cut by eye for the same kind of reason.
+- **HOLD (QF28 5)** in the finale's take-out: the wrist bends 72 deg on one crystal (limit 70) - report only.
+- **Chapter 1 BODY vs PROPS:** her right hand 2 cm into the `Edges` mesh in the take's s1 frame (a check run from checkpoint 4).
+- **POUCH SMALL** at the finale's pedestals and the Mars / Venus takes: 19-20 px median there (close cutscene cameras), fine in play.
+- **LINE LOOK VEN_C13_03** (her head off Panther's face, 29 deg on average) FAIL in run A - not touched this round.
+- `FinaleDirectorQF31` still labels the code montage "Dan's edit" in a comment / log line - misleading, cosmetic.
+- The tear-strip and crystal close-up diagnostic logs (`TEAR VIEW`, renderers within 35 cm) can be removed once Dan is happy.
 
 ## Quick fix QF71: the tear crystal, the first tree, the satchel (Dan, 2026-12-11) — done, rc30 (status below)
 1. **Finale FIN_11: her memories of Panther go into the archive as a tear that becomes a crystal** (Dan's idea). The seven crystals hold

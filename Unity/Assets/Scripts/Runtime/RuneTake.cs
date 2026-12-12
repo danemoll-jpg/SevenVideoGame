@@ -139,7 +139,7 @@ namespace Seven
             int others = 0; for (int i = 0; i < RecordSet.All.Length; i++) { if (i == index) continue; bool h = false; try { h = RecordSet.All[i].Has(); } catch { } if (h) others++; }
             var sat = Satchel.Of(s.gameObject);
             yield return sat.Stow(rune, index, cam, prefix);                     // the same hold: its right hand alone carries it in
-            hold.Release("the crystal is in her satchel");                     // (Stow lets it go already; never left on)
+            hold.Release("the crystal is in her pouch");                     // (Stow lets it go already; never left on)
             st.InCase = true;
             RuneSizes.Report(chapter, sizeHolder, sizeHands, sizeHands);       // QF50 (9) / QF71: the satchel's slot is made for it - it keeps its size
             rune.localScale = scale0; CrystalWatch.Carry(rune, false);
@@ -170,7 +170,7 @@ namespace Seven
             else Log($"RUNE TAKES (QF69 6) {chapter}: its crystal was not watched in this session{(sceneHere ? " - FAIL (every take must be watched)" : " (taken before this start)")}; CRYSTAL DROP (QF69 6) {chapter}: -");
             if (sceneHere && !watched) { ok = false; _qf69Failed++; }
             if (sceneHere && !s.HandsClear) { ok = false; Log($"HAND CLEAR (QF69 14) {chapter}: a hand went into the holder during the take - FAIL"); }
-            string l = $"{chapter}: {(sceneHere ? $"lifted in her hands {(s.Held ? "yes" : "NO")}, IN SATCHEL {(s.InCase ? "yes" : "NO")}" : "its scene was played before this start")}, in the save {(saved ? "yes" : "NO")}, its holder {(left ? "STILL HAS IT" : "as it must be")} - {(ok ? "PASS" : "FAIL")}";
+            string l = $"{chapter}: {(sceneHere ? $"lifted in her hands {(s.Held ? "yes" : "NO")}, IN POUCH {(s.InCase ? "yes" : "NO")}" : "its scene was played before this start")}, in the save {(saved ? "yes" : "NO")}, its holder {(left ? "STILL HAS IT" : "as it must be")} - {(ok ? "PASS" : "FAIL")}";
             if (!ok) _failed++;
             _exits.Add(l); Log("RUNE COLLECTED (QF45 9/15) " + l);
             _got.Remove(chapter);

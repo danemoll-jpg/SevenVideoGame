@@ -270,12 +270,35 @@ namespace Seven
                     // the fight ended near the conduit - a flat grey frame of its hull) - candidates on the chamber's side, every 25 deg
                     // close enough that the carved face, its glyph panel and the lit rings fill the frame (from 3.4 m it read as a plain pedestal)
                     var tgt = L.ConduitAt + Vector3.up * 0.7f; var inward = Flat(L.ChamberC - L.ConduitAt).normalized; var camAt = tgt + inward * 2.2f + Vector3.up * 0.7f;
-                    foreach (var deg in new[] { 20f, -20f, 0f, 45f, -45f, 70f, -70f })
+                    // QF72 (gate): his rig moves, so it is not in CameraOccluders - test its drawn pieces' bounds too (the camera inside
+                    // one, or the line to the control through one), then let ViewPick look at what is left (rc31's gate run: a frame of the
+                    // rig's insides from a spot the radius test passed)
+                    var rigR = TunnelerCraft != null && TunnelerCraft.gameObject.activeInHierarchy ? TunnelerCraft.GetComponentsInChildren<Renderer>() : new Renderer[0];
+                    var okC = new List<Vector3>(); var outC = new List<Vector3>();
+                    var degs = new List<float> { 20f, -20f, 0f, 45f, -45f, 70f, -70f }; for (float g = 100f; g < 360f; g += 30f) degs.Add(g);
+                    foreach (var up in new[] { 0.7f, 1.8f, 3.0f })
+                    foreach (var dist in new[] { 2.2f, 3.0f, 1.6f })
+                    foreach (var deg in degs)
                     {
-                        var c = tgt + Quaternion.AngleAxis(deg, Vector3.up) * inward * 2.2f + Vector3.up * 0.7f; var d = tgt - c;
-                        bool rigIn = TunnelerCraft != null && TunnelerCraft.gameObject.activeInHierarchy && Rig != null && Flat(c - TunnelerCraft.position).magnitude < Rig.Radius + 0.6f;
-                        if (!rigIn && !CameraOccluders.Raycast(c, d.normalized, d.magnitude - 0.4f, out _)) { camAt = c; break; }
+                        var c = tgt + Quaternion.AngleAxis(deg, Vector3.up) * inward * dist + Vector3.up * up; var d = tgt - c;
+                        if (CameraOccluders.Raycast(c, d.normalized, d.magnitude - 0.4f, out _)) continue;
+                        bool inside = false, through = false;
+                        foreach (var rr in rigR)
+                        {
+                            if (rr == null || !rr.enabled) continue; var rb = rr.bounds; rb.Expand(0.3f);
+                            if (rb.Contains(c)) { inside = true; break; }
+                            if (rb.IntersectRay(new Ray(c, d.normalized), out float hd) && hd < d.magnitude - 0.3f) through = true;
+                        }
+                        if (inside) continue;
+                        (through ? outC : okC).Add(c);
                     }
+                    var useC = okC.Count > 0 ? okC : outC;
+                    if (useC.Count > 0)
+                    {
+                        ViewPick.Pick(Camera.main, useC, tgt, 46f, out var picked, out var howP); camAt = picked;
+                        Debug.Log($"[Seven] CONDUIT VIEW (QF72): {okC.Count} candidate(s) clear of his rig, {outC.Count} outside it but past a piece of it; picked {howP}");
+                    }
+                    else Debug.Log("[Seven] CONDUIT VIEW (QF72): no candidate outside his rig - the default spot");
                     conduitCam = camAt; conduitAt = tgt;
                     if (Shots)
                     {

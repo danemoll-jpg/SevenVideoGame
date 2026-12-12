@@ -189,8 +189,17 @@ namespace Seven
             var rt = (RectTransform)_objective.transform; rt.sizeDelta = new Vector2(max, rt.sizeDelta.y);
             if (_objPanel != null) { float h = Mathf.Max(30f, _objective.preferredHeight); float w = Mathf.Min(max, Mathf.Max(140f, _objective.preferredWidth)); ((RectTransform)_objPanel.transform).sizeDelta = new Vector2(w + 30f, h + 36f); }
         }
+        /// <summary>QF72 (1): the objective panel is hidden while a close-up runs over it (the look inside her pouch); its text is kept.</summary>
+        public static bool ObjectiveHeld;
+        public static void HoldObjective(bool on, string why)
+        {
+            ObjectiveHeld = on; var u = Live; if (u == null || u._objGroup == null) return;
+            u.StopCoroutine(nameof(ObjFade)); u._objGroup.alpha = on || string.IsNullOrEmpty(u.Objective) ? 0f : 1f;
+            Debug.Log($"[Seven] OBJECTIVE {(on ? "hidden" : "shown again")} (QF72 1): {why}");
+        }
         IEnumerator ObjFade(float to)
         {
+            if (ObjectiveHeld) { _objGroup.alpha = 0f; yield break; }
             while (!Mathf.Approximately(_objGroup.alpha, to)) { _objGroup.alpha = Mathf.MoveTowards(_objGroup.alpha, to, Time.unscaledDeltaTime * 2.5f); yield return null; }
         }
 

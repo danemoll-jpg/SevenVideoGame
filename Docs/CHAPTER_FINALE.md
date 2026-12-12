@@ -527,12 +527,15 @@ This should be a simple deliberate interaction, not a difficult puzzle or timed 
 The seven crystals hold memories other peoples chose to keep. Her time with Panther is in no crystal: it lives only in her. So the
 last piece of the record is one she makes herself.
 
-- FIN_10 sets it up: at "I have eight more" (the tiny laugh through tears) a tear is visible on her cheek, and it stays there.
+- FIN_10 sets it up: at "I have eight more" (the tiny laugh through tears) her eyes glisten (a wet highlight on the lower lids) - no
+  drop on her face yet (QF72 2: QF71's drop sat on her cheek for two minutes and read as "some weird thing on her eye").
 - FIN_11 (as played since QF31 she stays kneeling with him; the archive's light runs out along the floor to them): the Archive asks
-  "Continue?" (FIN_11_06); a pause; 7: "Yes." (FIN_11_07). She leans out over the archive's light, Panther beside her. A close-up: the
-  tear falls from her cheek (slow, catching the light).
+  "Continue?" (FIN_11_06); a pause; 7: "Yes." (FIN_11_07). She leans out over the archive's light, Panther beside her. A close-up: a
+  tear wells up at her lower lid, rolls down her cheek following her face (about 1.5 s, small, clear and glistening, a faint wet trail
+  behind it that fades) and drops from her jaw (slow, catching the light).
 - Where it lands it hardens into a small clear crystal, teardrop-shaped, glowing softly (a crystallising ripple / frost spreading from
-  the impact, a soft chime). It is the only new crystal in the game, and the one she made herself.
+  the impact, a soft chime). It is the only new crystal in the game, and the one she made herself. A close shot (a hand's length away,
+  low) lets its teardrop shape read.
 - The archive draws its light in, and the memories below flow out of it.
 - The Archive, softly, no fanfare: "Received." (FIN_11_07b). 7: "All of it." (FIN_11_08) - her hand settles on the surface beside the
   tear crystal.

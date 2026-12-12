@@ -667,6 +667,14 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF72 (2026-12-11): 1.1.0-rc31 (build 2038, `game-2038`) PUBLISHED, Latest + `starter-2038` - the iris pouch (`Satchel.cs` rewritten: a 5 cm
+clasp on her belt, the crystal clipped by the aperture plane `_PortalClip` / `_SevenPortalPlane` in `SevenDissolveLit`, the look inside with the
+objective hidden `ChapterUI.HoldObjective`; logs `POUCH SMALL` / `IN POUCH`), the natural tear (`FinaleDirectorQF71.cs`: wells at her left lower
+lid, rolls along her baked skin `SkinAt`, `TEAR CALIB`; FIN_10 nothing on her face; the teardrop crystal close-up), every memory-reel shot with the
+memory look (`make_memory_montage.py` `SKIP` / `PREFER`, clips re-recorded). Status + "QF72 leftovers" in `TODO.md`.**
+Rules learned: a moving prop (his rig) is not in `CameraOccluders`: a camera spot near it must test its renderers' bounds as well. A point light a
+few cm off a lit floor whites out a close insert even at low intensity. A drop "on" a skinned face must be placed on the baked skin every frame
+(vertices, not the bone): between vertices it sinks under the skin.
 **QF71 (2026-12-11): 1.1.0-rc30 (build 2037, `game-2037`) PUBLISHED, Latest + `starter-2037` - the tear crystal (FIN_10 / FIN_11 / FIN_13,
 `FinaleDirectorQF71.cs`, logs `TEAR` / `TEAR CRYSTAL`), Venus's great tree (`FightDemoBuilderVenusQF71.cs`, `VenusLayout.GreatTree*`,
 `VenusDirectorQF71.cs`, `FIRST TREE`), the satchel (`Satchel.cs` replaces `RuneCase`: `RuneTake.Stow`, `SatchelInside`, `IN SATCHEL`, `SATCHEL CLEAR`).

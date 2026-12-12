@@ -461,10 +461,10 @@ namespace Seven
                 var sat = Satchel.Of(Seven.gameObject); var rr = Vector3.Cross(Vector3.up, toS);
                 var look = sat.Ready ? sat.Opening + Vector3.up * 0.15f : P7 + Vector3.up;
                 Shoot(look + rr * 1.35f + toS * 0.55f + Vector3.up * 0.25f, look, 40f, 0.01f);
-                ImageGate.Expect(sat.Ready ? sat.Bag : Seven.transform, $"the {L.SocketRunes[i]} out of her satchel", 0f, $"f14b_rune_{i + 1}");
                 var take = StartCoroutine(sat.TakeOut(rune, i));
-                yield return Wait(0.55f);
-                yield return Shot($"f14b_rune_{i + 1}_{L.SocketRunes[i]}_out_of_her_satchel");
+                yield return Wait(1.15f);                                            // QF72 (1): half out of the aperture
+                ImageGate.Expect(rune, $"the {L.SocketRunes[i]} coming out of her pouch's aperture", 0f, $"f14b_rune_{i + 1}");
+                yield return Shot($"f14b_rune_{i + 1}_{L.SocketRunes[i]}_out_of_her_pouch");
                 yield return take;
             }
             rune.gameObject.SetActive(true);

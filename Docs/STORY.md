@@ -129,11 +129,12 @@ No post-credits scene. **The closing credits roll over Kyle's original art** (`A
 turn, slow fades / gentle drift), after the final held image.
 The credits music is `credits_theme.mp3`, a Suno cover of the menu theme (`Docs/MUSIC.md`).
 
-**Her satchel (QF71 3, Dan, 2026-12-11):** 7 wears a soft shoulder satchel across her body from Chapter 1 on (the strap from her
-left shoulder to her right hip, the bag on the outside of her hip, plain grey and a little worn). It is where the crystals travel:
-after each take she lifts the flap with her left hand and slides the crystal in with her right; inside, a padded insert has seven
-shaped slots, one for each crystal, the ones she has softly lit, the empty ones dark. In the finale (FIN_05) she takes each crystal out
-of the same satchel to set it on its pedestal. (It replaces QF45's lit case that appeared in her hands for each take.)
+**Her pouch (QF72 1, Dan, 2026-12-11; was QF71's satchel):** the saucer's tech - bigger on the inside than the outside. All anyone sees
+on 7 is a small flat clasp on her belt at the right hip (about 5 cm, the saucer's iris pattern, in her outfit's grey), worn from Chapter 1
+on. After each take she touches the clasp, it opens like the saucer's iris into a small glowing aperture, and the crystal, held over it,
+is drawn in; a look inside shows a roomy glowing space with seven shaped slots, one for each crystal, the ones she has softly lit, the
+empty ones dark. In the finale (FIN_05) she takes each crystal out of the same aperture to set it on its pedestal. (QF71's shoulder
+satchel was too big and always in view; QF45's lit case appeared in her hands for each take.)
 
 **The cat's name — Panther (Dan, 2026-11-18):** he has no name in Chapter 1. On Venus, as 7 is about to ride off on the hover bike, she asks what to call him: "Panther." (She looks the small cat up and down; he notices.) From then on he is Panther — subtitles and dialogue labels use "Panther" from that line on.
 

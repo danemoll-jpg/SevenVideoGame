@@ -18,6 +18,7 @@ Shader "Seven/DissolveLit"
         _RimPower ("Rim Power", Range(0.5,8)) = 3
         _Dissolvable ("Dissolvable", Float) = 1
         _Fade ("Fade (QF5 cat reappear: 1 shown, 0 gone)", Range(0,1)) = 1
+        _PortalClip ("Portal clip (QF72 1: a crystal going into her pouch's aperture; 1 = clipped by _SevenPortalPlane)", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -32,10 +33,21 @@ Shader "Seven/DissolveLit"
         half4 _BaseColor;
         half _Smoothness, _Metallic;
         half4 _EmissionColor;
-        half _Rim, _RimPower, _Dissolvable, _Cull, _Fade;
+        half _Rim, _RimPower, _Dissolvable, _Cull, _Fade, _PortalClip;
         CBUFFER_END
         float4 _SevenDissolve;
         float4 _SevenDissolveEdge;
+        float4 _SevenPortalPlane;   // QF72 (1): xyz = the aperture's normal (out of it), w = -dot(n, its centre); behind it is "inside"
+
+        // QF72 (1): a material with _PortalClip = 1 is cut off where it has passed through the pouch's aperture plane; returns a thin
+        // white glow band at the cut (the light of the space it slips into)
+        half PortalClip(float3 positionWS)
+        {
+            if (_PortalClip < 0.5) return 0;
+            float s = dot(_SevenPortalPlane.xyz, positionWS) + _SevenPortalPlane.w;
+            clip(s);
+            return (half)saturate(1.0 - s / 0.012);
+        }
 
         float Hash3(float3 p)
         {
@@ -109,7 +121,7 @@ Shader "Seven/DissolveLit"
             half4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
-                half edge = DissolveClip(i.positionWS);
+                half edge = DissolveClip(i.positionWS); half pedge = PortalClip(i.positionWS);
                 // QF26 (1): never normalize(0) (= NaN): a zero normal lights as facing the camera instead
                 float3 n = dot(i.normalWS, i.normalWS) > 1e-12 ? normalize(i.normalWS) : GetWorldSpaceNormalizeViewDir(i.positionWS);
                 if (!front) n = -n;    // two-sided surfaces (Cull Off) light correctly from both sides
@@ -136,7 +148,7 @@ Shader "Seven/DissolveLit"
                 s.normalTS = half3(0, 0, 1);
                 half rim = _Rim * pow(1.0 - saturate(dot(n, d.viewDirectionWS)), _RimPower);
                 half em = dot(_EmissionColor.rgb, half3(0.2126, 0.7152, 0.0722));
-                s.emission = (em + rim + edge * edge * _SevenDissolveEdge.y).xxx;
+                s.emission = (em + rim + edge * edge * _SevenDissolveEdge.y + pedge * pedge * 4.0).xxx;
 
                 half4 c = UniversalFragmentPBR(d, s);
                 half l = dot(c.rgb, half3(0.2126, 0.7152, 0.0722));
@@ -182,7 +194,7 @@ Shader "Seven/DissolveLit"
                 o.positionWS = p;
                 return o;
             }
-            half4 Frag(V i) : SV_Target { DissolveClip(i.positionWS); return 0; }
+            half4 Frag(V i) : SV_Target { DissolveClip(i.positionWS); PortalClip(i.positionWS); return 0; }
             ENDHLSL
         }
 
@@ -199,7 +211,7 @@ Shader "Seven/DissolveLit"
             struct A { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
             V Vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.positionWS = TransformObjectToWorld(i.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); return o; }
-            half Frag(V i) : SV_Target { DissolveClip(i.positionWS); return i.positionCS.z; }
+            half Frag(V i) : SV_Target { DissolveClip(i.positionWS); PortalClip(i.positionWS); return i.positionCS.z; }
             ENDHLSL
         }
 
@@ -216,7 +228,7 @@ Shader "Seven/DissolveLit"
             struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
             V Vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.positionWS = TransformObjectToWorld(i.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); o.normalWS = TransformObjectToWorldNormal(i.normalOS); return o; }
-            half4 Frag(V i) : SV_Target { DissolveClip(i.positionWS); return half4(NormalizeNormalPerPixel(i.normalWS), 0); }
+            half4 Frag(V i) : SV_Target { DissolveClip(i.positionWS); PortalClip(i.positionWS); return half4(NormalizeNormalPerPixel(i.normalWS), 0); }
             ENDHLSL
         }
     }

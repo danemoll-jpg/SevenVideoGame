@@ -198,7 +198,18 @@ ITEMS_QF71 = [
     ("1", r"LINE FIN_11_07b", "08_", '"Received." - "All of it." with her hand beside it'),
     ("1", r"TEAR CRYSTAL \(QF71 1\) at FIN_13", "08_", "FIN_13: the eight lights"),
 ]
-ROUNDS = {"qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+ITEMS_QF72 = [
+    ("1", r"IN POUCH \(QF72 1\) dodecahedron:", "01_", "the first crystal into the pouch: she touches the clasp, the iris opens, the dodecahedron is drawn in, the look inside"),
+    ("1", r"IN POUCH \(QF72 1\) cube:", "02_", "Venus: the cube into the pouch (the iris, the look inside)"),
+    ("1", r"IN POUCH \(QF72 1\) icosahedron:", "03_", "Europa: the icosahedron into the pouch"),
+    ("1", r"IN POUCH \(QF72 1\) tetrahedron:", "04_", "Mars: the tetrahedron into the pouch"),
+    ("1", r"OUT OF THE POUCH \(QF72 1\): crystal 0", "08_", "the finale: each crystal taken out of the clasp's aperture"),
+    ("2", r"TEAR \(QF72 2\): FIN_10 - nothing on her face", "08_", "FIN_10: her eyes glisten, nothing on her face"),
+    ("2", r"TEAR VIEW \(QF72 2\) 1/5", "08_", "FIN_11 after \"Yes.\": the tear wells at her lower lid and rolls down her cheek"),
+    ("2", r"TEAR CRYSTAL CLOSE \(QF72 2\): 3 light", "08_", "the teardrop crystal close-up"),
+    ("3+4", r"VIDEO FORMAT \(QF55 3\) panther_memories_gray", "08_", "the memories of Panther: every shot with the memory look, re-recorded (no old Venus clip)"),
+]
+ROUNDS = {"qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):
