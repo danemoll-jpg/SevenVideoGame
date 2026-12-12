@@ -35,6 +35,18 @@
      the Moon growing in the window, or cut straight to the arrival shot as soon as it's ready, and preload during the warp.
    - Check: log **CRYSTAL HANDLING** = no crystal in her hand before FIN_05; each crystal out of the pocket exactly once; and no black
      frame longer than 1.5 s anywhere in the finale (outside the deliberate fades at the end), in both runs and the walkthrough.
+4. **The look inside comes back a second time where a line mentions the crystals** (Dan saw it, couldn't find it again). Two old
+   framing rules (QF63 / QF71 3) cut to "the crystals in her case" on a line, and now that shows the inside of her pocket again:
+   - **Venus 02_venus.mp4 11:58**: VEN_C12_01 7 "These came from different worlds. Were your temples connected?" plays over a second look
+     inside, seconds after the first one. Fix: **no second look inside**; the line plays over a normal shot of her and the Guardian
+     (the look inside just before has already shown both crystals).
+   - **Finale 08_finale_and_credits.mp4 3:47**: FIN_03_07 Scree worker "This passage is older than the mine. There are marks on the walls
+     like those." over the inside of her pocket, though the worker can't see into it, and they don't know yet the crystals matter.
+     Fix (proposed): FIN_03_07 Scree worker: **"This passage is older than the mine. There are shapes carved on the walls. Nobody here
+     can read them."** over the **carvings on the wall** (show them: the seven shapes); she glances at them, a flicker of recognition.
+     That sets up the door (item 3: the Moon crystal answering from her pocket) and the pedestals. Re-voice FIN_03_07.
+   - Remove those two framing rules; the look inside appears **only once per crystal, when it goes in**. Check: log **LOOK INSIDE
+     COUNT** = one per crystal stowed, none anywhere else.
 
 ## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — done, rc31 (status below)
 1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across
