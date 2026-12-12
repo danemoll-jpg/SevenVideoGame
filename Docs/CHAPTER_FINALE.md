@@ -137,7 +137,7 @@ The worker studies the map.
 
 | ID | Speaker | Dialogue | Performance |
 |---|---|---|---|
-| FIN_03_07 | Scree Worker | This passage is older than the mine. There are marks on the walls like those. | Indicates the crystals. *(QF63: the shot cuts to the crystals in her case on this line)* |
+| FIN_03_07 | Scree Worker | This passage is older than the mine. There are shapes carved on the walls. Nobody here can read them. | Quiet, matter-of-fact wonder. *(QF73: the shot shows the seven shapes carved in the wall; she glances at them, a flicker of recognition. Was "There are marks on the walls like those.")* |
 | FIN_03_08 | 7 | Can you get us through? | Open, respectful. |
 | FIN_03_09 | Scree Worker | I can open the service route. The inner door has never answered us. | Returns to the terminal. |
 | FIN_03_10 | 7 | Thank you. | Sincere. |

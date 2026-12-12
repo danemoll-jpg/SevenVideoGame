@@ -24,6 +24,8 @@ namespace Seven
         // FIN_03 - the junction
         public static readonly Vector3 WorkerAt = new Vector3(15.5f, Y, -111f);
         public static readonly Vector3 TerminalAt = new Vector3(17.6f, Y, -109f);        // Tunneler's restricted markings
+        /// <summary>QF73 (4): the seven shapes carved on the old stone in the junction's back wall (its face, toward +z).</summary>
+        public static readonly Vector3 ShapesAt = new Vector3(17.4f, Y + 1.75f, -119.36f); public const float ShapesW = 5.6f;
         public static readonly Vector3 PowerPanel = new Vector3(5.2f, Y, -113f);         // reroute the power (X)
         public static readonly Vector3 GateLock = new Vector3(11.5f, Y + 1.6f, -119.4f); // the rusted lock (telekinesis lifts it)
         public static readonly Vector3 GateAt = new Vector3(11.5f, Y, -120f);

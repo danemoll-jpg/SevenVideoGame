@@ -461,7 +461,7 @@ namespace Seven
         IEnumerator ShotLater(string n, float s) { yield return Wait(s); yield return Shot(n); }
 
         // QF69 (6): QF63's BothInHands (a second take of the cube + a copy of the dodecahedron, then let go in mid-air) is gone -
-        // C12_01 plays over the two crystals in her case (VenusDirectorQF69.BothInCaseQF69).
+        // C12_01 plays over her and the guardian (VenusDirectorQF69.AsksHimQF73).
 
         IEnumerator C12()
         {
@@ -479,7 +479,7 @@ namespace Seven
             if (!caseHeld) for (float t = 0f; t < 0.4f; t += Time.deltaTime) { if (Guardian != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 300f * Time.deltaTime); yield return null; }
             BuildProjection();
             yield return Wait(caseHeld ? 0.1f : 0.5f);
-            yield return BothInCaseQF69(ik);                                // QF63 (4) / QF69 (6): "These came from different worlds." - over the two in her case
+            yield return AsksHimQF73(ik);                                   // QF73 (4): "These came from different worlds." - her and the guardian
             if (caseHeld) for (float t = 0f; t < 0.6f; t += Time.deltaTime) { if (Guardian != null) Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 300f * Time.deltaTime); yield return null; }
             yield return SayC12(2, 3);
             // the guardian raises a hand: the temple's record projects two glowing places over the open cage

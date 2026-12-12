@@ -71,27 +71,36 @@ namespace Seven
             yield return Shot("qf69_06_a_c10_the_cube_in_her_hands_close");
             bool first = VenusState.AwardRecord();
             RuneTake.Note("Venus", true, true, true); _runeHere = true;          // QF45 (9)
-            // QF71 (3): into her satchel (worn since the Moon), beside the dodecahedron: the flap, the slide in, the look inside
-            hold.Release("C10: her right hand alone takes the cube to the satchel (QF71 3)");
+            // QF71 (3): QF73 (1): into her pocket, beside the dodecahedron: down at her right side and in, the look inside
             Cube.SetParent(_cubeParent0, true);
             yield return Satchel.Of(Seven.gameObject).Stow(Cube, 1, Cam, "qf69_06_b");
             float inCase = RuneSizes.Measure(Cube); RuneSizes.Report("Venus", _cubeSize0, inCase, inCase);
             CrystalWatch.Carry(Cube, false);
-            Log($"C10 (QF69 6 / QF71 3): ONE take - the cube rose out of its cup, came to her hands (in them {(hold.Weight > 0.5f ? "yes" : "eased")}), into her satchel beside the dodecahedron; awarded {(first ? "now (first time)" : "ALREADY (no second award)")}, awards {VenusState.RecordAwards} (must be 1)");
+            Log($"C10 (QF69 6 / QF71 3): ONE take - the cube rose out of its cup, came to her hands (in them {(hold.Weight > 0.5f ? "yes" : "eased")}), into her pocket beside the dodecahedron; awarded {(first ? "now (first time)" : "ALREADY (no second award)")}, awards {VenusState.RecordAwards} (must be 1)");
         }
 
-        /// <summary>C12_01 "These came from different worlds." over the two crystals in her case; then it is put away. If C12 starts
-        /// on its own (a reload / Scene Select after C10) she takes the case out first - the cube already in it (not a second take).</summary>
-        IEnumerator BothInCaseQF69(SevenTableIK ik)
+        /// <summary>QF73 (4, Dan): C12_01 "These came from different worlds. Were your temples connected?" over a normal shot of her and the
+        /// guardian - no second look into her pocket (the one as the cube went in, just before, showed both crystals).</summary>
+        IEnumerator AsksHimQF73(SevenTableIK ik)
         {
-            // QF71 (3): she opens her satchel and the look inside shows the two (the cube already in it - never a second take)
-            if (Cube != null) { Cube.gameObject.SetActive(false); }
-            Log("C12 (QF63 4 / QF71 3): before 'These came from different worlds.' she opens her satchel - the dodecahedron and the cube in their slots");
-            yield return Satchel.Of(Seven.gameObject).ShowInsideDuring(Cam, "qf63_c12", DialogueFraming.Over("VEN_C12_01: the dodecahedron and the cube in her satchel (QF71 3)", Dlg.PlayLines(Lines("VEN_C12", 1, 1), false)));
-            yield return PutCaseAwayQF69("C12: the satchel closed");
+            yield return PutCaseAwayQF69("C12: the cube is in her pocket");
             if (ik != null) { ik.RightW = 0f; ik.LeftW = 0f; ik.LookW = 0f; ik.Alive = true; }
-            yield return Wait(0.3f);
+            if (Guardian != null)
+            {
+                for (float t = 0f; t < 0.5f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(Guardian.transform.position - P7)), 240f * Time.deltaTime); yield return null; }
+                // both of them whole (he is 3.5 m), from the side where both faces are clear, inside the chamber
+                var mid = (P7 + Guardian.transform.position) * 0.5f + Vector3.up * 1.55f; var d = Dir7To(Guardian); var r = Vector3.Cross(Vector3.up, d); Vector3? at = null; var hg = HeadOf(Guardian);
+                foreach (float dist in new[] { 5.2f, 4.6f, 4.0f }) foreach (float sd in new[] { 1f, -1f }) foreach (float ang in new[] { 0f, -20f, 20f, -40f, 40f })
+                { if (at != null) break; var c = mid + Quaternion.AngleAxis(ang, Vector3.up) * r * (sd * dist) + Vector3.up * 0.15f; if (InRoom(c) && ChapterCamera.ClearLine(c, Head7) && ChapterCamera.ClearLine(c, hg) && ChapterCamera.ClearLine(c, P7 + Vector3.up * 0.8f) && !RideProbe.Overlap(c, 0.25f, null, null, false)) at = c; }
+                if (at != null) Shoot(at.Value, mid, 48f, 0.01f); else FrameC12("seven");
+                Log($"C12_01 (QF73 4): {(at != null ? $"both framed from {Vector3.Distance(at.Value, mid):0.0} m" : "no clear two-shot - her, as in the rest of the talk")}");
+                ImageGate.Expect(Seven.transform, "7 asking the guardian about the crystals", 0f, "qf73_04");
+                StartCoroutine(AskShot());
+            }
+            yield return Dlg.PlayLines(Lines("VEN_C12", 1, 1), false);
+            Log("C12 (QF73 4): 'These came from different worlds.' over her and the guardian; no look inside her pocket");
         }
+        IEnumerator AskShot() { yield return Wait(0.5f); yield return Shot("qf73_04_c12_she_asks_the_guardian"); }
 
         /// <summary>The case (and the cube in it) is put away in one frame - nothing is left in the air - and her hands ease down empty.</summary>
         IEnumerator PutCaseAwayQF69(string why)
@@ -102,7 +111,7 @@ namespace Seven
             HoldPose.On(Seven.gameObject).Release(why);
             yield return Wait(0.5f);
             QF30Watch.HoldAllowed = false;
-            Log($"C12 (QF69 6): {why} - the cube and the case gone in the same frame, her hands easing down empty");
+            Log($"C12 (QF69 6): {why} - the cube out of sight, her hands empty");
         }
     }
 }

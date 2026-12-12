@@ -80,7 +80,9 @@ namespace Seven
             int startCp = DemoBoot.FinCp >= 0 && DemoBoot.CaptureDir != null ? DemoBoot.FinCp : FinaleState.Checkpoint;
             if (DemoBoot.FinCp >= 0 && DemoBoot.CaptureDir != null && !FinaleState.SceneSelectRun) FinaleState.Fake(startCp, true);
             if (startCp < L.CpBerth) startCp = L.CpBerth;
-            UI.SetFade(1f);
+            BlackWatch.Begin(); QF73Start();
+            bool held = SceneHandoff.CoverIfHeld(UI); if (!held) UI.SetFade(1f);    // QF73 (3): the last picture of the approach until the first shot stands
+            if (held && startCp != L.CpBerth) StartCoroutine(SceneHandoff.Dissolve(UI, 0.8f));
             Legend.SetLayout(ControlsLegend.Layout.Chapter); Legend.HidePanels = true;
             if (DemoBoot.CaptureDir != null) { ChapterCapture.Ensure(); Cap.Attach(Cam.GetComponent<Camera>()); StartCoroutine(FirstFrame()); }
             if (Auto) { Seven.ScriptDriven = true; Dlg.AutoSkipAfter = DemoBoot.VenusSkip ? 0f : 0.9f; Cap.Log($"the finale's check run: {FinaleState.Summary()}"); }

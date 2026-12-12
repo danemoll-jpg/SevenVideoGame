@@ -35,7 +35,7 @@ Voices: 7 = seven (Eleven v3) · Panther = cat · the Scree worker = screeworker
 | `FIN_03_04` | 7 | By Tunneler? |  |
 | `FIN_03_05` | Scree worker | He says the foundations are unsafe. We are still sent down to maintain his equipment. | Bitter, tired humour |
 | `FIN_03_06` | Panther | Convenient distinction. | Quiet |
-| `FIN_03_07` | Scree worker | This passage is older than the mine. There are marks on the walls like those. |  |
+| `FIN_03_07` | Scree worker | This passage is older than the mine. There are shapes carved on the walls. Nobody here can read them. | Quiet, matter-of-fact wonder |
 | `FIN_03_08` | 7 | Can you get us through? | Open, respectful |
 | `FIN_03_09` | Scree worker | I can open the service route. The inner door has never answered us. |  |
 | `FIN_03_10` | 7 | Thank you. | Sincere |

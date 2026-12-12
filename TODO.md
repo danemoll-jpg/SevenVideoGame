@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — to do (items 1–4)
+## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — done, rc32 (status below)
 1. **The pouch: every stow reaches across / behind her body and clips through her - make it a plain pocket, nothing to open** (Dan:
    "not sure how this passed on every single instance"). Why it passed: SATCHEL CLEAR / POUCH checks tested the **bag or clasp against
    her body**, and HAND CLEAR tested hands against the **holders**; nothing tested **her own arm against her own torso**, so a hand
@@ -47,6 +47,37 @@
      That sets up the door (item 3: the Moon crystal answering from her pocket) and the pedestals. Re-voice FIN_03_07.
    - Remove those two framing rules; the look inside appears **only once per crystal, when it goes in**. Check: log **LOOK INSIDE
      COUNT** = one per crystal stowed, none anywhere else.
+
+### QF73 status (2026-12-12)
+- **Published:** 1.1.0-rc32 (build 2039, `game-2039`, Latest) + `starter-2039`. Proof on the last full build: whole-game A (Mars / asteroid first, the
+  race won) and B (Europa / the mothership first, the race lost) both PASS, 9 / 9 pieces, 0 soft-locks; the release gate PASS, nothing new or worse.
+  Walkthrough: `Builds/Playthrough/rc32/` (its README lists every moment of every item). Previews: `Docs/Previews/qf73/`.
+- **Full builds: 3** (the 1st stopped on the hand-hold check, the 2nd's proof found the two check faults below, the 3rd was released). Run B had to be
+  repeated: its first try met a busy PC (frames 2-4x slower in every chapter) and ran out of its 2 hours near the end without a fault.
+- **1 The pocket (why every clip got through):** SATCHEL CLEAR / POUCH measured the bag or the clasp against her body, HAND CLEAR measured her hands against
+  the crystals' holders. Nothing measured **her own arm against her own body**, so a hand reaching through her back passed every time. Now she
+  pockets it with her right hand at her right hip (`Satchel.cs`: no clasp, no iris, no sound) and **SELF CLIP** (`SelfClip.cs`) tests her drawn skin
+  - every arm, hand and finger point against her torso, hips and thighs - on every frame: 14 stows / take-outs, 776 frames, 0 clipped, in both runs.
+- **2 The look inside** (`SatchelInside.cs`): starts 44 cm across and empty, 88 cm with all seven; the lining presses in round each crystal where
+  it lands. IMPRESSION FIT: worst 3.4 mm. LOOK INSIDE COUNT 7 / 7.
+- **3 The finale:** nothing in her hands on the way in; the Moon crystal lights her pocket at the door (FIN_04) and she looks down at it; FIN_05 takes
+  each one out once (CRYSTAL HANDLING). The finale loads during the warp and is shown when ready (`SceneHandoff.cs`): BLACK SCREEN, the longest
+  black 0.24 s before the ending's own fades.
+- **4 No second look inside:** VEN_C12_01 plays over her and the Guardian; FIN_03_07 (re-voiced) over seven shapes carved on the service
+  district's wall, then her flicker of recognition.
+- **Two check faults fixed on the way** (no effect on the game): BLACK SCREEN also counted the ending's deliberate fades; the test camera of `f36b` could
+  stand inside the Tunneler's moving rig.
+
+## QF74: leftovers from QF73's checks (reported, not fixed - for Dan to triage)
+- The old objective text ("Go to the crystal", "Take the trophy somewhere quiet") is still on screen while she pockets the crystal on Mars and Cattalus.
+- SEAT CONTACT: in the asteroid reunion her knee is 18 cm above the carpet as she kneels; in BIA_01 her soles are 6 cm above the floor in the egg chair.
+- LINE LOOK: Panther looks away from her on VEN_C13_03, MAR_13C_02 and MAR_13C_04.
+- LINE TARGET: AST_07_P1 (the glowing coupling) and AST_07_10 (the lit clamp station) are off screen as their lines play.
+- SCREEN VIEW: the barrier control's light beam covers part of Europa's chamber screen in FIN_08.
+- BODY vs PROPS: her hand goes 8 cm into Mars's pedestal and 3 cm into the asteroid's in the vision touch (as in rc31).
+- HOLD: the Moon crystal's hold has a 129 degree wrist bend and a finger 5.5 mm inside (as in rc31).
+- CAT CAMERA: 16-17 of Panther's lines, mostly in the finale, are filmed from over 0.6 m above his eyes (FIN_02_06, FIN_03_S1 worst: 1.7 m).
+- VEHICLE PATH: the Mars transport is off the slope's angle for one frame. NPC GLIDE: one Scree worker in the finale.
 
 ## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — done, rc31 (status below)
 1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across

@@ -187,6 +187,7 @@ namespace Seven
         /// <summary>The rings fold shut behind the saucer; the destination fills the view.</summary>
         IEnumerator Fold(string to)
         {
+            if (IntoMoon) { yield return IntoTheMoon(to); yield break; }
             var cap = ChapterCapture.I;
             AudioKit.Play("console_select", null, 0.7f);                    // the chime
             var sizes = new Dictionary<Transform, Vector3>();
@@ -219,6 +220,33 @@ namespace Seven
             { var wl = $"WARP TIME (QF55 4): {Time.time - _t0:0.0} s (game time) from setting course to the arrival's black (was ~9.9 s; target 4-5 s){(_skip ? " - skipped" : "")}"; Debug.Log("[Seven] " + wl); if (cap != null) cap.Log(wl); }
             if (cap != null) cap.Log($"travel (QF16 2): arrived - the saucer is at '{SaucerLocation.Saved}' ({(_skip ? "skipped" : "played in full")})");
             Running = false;
+        }
+
+        /// <summary>QF73 (3): the journey to the finale ends on the Moon growing in the window; its last picture covers the scene change.</summary>
+        public static bool IntoMoon;
+        IEnumerator IntoTheMoon(string to)
+        {
+            IntoMoon = false; var cap = ChapterCapture.I; var ui = FindAnyObjectByType<ChapterUI>();
+            AudioKit.Play("console_select", null, 0.7f);
+            var sizes = new Dictionary<Transform, Vector3>(); foreach (var s in _shapes) if (s.t != null) sizes[s.t] = s.t.localScale;
+            var eye = _cam != null ? _cam.transform.position : Vector3.up * 1.6f; if (_cam != null) _cam.farClipPlane = Mathf.Max(_cam.farClipPlane, 4000f);
+            { var sl = "WARP END (QF73 3): the Moon grows in the window"; Debug.Log("[Seven] " + sl); if (cap != null) cap.Log(sl); }
+            const float d0 = 2300f, d1 = 1000f; var ma = MoonApproach.Build(eye, Vector3.forward, d0, 220f); var c0 = ma.Moon.position - eye; var ent = ma.Entrance.position - ma.Moon.position; bool shot = false;
+            if (SaucerOutside.I != null) SaucerOutside.I.Show("space");
+            SaucerLocation.Set(to);                                     // (Travelling stays on: the window is open space with the Moon ahead until the next scene)
+            StartWarpWatch(_from, to);
+            const float T = 2.2f;
+            for (float t = 0f; t < T || (!SceneHandoff.Ready && t < T + 2.5f); t += Time.deltaTime)
+            {
+                float f = Mathf.Clamp01(t / FoldT); foreach (var s in _shapes) if (s.t != null && sizes.TryGetValue(s.t, out var sc)) { s.t.localScale = sc * (1f - Mathf.SmoothStep(0f, 1f, f)); s.t.Rotate(Vector3.up, s.spin * 6f * Time.deltaTime, Space.World); }
+                float d = Mathf.Lerp(d0, d1, 1f - Mathf.Exp(-1.35f * t)); ma.Moon.position = eye + c0 * (d / d0); ma.Entrance.position = ma.Moon.position + ent;
+                if (!shot && t > 1.7f && cap != null) { shot = true; ImageGate.Expect(ma.Moon, "the Moon growing in the window at the warp's end", 0f, "qf73_03_warp"); yield return cap.Shot("qf73_03_warp_end_the_moon_grows_in_the_window"); }
+                yield return null;
+            }
+            if (_hum != null) StartCoroutine(AudioKit.Fade(_hum, 0f, 0.6f, true));
+            SceneHandoff.Hold(_cam, ui);
+            { var wl = $"WARP TIME (QF55 4 / QF73 3): {Time.time - _t0:0.0} s (game time) from setting course to the Moon in the window, no black after it{(_skip ? " - skipped" : "")}"; Debug.Log("[Seven] " + wl); if (cap != null) cap.Log(wl); }
+            SaucerLocation.Travelling = false; Running = false;
         }
 
         /// <summary>QF50 (19): WARP CLEAN - for 2 s after the fold, every frame: the windows show the destination, never the world left behind.</summary>

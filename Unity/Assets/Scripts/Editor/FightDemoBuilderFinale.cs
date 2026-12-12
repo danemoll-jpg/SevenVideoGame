@@ -122,6 +122,10 @@ namespace Seven.EditorTools
             { var (pv, pt) = jk.Of(m.metal); for (int i = 0; i < 4; i++) Sweep(pv, pt, new[] { new Vector3(1.7f, F.Y + 3.2f + i * 0.35f, -105f), new Vector3(1.7f, F.Y + 3.2f + i * 0.35f, -119.2f), new Vector3(21.3f, F.Y + 3.2f + i * 0.35f, -119.2f) }, 0.08f + 0.02f * (i % 2), false, 6); }
             // the damaged service junction the worker repairs: an open box of cable runs, a sparking break
             { var (bv, bt) = jk.Of(m.grate); MBox(bv, bt, F.WorkerAt + new Vector3(1.6f, 1.2f, -0.9f), new Vector3(1.6f, 2.4f, 0.7f), 0f, 0.01f); var (cv, ct) = jk.Of(m.metal); for (int i = 0; i < 5; i++) Sweep(cv, ct, new[] { F.WorkerAt + new Vector3(1.0f + i * 0.28f, 0.2f, -0.6f), F.WorkerAt + new Vector3(1.0f + i * 0.28f, 2.2f, -0.6f) }, 0.035f, false, 4); }
+            // QF73 (4): a run of old stone, older than the mine, let into the back wall - the seven shapes are carved on it (FinaleDirectorQF73)
+            { var (ov, ot) = jk.Of(m.ancientDark); float[] bx = { -2.95f, -1.55f, 0.05f, 1.45f, 2.95f }, bw = { 1.3f, 1.46f, 1.7f, 1.06f, 1.9f }; float z = F.ShapesAt.z - 0.2f;
+              for (int i = 0; i < 5; i++) MBox(ov, ot, new Vector3(F.ShapesAt.x + bx[i] * 0.98f, F.ShapesAt.y, z), new Vector3(bw[i], 1.2f, 0.4f), 0f, 0f);
+              float[] hx = { -2.3f, -0.4f, 1.9f }, hw = { 2.5f, 1.2f, 3.3f }; for (int i = 0; i < 3; i++) { MBox(ov, ot, new Vector3(F.ShapesAt.x + hx[i], F.ShapesAt.y + 0.83f, z - 0.03f), new Vector3(hw[i], 0.42f, 0.4f), 0f, 0f); MBox(ov, ot, new Vector3(F.ShapesAt.x - hx[i], F.ShapesAt.y - 0.9f, z - 0.03f), new Vector3(hw[i], 0.56f, 0.4f), 0f, 0f); } }
             jk.Save("Junction", district, false);
             // the terminal with Tunneler's restricted-access markings (bars and a crossed seal, white on the dark screen)
             var term = new GameObject("RestrictedTerminal").transform; term.SetParent(district, false); term.position = F.TerminalAt; term.rotation = Quaternion.LookRotation(Vector3.forward);

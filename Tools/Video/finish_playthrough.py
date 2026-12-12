@@ -209,7 +209,23 @@ ITEMS_QF72 = [
     ("2", r"TEAR CRYSTAL CLOSE \(QF72 2\): 3 light", "08_", "the teardrop crystal close-up"),
     ("3+4", r"VIDEO FORMAT \(QF55 3\) panther_memories_gray", "08_", "the memories of Panther: every shot with the memory look, re-recorded (no old Venus clip)"),
 ]
-ROUNDS = {"qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+# QF73: every pocketing, every look inside, the door, the carvings and the arrival after the warp, in every chapter (Dan)
+_C73 = [("dodecahedron", "01_", "Chapter 1: the dodecahedron", "1st"), ("cube", "02_", "Venus: the cube", "2nd"), ("icosahedron", "03_", "Europa: the icosahedron", "3rd"),
+        ("tetrahedron", "04_", "Mars: the tetrahedron", "4th"), ("octahedron", "05_", "the mothership: the octahedron", "5th"),
+        ("cuboctahedron", "06_", "the asteroid: the cuboctahedron", "6th"), ("sphere", "07_", "Cattalus: the sphere", "7th")]
+ITEMS_QF73 = [x for k, pre, what, nth in _C73 for x in (
+        ("1", r"POCKETING \(QF73 1\) %s" % k, pre, what + " slipped into her right pocket with her right hand alone"),
+        ("2", r"LOOK INSIDE \(QF73 2\) %s" % k, pre, "the look inside, %s crystal: its impression forms under it, the space grows" % nth))] + [
+    ("4", r"LINE VEN_C12_01", "02_", '"These came from different worlds." over her and the guardian (no second look inside)'),
+    ("3", r"WARP END \(QF73 3\)", "", "the warp to the Moon ends on the Moon growing in the window (no black)"),
+    ("3", r"title card: 'THE MOON", "08_", "the finale's title, over the Moon ahead of them instead of over black"),
+    ("3", r"LINE FIN_02_01", "08_", "the arrival at the berth, dissolved into from the landing (no black)"),
+    ("4", r"LINE FIN_03_07", "08_", "the seven shapes carved on the old wall, then her glance (the worker's new line)"),
+    ("3", r"DOOR GLOW \(QF73 3\)", "08_", "the door: the Moon crystal glows through her pocket, she looks down at it, nothing in her hands"),
+    ("3", r"LINE FIN_05_A6", "08_", '"They\'re the same places we found them." - the light in her pocket, no crystal taken out'),
+] + [("3", r"OUT OF HER POCKET \(QF73 1 / 3\): crystal %d" % i, "08_", "%s out of her pocket, the one time, and placed" % n) for i, n in enumerate(
+    ("the Moon's dodecahedron", "Venus's cube", "Europa's icosahedron", "Mars's tetrahedron", "the asteroid's cuboctahedron", "the mothership's octahedron", "Cattalus's sphere"))]
+ROUNDS = {"qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):

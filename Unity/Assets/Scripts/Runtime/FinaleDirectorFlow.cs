@@ -190,7 +190,7 @@ namespace Seven
             Seven.gameObject.SetActive(true); Seven.Place(L.Overlook, dir); Seven.Lock(true);
             if (Cat != null) { Cat.gameObject.SetActive(true); Cat.Place(L.Overlook + side * 0.95f, dir); Cat.Hold(L.Overlook + dir * 20f, "sit"); }
             // (the beam comes first in time: shown after the reveal is established - she has just come down it)
-            yield return UI.Fade(0f, 1.6f);
+            if (SceneHandoff.Holding) yield return SceneHandoff.Dissolve(UI, 1.2f); else yield return UI.Fade(0f, 1.6f);   // QF73 (3)
             ImageGate.Expect(Seven.transform, "7 looking out at the hollow Moon's city");
             yield return Wait(1.6f);
             yield return Shot("f01_over_her_shoulder_the_city_again");
@@ -227,17 +227,6 @@ namespace Seven
             StartCoroutine(CraneCycleCaptures());                   // QF46 (17): -q46cranes
         }
 
-        /// <summary>QF63 (QF62 FIN_03_07): the worker's "There are marks on the walls like those." points at the crystals - so she holds her
-        /// open crystal case out to him (the one case of RuneTake, every crystal she carries in its place) and the line plays over it.</summary>
-        IEnumerator CrystalsInHerCase()
-        {
-            // QF71 (3): she opens her satchel toward him and the look inside shows every crystal she carries (no case spawned in her hands)
-            var fw = Flat(L.WorkerAt - P7).normalized; if (fw.sqrMagnitude < 0.01f) fw = Flat(Seven.transform.forward).normalized;
-            int n = RecordSet.Collected().Count;
-            Log($"FIN_03_07 (QF63 / QF71 3): the worker's \"like those\" over the crystals in her open satchel - {n} crystal(s) in it");
-            yield return Satchel.Of(Seven.gameObject).ShowInsideDuring(Cam, "f05b", DialogueFraming.Over("the crystals in her satchel (QF63, FIN_03_07)", Say("FIN_03", 7, 7)));   // This passage is older than the mine. There are marks on the walls like those.
-        }
-
         // ------------------------------------------------------------------------------------------ FIN_03: the people keeping it running
         IEnumerator Junction()
         {
@@ -260,7 +249,7 @@ namespace Seven
             yield return Shot("f06_the_terminal_tunnelers_restricted_markings");
             TwoShot((P7 + L.WorkerAt) * 0.5f, new Vector3(-0.54f, 0f, -0.84f), 3.4f, 1.6f, 1.2f, 44f, 0.01f);
             yield return Say("FIN_03", 4, 6);                       // By Tunneler? / He says the foundations are unsafe... / Convenient distinction.
-            yield return CrystalsInHerCase();                       // QF63 (QF62 FIN_03_07): "...marks on the walls like those." over the crystals in her case
+            yield return TheSevenShapesOnTheWall();                 // QF73 (4): "There are shapes carved on the walls." - shown; she glances at them
             TwoShot((P7 + L.WorkerAt) * 0.5f, new Vector3(-0.54f, 0f, -0.84f), 3.4f, 1.6f, 1.2f, 44f, 0.01f);
             yield return Say("FIN_03", 8, 12);                      // Can you get us through? ... We'll bring it back.
             // the junction objective comes from the worker: power through the panel, the rusted lock, the crossing
@@ -360,12 +349,11 @@ namespace Seven
             yield return Say("FIN_04", 7, 7);                       // I think I belonged here.
             yield return Wait(0.4f);
             yield return Shot("f12_her_hand_on_the_door");
-            // the dodecahedron answers from her pocket: it rises in her glow; the mechanism, the seam and the engravings light; the
-            // leaves part along the S-seam (Chapter 1's door sequence and sound)
-            if (Dodecahedron != null) { Dodecahedron.gameObject.SetActive(true); Dodecahedron.position = P7 + Vector3.up * 1.05f + Seven.transform.forward * 0.25f; }
-            AudioKit.Play("tk_gather", P7 + Vector3.up, 0.8f);
+            // QF73 (3): the Moon crystal answers from inside her pocket - she never takes it out; the light at her hip surprises her. Then the
+            // mechanism, the seam and the engravings light; the leaves part along the S-seam (Chapter 1's door sequence and sound)
             AudioKit.Play("energy_point", L.DoorMark, 0.8f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { if (Dodecahedron != null) { Dodecahedron.position += Vector3.up * Time.deltaTime * 0.35f; Dodecahedron.Rotate(0f, 60f * Time.deltaTime, 0f); } Glow(DoorSymbol, Mathf.Lerp(0.9f, 3f, t)); yield return null; }
+            yield return TheCrystalAnswersFromHerPocket();
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f) { Glow(DoorSymbol, Mathf.Lerp(1.6f, 3f, t)); yield return null; }
             Shoot(L.DoorView + new Vector3(0.5f, 1.2f, 1.6f), L.DoorAt + Vector3.up * 2.6f, 50f, 0.01f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)
             {
@@ -379,16 +367,15 @@ namespace Seven
             {
                 float u = Mathf.SmoothStep(0f, 1f, t);
                 DoorLeafL.localPosition = new Vector3(-L.DoorLeafOpen * u, 0f, 0f); DoorLeafR.localPosition = new Vector3(L.DoorLeafOpen * u, 0f, 0f);
-                if (t > 0.5f && Dodecahedron != null) Dodecahedron.gameObject.SetActive(false);
                 yield return null;
             }
-            if (Dodecahedron != null) Dodecahedron.gameObject.SetActive(false);
+            PocketQuiet();
             if (DoorEngrave != null) foreach (var r in DoorEngrave) Glow(r, 0.6f);
             Glow(DoorSymbol, 0.7f);
             ImageGate.ExpectPoint(L.DoorAt + Vector3.up * 2.4f, "the open doorway");
             yield return Shot("f13_the_door_opens");
             SetZone("DoorZ", true); if (Chimes != null) Chimes.Gust(L.DoorAt, 0.5f);   // QF46 (20): the air moves as the door opens
-            Log("FIN_04: she touched the door; the dodecahedron answered, the leaves parted (the door was closed until she touched it)");
+            Log("FIN_04: she touched the door; the Moon crystal answered from inside her pocket (its light at her hip, nothing in her hands), the leaves parted (the door was closed until she touched it)");
             Complete("FIN_04");
             yield return Cutscene(false);
         }
@@ -420,6 +407,7 @@ namespace Seven
                 yield return PlaceRune(i);
             }
             Objective(null);
+            CrystalHandling();
             Log($"RUNE PLACEMENT (Round 19 5): 7 of 7 placed in {Time.time - t0:0.0} s (must be under a minute of play)");
             yield return Cutscene(true);
             Shoot(L.ChamberC + new Vector3(8.6f, 4.2f, 8.2f), L.ChamberC + Vector3.up * 2.2f, 58f, 0.01f);
@@ -456,15 +444,16 @@ namespace Seven
             Seven.Place(stand, toS);
             var rune = _runes[i];
             var hold = HoldPose.On(Seven.gameObject);
-            // QF71 (3): out of her satchel - the flap up, the crystal out into her right hand, then both hands on it
+            // QF73 (1 / 3): out of her pocket in her right hand - the one time - then both hands on it
+            PlacingStarted();
             {
                 var sat = Satchel.Of(Seven.gameObject); var rr = Vector3.Cross(Vector3.up, toS);
                 var look = sat.Ready ? sat.Opening + Vector3.up * 0.15f : P7 + Vector3.up;
                 Shoot(look + rr * 1.35f + toS * 0.55f + Vector3.up * 0.25f, look, 40f, 0.01f);
                 var take = StartCoroutine(sat.TakeOut(rune, i));
-                yield return Wait(1.15f);                                            // QF72 (1): half out of the aperture
-                ImageGate.Expect(rune, $"the {L.SocketRunes[i]} coming out of her pouch's aperture", 0f, $"f14b_rune_{i + 1}");
-                yield return Shot($"f14b_rune_{i + 1}_{L.SocketRunes[i]}_out_of_her_pouch");
+                yield return Wait(0.72f);                                            // half out of the pocket
+                ImageGate.Expect(rune, $"the {L.SocketRunes[i]} coming out of her pocket", 0f, $"f14b_rune_{i + 1}");
+                yield return Shot($"f14b_rune_{i + 1}_{L.SocketRunes[i]}_out_of_her_pocket");
                 yield return take;
             }
             rune.gameObject.SetActive(true);

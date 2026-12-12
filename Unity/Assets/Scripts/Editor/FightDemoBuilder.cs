@@ -219,6 +219,7 @@ namespace Seven.EditorTools
             imp.animationType = ModelImporterAnimationType.Human;
             imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             imp.importAnimation = false;
+            imp.isReadable = path.EndsWith("7_character.fbx");   // QF73 (1): SELF CLIP reads her skin weights
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             imp.SaveAndReimport();
             var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();

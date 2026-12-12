@@ -860,9 +860,12 @@ namespace Seven
                 if (!FinaleState.Released) { yield return ComingSoonCard("The Moon  —  to be continued"); _map.SetConfirm(false); Redraw(); _busy--; yield break; }
                 if (FinaleState.OwnComplete) { yield return Revisit("moon", "The Moon"); _busy--; yield break; }
                 ReleaseForTravel();
+                // QF73 (3, Dan): no black screen after this warp - the next scene loads during it, the Moon grows in the window at its end,
+                // and that picture stays up until the arrival's own first shot stands behind it (5.4 s of black in rc31)
+                BlackWatch.Begin(); SceneHandoff.Preload(FinaleState.NextScene); TravelPassage.IntoMoon = true;
                 yield return TravelPassage.Run("moon");
-                if (UI != null) yield return UI.Fade(1f, 0.8f);
                 if (FinaleState.OwnHasProgress) FinaleState.ContinueOwn(); else FinaleState.StartFresh();
+                while (true) yield return null;                              // (the scene changes under it)
                 _busy--;
                 yield break;
             }

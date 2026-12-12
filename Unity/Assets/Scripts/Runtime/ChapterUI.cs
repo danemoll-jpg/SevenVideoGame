@@ -18,6 +18,7 @@ namespace Seven
         Image _fade;
         CanvasGroup _objGroup;
         public string Objective { get; private set; }
+        public float FadeShade => _fade != null ? _fade.color.r : 0f;
         public float FadeAlpha => _fade != null ? _fade.color.a : 0f;
         public bool SubtitleVisible => _subPanel != null && _subPanel.activeSelf;
         /// <summary>QF25 (2): the subtitle panel (its position on screen is measured in check runs).</summary>

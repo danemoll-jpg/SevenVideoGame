@@ -48,6 +48,7 @@ namespace Seven
         public static int Checkpoint => Mathf.Max(0, D.cp);
         public static bool Complete => D.cp >= FinaleLayout.CpDone;
         public static bool Reach(int cp) { if (D.cp >= cp) return false; D.cp = cp; Save(); Debug.Log($"[Seven] Finale checkpoint -> {cp} {FinaleLayout.CpNames[Mathf.Clamp(cp, 0, FinaleLayout.CpNames.Length - 1)]}"); return true; }
+        public static string LastDone => D.done.Count > 0 ? D.done[D.done.Count - 1] : "none";
         public static bool SceneDone(string id) => D.done.Contains(id);
         public static bool CompleteScene(string id) { if (D.done.Contains(id)) return false; D.done.Add(id); Save(); return true; }
         public static bool StepDone(string id) => D.steps.Contains(id);
@@ -68,14 +69,16 @@ namespace Seven
             PlayerPrefs.DeleteKey(Key); PlayerPrefs.Save(); _d = new Data { cp = 0 }; Save();
             Debug.Log("[Seven] the Moon finale started fresh");
             ArrivalAboard = true; Chapter1State.Aboard = true;
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Saucer");
+            SceneHandoff.Go("Saucer");                                       // QF73 (3): preloaded during the warp (else loaded now)
         }
+        /// <summary>QF73 (3): the scene the star map's "The Moon" leads to (preloaded while the warp plays).</summary>
+        public static string NextScene => OwnHasProgress && PeekOwn().cp > FinaleLayout.CpArrival ? "Finale" : "Saucer";
         public static void ContinueOwn()
         {
             UseOwnSave();
             Debug.Log("[Seven] continue the Moon finale: " + Summary());
-            if (D.cp <= FinaleLayout.CpArrival) { ArrivalAboard = true; Chapter1State.Aboard = true; UnityEngine.SceneManagement.SceneManager.LoadScene("Saucer"); }
-            else UnityEngine.SceneManagement.SceneManager.LoadScene("Finale");
+            if (D.cp <= FinaleLayout.CpArrival) { ArrivalAboard = true; Chapter1State.Aboard = true; SceneHandoff.Go("Saucer"); }
+            else SceneHandoff.Go("Finale");
         }
 
         public static readonly (string label, int cp)[] SelectEntries =

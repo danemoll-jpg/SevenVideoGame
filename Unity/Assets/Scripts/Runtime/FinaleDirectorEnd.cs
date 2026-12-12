@@ -245,11 +245,30 @@ namespace Seven
             }
         }
         IEnumerator BurstShot() { yield return Wait(0.12f); ImageGate.Expect(DrillRig != null ? DrillRig.transform : TunnelerCraft, "Tunneler bursting through the curtain of chimes"); yield return Shot("q46_20_b_tunneler_shatters_the_curtain"); }
+        /// <summary>QF73: a side shot taken in the middle of the fight - his rig moves and is in no occluder list, so the first spot (the
+        /// usual one, then higher / round / closer) whose line to the subject misses every one of his drawn parts.</summary>
+        bool ClearOfHim(Vector3 look, Vector3 off, out Vector3 from)
+        {
+            var parts = new List<Bounds>();
+            foreach (var t in new[] { DrillRig != null ? DrillRig.transform : null, TunnelerCraft, Rig != null ? Rig.transform : null })
+                if (t != null) foreach (var r in t.GetComponentsInChildren<Renderer>()) if (r.enabled && !(r is ParticleSystemRenderer)) { var b = r.bounds; b.Expand(0.5f); parts.Add(b); }
+            foreach (var up in new[] { 0f, 1.2f, 2.4f }) foreach (var k in new[] { 1f, 0.7f, 0.5f }) foreach (var a in new[] { 0f, -20f, 20f, -40f, 40f })
+            {
+                var c = look + Quaternion.AngleAxis(a, Vector3.up) * (off * k) + Vector3.up * up; var to = look - c; bool ok = true;
+                foreach (var b in parts) if (b.Contains(c) || b.IntersectRay(new Ray(c, to.normalized), out float d) && d < to.magnitude) { ok = false; break; }
+                if (ok && CameraOccluders.Ready && CameraOccluders.AnyRay(c, to.normalized, to.magnitude - 0.8f, CameraOccluders.SolidMask, out _)) ok = false;
+                if (ok) { from = c; return true; }
+            }
+            from = look + off; return false;
+        }
         IEnumerator BarrierOpens()
         {
             BeaconDone(_barrierBeacon, 1.4f); Glow(BarrierLight, 2.2f); Glow(BarrierFrameLines, 1.4f); Glow(BarrierLines, 1.1f);   // QF30 (9/10): the done state - the frame lit, the lines steady
             AudioKit.Play("bia_barrier", L.BarrierAt + Vector3.up * 2f, 0.9f);
-            if (Shots) { ImageGate.ExpectPoint(L.BarrierControl + Vector3.up * 1.0f, "the barrier control, opened"); yield return Cap.ShotFrom("f36b_the_barrier_control_opened", L.BarrierControl + new Vector3(-3.5f, 2.6f, 6.6f), Vector3.Lerp(L.BarrierControl, L.BarrierAt, 0.45f) + Vector3.up * 1.7f, 56f); }
+            if (Shots) { var open = L.BarrierAt + Vector3.up * 1.6f; bool atIt = ClearOfHim(L.BarrierControl + Vector3.up, new Vector3(-3.5f, 1.6f, 6.6f), out var from);
+                if (!atIt) ClearOfHim(open, L.BarrierControl + new Vector3(-3.5f, 2.6f, 6.6f) - open, out from);   // he is on top of the control she used: the opened barrier itself
+                ImageGate.ExpectPoint(atIt ? L.BarrierControl + Vector3.up : open, atIt ? "the barrier control, opened" : "the old barrier, opened");
+                yield return Cap.ShotFrom("f36b_the_barrier_control_opened", from, atIt ? Vector3.Lerp(L.BarrierControl, L.BarrierAt, 0.45f) + Vector3.up * 1.7f : open, 56f); }
             Log("FIN_08: the old maintenance barrier opened - the side bay's shutters are free (they will close in front of him and behind him)");
         }
 
@@ -370,7 +389,7 @@ namespace Seven
             yield return Shot("f66_colour_video_frame_the_final_image_held");
             yield return Wait(Auto ? 3f : 6f);
             // fade to credits; the quiet purr and the meadow continue briefly
-            yield return VideoHandoff.Cover("the colour meadow (FIN_14)", UI, 0f, 3f);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
+            BlackWatch.End(); yield return VideoHandoff.Cover("the colour meadow (FIN_14)", UI, 0f, 3f);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
             vp.Stop(); Destroy(go); rt.Release();
             yield return Wait(2f);
             if (purr != null) StartCoroutine(AudioKit.Fade(purr, 0f, 2.5f, true));

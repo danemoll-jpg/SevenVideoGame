@@ -1275,8 +1275,9 @@ namespace Seven
             var ik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
             var head = Seven.Bone(HumanBodyBones.Head);
             var fwd = Flat(Seven.transform.forward).normalized; var side = Vector3.Cross(Vector3.up, fwd);
-            var hold = (head != null ? head.position : Seven.transform.position + Vector3.up * 1.6f) + Vector3.down * 0.42f + fwd * 0.3f + side * 0.05f;
+            var hold = (head != null ? head.position : Seven.transform.position + Vector3.up * 1.6f) + Vector3.down * 0.42f + fwd * 0.3f + side * 0.16f;
             ik.RightPos = hold; ik.RightW = 1f; ik.LookPos = hold; ik.LookW = 0.85f; ik.Ease = 6f;
+            ik.RightHint = Seven.transform.position + Vector3.up * 1.12f + side * 0.75f - fwd * 0.05f; ik.RightHintW = 1f;   // QF73 (1): the elbow out, clear of her ribs (SELF CLIP)
             yield return null; yield return null;
             _carry.Set(CarriedShape.Where.Hand, 0f);
             Talk();
@@ -1294,13 +1295,14 @@ namespace Seven
             if (probe != null) StartCoroutine(ShotWhileTalking("qf12_01_after_vision_talking", 2.5f));
             yield return Dlg.PlayScene(6, 3, 7);             // lines 3-7 (DIALOGUE.md scene 6)
             if (probe != null) Cap.Log(probe.Report());
-            // she looks at it once more, then puts it away in her satchel (QF71 3: worn from the start; the first of its seven slots)
+            // she looks at it once more, then puts it away in her pocket (QF73 1)
             ik.LookPos = Shape.position; ik.LookW = 1f;
             FrameHer("into her satchel", null, 2.2f, 46f, 0.9f);
             yield return Wait(1.0f);
-            ik.LookW = 0f; ik.RightW = 0f;
+            ik.LookW = 0f; 
             { float h = RuneSizes.Measure(Shape); RuneSizes.Report("the Moon", _shapeSize0, h, h); }   // QF50 (9): put away as it is
             _carry.Set(CarriedShape.Where.Away, 0f);                                                      // the satchel's take carries it from her hand
+            Satchel.Of(Seven.gameObject).Fill = 2.2f;                                                     // the chamber is dark: a soft light on her for this shot
             yield return Satchel.Of(Seven.gameObject).Stow(Shape, 0, Cam, "qf71_03_moon");
             Shape.gameObject.SetActive(true); _carry.Set(CarriedShape.Where.Pocket, 0f);                 // in the satchel: out of sight, no glow on her
             yield return Wait(0.3f);

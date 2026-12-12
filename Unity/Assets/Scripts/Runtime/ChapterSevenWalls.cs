@@ -21,7 +21,7 @@ namespace Seven
         public static int WallFrames, WallPushFrames;
         public static float WallWorstNeed, WallWorstLeft;
         public static string WallWorstAt, WallWorstLeftAt, BodyFit;
-        SevenRestPose _restPose;
+        SevenRestPose _restPose; Satchel _pocket;
         /// <summary>QF30 (14): the push the wall clearance WOULD have applied to a posed body (the 1.0.0-rc1 glide's cause), never applied.</summary>
         public static float PosedPushWanted; public static string PosedPushBy;
         static readonly int WallMask = ~((1 << 20) | (1 << 22) | (1 << 5) | (1 << 2));
@@ -72,13 +72,14 @@ namespace Seven
             }
             var root = transform.position;
             var need = Vector3.zero; string by = null;
-            foreach (var bb in Core) NeedOf(bb, root, ref need, ref by);
+            if (_pocket == null) _pocket = GetComponent<Satchel>(); bool pocketing = _pocket != null && _pocket.ArmBusy;      // QF73 (1)
+            foreach (var bb in Core) if (!(pocketing && bb == HumanBodyBones.RightLowerArm)) NeedOf(bb, root, ref need, ref by);
             // QF12 (1): a hand held out by the scene's IK (SevenTableIK: holding the shape, touching the cube) is pinned in the
             // world - pushing her body away from it only stretches the arm, the hand stays in the wall and the push grows
             // and snaps back: her whole body shook through the lines after the first vision. Hands on a target never push.
             if (_tableIK == null) _tableIK = GetComponent<SevenTableIK>();
             bool tableHands = _tableIK != null && _tableIK.isActiveAndEnabled && (_tableIK.RightW > 0.01f || _tableIK.LeftW > 0.01f);
-            bool handsBusy = tableHands || Current == Mode.Touch || Current == Mode.Gesture || Current == Mode.Hang || Current == Mode.Climb || _ikW > 0.05f;
+            bool handsBusy = tableHands || pocketing || Current == Mode.Touch || Current == Mode.Gesture || Current == Mode.Hang || Current == Mode.Climb || _ikW > 0.05f;
             if (!handsBusy) foreach (var bb in Hands) NeedOf(bb, root, ref need, ref by);
             bool offFloor = Current == Mode.Hang || Current == Mode.Climb || Current == Mode.Air;
             if (offFloor) foreach (var bb in Feet) NeedOf(bb, root, ref need, ref by);

@@ -331,17 +331,12 @@ namespace Seven
             var pair = StartCoroutine(EuropaThenTrophy());
             yield return DialogueFraming.Over("the Europa pedestal, then the Cattalus one (QF46 19)", SayIds("FIN_05_A5"));      // And that one's the Europa setting. And the cradle from the trophy.
             StopCoroutine(pair);
-            // she takes out the runes: the Moon's first, in both hands
+            // QF73 (3): the crystals stay in her pocket (QF46 had her take the Moon's out here and put it back): their light answers through it
             Seven.Place(s1 - to1 * 1.3f, Flat(L.Socket(0) - (s1 - to1 * 1.3f))); if (Cat != null) { Cat.Place(P7 + Seven.transform.right * -0.55f + Seven.transform.forward * 0.95f, -Seven.transform.forward); Cat.Hold(P7 + Vector3.up * 1.2f, "sit"); }
-            var rune = _runes != null && _runes.Count > 0 ? _runes[0] : null; var hold = HoldPose.On(Seven.gameObject); var home = rune != null ? rune.position : Vector3.zero;
-            if (rune != null) { rune.gameObject.SetActive(true); rune.position = P7 + Vector3.up * 1.05f + Seven.transform.forward * 0.34f; hold.Hold(rune, true, true, "the dodecahedron (QF46 19)", RuneR(0)); }
-            Shoot(P7 + Seven.transform.forward * 1.9f + Seven.transform.right * 0.9f + Vector3.up * 1.5f, P7 + Vector3.up * 1.25f, 40f, 0.01f);
-            yield return Wait(0.8f); yield return Shot("q46_19_d_she_takes_out_the_runes");
-            yield return SayIds("FIN_05_A6");                        // They're the same places we found them. Every one.
+            yield return TheyBelongHere();                           // FIN_05_A6: They're the same places we found them. Every one.
             if (Cat != null) { var cp = Cat.transform.position; var cf = Flat(P7 - cp).normalized; var cs = Vector3.Cross(Vector3.up, cf); Shoot(cp + cf * 0.75f + cs * 1.25f + Vector3.up * 0.5f, cp + Vector3.up * 0.3f + cf * 0.1f, 40f, 0.01f); }
             yield return SayIds("FIN_05_A7");                        // Then they're meant to come home.
-            hold.Release("the runes away until each is placed (QF46 19)");
-            if (rune != null) { rune.gameObject.SetActive(false); rune.position = home; }
+            PocketQuiet();
             // the marks round the bases: one by the entrance (already lit), two, three ...
             if (Shots) foreach (var mi in new[] { 0, 2, 6 }) { Glow(SocketMarks[mi], mi == 0 ? 0.9f : 0.5f); SocketShot(mi, 1.9f, 0.85f, 0.35f, 0.5f, 0.01f, 36f); ImageGate.ExpectPoint(L.Socket(mi) + Vector3.up * 0.5f - Flat(L.Socket(mi) - L.ChamberC).normalized * 0.36f, $"the {mi + 1} mark(s) on pedestal {mi + 1}"); yield return Wait(0.2f); yield return Shot($"q46_19_g_insert_marks_{mi + 1}"); MarkLit(mi, false); }
             var marks = StartCoroutine(MarksShot());

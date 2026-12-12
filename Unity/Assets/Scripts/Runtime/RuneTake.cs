@@ -132,14 +132,14 @@ namespace Seven
             }
             if (hands != null) st.HandsClear = hands.Stop();                  // QF70 (4): watched from the raised hand to her hands on it
             st.Held = st.HeldFrames >= 8; sizeHands = RuneSizes.Measure(rune);
-            // QF71 (3): into her satchel (worn since Chapter 1): her left hand lifts the flap, her right slides it in, the look inside shows
+            // QF71 (3): QF73 (1): into her right hip pocket with her right hand alone, the look inside shows
             // it settling into its slot beside the others; nothing spawned in her hands (QF45's RuneCase tray is gone)
             bool first = award != null && award(); st.Awarded = true;
             CrystalWatch.Carry(rune, true);                                      // QF69 (6): it goes into the satchel in her hand
             int others = 0; for (int i = 0; i < RecordSet.All.Length; i++) { if (i == index) continue; bool h = false; try { h = RecordSet.All[i].Has(); } catch { } if (h) others++; }
             var sat = Satchel.Of(s.gameObject);
             yield return sat.Stow(rune, index, cam, prefix);                     // the same hold: its right hand alone carries it in
-            hold.Release("the crystal is in her pouch");                     // (Stow lets it go already; never left on)
+            hold.Release("the crystal is in her pocket");                     // (Stow lets it go already; never left on)
             st.InCase = true;
             RuneSizes.Report(chapter, sizeHolder, sizeHands, sizeHands);       // QF50 (9) / QF71: the satchel's slot is made for it - it keeps its size
             rune.localScale = scale0; CrystalWatch.Carry(rune, false);

@@ -989,7 +989,7 @@ namespace Seven
             yield return Shot("f66_heaven_the_final_image_held");
             yield return Wait(Auto ? 3f : 5f);
             MusicSystem.Stop(6f);
-            yield return VideoHandoff.Cover("heaven (FIN_14)", UI, 0f, 3f, null, img);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
+            BlackWatch.End();   /* QF73 (3): the deliberate end fades start here */ yield return VideoHandoff.Cover("heaven (FIN_14)", UI, 0f, 3f, null, img);      // QF46 (15): the fade was under the clip (a hard cut to black at its end)
             Destroy(g); vp.Stop(); Destroy(go); rt.Release();
             yield return Wait(2f);
             if (purr != null) StartCoroutine(AudioKit.Fade(purr, 0f, 2.5f, true));

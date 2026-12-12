@@ -23,7 +23,8 @@ namespace Seven
             I = this; Active = true; VenusMode = true; MarsMode = true; AsteroidMode = true; CattalusMode = true; FinaleMode = true;
             Director.ChapterMode = true;
             Cat.RoamScale = 1f; Cat.LapScale = 1f; Cat.StrollSpeed = 1.0f; Cat.TrotSpeed = 1.6f; Cat.transform.localScale = Vector3.one;
-            UI.SetFade(1f);
+            BlackWatch.Begin(); SaucerLocation.Travelling = false;
+            if (!SceneHandoff.CoverIfHeld(UI)) UI.SetFade(1f);                  // QF73 (3): the warp's last picture, else (Scene Select) black until the Moon stands there
             if (FridgeLight != null) FridgeLight.enabled = false;
             _ik = Seven.gameObject.AddComponent<SevenTableIK>();
             _focus = Focus != null ? Focus : new GameObject("GalleyFocus").AddComponent<CloseUpFocus>();
@@ -72,8 +73,6 @@ namespace Seven
             Seven.Frozen = true; Seven.Cutscene = true; Director.Cam.Hold = true;
             Cat.ForceTarget = null; Cat.enabled = false;
             MusicSystem.Stop(0.5f);
-            yield return UI.Title("THE MOON  —  SOMEWHERE TO COME BACK TO", 1.0f, 2.6f, 1.0f);
-            if (DemoBoot.CaptureDir != null) Cap?.Log("title card: 'THE MOON — SOMEWHERE TO COME BACK TO' over black");
             var stage = TravelStage.I; Transform saucer = null; Vector3 p0 = new Vector3(0f, 400f, 0f);
             if (stage != null && stage.Saucer != null) { saucer = stage.Saucer; var holder = saucer.parent != null ? saucer.parent.gameObject : saucer.gameObject; holder.SetActive(true); p0 = saucer.position; }
             // the bay 120 m below and 230 m ahead: the saucer comes back the way it left in Chapter 1 - in through the entrance, down
@@ -94,11 +93,17 @@ namespace Seven
             if (SaucerOutside.I != null) SaucerOutside.I.Show("space");
             var wfw = Flat(Polar(9f, WindowA, 0f)).normalized;
             var ma = MoonApproach.Build(PilotHead, wfw, ApproachFrom, 220f);
-            StartCoroutine(UI.Fade(0f, 1.4f));                                                // out of the title: the Moon whole, far ahead
             _approach = true; _approachRun = StartCoroutine(Approach(ma, PilotHead));
-            StartCoroutine(HullAway(true, "FIN_01", "fa02h"));
             var moonP = ma.Moon.position;
             { var hd = PilotHead; Cut(hd - wfw * 0.6f + Vector3.Cross(Up, wfw) * 0.35f + Up * 0.22f, moonP, 40f); }    // over her shoulder: she looks at it
+            // QF73 (3, Dan): the title stands over the Moon ahead of them, never over black (rc31: 5.4 s of black here)
+            StartCoroutine(SceneHandoff.Holding ? SceneHandoff.Dissolve(UI, 0.8f) : UI.Fade(0f, 0.8f));
+            StartCoroutine(UI.Title("THE MOON  —  SOMEWHERE TO COME BACK TO", 0.7f, 2.3f, 0.7f));
+            for (float t = 0f; t < 1.9f; t += Time.deltaTime) yield return null;
+            ImageGate.Expect(ma.Moon, "the Moon ahead, the title over it", 0f, "fa02_title"); yield return ShotV("fa02_title_over_the_moon_ahead");
+            if (DemoBoot.CaptureDir != null) Cap?.Log("title card: 'THE MOON — SOMEWHERE TO COME BACK TO' over the Moon in the window (QF73 3)");
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime) yield return null;
+            StartCoroutine(HullAway(true, "FIN_01", "fa02h"));
             ImageGate.Expect(ma.Moon, "the Moon ahead, the hull dissolving", 0f, "fa02h");     // the mid-dissolve frame (taken during the line) is of the Moon too
             for (float t = 0f; t < 6f && Director.Reveal != null && Director.Reveal.Progress < 0.3f; t += Time.deltaTime) yield return null;
             ImageGate.Expect(ma.Moon, "the Moon ahead of the window", 0f, "fa03_");
@@ -144,15 +149,18 @@ namespace Seven
             if (saucer != null) saucer.position = p0;
             Cap?.Log($"FIN_01 APPROACH (QF34 6): one continuous approach - the Moon from {ApproachFrom:0} m to {ApproachTo:0} m (centre) through the whole talk, never pulled back; then the flight in over the level at the entrance");
             // GAMEPLAY: the completed map shows a maintenance approach below the city - guide the saucer in to the service berth
+            SceneHandoff.Preload("Finale");                                  // QF73 (3): the service berth loads while she steers
             yield return GuideToBay(saucer, p0, bay);
             if (mainCam != null && _farF > 0f) mainCam.farClipPlane = _farF;
             FinaleState.CompleteScene("FIN_01");
             FinaleState.Reach(FinaleLayout.CpBerth);
             _ik.ReleaseAll("FIN_01 ends");
             if (_strokeRoutine != null) { StopCoroutine(_strokeRoutine); _strokeRoutine = null; }
-            yield return UI.Fade(1f, 1.2f);
+            yield return SceneHandoff.WaitReady(3f);
+            SceneHandoff.Hold(Director.Cam != null ? Director.Cam.GetComponent<Camera>() : Camera.main, UI);      // QF73 (3): the berthed saucer stays on screen, no black
             if (DemoBoot.CaptureDir != null) Cap?.Log("the finale's arrival aboard done -> the Finale scene (the service berth)");
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Finale");
+            SceneHandoff.Go("Finale");
+            while (true) yield return null;
         }
 
         // QF34 (6): one steady approach - the Moon (and its entrance) close in along the view at a constant rate through the whole talk;

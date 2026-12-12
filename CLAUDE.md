@@ -667,6 +667,15 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF73 (2026-12-12): 1.1.0-rc32 (build 2039, `game-2039`) PUBLISHED, Latest + `starter-2039` - the plain pocket (`Satchel.cs`: right hand, right hip,
+no clasp; check `SELF CLIP`, `SelfClip.cs`), the inside that grows (`SatchelInside.cs`, `IMPRESSION FIT`, `LOOK INSIDE COUNT`), the finale's crystals handled
+once (`FinaleDirectorQF73.cs`, `CRYSTAL HANDLING`) and no black after the warp (`SceneHandoff.cs` + `BlackWatch`, `BLACK SCREEN`). Status + "QF74: leftovers"
+in `TODO.md`.**
+Rules learned: **test her against herself**: a check of a prop vs her body, or of her hands vs a prop, says nothing about her arm vs her own torso. Sort skin
+points into arm and body by bone weight, never by distance. The wall push counts her own busy arm. A change to a shared hold's elbow fails Cattalus's
+HOLD CHECK: pose the new motion in its own code. Let go of an old hold only once the new arm motion has the hand. A check that leaves out the ending must be told
+where the ending starts (`BlackWatch.End()`). A test camera in a live fight must avoid the moving boss. A whole-game run on a busy PC can time out: compare its
+`FRAME TIME` lines with the other run before blaming the game.
 **QF72 (2026-12-11): 1.1.0-rc31 (build 2038, `game-2038`) PUBLISHED, Latest + `starter-2038` - the iris pouch (`Satchel.cs` rewritten: a 5 cm
 clasp on her belt, the crystal clipped by the aperture plane `_PortalClip` / `_SevenPortalPlane` in `SevenDissolveLit`, the look inside with the
 objective hidden `ChapterUI.HoldObjective`; logs `POUCH SMALL` / `IN POUCH`), the natural tear (`FinaleDirectorQF71.cs`: wells at her left lower
