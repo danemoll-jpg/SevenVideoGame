@@ -26,6 +26,8 @@
    - **She holds nothing** on the way in. All seven crystals stay **in her pocket**.
    - At the door (FIN_04) she touches the mechanism and **the Moon crystal answers from inside her pocket**: its light glows through
      the pocket at her hip (the look-inside light), and the door opens. She doesn't take it out.
+     They don't know yet that the crystals are needed for anything (Dan), so it **surprises** her: she glances down at the light
+     at her hip, puzzled, as the door opens. Only at the pedestals (FIN_05) do they work out that the crystals belong there.
    - FIN_05: after the pedestal talk she takes **each crystal out of her pocket once**, the Moon's first, and places it. Never out and
      back in.
    - **The black screen**: in the walkthrough there's a **5.4 s black at 0:17-0:23 of 08_finale_and_credits.mp4**, right after the warp
