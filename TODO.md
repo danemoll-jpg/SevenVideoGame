@@ -20,20 +20,19 @@
    - The ripple of light still runs from the new one through the ones she has.
    - Check: frames of the look inside at the 1st, 4th (Mars) and 7th crystal: the new crystal sits exactly in its own new impression
      (log **IMPRESSION FIT** = the crystal's offset from its impression, ~0), the space larger each time.
-3. **Finale: the crystals are handled twice and the moment we should see them is lost** (Dan). Today she is **already holding the Moon
-   crystal** (the dodecahedron answers the door in FIN_04), then talks about the pedestals (FIN_05_A1-A9), then **takes each one out of
-   the pouch again** to place it. Also Dan saw **a black screen for about a minute** in the finale where he expected to see the crystals
-   (in the walkthrough the only black is ~5 s at 0:17 of 08_finale_and_credits.mp4 - find where a long black can happen in real play:
-   a video or fade not ending, a cutscene camera inside a wall, a load) and fix it. Make one clean flow (proposed):
-   - All seven crystals are **in her pocket** on arrival; she isn't holding any. At the door (FIN_04) she takes **only the Moon crystal**
-     out of her pocket for the door to answer, and **keeps it in her hand** after.
-   - FIN_05: she places the **Moon crystal straight from her hand** (no going back to the pocket for it), then takes **each of the other
-     six out of her pocket once** and places it. Never into and out of the pocket twice.
-   - **Show them**: when she enters the chamber (before or during FIN_05_A1-A9), a short shot of her pocket's light / the look inside
-     with all seven (the moment Dan expected), not black.
-   - Check: log **CRYSTAL HANDLING** = the Moon crystal taken out once and never pocketed again; each other crystal out once; no black
-     frame longer than 1.5 s anywhere in the finale (outside the deliberate fades to white / black at the end), in both runs and the
-     walkthrough.
+3. **Finale: the crystals are handled twice, and a black screen** (Dan, from watching the rc31 walkthrough). Today she is **holding the
+   Moon crystal** as she comes in and at the door (FIN_04: "the dodecahedron answered"), talks about the pedestals (FIN_05_A1-A9), then
+   **takes each one out of the pouch again** to place it. Dan: there's no reason for her to be holding it. Make one clean flow (proposed):
+   - **She holds nothing** on the way in. All seven crystals stay **in her pocket**.
+   - At the door (FIN_04) she touches the mechanism and **the Moon crystal answers from inside her pocket**: its light glows through
+     the pocket at her hip (the look-inside light), and the door opens. She doesn't take it out.
+   - FIN_05: after the pedestal talk she takes **each crystal out of her pocket once**, the Moon's first, and places it. Never out and
+     back in.
+   - **The black screen**: in the walkthrough there's a **5.4 s black at 0:17-0:23 of 08_finale_and_credits.mp4**, right after the warp
+     to the Moon (the finale scene loading behind a black fade before the first frame). Don't sit on black: hold the end of the warp /
+     the Moon growing in the window, or cut straight to the arrival shot as soon as it's ready, and preload during the warp.
+   - Check: log **CRYSTAL HANDLING** = no crystal in her hand before FIN_05; each crystal out of the pocket exactly once; and no black
+     frame longer than 1.5 s anywhere in the finale (outside the deliberate fades at the end), in both runs and the walkthrough.
 
 ## Quick fix QF72: satchel, tear, memories (Dan, 2026-12-11) — done, rc31 (status below)
 1. **The satchel is way too big - make it mostly invisible, bigger on the inside** (Dan). QF71 3's bag on her hip and the strap across
