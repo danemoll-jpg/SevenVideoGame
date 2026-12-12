@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — Dan may add items — wait for the prompt
+## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — to do (items 1–4)
 1. **The pouch: every stow reaches across / behind her body and clips through her - make it a plain pocket, nothing to open** (Dan:
    "not sure how this passed on every single instance"). Why it passed: SATCHEL CLEAR / POUCH checks tested the **bag or clasp against
    her body**, and HAND CLEAR tested hands against the **holders**; nothing tested **her own arm against her own torso**, so a hand
