@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF75: Mars clipping (Dan, 2026-12-13) — Dan may add items — wait for the prompt
+## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — to do (items 1–4)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
    didn't cover it: those fixed the **take** (now a telekinetic lift from 1.48 m, HAND CLEAR 0 frames), but the **vision touch** before
    it (rc34 walkthrough 04_mars.mp4 ~10:48-10:55: STAND SPOT 0.51 m from the tetrahedron's axis, her hand IK pulled +13 cm onto the
