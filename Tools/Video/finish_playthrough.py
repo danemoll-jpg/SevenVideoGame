@@ -2,6 +2,7 @@
 timestamp for every QF48 item, found in marks.txt (what happened when, written by PlaythroughRecorder.cs while it recorded).
 
 Usage (repo root):  python Tools/Video/finish_playthrough.py Builds/Playthrough/rc12 [--keep] [--items=qf51|qf50|qf48]
+source.txt in the folder (optional; "<file name>\t<where it comes from>" per line): which chapters are new and which are reused from which rc.
 """
 import glob, os, re, subprocess, sys
 
@@ -248,19 +249,22 @@ def main():
         out.append((name, seconds(mp4))); print("%s: picture %.1f s, sound %.1f s -> %s" % (name, sv, sa, mp4))
         if not keep and abs(sv - sa) < 2.0:
             os.remove(v); os.remove(wav)
-    if not out:  # already muxed by an earlier run: list the finished files
-        for m in sorted(glob.glob(os.path.join(d, "[0-9]*.mp4"))):
-            out.append((os.path.basename(m)[:-4], seconds(m)))
+    for m in sorted(glob.glob(os.path.join(d, "[0-9]*.mp4"))):  # already joined (an earlier run, or reused from an earlier rc)
+        n = os.path.basename(m)[:-4]
+        if not n.endswith("_video") and n not in [o[0] for o in out]: out.append((n, seconds(m)))
+    out.sort(); src = {}
+    if os.path.exists(os.path.join(d, "source.txt")):
+        src = dict(l.rstrip("\n").split("\t", 1) for l in open(os.path.join(d, "source.txt"), encoding="utf-8") if "\t" in l)
     marks = []
     p = os.path.join(d, "marks.txt")
     if os.path.exists(p):
         for l in open(p, encoding="utf-8", errors="replace"):
             q = l.rstrip("\n").split("\t")
             if len(q) == 3: m, s = q[1].split(":"); marks.append((q[0], int(m) * 60 + float(s), q[2]))
-    L = ["7: The Observer - the whole game, recorded on the published build", "",
+    L = ["7: The Observer - the whole game, recorded on the published build" + (" (which chapter on which rc: see FILES)" if src else ""), "",
          "One file per chapter. The game played through the virtual gamepad from a new save, nothing skipped, at real game speed,",
          "with the game's own sound. The order: Venus, Europa, Mars, the mothership, the asteroid, Cattalus, the finale.", "", "FILES"]
-    for n, s in out: L.append("  %-28s %s" % (n + ".mp4", clock(s) if s else "RECORDING FAILED"))
+    for n, s in out: L.append(("  %-28s %-8s %s" % (n + ".mp4", clock(s) if s else "RECORDING FAILED", src.get(n, ""))).rstrip())
     L += ["", "WHERE TO LOOK (%s)" % rnd.upper()]
     for item, pat, pre, what in items:
         hit = next((m for m in marks if m[0].startswith(pre) and re.search(pat, m[2])), None)

@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — done, rc32 (status below)
+## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — done, rc33 (status below)
 1. **The pouch: every stow reaches across / behind her body and clips through her - make it a plain pocket, nothing to open** (Dan:
    "not sure how this passed on every single instance"). Why it passed: SATCHEL CLEAR / POUCH checks tested the **bag or clasp against
    her body**, and HAND CLEAR tested hands against the **holders**; nothing tested **her own arm against her own torso**, so a hand
@@ -49,9 +49,16 @@
      COUNT** = one per crystal stowed, none anywhere else.
 
 ### QF73 status (2026-12-12)
+- **rc33 (build 2040, `game-2040`, Latest, + `starter-2040`) corrects rc32's item 1.** The rc32 walkthrough's own SELF CLIP check failed in Chapter 1: her
+  right hand went 4 cm into her hip for 0.8 s (14 stows / take-outs checked, this one failed). Cause: a wall beside the alcove pushes her body
+  aside (13 cm in the recording, 2 cm in the proof runs, which passed), and the pocketing aimed her hand at where her hip was **before** that push.
+  Now everything in the pocketing and the take-outs rides with her body (`Satchel.PalmTo / CryTo`). Proof: `-pocketpush right,forward` (a forced push)
+  with 13 cm from either side in all seven chapters and the finale: 0 clipped, except one frame on the mothership as the test's push appears out of
+  nowhere. A **small round**: one full build and the release gate, no new whole-game runs.
+- **Walkthrough:** `Builds/Playthrough/rc33/`: Chapter 1 recorded on rc33, the other chapters reused from rc32 (the README says which).
 - **Published:** 1.1.0-rc32 (build 2039, `game-2039`, Latest) + `starter-2039`. Proof on the last full build: whole-game A (Mars / asteroid first, the
   race won) and B (Europa / the mothership first, the race lost) both PASS, 9 / 9 pieces, 0 soft-locks; the release gate PASS, nothing new or worse.
-  Walkthrough: `Builds/Playthrough/rc32/` (its README lists every moment of every item). Previews: `Docs/Previews/qf73/`.
+  Previews: `Docs/Previews/qf73/`.
 - **Full builds: 3** (the 1st stopped on the hand-hold check, the 2nd's proof found the two check faults below, the 3rd was released). Run B had to be
   repeated: its first try met a busy PC (frames 2-4x slower in every chapter) and ran out of its 2 hours near the end without a fault.
 - **1 The pocket (why every clip got through):** SATCHEL CLEAR / POUCH measured the bag or the clasp against her body, HAND CLEAR measured her hands against

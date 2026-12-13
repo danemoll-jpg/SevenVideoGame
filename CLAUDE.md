@@ -681,11 +681,13 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
-**QF73 (2026-12-12): 1.1.0-rc32 (build 2039, `game-2039`) PUBLISHED, Latest + `starter-2039` - the plain pocket (`Satchel.cs`: right hand, right hip,
+**QF73 (2026-12-12): 1.1.0-rc33 (build 2040, `game-2040`) PUBLISHED, Latest + `starter-2040` (rc32 + her pocketing hand follows a wall's push) - the plain pocket (`Satchel.cs`: right hand, right hip,
 no clasp; check `SELF CLIP`, `SelfClip.cs`), the inside that grows (`SatchelInside.cs`, `IMPRESSION FIT`, `LOOK INSIDE COUNT`), the finale's crystals handled
 once (`FinaleDirectorQF73.cs`, `CRYSTAL HANDLING`) and no black after the warp (`SceneHandoff.cs` + `BlackWatch`, `BLACK SCREEN`). Status + "QF74: leftovers"
 in `TODO.md`.**
-Rules learned: **test her against herself**: a check of a prop vs her body, or of her hands vs a prop, says nothing about her arm vs her own torso. Sort skin
+Rules learned: **scene code (coroutines) runs BEFORE the wall push, the arm after it**: a target beside her body set in a coroutine must ride with
+her body (`Satchel.PalmTo`), and is tested with a forced push (`-pocketpush 0.13,0` / `-0.13,0`), not only where a check run happens to stand.
+**Test her against herself**: a check of a prop vs her body, or of her hands vs a prop, says nothing about her arm vs her own torso. Sort skin
 points into arm and body by bone weight, never by distance. The wall push counts her own busy arm. A change to a shared hold's elbow fails Cattalus's
 HOLD CHECK: pose the new motion in its own code. Let go of an old hold only once the new arm motion has the hand. A check that leaves out the ending must be told
 where the ending starts (`BlackWatch.End()`). A test camera in a live fight must avoid the moving boss. A whole-game run on a busy PC can time out: compare its

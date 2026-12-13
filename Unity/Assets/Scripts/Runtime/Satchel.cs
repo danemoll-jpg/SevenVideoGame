@@ -187,6 +187,7 @@ namespace Seven
         {
             if (!_ready || _hips == null) return;
             UpdateMouth();
+            if (_portalOn) PortalPlane(true);
             ArmLate();
             GlowLate();
         }
@@ -195,6 +196,7 @@ namespace Seven
         static readonly int PortalId = Shader.PropertyToID("_SevenPortalPlane");
         void PortalPlane(bool on)
         {
+            _portalOn = on;
             if (on) { var n = MouthN; Shader.SetGlobalVector(PortalId, new Vector4(n.x, n.y, n.z, -Vector3.Dot(n, Opening))); }
             else Shader.SetGlobalVector(PortalId, new Vector4(0f, 1f, 0f, 1e6f));
         }
@@ -227,10 +229,25 @@ namespace Seven
 
         // ------------------------------------------------------------------------------------------ the pocketing arm (her right, only)
         float _armW, _glueW; Vector3 _palmAt, _palmN = Vector3.down, _finger = Vector3.forward; Transform _inHand; HandHold.Surface _surf; float _curl;
+        // QF73 (rc33): the scene code runs BEFORE the wall push moves her (ChapterSevenWalls, up to 25 cm), the arm after it: every target
+        // beside her hip rides with her. rc32 kept them where her hip was without the push, so 13 cm of push put her hand in her hip.
+        Vector3 _palmRoot, _cryAt, _cryRoot, _lateRoot; float _palmRide, _cryRide; bool _crySet, _portalOn;
+        /// <summary>The palm's target; ride = how much of it moves with her body (0 = a place in the world, 1 = beside her hip).</summary>
+        void PalmTo(Vector3 at, float ride) { _palmAt = at; _palmRide = ride; _palmRoot = transform.position; }
+        /// <summary>The crystal's own place while the palm doesn't hold it.</summary>
+        void CryTo(Vector3 at, float ride) { _cryAt = at; _cryRide = ride; _cryRoot = transform.position; _crySet = true; if (_inHand != null) _inHand.position = Vector3.Lerp(at, After(at), ride); }
+        /// <summary>A place as drawn last frame (her body pushed) as this frame's scene code sees it (the push not yet applied).</summary>
+        Vector3 Before(Vector3 w) { var d = transform.position - _lateRoot; return _lateRoot != Vector3.zero && d.magnitude < 0.35f ? w + d : w; }
+        /// <summary>The other way: where it will be drawn, by last frame's push (the old hold's hands read the crystal before <see cref="ArmLate"/>).</summary>
+        Vector3 After(Vector3 w) { var d = _lateRoot - transform.position; return _lateRoot != Vector3.zero && d.magnitude < 0.35f ? w + d : w; }
+        /// <summary>A target as it stands with her body where it is now.</summary>
+        Vector3 PalmNow => _palmAt + (transform.position - _palmRoot) * _palmRide;
         /// <summary>The crystal's centre from the palm: its own thickness along the palm's normal.</summary>
         float Reach(Vector3 n) => _surf != null ? _surf.Along(-n) + 0.004f : RuneSizes.R;
         void ArmLate()
         {
+            _lateRoot = transform.position; var palmAt = PalmNow;
+            if (_inHand != null && _crySet) _inHand.position = _cryAt + (transform.position - _cryRoot) * _cryRide;
             if (_armW <= 0.001f || _an == null) return;
             var h = B(HumanBodyBones.RightHand); var sh = B(HumanBodyBones.RightUpperArm); if (h == null || sh == null) return;
             var fw = Flat(transform.forward).normalized; var rt = Vector3.Cross(Vector3.up, fw);
@@ -238,7 +255,7 @@ namespace Seven
             var lu = B(HumanBodyBones.LeftUpperArm); var lh = B(HumanBodyBones.LeftHand);
             if (!OldStow && lu != null && lh != null) { float hang = Mathf.InverseLerp(0.30f, 0.45f, lu.position.y - lh.position.y); lu.rotation = Quaternion.AngleAxis(-5f * hang * Mathf.SmoothStep(0f, 1f, _armW), fw) * lu.rotation; }
             // the elbow: out to the side while the crystal is still in front of her (clear of her ribs), back and low once her hand is down by her hip
-            float down = Mathf.Clamp01(Mathf.InverseLerp(0.22f, 0.42f, sh.position.y - _palmAt.y));
+            float down = Mathf.Clamp01(Mathf.InverseLerp(0.22f, 0.42f, sh.position.y - palmAt.y));
             var pole = sh.position - fw * Mathf.Lerp(0.25f, 0.6f, down) + rt * Mathf.Lerp(0.85f, 0.26f, down) - Vector3.up * 0.45f;
             float w = Mathf.SmoothStep(0f, 1f, _armW);
             for (int pass = 0; pass < 2; pass++)
@@ -246,7 +263,7 @@ namespace Seven
                 if (!HandHold.Palm(_an, true, out var pc, out _, out _)) return;
                 var q = HandHold.HandRotation(_an, true, _palmN, _finger);
                 var off = q * Quaternion.Inverse(h.rotation) * (pc - h.position);
-                HandHold.ArmTo(_an, true, _palmAt - off, pole, w); h.rotation = Quaternion.Slerp(h.rotation, q, w);
+                HandHold.ArmTo(_an, true, palmAt - off, pole, w); h.rotation = Quaternion.Slerp(h.rotation, q, w);
             }
             if (_inHand != null)
             {
@@ -292,13 +309,13 @@ namespace Seven
             // her whole upper body from her right side, the crystal and the pocket in it
             var feet = transform.position; var look = feet + Vector3.up * 1.17f + rt * 0.1f;
             SeeHer(rt, fw); if (cam != null) cam.Shot(ClearCam(look, look + rt * 1.55f + fw * 0.95f + Vector3.up * 0.12f, look + rt * 1.85f + fw * 0.2f + Vector3.up * 0.12f, look + rt * 0.9f + fw * 1.6f + Vector3.up * 0.12f, look + fw * 1.85f + rt * 0.35f + Vector3.up * 0.12f, look + rt * 1.2f + fw * 0.7f + Vector3.up * 0.1f), look, 0.01f, true, 42f); _alsoSee.Clear();
-            var p0 = crystal.position; _inHand = crystal; _surf = SurfaceOf(crystal); _glueW = 0f; _curl = 1f;
+            var p0 = Before(crystal.position); _crySet = false; _inHand = crystal; _surf = SurfaceOf(crystal); _glueW = 0f; _curl = 1f;
             var side = (-rt * 0.9f - fw * 0.1f - Vector3.up * 0.15f).normalized;                    // her palm against its right side
             Light fill = null; if (Fill > 0f) { fill = new GameObject("QF73_PocketFill").AddComponent<Light>(); fill.type = LightType.Point; fill.color = Color.white; fill.range = 4.5f; fill.intensity = Fill; fill.shadows = LightShadows.None; fill.transform.position = feet + Vector3.up * 1.9f + rt * 1.3f + fw * 1.0f; }
             bool letGo = false;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
             {
-                _armW = 1f; _palmN = side; _finger = (fw + Vector3.up * 0.1f).normalized; _palmAt = p0 - side * Reach(side); _glueW = Mathf.Clamp01((t - 0.7f) / 0.3f);
+                _armW = 1f; _palmN = side; _finger = (fw + Vector3.up * 0.1f).normalized; PalmTo(p0 - side * Reach(side), 1f); CryTo(p0, 1f); _glueW = Mathf.Clamp01((t - 0.7f) / 0.3f);
                 // the hold before it lets go only once the pocket arm has the whole arm (its elbow drew into her ribs in between: SELF CLIP)
                 if (t > 0.4f && !letGo) { letGo = true; hold.Release($"the {rec.Name}: her right hand takes it, down to her pocket"); ik.RightW = 0f; ik.RightPalmW = 0f; ik.LeftW = 0f; ik.LeftPalmW = 0f; }
                 if (OldStow) OldLeft(ik); yield return null;
@@ -308,27 +325,27 @@ namespace Seven
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t); var c = Bez(p0, Round(rt, fw), Beside, u);
-                _palmN = Vector3.Slerp(side, PalmIn, u).normalized; _finger = Vector3.Slerp(fw, FingersDown, u).normalized; _palmAt = c - _palmN * Reach(_palmN);
+                _palmN = Vector3.Slerp(side, PalmIn, u).normalized; _finger = Vector3.Slerp(fw, FingersDown, u).normalized; PalmTo(c - _palmN * Reach(_palmN), 1f); CryTo(c, 1f);
                 if (OldStow) OldLeft(ik); yield return null;
             }
             ImageGate.Expect(crystal, $"the {rec.Name} in her right hand beside her pocket", 0f, prefix + "_s1");
             yield return Two(prefix + "_s1_at_her_pocket", crystal, $"the {rec.Name} in her right hand beside her pocket (front)", rt, fw);
             // down and in: it slips through the pocket's mouth, her hand pushing after it until her palm lies by the pocket
-            var swap = PortalOn(crystal); var r0 = crystal.rotation; bool shot = false; _glueW = 0f; bool stopped = false; var c0 = crystal.position;
+            var swap = PortalOn(crystal); var r0 = crystal.rotation; bool shot = false; _glueW = 0f; bool stopped = false; var c0 = Before(crystal.position);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
             {
                 float u = t * t * (3f - 2f * t); var c = Vector3.Lerp(Vector3.Lerp(c0, Beside, u), Within, u);
-                crystal.position = c; crystal.rotation = r0; PortalPlane(true);
+                CryTo(c, 1f); crystal.rotation = r0; PortalPlane(true);
                 _palmN = PalmIn; _finger = FingersDown; _curl = Mathf.Min(_curl, Mathf.Clamp01(1f - t * 2f));
                 var want = c - _palmN * Reach(_palmN); if (Vector3.Dot(want - HandRest, Normal) <= 0f) stopped = true;
-                if (!stopped) _palmAt = want; else { _palmAt = Vector3.Lerp(_palmAt, HandRest, 1f - Mathf.Exp(-14f * Time.deltaTime)); _curl = 0f; }
+                if (!stopped) PalmTo(want, 1f); else { PalmTo(Vector3.Lerp(PalmNow, HandRest, 1f - Mathf.Exp(-14f * Time.deltaTime)), 1f); _curl = 0f; }
                 if (OldStow) OldLeft(ik);
                 if (!shot && t > 0.5f) { shot = true; ImageGate.Expect(transform, $"7 slipping the {rec.Name} into her pocket", 0f, prefix + "_s2"); yield return Two(prefix + "_s2_into_her_pocket", transform, $"7 slipping the {rec.Name} into her pocket (front)", rt, fw); }
                 yield return null;
             }
-            crystal.gameObject.SetActive(false); crystal.rotation = r0; PortalOff(swap); PortalPlane(false); _inHand = null; _surf = null;
-            for (float t = 0f; t < 0.12f; t += Time.deltaTime) { _palmAt = Vector3.Lerp(_palmAt, HandRest, 1f - Mathf.Exp(-14f * Time.deltaTime)); if (OldStow) OldLeft(ik); yield return null; }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f) { _armW = 1f - t; _palmAt = HandRest + Normal * 0.02f * t; if (OldStow) OldLeft(ik); yield return null; }
+            crystal.gameObject.SetActive(false); crystal.rotation = r0; PortalOff(swap); PortalPlane(false); _inHand = null; _crySet = false; _surf = null;
+            for (float t = 0f; t < 0.12f; t += Time.deltaTime) { PalmTo(Vector3.Lerp(PalmNow, HandRest, 1f - Mathf.Exp(-14f * Time.deltaTime)), 1f); if (OldStow) OldLeft(ik); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f) { _armW = 1f - t; PalmTo(HandRest + Normal * 0.02f * t, 1f); if (OldStow) OldLeft(ik); yield return null; }
             _armW = 0f; ik.LookW = 0f; if (OldStow) ik.LeftW = 0f;
             StowedOf[index]++; if (fill != null) Destroy(fill.gameObject); Fill = 0f;
             CrystalWatch.Carry(crystal, false);
@@ -352,25 +369,25 @@ namespace Seven
             string nm = RecordSet.All[index].Name;
             SelfClip.Begin(_an, $"the {nm} out of her pocket");
             _inHand = null; _surf = null; _curl = 0f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.4f) { _armW = t; _palmN = PalmIn; _finger = FingersDown; _palmAt = HandRest; yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.4f) { _armW = t; _palmN = PalmIn; _finger = FingersDown; PalmTo(HandRest, 1f); yield return null; }
             _armW = 1f; OutOf[index]++;
-            crystal.position = Within; crystal.gameObject.SetActive(true); _inHand = crystal; _surf = SurfaceOf(crystal); _glueW = 0f;
+            crystal.gameObject.SetActive(true); _inHand = crystal; CryTo(Within, 1f); _surf = SurfaceOf(crystal); _glueW = 0f;
             var swap = PortalOn(crystal); PortalPlane(true);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
             {
-                var c = Vector3.Lerp(Within, Beside, Mathf.SmoothStep(0f, 1f, t)); crystal.position = c; PortalPlane(true); _palmN = PalmIn; _finger = FingersDown;
-                var want = c - _palmN * Reach(_palmN); _palmAt = Vector3.Dot(want - HandRest, Normal) > 0f ? want : HandRest; _curl = Mathf.Clamp01((t - 0.5f) * 2f);
+                var c = Vector3.Lerp(Within, Beside, Mathf.SmoothStep(0f, 1f, t)); CryTo(c, 1f); PortalPlane(true); _palmN = PalmIn; _finger = FingersDown;
+                var want = c - _palmN * Reach(_palmN); PalmTo(Vector3.Dot(want - HandRest, Normal) > 0f ? want : HandRest, 1f); _curl = Mathf.Clamp01((t - 0.5f) * 2f);
                 yield return null;
             }
             PortalOff(swap); PortalPlane(false);
             var to = transform.position + Vector3.up * 1.12f + fw * 0.34f + rt * 0.08f; var side = (-rt * 0.9f - fw * 0.1f - Vector3.up * 0.15f).normalized; ik.LookPos = to;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.65f)
             {
-                float u = Mathf.SmoothStep(0f, 1f, t); var c = Bez(Beside, Round(rt, fw), to, u); crystal.position = c;
-                _palmN = Vector3.Slerp(PalmIn, side, u).normalized; _finger = Vector3.Slerp(FingersDown, fw, u).normalized; _palmAt = c - _palmN * Reach(_palmN); _glueW = Mathf.Clamp01(Mathf.Min(t, 1f - t) * 5f);
+                float u = Mathf.SmoothStep(0f, 1f, t); var c = Bez(Beside, Round(rt, fw), to, u); CryTo(c, 1f);
+                _palmN = Vector3.Slerp(PalmIn, side, u).normalized; _finger = Vector3.Slerp(FingersDown, fw, u).normalized; PalmTo(c - _palmN * Reach(_palmN), 1f); _glueW = Mathf.Clamp01(Mathf.Min(t, 1f - t) * 5f);
                 yield return null;
             }
-            crystal.position = to; _glueW = 0f; _inHand = null;
+            to = After(to); _crySet = false; crystal.position = to; _glueW = 0f; _inHand = null;
             hold.Hold(crystal, false, true, $"crystal {index} out of her pocket");
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.3f) { _armW = 1f - t; yield return null; }
             _armW = 0f; _surf = null; ik.LookW = 0f;

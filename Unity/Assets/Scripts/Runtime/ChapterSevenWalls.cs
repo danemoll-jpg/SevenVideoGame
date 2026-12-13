@@ -16,6 +16,14 @@ namespace Seven
     public partial class ChapterSeven
     {
         const float Skin = 0.05f, MaxPush = 0.25f;
+        /// <summary>-pocketpush right,forward (metres; check runs): as if a wall pushed her aside while she pockets a crystal (QF73, rc33).</summary>
+        static readonly Vector2 TestPush = ReadPush();
+        static Vector2 ReadPush()
+        {
+            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-pocketpush"); if (i < 0 || i + 1 >= a.Length) return Vector2.zero;
+            var q = a[i + 1].Split(','); var c = System.Globalization.CultureInfo.InvariantCulture;
+            return new Vector2(float.Parse(q[0], c), q.Length > 1 ? float.Parse(q[1], c) : 0f);
+        }
         Vector3 _wallPush, _pushApplied;
         public Vector3 WallPush => _wallPush;
         public static int WallFrames, WallPushFrames;
@@ -83,6 +91,7 @@ namespace Seven
             if (!handsBusy) foreach (var bb in Hands) NeedOf(bb, root, ref need, ref by);
             bool offFloor = Current == Mode.Hang || Current == Mode.Climb || Current == Mode.Air;
             if (offFloor) foreach (var bb in Feet) NeedOf(bb, root, ref need, ref by);
+            if (pocketing && TestPush.sqrMagnitude > 0f) need += transform.right * TestPush.x + transform.forward * TestPush.y;
             need.y = 0f;
             if (need.magnitude > MaxPush) need = need.normalized * MaxPush;
             // walls on two sides (a narrow gap, flying rubble): the pushes cancel - then none at all instead of see-sawing
