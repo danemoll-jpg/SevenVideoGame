@@ -19,6 +19,16 @@
    - Viper stays inside; nothing she does on foot (walking, running, dodging, jumping) gets her through.
    - Check: log **CELL SOLID** = her position never crosses the cell's walls while it's in the scene (the walkthrough's autopilot
      tries to walk into it once from outside); image-gate frame of her stopped against the bars.
+3. **Pocketing: her arm bends at the shoulder at an unnatural angle** (Dan). QF73's pocketing (right hand down to the right hip pocket)
+   fixed the clipping, but the hand IK drags the arm there with the shoulder twisted / raised / rotated at an angle no person makes.
+   Fix:
+   - Make it a **natural pocketing motion**: the upper arm stays close to her side and mostly hanging, the elbow bends and comes
+     slightly back, the hand turns in to the pocket; her hip / torso may turn a little toward the hand. Prefer a real animation clip
+     (a Mixamo "put in pocket" style move) driven onto the pocket, with IK only for the last few centimetres, over pure IK.
+   - Add joint limits for the shoulder (and elbow / wrist) during the pocketing, like the existing HOLD wrist check: log **SHOULDER
+     NATURAL** = upper-arm angle away from her side and its twist stay within a natural range every frame (FAIL past it), every
+     chapter, and keep SELF CLIP at 0.
+   - Check: image-gate side and front frames mid-pocketing at Chapter 1 and Mars, for Dan.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
