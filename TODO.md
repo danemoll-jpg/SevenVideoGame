@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — to do (items 1–2)
+## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
    QF69 12) plays at 2:53 in the rc33 walkthrough, at the bulkhead, but her **first telekinesis is the fallen slab at 3:20**, so he
    can't ask about floating yet. Dan's choice: **keep the joke where it is, with its lines, and add a telekinesis moment before it**:
@@ -23,6 +23,38 @@
    - Voice the three new lines (CAT / 7); update DIALOGUE.md scene 6 and VOICE-LINES.md.
    - Check: image-gate frames of the crystal brightening as she nears it, her reaching (curious, not braced), and the surprise at the
      touch.
+
+### QF74 status (2026-12-13)
+- **In plain words:** a **small round** (two fixes, both in Chapter 1), so: tests on Chapter 1 only, the release gate, no whole-game
+  runs. Released as **1.1.0-rc34** (build 2041, `game-2041`, Latest, + `starter-2041`). **Time: about 2 h 35 min (06:36 to 09:10), everything included. Full builds: 2, not 1** (+ 4 short Chapter 1 builds): the first full build's check caught her upper
+  arm going 1-2 cm into her torso as she pocketed the Moon crystal, a fault this round had brought out, so it was fixed and built again before publishing.
+  In Chapter 1 Panther now sees her telekinesis before he jokes about floating, and the Moon crystal itself draws her over.
+- **1 The fallen grate:** after the cell, a grate from the overhead duct lies wedged across the corridor. Panther trots up to it and stops; the player
+  lifts it aside (RT, the usual prompt and glow: telekinesis is now taught here). He follows it with his ears up, then looks slowly round at her. No
+  line. The bulkhead joke (s03_C1-C3) and the fallen slab are unchanged. The way on stays closed until the grate is moved.
+  Check **FLOAT JOKE**: PASS in the check run (34 s before s03_C1) and in the player-style run (eyes 3-4 degrees off the grate, then on her).
+- **2 The Moon crystal:** it waits dim, brightens and hums as she comes nearer (light 0.49 at 5 m, 1.31 at 3 m) and dims when she steps back (1.52 to
+  0.75). A short look from her eyes with "It's getting brighter.", then "Only when I come closer."; at the pedestal "I'd prefer you didn't touch it.";
+  a slow, open-handed reach; the touch flares, she starts back, the vision cuts in. The three lines are voiced (cat / Seven); scene 6's later lines
+  are as they were. `s08_02_cat` (Dan's take) untouched.
+- **Why nothing drew her to it before:** a 2.6 m ruin column and a broken rib stood right in front of the alcove, so the crystal could not be seen from
+  the chamber's entrance at all. The column is broken off at knee height now and the rib moved 1 m north.
+- **Her arm at the pocket (SELF CLIP, found on the first full build):** moving the column also took away a wall push that had held her 12 cm aside after the
+  vision. Standing free, the place she holds the crystal (16 cm to her right) folded her upper arm into her ribs when the pocket took it: rc33 only passed
+  thanks to that push. She holds it 26 cm to her right and 34 cm ahead now: SELF CLIP 0 in the check run, in the player-style run, and with her pushed
+  10-13 cm in each of four directions. The shot after the vision also shows her face and the crystal now, not her back.
+- **Proof:** player-style run of Chapter 1 1/1, soft-locks 0; build checks all passed; release gate PASS (8 known baseline shots, no new or worse; one mothership test frame needed a second run, see the leftovers). Previews: `Docs/Previews/qf74/`.
+- **Walkthrough:** `Builds/Playthrough/rc34/`: Chapter 1 recorded on rc34, the other chapters reused from rc33's folder (README with every QF74 moment).
+
+## QF75: leftovers from QF74's checks (reported, not fixed - for Dan to triage)
+- Chapter 1's ruins and Moon chamber (checkpoints 1-5) are low-contrast fog: 25 of 57 and 15 of 37 test captures there fail the picture measures (range /
+  edges). None is a QF74 shot, and the release gate doesn't cover that stretch (its Moon run starts at the mining cut).
+- BODY vs PROPS: her fingers go 3-8 cm into the ledge lips while hanging in Chapter 1 (bulkhead, shaft, terrace C).
+- **The image gate's control-back frame runs on the PC's real-time clock** (`ChapterCapture.WatchControl`, `Time.unscaledTime`): the first gate run of the final build failed one
+  mothership frame that is normally never taken (her walk to Nela took 5.2 s of real time instead of ~1 s because the PC was busy; contrast 0.27, limit 0.30; the picture is fine).
+  The mothership alone was run again and passed; limits and baseline unchanged; the failed report is kept (`Builds/ImageGate/gate_1.1.0-rc34_first_FAIL.txt`). Fix: use game time in check runs.
+- **A recording or check run starves when another program has the graphics card** (my_jukebox's song transcription, 95-100 %): the first Chapter 1 recording crawled and its 4-minute
+  real-time limit called a soft-lock during the opening. Recorded again once the card was free: 1/1, soft-locks 0. The playtest's limits should count game time.
 
 ## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — done, rc33 (status below)
 1. **The pouch: every stow reaches across / behind her body and clips through her - make it a plain pocket, nothing to open** (Dan:

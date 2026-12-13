@@ -681,6 +681,11 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF74 (2026-12-13): 1.1.0-rc34 (build 2041, `game-2041`) PUBLISHED, Latest + `starter-2041` - Chapter 1: the fallen grate, her first telekinesis, in front of the cat before the
+float joke (`Chapter1DirectorQF74.cs` `GrateInTheWay`, log `FLOAT JOKE`), and the Moon crystal that brightens, hums and draws her (`CrystalAnswers` / `CrystalCallsHer`, logs
+`CRYSTAL ANSWERS` / `CRYSTAL DIMS`; `VisionTouch.Into(..., surprise: true)` = a slow reach, a start, no vision pose). Status + "QF75: leftovers" in `TODO.md`.**
+Rules learned: **moving scenery changes where the wall push puts her**: run SELF CLIP again after it (`-moonhold right,ahead` tries where she holds the crystal). **Before adding a lure, look from where the player enters**: the Moon crystal was behind a column from the door since Round 9. `FrameGroup` (a framing that
+holds several points, chosen with `ViewPick`) for any new held shot. `-onlyscenes moon` = Chapter 1 + the player in ~2.5 min.
 **QF73 (2026-12-12): 1.1.0-rc33 (build 2040, `game-2040`) PUBLISHED, Latest + `starter-2040` (rc32 + her pocketing hand follows a wall's push) - the plain pocket (`Satchel.cs`: right hand, right hip,
 no clasp; check `SELF CLIP`, `SelfClip.cs`), the inside that grows (`SatchelInside.cs`, `IMPRESSION FIT`, `LOOK INSIDE COUNT`), the finale's crystals handled
 once (`FinaleDirectorQF73.cs`, `CRYSTAL HANDLING`) and no black after the warp (`SceneHandoff.cs` + `BlackWatch`, `BLACK SCREEN`). Status + "QF74: leftovers"
