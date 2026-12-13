@@ -8,7 +8,7 @@ alternative, ids `s06b_aNN_*`); both live in `s06b_city_reveal/` and sit between
 Delivery = performance note for 7's lines from `Tools/Voice/seven_delivery.json` (sent to Eleven v3 as audio tags,
 never shown in subtitles); cat lines have none.
 
-118 lines.
+121 lines.
 
 | id | scene | speaker | text | delivery | pause |
 |---|---|---|---|---|---|
@@ -60,6 +60,9 @@ never shown in subtitles); cat lines have none.
 | `s05_02_7` | 5 | 7 | Yes. Without hurting them. | calm, firm | 0.45 |
 | `s05_03_cat` | 5 | CAT | I was rather hoping you'd say that. |  | 0.45 |
 | `s05_04_7` | 5 | 7 | Come on. Before he works out it was us. | urgent, quiet | 0.45 |
+| `s06_A1_cat` | 6 | CAT | It's getting brighter. |  | 0.45 |
+| `s06_A2_7` | 6 | 7 | Only when I come closer. | curious, wary | 0.45 |
+| `s06_A3_cat` | 6 | CAT | I'd prefer you didn't touch it. |  | 0.45 |
 | `s06_01_cat` | 6 | CAT | What is it? |  | 2.0 |
 | `s06_02_cat` | 6 | CAT | Can you hear me? |  | 0.45 |
 | `s06_03_7` | 6 | 7 | Yes. | dazed | 0.45 |

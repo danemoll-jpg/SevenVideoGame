@@ -183,15 +183,17 @@ against them before voicing.
   held by power (the asteroid's powered clamp needs the blades; Biavian controls answer only a hand on them). Size alone is not the
   limit - a loose slab or a stunned Wormmaster can be lifted - but a big lift tires her for a moment.
 - **Inside shielding** (the Biavian archive's passage) nothing of hers reaches out: not her thoughts, not her reach.
-- **Said once, early, with a joke** at Chapter 1's first climb (the bulkhead): CAT "Couldn't you just float up there?" - 7 "I move
-  things. Not me." - CAT "A pity. It would save us both a lot of watching."
+- **Shown first, then said once, early, with a joke** (QF74 1, Dan: he can only ask because he has seen it). Her first telekinesis is in
+  Chapter 1's cell corridor: a fallen grate blocks the way, she lifts it aside, and the cat watches - ears up, a slow look from the grate
+  to her. Then, at the first climb (the bulkhead): CAT "Couldn't you just float up there?" - 7 "I move things. Not me." - CAT "A pity. It
+  would save us both a lot of watching."
 - **Every climb has a reason under this rule**, said or shown in one beat where it isn't obvious: the way itself goes up (she has to
   move herself), or the thing she needs is out of sight, too far, or anchored / powered so it needs her hands. Many climbs end with
   telekinesis on what she can now see.
 
 | Climb | Why she climbs |
 |---|---|
-| Chapter 1 - the bulkhead, the cracked wall, the shaft lip, the ruin terraces, the mining cut, the broken ramp and scaffolds | It's the escape route itself: she has to move herself (the joke at the bulkhead). The fallen slab in the ruins is the first telekinesis - a thing moved, not her. |
+| Chapter 1 - the bulkhead, the cracked wall, the shaft lip, the ruin terraces, the mining cut, the broken ramp and scaffolds | It's the escape route itself: she has to move herself (the joke at the bulkhead). Her first telekinesis is the fallen grate in the cell corridor, before the bulkhead (QF74 1); the fallen slab in the ruins is the second - things moved, not her. |
 | Venus - the root wall beside the gate | The gate is jammed from below and its release is in the pit, out of sight; she climbs down round it, lifts the fallen slab as a step (telekinesis), then pulls the release by hand. |
 | Mars - under the old bridge to the pier | The power line dies into the dark under the bridge; the loose conduit section lies on the pier's cap where she can't see it from above. From the cap she sees it and lifts it back into its sockets (telekinesis). Said at the bridge edge before the climb (QF70 2): Panther "The line goes dark under the bridge. Whatever broke it is down there." / 7 "And I can't move what I can't see. Down we go." (MAR_06_P1a / P1b) |
 | The asteroid - the diverter on the west works' terrace | The diverter is geared, powered machinery (it needs hands) up on a terrace behind the carriers; rungs on the west wall. |

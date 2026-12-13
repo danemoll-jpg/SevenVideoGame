@@ -173,7 +173,7 @@ namespace Seven
         public static void StartAt(int cp)
         {
             Reset();
-            string[][] lessons = { new[] { "move", "interact" }, new[] { "jump", "crouch", "ledge", "hang" }, new[] { "tk" } };
+            string[][] lessons = { new[] { "move", "interact" }, new[] { "tk", "jump", "crouch", "ledge", "hang" }, new string[0] };       // QF74 (1): telekinesis is taught at the fallen grate
             if (cp >= CpBlock) foreach (var l in lessons[0]) Taught.Add(l);
             if (cp >= CpPassage) foreach (var l in lessons[1]) Taught.Add(l);
             if (cp >= CpHall) foreach (var l in lessons[2]) Taught.Add(l);

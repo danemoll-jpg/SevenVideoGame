@@ -95,6 +95,9 @@ SFX = [
     ("device_off", "A strange humming device powering down: the pulse winds down in pitch, a soft hollow clunk, then quiet.", 2.5, False, "VEN_05: a control device disabled"),
     ("barrier_close", "Living stone stems growing up out of the ground and closing into a ring, deep grinding creak, ending in a soft resonant hum.", 4, False, "VEN_05: the containment barrier closes"),
     ("creatures_withdraw", "Several large burrowing creatures sliding away deep into the earth, rumble receding into the distance, calm.", 4, False, "VEN_05 / C07: the creatures withdraw safely"),
+    ("grate_lift", "A heavy iron grating scraping and creaking as it lifts off a metal walkway, ending in a soft low hum.", 1.6, False, "QF74 1: telekinesis lifts the fallen grate (cell corridor)"),
+    ("grate_down", "A heavy iron grating set down against a metal railing, one solid muffled clank with a short ring.", 1.2, False, "QF74 1: the grate comes to rest along the rail"),
+    ("crystal_hum", "A warm soft glass-like hum, one steady gentle singing tone like a finger circling a crystal bowl, very smooth and continuous, quiet.", 6, True, "QF74 2: the Moon crystal as she comes near (loop; louder the nearer she is)"),
     ("slab_lift", "A heavy stone slab grinding as it lifts off a stone floor, low scrape fading into a soft hum.", 1.2, False, "telekinesis lifts the fallen slab (ruins)"),
     # Round 10: the galley scene (ship's hum + eating sounds only during the silences)
     ("fork_clink", "A fork lightly touching a ceramic dinner plate, one soft clink, quiet table sound.", 0.8, False, "Chapter 1 galley: 7 eats"),

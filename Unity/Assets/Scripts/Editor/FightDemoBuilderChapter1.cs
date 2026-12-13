@@ -475,7 +475,7 @@ namespace Seven.EditorTools
             d.City = props.city; d.Atmo = atmo.GetComponent<Seven.Atmosphere>();
             d.Clamps = props.clamps.ToArray(); d.RimGlow = props.rimGlow.ToArray(); d.SaucerUnderLight = props.underLight;
             d.Slab = props.slab; d.Shape = props.shape; d.ShapeLight = props.shapeLight; d.DoorSymbol = props.doorSymbol; d.DoorRight = props.doorRight; d.DoorEngrave = props.doorEngrave;   // Round 9
-            d.LockRubble = props.lockRubble;                                                                                                    // QF7
+            d.Grate = props.grate; d.LockRubble = props.lockRubble;                                                                                                    // QF7
             BuildCh1TunnelerScreen(d, m.metalDark);                                                                                          // QF40 (5)
             d.VisionVideo = LoadVideoWebm("Assets/Video/vision_01_door.mp4");   // the first vision (Dan, 2026-11-17)
             if (d.VisionVideo == null) Log("WARNING: vision video missing (Assets/Video/vision_01_door.mp4) - the in-engine vision is the fallback");
@@ -499,7 +499,7 @@ namespace Seven.EditorTools
             public Light underLight;
             public List<Vector3> extraObstacles = new List<Vector3>();
             // Round 9
-            public Transform slab, shape;
+            public Transform slab, shape, grate;                    // grate: QF74 (1)
             public Light shapeLight;
             public Renderer doorSymbol;
             public Transform doorRight;
@@ -678,7 +678,7 @@ namespace Seven.EditorTools
 
 
             // Catwalk over the cavern (Round 9: broken section, pipe run, bulkhead - FightDemoBuilderTraversal).
-            BuildPrisonTraversal(root, m);
+            BuildPrisonTraversal(root, m); props.grate = FallenGrate(root, m);             // QF74 (1)
             Cart("Cart_W", new Vector3(-7f, 0f, 4.35f), 90f, m, root);
             Cart("Cart_Gate", new Vector3(23f, 0f, 4.35f), 90f, m, root);
             var sv = new List<Vector3>(); var st = new List<int>();
@@ -772,9 +772,14 @@ namespace Seven.EditorTools
                     // by the door wall, clear of her paths
                     if (cx > 16f && Mathf.Approximately(cz, -36f)) b = new Vector3(19.15f, L.Lower, -37.45f);
                     float hBroken = Mathf.Lerp(0.7f, 2.6f, (float)rnd2.NextDouble());
+                    // QF74 (2): this one stood between the way in and the shape's alcove (2.6 m high): nobody could see the crystal from the
+                    // chamber. Broken off low now, its fallen stone by the wall - the light is the first thing she sees.
+                    bool inView = cx > 16f && Mathf.Approximately(cz, -33.6f); if (inView) hBroken = 0.45f;
                     var broken = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.42f, 0.25f), new Vector2(0.42f, hBroken), new Vector2(0.2f, hBroken + 0.12f), new Vector2(0f, hBroken + 0.1f) }, 0f, 360f, 16, null, b);
+                    if (inView)     // a drum broken off flat (a crisp worn rim), not a rounded stump
+                        broken = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.12f), new Vector2(0.5f, 0.12f), new Vector2(0.42f, 0.2f), new Vector2(0.42f, 0.2f), new Vector2(0.42f, hBroken), new Vector2(0.42f, hBroken), new Vector2(0.38f, hBroken + 0.03f), new Vector2(0.38f, hBroken + 0.03f), new Vector2(0f, hBroken + 0.01f) }, 0f, 360f, 24, null, b);
                     MeshObject("RuinColumn", SaveMesh(broken, $"Moon_RuinCol{cx}_{cz}"), m.ancient, ruins.transform);
-                    LyingStone(rr, rtri, b + new Vector3(cx < 16f ? 0.9f : -0.9f, 0f, 0.3f), new Vector3(0.82f, 0.42f, 0.62f), (int)(-cz * 10) + (cx < 16f ? 0 : 7));
+                    LyingStone(rr, rtri, b + (inView ? new Vector3(0.2f, 0f, 1.05f) : new Vector3(cx < 16f ? 0.9f : -0.9f, 0f, 0.3f)), new Vector3(0.82f, 0.42f, 0.62f), (int)(-cz * 10) + (cx < 16f ? 0 : 7));
                     var full = Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.55f, 0f), new Vector2(0.45f, 0.3f), new Vector2(0.42f, 5.6f), new Vector2(0.6f, 5.9f), new Vector2(0.6f, 6.2f), new Vector2(0f, 6.2f) }, 0f, 360f, 20, null, b);
                     MeshObject("WholeColumn", SaveMesh(full, $"Moon_WholeCol{cx}_{cz}"), m.ancient, whole.transform);
                     Sweep(wv, wt, Enumerable.Range(0, 13).Select(i => b + new Vector3(0f, 6.2f, 0f) + new Vector3((cx < 16f ? 1 : -1) * (Mathf.Sin(i / 12f * Mathf.PI) * 0f), 0f, 0f) + new Vector3((cx < 16f ? 1f : -1f) * i / 12f * 3.1f, Mathf.Sin(i / 12f * Mathf.PI) * 0.6f, 0f)).ToList(), 0.13f, false, 8);

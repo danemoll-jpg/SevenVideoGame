@@ -38,13 +38,18 @@ namespace Seven
         }
 
         /// <summary>Up to the white. reach = her hand goes onto the shape (false while she rides: a reaching gesture).</summary>
-        public static IEnumerator Into(string tag, ChapterSeven s, ChapterCamera cam, ChapterUI ui, Vector3 shape, float radius, System.Action<float> glow, bool reach = true, System.Action<Vector3> floatTo = null)
+        public static IEnumerator Into(string tag, ChapterSeven s, ChapterCamera cam, ChapterUI ui, Vector3 shape, float radius, System.Action<float> glow, bool reach = true, System.Action<Vector3> floatTo = null, bool surprise = false)
         {
             // QF24 (20): the music belongs to this shared sequence - it fades DOWN for the vision (suspended, its place kept)
             // and Back brings it back. Before, BIA_11 / AST_08 stopped it outright before the touch: the suspend then had no
             // track to keep, nothing resumed, and the chapter stayed silent to its end.
+            // QF74 (2): surprise = the first vision in the game. She doesn't know one is coming: a slow, curious reach (fingers first, no breath
+            // before, no look into her eyes), the music and the world carry on until the touch, then it takes her (a small start, white).
+            if (!surprise)
+            {
             QuietTime.Vision(true);                                  // QF48 (21): the world goes quiet with the touch
             if (!MusicSystem.IsSuspended) MusicSystem.Suspend(1.2f);
+            }
             _musicTag = tag;
             Open = tag; Opened++;                                                       // QF38 (2): closed by Finish (Back calls it)
             var fwd = Flat(shape - s.transform.position).normalized; if (fwd.sqrMagnitude < 0.01f) fwd = s.transform.forward;
@@ -61,6 +66,8 @@ namespace Seven
             var hand = s.Bone(HumanBodyBones.RightHand); var shBone = s.Bone(HumanBodyBones.RightUpperArm); var lo = s.Bone(HumanBodyBones.RightLowerArm);
             float handLen = hand != null && tip != null ? Vector3.Distance(hand.position, tip.position) + 0.015f : 0.12f;
             touch = shape - fwd * (radius + handLen * 0.8f) - Vector3.up * handLen * 0.55f;   // QF24 (20): the wrist a little low so the fingers (pointing up) lie on the face at its middle, not above a small rune
+            var pick = (fwd * 0.8f + Vector3.up * 0.5f).normalized;                      // QF74 (2): the fingers go out toward it, the palm open and relaxed
+            if (surprise) touch = shape - fwd * radius * 0.8f + Vector3.up * radius * 0.35f - pick * handLen * 0.95f;
             if (tik != null && shBone != null && lo != null && hand != null)
             {
                 float arm = Vector3.Distance(shBone.position, lo.position) + Vector3.Distance(lo.position, hand.position);
@@ -114,8 +121,21 @@ namespace Seven
                 tik.enabled = true; tik.Ease = 2.4f; tik.RightPos = touch; tik.RightW = 1f; tik.LookPos = shape; tik.LookW = 0.85f;
                 tik.RightPalmN = -fwd; tik.RightFingerDir = (Vector3.up * 0.85f + fwd * 0.5f).normalized; tik.RightPalmW = 1f;
                 tik.RightHint = s.transform.position + Vector3.up * 1.0f + side * 0.35f - fwd * 0.1f; tik.RightHintW = 0.8f;
+                if (surprise) { tik.Ease = 0.75f; tik.RightPalmN = (Vector3.up * 0.8f - fwd * 0.5f).normalized; tik.Lean = Mathf.Min(tik.Lean, 10f); tik.RightFingerDir = pick; tik.RightPalmW = 0.85f; tik.LookW = 0.95f; }
             }
             else s.Gesture(shape);
+            if (surprise)
+            {
+                // the reach, seen whole: her, her hand going out, the crystal
+                var lookR = Vector3.Lerp(shape, s.transform.position + Vector3.up * 1.45f, 0.5f);
+                cam.Shot(SideView(tag + " the reach", cam, s, shape, lookR, fwd, side, 42f), lookR, 0.01f, true, 42f);
+                ImageGate.Expect(s.transform, "7 reaching for the crystal", 4f);
+                for (float t = 0f; t < 1.0f; t += Time.deltaTime) yield return null;
+                yield return Shot($"vision_{tag}_0_her_hand_goes_out");
+                for (float t = 0f; t < 0.7f; t += Time.deltaTime) yield return null;
+                cam.Shot(touch + side * 0.75f - fwd * 0.25f + Vector3.up * 0.18f, Vector3.Lerp(touch, shape, 0.5f), 0.01f, true, 32f);
+            }
+            else
             for (float t = 0f; t < 1.0f; t += Time.deltaTime) yield return null;
             // QF24 (20) - the repeat (QF18 20 / QF23 22): the gap was measured to a SPHERE of the given radius (the vertex
             // radius for most runes), so "0 cm" still had her fingertips inside the faces (the octahedron's faces sit at r/sqrt 3).
@@ -134,9 +154,10 @@ namespace Seven
                     // hand ended 69 cm off) - the rest of the way is a lean
                     float armL = shBone != null && lo != null && hand != null ? Vector3.Distance(shBone.position, lo.position) + Vector3.Distance(lo.position, hand.position) : 0.5f;
                     if (shBone == null || Vector3.Distance(tik.RightPos + fwd * Mathf.Clamp(gap, -0.1f, 0.1f), shBone.position) < armL * 1.02f) tik.RightPos += fwd * Mathf.Clamp(gap, -0.1f, 0.1f);
+                    else if (surprise) break;                                        // QF74 (2): she doesn't strain for it - the crystal drifts the last of the way to her fingers
                     else if (Room()) { tik.Lean = Mathf.Min(46f, tik.Lean + 9f); tik.LeanDir = fwd; }
                     // R18: the arm at full stretch and still short - she leans in from the waist a little more
-                    if (k >= 2 && gap > 0.01f && Room()) { tik.Lean = Mathf.Min(46f, tik.Lean + Mathf.Asin(Mathf.Clamp01(gap / 0.5f)) * Mathf.Rad2Deg * 1.3f); tik.LeanDir = fwd; }
+                    if (!surprise && k >= 2 && gap > 0.01f && Room()) { tik.Lean = Mathf.Min(46f, tik.Lean + Mathf.Asin(Mathf.Clamp01(gap / 0.5f)) * Mathf.Rad2Deg * 1.3f); tik.LeanDir = fwd; }
                     for (float t = 0f; t < 0.3f; t += Time.deltaTime) yield return null;
                     gap = Gap();
                 }
@@ -157,6 +178,7 @@ namespace Seven
             }
             Log($"vision touch (QF18 20 / QF23 22) {tag}: her fingertips {gap * 100f:+0.0;-0.0} cm from the shape's face (before the correction {gap0 * 100f:+0.0;-0.0} cm; must end within 1 cm){(reach ? "" : " - a reach from the bike")}; hand IK weight held (the net did not let go: {(SevenTableIK.LastNet ?? "none")}){(tik != null ? $"; lean {tik.LeanNow:0} deg, hand {Vector3.Distance(hand.position, tik.RightNowPos) * 100f:0.0} cm from its target" : "")}");
             yield return Shot($"vision_{tag}_1_the_reach");
+            if (surprise) { yield return TakenBySurprise(tag, s, cam, ui, shape, radius, fwd, side, tik, glow); yield break; }
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) yield return null;     // a breath
             // the shape answers: glow surges, light runs up her arm, her forehead point lights, a rising tone
             AudioKit.Play("energy_point", shape, 0.8f);
@@ -212,6 +234,58 @@ namespace Seven
             ui.SetFade(1f, 1f);
             if (shimmer != null) s.StartCoroutine(AudioKit.Fade(shimmer, 0f, 2.5f, true));
             Log($"vision touch (QF18 20) {tag}: the reach, the shape answering (glow x4.5, light up her arm, the forehead point bright), the push-in to her eyes, the bloom to white");
+        }
+
+        /// <summary>QF74 (2): a side view holding her head and the shape, both in clear view: the sides first, then a little behind her
+        /// (the shape may stand in an alcove); picked by looking at it (ViewPick).</summary>
+        static Vector3 SideView(string what, ChapterCamera cam, ChapterSeven s, Vector3 shape, Vector3 look, Vector3 fwd, Vector3 side, float fov)
+        {
+            var head = s.Bone(HumanBodyBones.Head); var hp = head != null ? head.position + Vector3.up * 0.05f : s.transform.position + Vector3.up * 1.6f;
+            var l = new System.Collections.Generic.List<Vector3>();
+            foreach (var r in new[] { 1.45f, 1.75f, 1.2f }) foreach (var a in new[] { 0f, 15f, -12f, 30f, 45f, 60f }) foreach (var sg in new[] { 1f, -1f }) foreach (var h in new[] { 0.08f, 0.3f })
+            {
+                var c = look + Quaternion.AngleAxis(a * sg, Vector3.up) * side * sg * r + Vector3.up * h;       // + a = toward her back
+                if (Vector3.Dot(c - hp, fwd) > 0.75f) continue;
+                if (ChapterCamera.ClearLine(c, hp) && ChapterCamera.ClearLine(c, shape)) l.Add(c);
+            }
+            if (l.Count == 0) { Log($"vision touch (QF74 2): no clear side view for {what}"); return ClearCam(look, look + side * 1.45f - fwd * 0.5f, look - side * 1.45f - fwd * 0.5f, look - fwd * 1.8f + Vector3.up * 0.4f); }
+            if (l.Count > 16) l.RemoveRange(16, l.Count - 16);
+            ViewPick.Pick(cam.GetComponent<Camera>(), l, look, fov, out var pos, out var how); Log($"vision touch (QF74 2): {what} - {l.Count} clear side views, {how}");
+            return pos;
+        }
+
+        /// <summary>QF74 (2): the touch - and it takes her. The crystal flares at once, she starts (her head up, her shoulders back, her left hand
+        /// up), light jumps up her arm, and the white has her within a second. Her hand stays on it: she can't let go.</summary>
+        static IEnumerator TakenBySurprise(string tag, ChapterSeven s, ChapterCamera cam, ChapterUI ui, Vector3 shape, float radius, Vector3 fwd, Vector3 side, SevenTableIK tik, System.Action<float> glow)
+        {
+            var body = s.transform.position + Vector3.up * 1.42f; var look = Vector3.Lerp(body, shape, 0.35f);
+            cam.Shot(SideView(tag + " the start", cam, s, shape, look, fwd, side, 40f), look, 0.01f, true, 40f);
+            ImageGate.Expect(s.transform, "7 - the start as it takes her", 3f);
+            QuietTime.Vision(true); if (!MusicSystem.IsSuspended) MusicSystem.Suspend(0.35f);
+            AudioKit.Play("energy_point", shape, 1f); AudioKit.Play("vision_whoosh", null, 0.9f);
+            var runner = new GameObject("VisionArmLight"); var l = runner.AddComponent<Light>(); l.type = LightType.Point; l.color = Color.white; l.range = 0.9f; l.intensity = 0f; l.shadows = LightShadows.None;
+            var path = new[] { HumanBodyBones.RightHand, HumanBodyBones.RightLowerArm, HumanBodyBones.RightUpperArm, HumanBodyBones.RightShoulder, HumanBodyBones.Neck, HumanBodyBones.Head };
+            var lh = s.Bone(HumanBodyBones.LeftHand); var lh0 = lh != null ? lh.position : body - side * 0.25f;
+            if (tik != null)
+            {
+                tik.Ease = 5f; tik.Lean = 13f; tik.LeanDir = -fwd;                                        // back from it
+                tik.LeftPos = lh0; tik.LeftW = 1f; tik.LookPos = shape + Vector3.up * 0.5f + fwd * 0.6f; tik.LookW = 1f;      // her head comes up
+            }
+            s.SetEnergyPoint(2.8f, 0.25f); bool shot = false;
+            for (float t = 0f; t < 0.95f; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.22f)), f = Mathf.Clamp01(t / 0.5f) * (path.Length - 1); int i = Mathf.Min(path.Length - 2, Mathf.FloorToInt(f));
+                glow?.Invoke(Mathf.Lerp(2.3f, 5f, Mathf.Clamp01(t / 0.12f)));
+                if (tik != null) tik.LeftPos = Vector3.Lerp(lh0, body - side * 0.3f + fwd * 0.2f - Vector3.up * 0.18f, k);
+                var a = s.Bone(path[i]); var b = s.Bone(path[i + 1]); if (a != null && b != null) l.transform.position = Vector3.Lerp(a.position, b.position, f - i);
+                l.intensity = 1f + 2.5f * Mathf.Sin(Mathf.Clamp01(t / 0.6f) * Mathf.PI);
+                if (!shot && t > 0.45f) { shot = true; s.StartCoroutine(Shot($"vision_{tag}_2_it_takes_her_by_surprise")); }
+                if (t > 0.6f) ui.SetFade(Mathf.SmoothStep(0f, 1f, (t - 0.6f) / 0.33f), 1f);
+                yield return null;
+            }
+            ui.SetFade(1f, 1f); Object.Destroy(runner);
+            if (tik != null) { tik.Lean = 0f; tik.LeftW = 0f; }
+            Log($"vision touch (QF74 2) {tag}: a slow reach, then the touch takes her by surprise - the flare, a start (lean {(tik != null ? tik.LeanNow : 0f):0} deg back, head up, left hand up), white after 0.95 s");
         }
 
         /// <summary>After the vision (the screen fading back from white): her hand still on the shape, the glow settling, then

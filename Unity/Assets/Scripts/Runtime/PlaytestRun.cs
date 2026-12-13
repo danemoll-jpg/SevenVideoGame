@@ -437,6 +437,14 @@ namespace Seven
                 {
                     _phaseName = "corridor";
                     if (_backtracker && Once("corridor_back")) { _backtracks++; Log($"run {_run_i + 1}: backtracks along the cell block"); yield return Go(new Vector3(-6.4f, 0f, 3.4f), 0.4f, 20f); yield break; }
+                    // QF74 (1): the fallen grate across the corridor: telekinesis (RT) once the prompt shows
+                    if (!D.GrateMoved)
+                    {
+                        _phaseName = "the fallen grate (RT)";
+                        if (D.PromptInRange && D.PromptIsTk) { Press(RT); yield return Wait(2f); yield break; }
+                        if (obj.StartsWith("Clear the fallen grate")) yield return Go(new Vector3(1.2f, 0f, 3.3f), 0.3f, 8f); else yield return Idle0(0.2f);
+                        yield break;
+                    }
                     if (false && _faller && !_fellGap && p.x < 7.4f)       // (the gap's broken ends stop a short jump: no fall here)
                     {
                         _fellGap = true; _fallsWanted++;
@@ -537,7 +545,7 @@ namespace Seven
             {
                 if (p.z > -29.6f) { _phaseName = "into the chamber"; yield return Go(new Vector3(16.5f, L, -30.6f), 0.4f); yield break; }
                 // QF7: "Take the shape" from the start - walking up to it is enough (the vision plays as she touches it)
-                if (obj.StartsWith("Take the crystal"))
+                if (obj.StartsWith("See what the light is"))
                 {
                     _phaseName = "take the shape (walk up to it)";
                     if (_wanderer && Once("chamberwander")) { yield return Wander(5f, 2.5f); yield break; }

@@ -226,7 +226,17 @@ ITEMS_QF73 = [x for k, pre, what, nth in _C73 for x in (
     ("3", r"LINE FIN_05_A6", "08_", '"They\'re the same places we found them." - the light in her pocket, no crystal taken out'),
 ] + [("3", r"OUT OF HER POCKET \(QF73 1 / 3\): crystal %d" % i, "08_", "%s out of her pocket, the one time, and placed (starts ~3 s earlier)" % n) for i, n in enumerate(
     ("the Moon's dodecahedron", "Venus's cube", "Europa's icosahedron", "Mars's tetrahedron", "the asteroid's cuboctahedron", "the mothership's octahedron", "Cattalus's sphere"))]
-ROUNDS = {"qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+# QF74: Chapter 1 - the grate before the float joke, the Moon crystal that draws her (Dan)
+ITEMS_QF74 = [
+    ("1", r"framing 'the grate across the corridor'", "01_", "the fallen grate blocks the corridor after the cell: the cat stops at it"),
+    ("1", r"framing 'the lift, the cat watching'", "01_", "she lifts it aside with telekinesis (the player does it), the cat watching, then his slow look at her"),
+    ("1", r"LINE s03_C1", "01_", 'the bulkhead: "Couldn\'t you just float up there?" - now after what he has just seen'),
+    ("2", r"LINE s06_A1_cat", "01_", 'the crystal from her point of view, brightening and humming as she nears it: "It\'s getting brighter."'),
+    ("2", r"LINE s06_A2_7", "01_", '"Only when I come closer."'),
+    ("2", r"LINE s06_A3_cat", "01_", '"I\'d prefer you didn\'t touch it." - then she reaches out, slowly'),
+    ("2", r"vision touch \(QF74 2\) moon: a slow reach", "01_", "the touch takes her by surprise (a small start), and the vision begins"),
+]
+ROUNDS = {"qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):

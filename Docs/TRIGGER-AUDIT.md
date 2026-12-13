@@ -48,6 +48,7 @@ The autopilot always pressed "Take", so every check run passed. **Reproduced** w
 | 3 | "Stand back from the door" | 7 at z < 0.15 (anywhere in the back half of the cell) | — (the cell holds her; stepping back is always possible) | objective re-shown by the watchdog |
 | 4 | Cat to the hidden release, crate, down, back | scripted moves | blocked / hitched | `UntilOr` 25 / 6 / 4 / 8 s → placed (QF4) |
 | 5 | "Step out" | z > 2.2 (anywhere past the doorway) | — (only way out) | — |
+| 5b | **"Clear the fallen grate"** (QF74 1: her first telekinesis, the cat watching) | right after "Then we'll find another way." / checkpoint 1; RT within 5 m of the grate | wanders west along the cells | the corridor zone ends at the grate until it is moved; objective, pulse and prompt stay |
 | 6 | Scene 3 walk-and-talk | x > 4.5 (at or past) | hurries far ahead, backtracks | fires wherever she is past 4.5 |
 | 7 | Gate hint + "Find another way out" | on the bulkhead top **or** x > 15.3 (at or past) | jumps down at once, never stands on top | the "past" half |
 | 8 | Scene 4 the older wall | X "Look closer" (1.5 m) | walks around elsewhere | the wall is the only way on (gate guarded, no other exit); objective stays |
@@ -56,8 +57,9 @@ The autopilot always pressed "Take", so every check run passed. **Reproduced** w
 | 11 | Hall entrance → **checkpoint 3** | z < −9.2 (at or past) | — | — |
 | 12 | Scene 5 guard + stone | being seen → reset to the entrance (never harm); RT on the loose stone (12 m) | throws the stone and dawdles until the guard is back | being seen resets the stone too; prompt re-armed after every reset |
 | 13 | Slipped past → "Come on." → **checkpoint 4** | z < −24.4 (at or past) | — | — |
-| 14 | Into the chamber → **"Take the shape"** (QF7: the objective from the start) | z < −30 (at or past) | — | — |
-| 15 | **Take the shape → the vision** (QF7: one step) | **automatic:** walks up to the pedestal (1.5 m) or anywhere into the alcove mouth (at or past), no prompt or button; the vision plays as she touches it, and she holds it when it ends → into her pocket → **checkpoint 5** | walks about the chamber | sealed door + buried lock: the only way on; objective stays |
+| 14 | Into the chamber → **"See what the light is"** (QF74 2): the crystal brightens and hums with her nearness, dims when she steps back | z < −30 (at or past) | — | — |
+| 14b | The look from her eyes + "It's getting brighter." / "Only when I come closer." (QF74 2) | within 5.0 m of the crystal with a clear line, or within 3.6 m anyhow (at or past) | walks about the far side of the chamber | the crystal is the only way on; objective stays |
+| 15 | **The touch → the vision** | **automatic:** walks up to it (0.95 m of the spot) or anywhere into the alcove mouth (at or past), no prompt or button; "I'd prefer you didn't touch it.", the slow reach, the vision on the touch; she holds it when it ends → into her pocket → **checkpoint 5** | walks about the chamber | sealed door + buried lock: the only way on; objective stays |
 | 16 | **"Uncover the lock"** (QF7: buried under a collapse in the present, shown intact in the vision) | RT telekinesis on the collapse (`MoonLayout.TkRange`, the pile pulses faintly) | — | sealed door; the pile's ground obstacle is removed only when cleared; objective stays |
 | 17 | **"Open the door"** | X "Touch" at the exposed lock (1.0 m, right of the door as in the vision) → door opens, lines 9–11 → zone `VisionExit` opens → checkpoint 6 | — | QF6/QF7: the doorway stays closed until the lock is used (she has the shape since the vision) |
 | 18 | City look blend | z < −38.6 (at or past) | — | — |
@@ -111,6 +113,7 @@ mantles go up, which is forward on this route.
 | # | Crossing | Kind | Behind it (story) | Verdict |
 |---|---|---|---|---|
 | 1 | Cell door / laser door | walk, both ways once open | — | (b) |
+| 1b | The fallen grate (x 2.95, QF74 1) | walk, both ways once moved | Nothing: the way on opens only after the telekinesis | (b) |
 | 2 | Catwalk gap (x 8.1 → 10.65) | assisted jump, east only | Cell + scenes 1–2. These are done before the cell door opens (`CellDoor` zone). The scene 3 trigger (x > 4.5) comes before the gap and fires at or past it. The cat comes along by route and leash | (a) |
 | 3 | Pipe run | crouch walk, both ways | — | (b) |
 | 4 | Bulkhead (grab up on the west, jump down on the east) | one-way east | Gate hint fires on the top **or** past it. Nothing is waiting behind | (a) |

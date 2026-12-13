@@ -64,6 +64,7 @@ namespace Seven.EditorTools
                     Log("BUILD SCENES: " + s);
                     switch (s.Trim())
                     {
+                        case "moon": bank = BuildVoiceBank(); BuildRound6(sevenCtl, atmo, bank); break;      // QF74: Chapter 1 (+ its voice bank)
                         case "venus": BuildRound11(sevenCtl, atmo, bank); break;
                         case "europa": BuildRound14(sevenCtl, atmo, bank); break;
                         case "mars": BuildRound15(sevenCtl, atmo, bank); break;

@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-224 sounds.
+227 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -72,6 +72,9 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `device_off` | A strange humming device powering down: the pulse winds down in pitch, a soft hollow clunk, then quiet. | 2.5 |  | VEN_05: a control device disabled |
 | `barrier_close` | Living stone stems growing up out of the ground and closing into a ring, deep grinding creak, ending in a soft resonant hum. | 4 |  | VEN_05: the containment barrier closes |
 | `creatures_withdraw` | Several large burrowing creatures sliding away deep into the earth, rumble receding into the distance, calm. | 4 |  | VEN_05 / C07: the creatures withdraw safely |
+| `grate_lift` | A heavy iron grating scraping and creaking as it lifts off a metal walkway, ending in a soft low hum. | 1.6 |  | QF74 1: telekinesis lifts the fallen grate (cell corridor) |
+| `grate_down` | A heavy iron grating set down against a metal railing, one solid muffled clank with a short ring. | 1.2 |  | QF74 1: the grate comes to rest along the rail |
+| `crystal_hum` | A warm soft glass-like hum, one steady gentle singing tone like a finger circling a crystal bowl, very smooth and continuous, quiet. | 6 | yes | QF74 2: the Moon crystal as she comes near (loop; louder the nearer she is) |
 | `slab_lift` | A heavy stone slab grinding as it lifts off a stone floor, low scrape fading into a soft hum. | 1.2 |  | telekinesis lifts the fallen slab (ruins) |
 | `fork_clink` | A fork lightly touching a ceramic dinner plate, one soft clink, quiet table sound. | 0.8 |  | Chapter 1 galley: 7 eats |
 | `sandwich_bite` | One soft bite into a fresh soft bread sandwich, close and quiet, then a little gentle chewing with the mouth closed. No voice, no music. | 1.8 |  | Chapter 1 galley: 7 bites her sandwich (QF48 3) |

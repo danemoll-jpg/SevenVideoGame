@@ -107,6 +107,36 @@ namespace Seven.EditorTools
             Lamp("BulkheadLamp", new Vector3(13.4f, 3.05f, 2.05f), 4.5f, 0.75f, m.glow, root, new Vector3(0.3f, 0.05f, 0.08f));
         }
 
+        /// <summary>QF74 (1): a barred section of the overhead walkway, torn off its brackets and wedged across the cell corridor: a channel
+        /// frame, flat cross bars, round uprights (two of them bent in the fall), a torn hinge plate. Pivot at its centre, X = width,
+        /// Y = height. 7 moves it with telekinesis (Chapter1DirectorQF74); two snapped brackets on the cell wall show where it came from.</summary>
+        static Transform FallenGrate(Transform root, MoonMats m)
+        {
+            const float w = 2.56f, h = 1.95f;
+            var v = new List<Vector3>(); var t = new List<int>();
+            foreach (var y in new[] { -h / 2f + 0.05f, h / 2f - 0.05f }) AddBox(v, t, new Vector3(0f, y, 0f), new Vector3(w, 0.1f, 0.08f));
+            foreach (var x in new[] { -w / 2f + 0.05f, w / 2f - 0.05f }) AddBox(v, t, new Vector3(x, 0f, 0f), new Vector3(0.1f, h - 0.2f, 0.08f));
+            foreach (var y in new[] { -0.3f, 0.32f }) AddBox(v, t, new Vector3(0f, y, 0.03f), new Vector3(w - 0.2f, 0.07f, 0.025f));
+            foreach (var y in new[] { -0.62f, 0.66f }) AddBox(v, t, new Vector3(-w / 2f - 0.02f, y, 0f), new Vector3(0.06f, 0.2f, 0.16f));
+            var go = MeshObject("FallenGrate", SaveMesh(Finish(v, t), "Moon_FallenGrate_Frame"), m.metal, root);
+            var bv = new List<Vector3>(); var bt = new List<int>(); int i = 0;
+            for (float x = -w / 2f + 0.22f; x < w / 2f - 0.15f; x += 0.19f, i++)
+            {
+                float bend = i == 4 ? 0.17f : i == 5 ? 0.11f : i == 9 ? -0.08f : 0f;
+                Sweep(bv, bt, new[] { new Vector3(x, -h / 2f + 0.08f, 0f), new Vector3(x + bend * 0.4f, -0.35f, -bend * 0.5f), new Vector3(x + bend * 0.7f, 0.1f, -bend), new Vector3(x + bend * 0.3f, 0.5f, -bend * 0.4f), new Vector3(x, h / 2f - 0.08f, 0f) }, 0.02f, false, 8);
+            }
+            MeshObject("FallenGrate_Bars", SaveMesh(SmoothFinish(bv, bt), "Moon_FallenGrate_Bars"), m.metal, go.transform);
+            var kv = new List<Vector3>(); var kt = new List<int>();
+            foreach (var x in new[] { 2.7f, 3.9f })
+            {
+                AddBox(kv, kt, new Vector3(x, 2.95f, L.CellWallZ1 + 0.03f), new Vector3(0.18f, 0.26f, 0.06f));
+                Sweep(kv, kt, new[] { new Vector3(x, 2.97f, L.CellWallZ1 + 0.05f), new Vector3(x, 2.95f, L.CellWallZ1 + 0.3f), new Vector3(x + 0.05f, 2.78f, L.CellWallZ1 + 0.44f) }, 0.035f, false, 8);
+            }
+            MeshObject("GrateBrackets", SaveMesh(Finish(kv, kt), "Moon_GrateBrackets"), m.metalDark, root);
+            go.transform.SetPositionAndRotation(T.GrateRest, T.GrateRestRot);
+            return go.transform;
+        }
+
         // ------------------------------------------------------------------------------------------ passage + ruins
         static void BuildPassageRuins(Transform root, MoonMats m, Props props)
         {

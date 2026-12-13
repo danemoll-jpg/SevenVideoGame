@@ -109,6 +109,10 @@ This preserves the mystery without deciding how much 7 remembers.
 (QF69 12: her power's rule, said once with a joke - she moves things, not herself. Plays at the first climb, the bulkhead, with the cat
 looking down at her from its top; if she is already over it, after s04_G1–G3 at the cracked wall. Not part of scene 3's walk-and-talk.)
 
+(QF74 1, Dan: he has seen her do it. Before this, right after "Then we'll find another way.", a grate from the overhead duct lies wedged
+across the corridor. The player lifts it aside with telekinesis - her first - while the cat watches: ears up, then a slow look from the
+grate to her. No line there. The fallen slab in the ruins is her second.)
+
 **CAT [s03_C1]:** Couldn’t you just float up there?
 
 **7 [s03_C2]:** I move things. Not me.
@@ -164,6 +168,18 @@ Avoid explaining the Scree’s entire situation here. Let the player see evidenc
 **Situation:** 7 touches the ancient shape (Kyle's glowing dodecahedron) and becomes unresponsive. The cat cannot see what she sees.
 
 **The vision (decided, Dan 2026-11-17):** she sees the same doorway whole, long ago — two tall, pale figures stand before the door; one touches the round mechanism beside it, the two leaves part along their curved seam, and the figures walk through into a bright passage beyond. (Video: `Art/Video/vision_01_door.mp4`, 12 s.)
+
+(QF74 2, Dan: the first vision in the game, so nothing may read as if she expects one. The crystal calls attention to itself: it
+brightens and hums as she comes near and dims when she steps back. Her approach is curious and wary.)
+
+**CAT [s06_A1]:** It’s getting brighter.
+
+**7 [s06_A2]:** Only when I come closer.
+
+**CAT [s06_A3]:** I’d prefer you didn’t touch it.
+
+She reaches out anyway, slowly, the way you would reach to pick something up. The touch takes her by surprise: a small start, and the vision
+has her.
 
 **CAT:** What is it?
 

@@ -309,6 +309,7 @@ namespace Seven.EditorTools
                     float z = vz[i];
                     bool brokenW = i == 1, brokenE = i == 2;
                     var w = new List<Vector3> { P(x0 + 0.15f, 0f, z), P(x0 + 0.4f, 2.6f, z + 0.25f), P(x0 + 1.6f, 5.2f, z + 0.6f), P(16.5f, 6.65f, z + 0.9f) };
+                    if (brokenE) z += 1.05f;                                     // QF74 (2): its stump stood in the mouth of the shape's alcove, across the line from the way in
                     var e = new List<Vector3> { P(x1 - 0.15f, 0f, z), P(x1 - 0.4f, 2.6f, z + 0.25f), P(x1 - 1.6f, 5.2f, z + 0.6f), P(16.5f, 6.65f, z + 0.9f) };
                     if (brokenW) w.RemoveRange(3, 1);
                     if (brokenE) e.RemoveRange(2, 2);

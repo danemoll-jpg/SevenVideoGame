@@ -167,6 +167,12 @@ namespace Seven
         };
 
         // ------------------------------------------------------------------------------------------ props
+        // QF74 (1): the fallen grate (2.6 x 1.95 m, its centre) - wedged across the cell corridor, and where her telekinesis leaves it: leaning
+        // along the rail, out of the way. GrateStopX = where the corridor zone ends until it is moved.
+        public const float GrateStopX = 2.95f;
+        public static readonly Vector3 GrateRest = new Vector3(3.55f, 1.0f, 3.33f), GrateLift = new Vector3(3.6f, 1.8f, 3.33f), GrateAway = new Vector3(5.0f, 1.04f, 4.69f);
+        public static readonly Quaternion GrateRestRot = Quaternion.LookRotation(new Vector3(Mathf.Cos(19f * Mathf.Deg2Rad), -Mathf.Sin(19f * Mathf.Deg2Rad), 0f), Vector3.up) * Quaternion.Euler(0f, 0f, 3f);
+        public static readonly Quaternion GrateAwayRot = Quaternion.LookRotation(new Vector3(0f, -Mathf.Sin(7f * Mathf.Deg2Rad), Mathf.Cos(7f * Mathf.Deg2Rad)), Vector3.up);
         public static readonly Vector2 GapX = new Vector2(8.4f, 10.0f);              // broken catwalk section
         public static readonly Vector2 PipeX = new Vector2(11.4f, 13.0f);            // low pipe run (crouch under)
         public const float PipeBottom = 1.15f;

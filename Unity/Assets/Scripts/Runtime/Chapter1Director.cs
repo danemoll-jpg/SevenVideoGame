@@ -13,7 +13,7 @@ namespace Seven
     /// plays scenes 9-11 (<see cref="Chapter1Aboard"/>). Checkpoint at each scene (Backspace / d-pad down restarts from
     /// it). With -capture the same flow runs on autopilot and writes screenshots + a log (<see cref="ChapterCapture"/>).
     /// </summary>
-    public class Chapter1Director : MonoBehaviour
+    public partial class Chapter1Director : MonoBehaviour
     {
         public ChapterSeven Seven;
         public ChapterCat Cat;
@@ -260,6 +260,7 @@ namespace Seven
             _slabMoved = cp >= Chapter1State.CpHall;
             SetZone("Stair", _slabMoved);
             if (Slab != null) { Slab.gameObject.SetActive(!_slabMoved); Slab.position = MoonTraversal.SlabRest; Slab.rotation = Quaternion.Euler(4f, 12f, -6f); }
+            SetGrate(cp >= Chapter1State.CpPassage);         // QF74 (1): the fallen grate in the cell corridor
             _shapeGlow = ShapeGlowIdle;
             _shapeTaken = cp >= Chapter1State.CpDoor;       // QF7: she has it from the end of the vision on (checkpoint 5)
             if (Shape != null) Show(Shape.gameObject, true);
@@ -415,7 +416,7 @@ namespace Seven
 
         IEnumerator Shot(string name)
         {
-            if (!Auto && !(DemoBoot.PlayerSim && (name.StartsWith("qf7_") || name.StartsWith("qf12_")) && Cap != null)) yield break;
+            if (!Auto && !(DemoBoot.PlayerSim && (name.StartsWith("qf7_") || name.StartsWith("qf12_") || name.StartsWith("qf74_")) && Cap != null)) yield break;
             ShotFrameCheck(name);
             if (Dlg.Busy && Cat != null && Cat.gameObject.activeInHierarchy && Cam.InShot)
             {
@@ -882,6 +883,7 @@ namespace Seven
 
         IEnumerator Scene3And4()
         {
+            yield return GrateInTheWay();                       // QF74 (1): her first telekinesis, the cat watching
             Step("look closer at the older wall", 1, MoonLayout.OldWallSpot, false);                // the wall itself is the way on
             Objective("Follow the cat");
             // Round 9: the cat leads over the broken catwalk, under the pipes and over the bulkhead, waiting at each one.
@@ -943,14 +945,14 @@ namespace Seven
             }
             if (_floatJokeDone || Seven.transform.position.y > 2.0f) yield break;
             _floatJokeDone = true;
-            if (Auto || DemoBoot.PlayerSim) Cap?.Log("FLOAT JOKE (QF69 12): at the bulkhead, the cat looking down from its top");
+            FloatJokeLog("at the bulkhead, the cat looking down from its top");
             yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7", "s03_C3_cat");   // Couldn't you just float up there? / I move things. Not me. / A pity...
         }
         IEnumerator FloatJokeAtWall()
         {
             if (_floatJokeDone) yield break;
             _floatJokeDone = true;
-            if (Auto || DemoBoot.PlayerSim) Cap?.Log("FLOAT JOKE (QF69 12): at the cracked wall (she was over the bulkhead first)");
+            FloatJokeLog("at the cracked wall (she was over the bulkhead first)");
             yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7", "s03_C3_cat");
         }
 
@@ -1145,6 +1147,9 @@ namespace Seven
             if (Auto) Seven.ScriptMove = Vector3.zero;
         }
 
+        /// <summary>QF74 (2): scene 6's numbered lines (the approach's s06_A1-A3 sit before them in the bank and are named by id).</summary>
+        List<VoiceBank.Line> S6(int from, int to) { var l = Dlg.Bank.Scene(6).FindAll(x => !x.Id.StartsWith("s06_A")); from = Mathf.Max(1, from); return l.GetRange(from - 1, Mathf.Min(to, l.Count) - from + 1); }
+
         IEnumerator Scene6Vision()
         {
             // QF7 (Dan: touching the shape, walking to the lock and walking back to take it was silly): one step from the
@@ -1152,12 +1157,16 @@ namespace Seven
             // for it (no prompt, no button: walking up is enough, at or past the spot), the vision plays as she touches
             // it, and when it ends she is holding it. Then the pocket, then the hidden lock (Scene6Door).
             Step("take the glowing shape (the vision plays as she touches it)", 4, MoonLayout.ShapeSpot);
-            Objective("Take the crystal");
+            Objective("Keep going");                                                  // QF74 (2): she hasn't seen it yet
             _shapeSize0 = RuneSizes.Measure(Shape);                                  // QF50 (9): on its table
             Cat.Follow();
             _catWatch = true; StartCoroutine(CatWatchesInChamber());
             if (Auto) yield return AutoWalk(new Vector3(16.5f, MoonLayout.Lower, -30.6f));
             yield return Until(() => Seven.transform.position.z < -30f, "vision chamber", 40f);
+            // QF74 (2): it answers her - brighter and humming as she comes near, dim when she steps back. It is the light to follow now: the
+            // guide light stays off until she has it.
+            _nearOn = true; bool guideWas = _guideOn; _guideOn = false;
+            Objective("See what the light is");
             if (Auto)
             {
                 // the chamber before the vision: the lock is NOT visible (the collapse covers it)
@@ -1165,21 +1174,30 @@ namespace Seven
                 yield return null;
                 yield return Shot("s06_chamber_before_lock_buried");
                 Cam.Shot(new Vector3(19.55f, MoonLayout.Lower + 1.5f, -34.75f), MoonLayout.ShapeAt + Vector3.down * 0.15f, 0.01f, true, 40f);
-                yield return null;
+                yield return Wait(0.8f);                                   // the guide light has faded out of this view
                 yield return Shot("s06_shape_in_alcove");
                 Cam.Follow();
-                yield return AutoWalk(new Vector3(18.6f, MoonLayout.Lower, -33.6f), MoonLayout.ShapeSpot);
+                StartCoroutine(AutoWalk(new Vector3(18.6f, MoonLayout.Lower, -33.6f), MoonLayout.ShapeSpot));
             }
+            while (true)
+            {
+                bool ready = Seven.Current == ChapterSeven.Mode.Free && !PauseMenu.IsOpen && !_resettingFall && !Dlg.Busy; float ds = Dist7(MoonLayout.ShapeAt);
+                if (ready && (ds < 3.6f || ds < 5.0f && ChapterCamera.ClearLine(SevenHead, MoonLayout.ShapeAt))) break;
+                yield return null;
+            }
+            if (Auto) _walkToken++;
+            yield return CrystalCallsHer();
+            if (Auto) { yield return CrystalStepBackCheck(); StartCoroutine(AutoWalk(MoonLayout.ShapeSpot)); }
             float t0 = Time.time;
             while (true)
             {
                 var p = Seven.transform.position;
                 bool free = Seven.Current == ChapterSeven.Mode.Free && !PauseMenu.IsOpen && !_resettingFall && !Dlg.Busy;
                 // at or past the spot: within reach of the pedestal, or anywhere in the alcove mouth
-                if (free && (Flat(p - MoonLayout.ShapeSpot).magnitude < 1.5f || p.x > MoonLayout.ShapeSpot.x - 0.2f && p.z < MoonLayout.AlcoveZ.y + 0.6f && p.z > MoonLayout.AlcoveZ.x - 0.6f)) break;
+                if (free && (Flat(p - MoonLayout.ShapeSpot).magnitude < 0.95f || p.x > MoonLayout.ShapeSpot.x - 0.2f && p.z < MoonLayout.AlcoveZ.y + 0.6f && p.z > MoonLayout.AlcoveZ.x - 0.6f)) break;
                 yield return null;
             }
-            _catWatch = false;
+            _catWatch = false; if (Auto) _walkToken++;
             if (Auto || DemoBoot.PlayerSim) Cap?.Log($"ok: walked up to the shape ({Time.time - t0:0.0}s) - no prompt, no button; cat {Cat.DistanceTo7:0.0} m from her (furthest in the chamber {_catChamberMax:0.0} m)");
             Objective(null);
 
@@ -1199,18 +1217,25 @@ namespace Seven
                 for (float t = 0f; t < 0.3f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(MoonLayout.ShapeAt - Seven.transform.position)), 500f * Time.deltaTime); yield return null; }
                 if (Auto) Cap.Log($"touch: she reaches from {Dist7(MoonLayout.ShapeAt):0.00} m (horizontal) to the shape");
             }
-            Seven.Touch(MoonLayout.ShapeAt);
+            // QF74 (2): his one request - and she reaches out anyway. No touch_wall clip (it read as braced): she stands easy, looks at it, and
+            // her hand goes out slowly, fingers first, the way one reaches to pick something up (VisionTouch, surprise).
             // QF8: her palm on the shape (it floated beside her hand): the wrist placed so the palm meets its near face
             var tik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
-            var toShape = Flat(MoonLayout.ShapeAt - Seven.transform.position).normalized;
-            tik.RightPos = MoonLayout.ShapeAt - toShape * (MoonLayout.ShapeRadius + 0.075f) + Vector3.up * 0.015f;
-            tik.RightW = 1f; tik.LookPos = MoonLayout.ShapeAt; tik.LookW = 0.8f; tik.Ease = 2.5f;
-            yield return Wait(1.1f);
-            if (Auto) { var rh = Seven.Bone(HumanBodyBones.RightMiddleProximal); Cap.Log($"touch: right hand knuckles {(rh != null ? Vector3.Distance(rh.position, MoonLayout.ShapeAt) - MoonLayout.ShapeRadius : -1f):0.000} m from the shape's surface (QF8: must be < 0.04)"); }
-            yield return Shot("qf7_01_reaches_for_the_shape");
+            tik.enabled = true; tik.LookPos = MoonLayout.ShapeAt; tik.LookW = 0.8f; tik.Ease = 2f;
+            {
+                var d2 = Flat(MoonLayout.ShapeAt - Seven.transform.position).normalized; var hp2 = Seven.Bone(HumanBodyBones.Head) != null ? Seven.Bone(HumanBodyBones.Head).position : SevenHead;
+                for (float w0 = Time.time; !Cat.Arrived && Cat.Current == ChapterCat.Mode.GoTo && Time.time - w0 < 2.5f;) yield return null;
+                var cpose = CatPose(); cpose.LookUpMax = 60f; cpose.LookAt = hp2;
+                FrameGroup("his request", new[] { (hp2, true), (hp2 + Vector3.up * 0.22f, false), (MoonLayout.ShapeAt, true), (Cat.transform.position + Vector3.up * 0.22f, true) }, new Vector3(-1f, 0f, 0f), new[] { 2.0f, 2.4f, 2.9f, 3.4f }, new[] { 0.1f, 0.4f, -0.2f }, 46f, 0.01f, 90f);
+                ImageGate.Expect(Seven.transform, "7 at the crystal, the cat beside her", 0f, "qf74_14");
+                StartCoroutine(ShotLater("qf74_14_id_prefer_you_didnt", 0.9f));
+                yield return Dlg.PlayIds("s06_A3_cat");
+                yield return Wait(0.35f);
+                cpose.LookAt = null; cpose.LookUpMax = 35f;
+            }
             // her fingers on it: QF18 (20) the shared touch -> vision lead-in - the edges flare, light runs up her arm, her
             // forehead point lights, the push-in to her eyes, the bloom to white (she keeps the shape after the vision)
-            yield return VisionTouch.Into("moon", Seven, Cam, UI, MoonLayout.ShapeAt + _shapeDrift, MoonLayout.ShapeRadius, k => _shapeGlow = Mathf.Max(ShapeGlowIdle, k), true, p => _shapeDrift = p - MoonLayout.ShapeAt);   // QF23 (22): it floats to meet her fingers
+            yield return VisionTouch.Into("moon", Seven, Cam, UI, MoonLayout.ShapeAt + _shapeDrift, MoonLayout.ShapeRadius, k => { if (_nearOn) CrystalQuiet(0.6f); _shapeGlow = Mathf.Max(ShapeGlowIdle, k); }, true, p => _shapeDrift = p - MoonLayout.ShapeAt, surprise: true); CrystalQuiet(0.4f); _guideOn = guideWas;   // QF23 (22): it floats to meet her fingers
             yield return Shot("s06_shape_touch_flare");
             // Wash to white; the vision (Dan, 2026-11-17): the video of this doorway long ago - the lock beside it intact,
             // being used - full-screen; the cat is heard faintly, far away. The music fades out (Round 13 0g: suspended, it
@@ -1229,7 +1254,7 @@ namespace Seven
             float visionStart = Time.time;
             bool video = _vp != null && _vp.isPrepared;
             if (Auto) Cap.Log(video ? $"vision: video {VisionVideo.name} ({VisionVideo.length:0.0}s, {VisionVideo.width}x{VisionVideo.height}) full-screen, sides cropped to the screen aspect" : "vision: VIDEO NOT READY - in-engine fallback");
-            StartCoroutine(Dlg.PlayLines(Dlg.Bank.Scene(6, 1, 2), true));   // the cat's two lines, faint
+            StartCoroutine(Dlg.PlayLines(S6(1, 2), true));   // the cat's two lines, faint
             Coroutine ghostRoutine = null;
             if (video)
             {
@@ -1275,7 +1300,7 @@ namespace Seven
             var ik = Seven.gameObject.GetComponent<SevenTableIK>() ?? Seven.gameObject.AddComponent<SevenTableIK>();
             var head = Seven.Bone(HumanBodyBones.Head);
             var fwd = Flat(Seven.transform.forward).normalized; var side = Vector3.Cross(Vector3.up, fwd);
-            var hold = (head != null ? head.position : Seven.transform.position + Vector3.up * 1.6f) + Vector3.down * 0.42f + fwd * 0.3f + side * 0.16f;
+            var hold = (head != null ? head.position : Seven.transform.position + Vector3.up * 1.6f) + Vector3.down * 0.42f + fwd * MoonHold.y + side * MoonHold.x;
             ik.RightPos = hold; ik.RightW = 1f; ik.LookPos = hold; ik.LookW = 0.85f; ik.Ease = 6f;
             ik.RightHint = Seven.transform.position + Vector3.up * 1.12f + side * 0.75f - fwd * 0.05f; ik.RightHintW = 1f;   // QF73 (1): the elbow out, clear of her ribs (SELF CLIP)
             yield return null; yield return null;
@@ -1293,7 +1318,7 @@ namespace Seven
             yield return ReadyToTalk(2f);
             var probe = DemoBoot.CaptureDir != null && Cap != null ? BodyProbe.Begin(Seven.gameObject, "Chapter 1, after the first vision (lines 6.3-6.7)") : null;
             if (probe != null) StartCoroutine(ShotWhileTalking("qf12_01_after_vision_talking", 2.5f));
-            yield return Dlg.PlayScene(6, 3, 7);             // lines 3-7 (DIALOGUE.md scene 6)
+            yield return Dlg.PlayLines(S6(3, 7), false);             // lines 3-7 (DIALOGUE.md scene 6)
             if (probe != null) Cap.Log(probe.Report());
             // she looks at it once more, then puts it away in her pocket (QF73 1)
             ik.LookPos = Shape.position; ik.LookW = 1f;
@@ -1703,7 +1728,7 @@ namespace Seven
             FrameHer("she looks at the collapse", RubbleCentre, 2.2f, 54f, 1.0f);
             yield return ReadyToTalk(1.5f);
             yield return Shot("qf7_04_she_looks_at_the_collapse");
-            yield return Dlg.PlayScene(6, 8, 8);             // "But I think I know how this opens."
+            yield return Dlg.PlayLines(S6(8, 8), false);             // "But I think I know how this opens."
             yield return Cutscene(false);
             Objective("Uncover the lock");
             Prompt("Telekinesis: the collapse", RubbleCentre, MoonLayout.TkRange, true);
@@ -1809,7 +1834,7 @@ namespace Seven
             Talk();
             Cam.Shot(new Vector3(17.0f, MoonLayout.Lower + 1.8f, -34.0f), (Seven.transform.position + Cat.transform.position) * 0.5f + Vector3.up * 0.9f, 0.8f, false, 54f);
             yield return ReadyToTalk(1.5f);
-            yield return Dlg.PlayScene(6, 9, 11);            // closing lines 9-11
+            yield return Dlg.PlayLines(S6(9, 11), false);            // closing lines 9-11
             MusicSystem.Play("moon_prison", 4f);
             Objective("Keep going");
             yield return Cutscene(false);
@@ -3242,6 +3267,7 @@ namespace Seven
                 if (doneAt > 0f && Time.time - doneAt > 1.0f && Time.time - t0 > 2.2f) break;
                 // a cutscene takes over: the lesson is over
                 if (Seven.Current == ChapterSeven.Mode.Locked && Dlg.Busy && Time.time - t0 > 1f) break;
+                if ((id == "move" && _moveLessonOver) || (id == "tk" && _grateLifting && _cut)) break;                        // QF74: a scene took over (the grate, the crystal) - never over it, never holding up the next lesson
                 yield return null;
             }
             Legend.Teach();
@@ -3282,6 +3308,7 @@ namespace Seven
                     else if (Seven.Current == ChapterSeven.Mode.Hang)
                         StartTeach("hang", () => Seven.LastMove == "climb" || (Seven.Current != ChapterSeven.Mode.Hang && Seven.Current != ChapterSeven.Mode.Climb),
                             (ControlsLegend.Btn.ClimbUp, "Climb up"), (ControlsLegend.Btn.Shimmy, "Shimmy"), (ControlsLegend.Btn.LetGo, "Let go"));
+                    else if (_promptTk && PromptNear && !_grateMoved) StartTeach("tk", () => _grateLifting || _grateMoved, (ControlsLegend.Btn.Tk, "Telekinesis"));   // QF74 (1)
                     else if (OnZone("TerraceC") && !_slabMoved) StartTeach("tk", () => _slabMoved, (ControlsLegend.Btn.Tk, "Telekinesis"));
                 }
                 yield return null;
@@ -3534,6 +3561,7 @@ namespace Seven
             {
                 t += Time.deltaTime;
                 if (_shapeTaken) { yield return null; continue; }
+                CrystalAnswers();                               // QF74 (2): its light and hum follow how near she is
                 Shape.rotation = Quaternion.Euler(12f * Mathf.Sin(t * 0.21f), t * 9f, 8f * Mathf.Sin(t * 0.17f + 1f));
                 Shape.position = MoonLayout.ShapeAt + _shapeDrift + Vector3.up * Mathf.Sin(t * 0.8f) * 0.012f;
                 Glow(InscriptionGlow, _shapeGlow * (1f + 0.14f * Mathf.Sin(t * 1.6f)));
