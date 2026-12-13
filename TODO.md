@@ -1,5 +1,28 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — Dan may add items — wait for the prompt
+1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
+   QF69 12) plays at the first climb, the bulkhead, but her first telekinesis is later (the dropped stone that distracts the Scree guard,
+   scene 5; the fallen slab in the ruins). He can't ask about floating when he doesn't know she can move things. Fix (proposed, use
+   unless Dan changes it):
+   - **Move the joke to the first climb after he has seen her use it** (the first climb after the Scree distraction: the shaft lip /
+     ruin terraces, whichever comes first), with the cat looking down at her from the top.
+   - Make his line follow from what he saw: CAT **"You dropped that stone without touching it. Couldn't you just float up there?"**;
+     7 "I move things. Not me." (unchanged); CAT "A pity. It would save us both a lot of watching." (unchanged).
+   - At the bulkhead she just climbs (no line). Re-voice s03_C1 only; update DIALOGUE.md / VOICE-LINES.md and STORY.md's rule note
+     (where the joke plays).
+2. **Chapter 1: she walks up to the Moon crystal and gets ready for a vision she can't know is coming** (Dan). Nothing draws her to the
+   dodecahedron, and her approach / pose reads as if she expects a vision (this is the first one in the game). Fix (proposed):
+   - **The crystal calls attention to itself**: as she comes into the chamber it **brightens and hums** when she gets near (dim when she
+     steps back), the same soft light as the guide light that has been leading them. A short look at it from her point of view.
+   - Lines on the approach (new): CAT **"It's getting brighter."** / 7 **"Only when I come closer."** (curious, wary) / CAT **"I'd prefer
+     you didn't touch it."** - and she reaches out anyway, slowly, the way you'd reach to pick something up.
+   - **No vision pose**: she reaches to touch / pick it up out of curiosity; the vision **takes her by surprise** (a small start as it
+     hits, the cut into the vision on the touch). Scene 6's lines after it stay ("What is it?" / "Can you hear me?" ...).
+   - Voice the three new lines (CAT / 7); update DIALOGUE.md scene 6 and VOICE-LINES.md.
+   - Check: image-gate frames of the crystal brightening as she nears it, her reaching (curious, not braced), and the surprise at the
+     touch.
+
 ## Quick fix QF73: the pocket, the finale's crystals (Dan, 2026-12-12) — done, rc33 (status below)
 1. **The pouch: every stow reaches across / behind her body and clips through her - make it a plain pocket, nothing to open** (Dan:
    "not sure how this passed on every single instance"). Why it passed: SATCHEL CLEAR / POUCH checks tested the **bag or clasp against
