@@ -30,6 +30,15 @@ QF46 / QF48 take 15+ hours.
   round still broken; or an image-gate result that's new or worse than the last release. Everything else the checks flag is
   **reported**, not chased: one line each under "QF<next>: leftovers from QF<n>'s checks" in TODO.md, for Dan to triage.
 - Say in the plain-words summary how long the round took and how many full builds it used.
+- **Size the round (Dan, 2026-12-12).** A **small round** (a handful of fixes in one or two chapters, line changes, a shot, a
+  sound): fast loop on just those chapters, **one** full build, the release gate, publish. **No whole-game runs A / B** on a small
+  round. A **big round** (many chapters, systems every chapter uses, the save, the launcher): the full proof as above. Say which
+  size you picked and why at the start of the plain-words summary.
+- **Time box (Dan, 2026-12-12):** if a small round reaches about 3 hours, stop chasing: publish what works and list the rest as
+  leftovers.
+- **Never rebuild after publishing (Dan, 2026-12-12).** Once the rc is published and the walkthrough has started, the round is
+  finished except for delivering the video: anything the walkthrough's checks find goes in the leftovers list for the next round,
+  never into another build in this round.
 - **Walkthrough videos show the story only (Dan, 2026-12-09):** a playthrough recording (`Run-Playthrough.ps1`) is the story walkthrough;
   never record Grand Circuit races for it (no `-gcrecord` clips). Record one only when Dan asks for a walkthrough.
 
@@ -51,6 +60,11 @@ starter zip and the installed folder both contain them (check it in the release 
 ## Recordings — STANDING RULE (Dan, 2026-12-09)
 Record **only the game walkthrough** (the story playthrough, one MP4 per chapter) when a round asks for a video. **Never record Grand
 Circuit races** (no race videos, no racer-select clips) unless Dan asks for one by name.
+- **Only re-record the chapters that changed (Dan, 2026-12-12).** If a round touched only some chapters (e.g. just the finale),
+  record **only those chapters** (start each at its chapter / checkpoint with the right save state) and **reuse the newest
+  recordings of every other chapter** unchanged (copy them into the new rc's folder so it's complete). Record the whole game
+  again only when a change touches every chapter (or Dan asks). The README says which chapters are new and which are reused from
+  which rc.
 
 ## Show, don't caption — STANDING RULES (Dan, QF18, 2026-11-20; every chapter, now and later)
 - **On-screen text is only** titles / chapter cards, objectives, control prompts, menus, subtitles of spoken lines and the
