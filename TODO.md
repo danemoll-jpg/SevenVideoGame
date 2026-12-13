@@ -59,7 +59,8 @@
 - **Published:** 1.1.0-rc32 (build 2039, `game-2039`, Latest) + `starter-2039`. Proof on the last full build: whole-game A (Mars / asteroid first, the
   race won) and B (Europa / the mothership first, the race lost) both PASS, 9 / 9 pieces, 0 soft-locks; the release gate PASS, nothing new or worse.
   Previews: `Docs/Previews/qf73/`.
-- **Full builds: 3** (the 1st stopped on the hand-hold check, the 2nd's proof found the two check faults below, the 3rd was released). Run B had to be
+- **Time: about 15 hours** (08:00-23:00), of which rc33 took about 3, the rc32 recording 2 h 17 min and the repeated run B 2 h. **Full builds: 4** (3 for rc32, 1 for rc33).
+- rc32's three (the 1st stopped on the hand-hold check, the 2nd's proof found the two check faults below, the 3rd was released). Run B had to be
   repeated: its first try met a busy PC (frames 2-4x slower in every chapter) and ran out of its 2 hours near the end without a fault.
 - **1 The pocket (why every clip got through):** SATCHEL CLEAR / POUCH measured the bag or the clasp against her body, HAND CLEAR measured her hands against
   the crystals' holders. Nothing measured **her own arm against her own body**, so a hand reaching through her back passed every time. Now she

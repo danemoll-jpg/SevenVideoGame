@@ -224,7 +224,7 @@ ITEMS_QF73 = [x for k, pre, what, nth in _C73 for x in (
     ("4", r"LINE FIN_03_07", "08_", "the seven shapes carved on the old wall, then her glance (the worker's new line)"),
     ("3", r"DOOR GLOW \(QF73 3\)", "08_", "the door: the Moon crystal glows through her pocket, she looks down at it, nothing in her hands"),
     ("3", r"LINE FIN_05_A6", "08_", '"They\'re the same places we found them." - the light in her pocket, no crystal taken out'),
-] + [("3", r"OUT OF HER POCKET \(QF73 1 / 3\): crystal %d" % i, "08_", "%s out of her pocket, the one time, and placed" % n) for i, n in enumerate(
+] + [("3", r"OUT OF HER POCKET \(QF73 1 / 3\): crystal %d" % i, "08_", "%s out of her pocket, the one time, and placed (starts ~3 s earlier)" % n) for i, n in enumerate(
     ("the Moon's dodecahedron", "Venus's cube", "Europa's icosahedron", "Mars's tetrahedron", "the asteroid's cuboctahedron", "the mothership's octahedron", "Cattalus's sphere"))]
 ROUNDS = {"qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
