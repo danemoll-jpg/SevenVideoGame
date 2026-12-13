@@ -2,15 +2,16 @@
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — to do (items 1–2)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
-   QF69 12) plays at 2:53 in the rc33 walkthrough, at the bulkhead, but her **first telekinesis is the fallen slab at 3:20** ("Clear the
-   fallen slab"), so he can't ask about floating yet. And there's no unavoidable climb after the slab to move it to (Dan: the pit after
-   the Moon crystal can be jumped). Fix (proposed, use unless Dan changes it): **tie the joke to the slab, not to a climb**:
-   - Right **after she moves the slab** with telekinesis (the first time he sees it), the cat, looking from the slab to her:
-     CAT **"If you can move that, couldn't you just float over things?"** / 7 **"I move things. Not me."** (unchanged) /
-     CAT **"A pity. It would save us a lot of climbing."** (was "...a lot of watching.")
-   - At the bulkhead she just climbs (no line there any more).
-   - Re-voice s03_C1 and s03_C3 (CAT); update DIALOGUE.md / VOICE-LINES.md and STORY.md's rule note (where the joke plays).
-   - Check: log **FLOAT JOKE** = it plays after the slab's TK move (TK MOVED on the slab first), never before.
+   QF69 12) plays at 2:53 in the rc33 walkthrough, at the bulkhead, but her **first telekinesis is the fallen slab at 3:20**, so he
+   can't ask about floating yet. Dan's choice: **keep the joke where it is, with its lines, and add a telekinesis moment before it**:
+   - On the way from the cell to the bulkhead (in the corridor / old passage, after the Tunneler screen and before the bulkhead), something
+     **blocks the way** - a toppled crate or a fallen grate across the passage. She lifts / shoves it aside **with telekinesis** (the
+     usual TK prompt and glow; the player does it), the cat **watching**: ears up, a slow look from the moved thing to her. No line
+     needed (or at most a quiet "Hm." from the cat - no new voicing required).
+   - The joke then plays at the bulkhead unchanged (s03_C1-C3): it now follows from what he just saw. No re-voicing for this item.
+   - The fallen slab stays as it is (her second use). Update DIALOGUE.md (a note before s03_C1) and STORY.md's rule note.
+   - Check: log **FLOAT JOKE** = a TK move happened in front of the cat before s03_C1 plays; image-gate frame of the cat watching the
+     moved crate / grate.
 2. **Chapter 1: she walks up to the Moon crystal and gets ready for a vision she can't know is coming** (Dan). Nothing draws her to the
    dodecahedron, and her approach / pose reads as if she expects a vision (this is the first one in the game). Fix (proposed):
    - **The crystal calls attention to itself**: as she comes into the chamber it **brightens and hums** when she gets near (dim when she
