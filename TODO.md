@@ -19,16 +19,20 @@
    - Viper stays inside; nothing she does on foot (walking, running, dodging, jumping) gets her through.
    - Check: log **CELL SOLID** = her position never crosses the cell's walls while it's in the scene (the walkthrough's autopilot
      tries to walk into it once from outside); image-gate frame of her stopped against the bars.
-3. **Pocketing: her arm bends at the shoulder at an unnatural angle** (Dan). QF73's pocketing (right hand down to the right hip pocket)
-   fixed the clipping, but the hand IK drags the arm there with the shoulder twisted / raised / rotated at an angle no person makes.
+3. **Pocketing in AND taking out: her elbow bends at an unnatural angle** (Dan; corrected: the elbow, not the shoulder, and both when
+   she puts a crystal in her pocket and when she takes one out in the finale). QF73's pocketing fixed the clipping, but the hand IK
+   pulls the hand to the hip pocket (and out of it) with the **elbow bent backwards / sideways or hyper-bent** - an angle no arm makes.
    Fix:
-   - Make it a **natural pocketing motion**: the upper arm stays close to her side and mostly hanging, the elbow bends and comes
-     slightly back, the hand turns in to the pocket; her hip / torso may turn a little toward the hand. Prefer a real animation clip
-     (a Mixamo "put in pocket" style move) driven onto the pocket, with IK only for the last few centimetres, over pure IK.
-   - Add joint limits for the shoulder (and elbow / wrist) during the pocketing, like the existing HOLD wrist check: log **SHOULDER
-     NATURAL** = upper-arm angle away from her side and its twist stay within a natural range every frame (FAIL past it), every
-     chapter, and keep SELF CLIP at 0.
-   - Check: image-gate side and front frames mid-pocketing at Chapter 1 and Mars, for Dan.
+   - A **natural pocketing motion** both ways: the upper arm close to her side, the **elbow bending forward only, within a normal
+     range** (the elbow's hinge pointing back and slightly out, never inverted), the forearm and hand turning in to the pocket; her
+     hip / torso may turn a little toward the hand. Prefer a real animation clip ("put in pocket" / "take from pocket") driven onto the
+     pocket, with IK only for the last few centimetres, and set the IK **elbow hint / pole target** behind and slightly outside the
+     elbow so it can't flip.
+   - Same for the **finale take-outs** (FIN_05, each crystal out of her pocket) - QF73's leftover "the take-outs bend her arm into her
+     ribs" belongs here too.
+   - New check **ELBOW NATURAL**: the elbow's bend stays in a natural range (no backward / sideways bend, no hyper-bend) every frame of
+     every pocketing and take-out, all chapters (FAIL past it); keep SELF CLIP at 0.
+   - Check: image-gate side and front frames mid-pocketing (Chapter 1, Mars) and mid-take-out (the finale), for Dan.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
