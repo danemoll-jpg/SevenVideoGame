@@ -12,14 +12,13 @@
      mothership, the asteroid, Cattalus.
    - Extend **HAND CLEAR** (the footprint's vertical volume, every frame, both arms and fingers) to cover the **vision touch** too, in
      every chapter; image-gate side frame of the Mars touch.
-2. **Mars, Viper's fight: she clips through the jail cell / cage** (Dan). Viper's "cage" attack (rc34 04_mars.mp4 ~9:16 and ~9:26:
-   "barriers slam up round her") puts bars through her body (and / or she walks through them). Check this first, and any other cell
-   in the chapter (Viper's cell after the fight). Fix:
-   - The cage forms **around** her with room to spare: its bars placed outside her body capsule (and Panther / anyone near), never
-     spawning through her; then the bars are **solid** - she can't walk or dodge through them (dodge stops at the bars) until they
-     drop.
-   - Check: log **CAGE CLEAR** = no bar inside her body at spawn or while it stands, and her position never crosses a bar; image-gate
-     frame of her inside the cage.
+2. **Mars: she can walk through the walls of Viper's jail cell** (Dan: the cell Viper is put into at the end of the chapter, after
+   the fight - not the cage attack). The cell's walls / bars have no collision for her, so she walks straight through them. Fix:
+   - Give the cell **solid walls and bars for 7** (and Panther / NPCs): the same ground-obstacle / collider setup the other solid
+     props use, matching the visible walls, bars and door exactly, so she stops against them from any side.
+   - Viper stays inside; nothing she does on foot (walking, running, dodging, jumping) gets her through.
+   - Check: log **CELL SOLID** = her position never crosses the cell's walls while it's in the scene (the walkthrough's autopilot
+     tries to walk into it once from outside); image-gate frame of her stopped against the bars.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
