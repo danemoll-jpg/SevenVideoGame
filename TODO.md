@@ -1,16 +1,16 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — Dan may add items — wait for the prompt
+## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — to do (items 1–2)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
-   QF69 12) plays at the first climb, the bulkhead, but her first telekinesis is later (the dropped stone that distracts the Scree guard,
-   scene 5; the fallen slab in the ruins). He can't ask about floating when he doesn't know she can move things. Fix (proposed, use
-   unless Dan changes it):
-   - **Move the joke to the first climb after he has seen her use it** (the first climb after the Scree distraction: the shaft lip /
-     ruin terraces, whichever comes first), with the cat looking down at her from the top.
-   - Make his line follow from what he saw: CAT **"You dropped that stone without touching it. Couldn't you just float up there?"**;
-     7 "I move things. Not me." (unchanged); CAT "A pity. It would save us both a lot of watching." (unchanged).
-   - At the bulkhead she just climbs (no line). Re-voice s03_C1 only; update DIALOGUE.md / VOICE-LINES.md and STORY.md's rule note
-     (where the joke plays).
+   QF69 12) plays at 2:53 in the rc33 walkthrough, at the bulkhead, but her **first telekinesis is the fallen slab at 3:20** ("Clear the
+   fallen slab"), so he can't ask about floating yet. And there's no unavoidable climb after the slab to move it to (Dan: the pit after
+   the Moon crystal can be jumped). Fix (proposed, use unless Dan changes it): **tie the joke to the slab, not to a climb**:
+   - Right **after she moves the slab** with telekinesis (the first time he sees it), the cat, looking from the slab to her:
+     CAT **"If you can move that, couldn't you just float over things?"** / 7 **"I move things. Not me."** (unchanged) /
+     CAT **"A pity. It would save us a lot of climbing."** (was "...a lot of watching.")
+   - At the bulkhead she just climbs (no line there any more).
+   - Re-voice s03_C1 and s03_C3 (CAT); update DIALOGUE.md / VOICE-LINES.md and STORY.md's rule note (where the joke plays).
+   - Check: log **FLOAT JOKE** = it plays after the slab's TK move (TK MOVED on the slab first), never before.
 2. **Chapter 1: she walks up to the Moon crystal and gets ready for a vision she can't know is coming** (Dan). Nothing draws her to the
    dodecahedron, and her approach / pose reads as if she expects a vision (this is the first one in the game). Fix (proposed):
    - **The crystal calls attention to itself**: as she comes into the chamber it **brightens and hums** when she gets near (dim when she
