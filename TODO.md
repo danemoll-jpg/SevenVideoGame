@@ -99,7 +99,7 @@
 - **Two check faults fixed on the way** (no effect on the game): BLACK SCREEN also counted the ending's deliberate fades; the test camera of `f36b` could
   stand inside the Tunneler's moving rig.
 
-## QF74: leftovers from QF73's checks (reported, not fixed - for Dan to triage)
+## QF73 leftovers (reported, not fixed - for Dan to triage; not part of Quick fix QF74)
 - The old objective text ("Go to the crystal", "Take the trophy somewhere quiet") is still on screen while she pockets the crystal on Mars and Cattalus.
 - SEAT CONTACT: in the asteroid reunion her knee is 18 cm above the carpet as she kneels; in BIA_01 her soles are 6 cm above the floor in the egg chair.
 - LINE LOOK: Panther looks away from her on VEN_C13_03, MAR_13C_02 and MAR_13C_04.
