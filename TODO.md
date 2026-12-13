@@ -33,6 +33,26 @@
    - New check **ELBOW NATURAL**: the elbow's bend stays in a natural range (no backward / sideways bend, no hyper-bend) every frame of
      every pocketing and take-out, all chapters (FAIL past it); keep SELF CLIP at 0.
    - Check: image-gate side and front frames mid-pocketing (Chapter 1, Mars) and mid-take-out (the finale), for Dan.
+4. **The walkthrough player (the autopilot that records the game) must play like a story people can just watch** (Dan: the
+   walkthrough is for people who want to watch the game without playing it). Fix the autopilot / recording run:
+   - **Never run in place.** When she's pressing forward but not moving (stuck against something) for more than ~1 s, the autopilot
+     stops pushing at once (stands naturally), then re-plans a route round it / steps back and tries a different angle. Log every
+     case (**STUCK STOP**); in the video there should be no running on the spot at all.
+   - **Mars, the long walk: run.** On the long stretch on foot (the walk where she has no bike) she still walks; make the autopilot
+     run on any on-foot stretch longer than ~15 m unless a scene says walk (sneaking, a conversation walk-and-talk). Check the other
+     chapters' long on-foot stretches the same way.
+   - **Finale boss: follow the objective.** In the Tunneler fight it had his bar at zero for a long time and ignored the objective
+     (restore the power / conduit, FIN_08). The autopilot must **do the current objective** as soon as it appears (the barrier
+     control, the conduit's control, ...), not keep attacking; check every boss fight for the same (Wormmaster, Viper, the Machinist,
+     Ratwing, Tunneler). Log **OBJECTIVE FOLLOWED** with the time from the objective appearing to her starting it (should be a few
+     seconds).
+   - **Look at what's being talked about.** When a line mentions something, the camera must show it: Chapter 1's guide light
+     ("What is that light?" s04_G1-G3 - right now the camera faces away and you never see it), Mars's **sentry drones** (when they
+     attack the worker's control and when they're mentioned), and any other line about a thing in the world. For the autopilot: turn
+     the camera to the line's subject (the LINE LOOK / DialogueFraming targets) and hold it while the line plays; better still, make
+     these framings part of the game itself (a short camera turn to the subject on such lines) so players see them too.
+   - Check: in the new recording, frames at s04_G1 (the light in view) and the Mars drones' attack (the drones in view); logs STUCK STOP
+     (0 seconds of running in place), OBJECTIVE FOLLOWED per boss.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
