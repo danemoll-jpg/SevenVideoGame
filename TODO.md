@@ -1,5 +1,26 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF75: Mars clipping (Dan, 2026-12-13) — Dan may add items — wait for the prompt
+1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
+   didn't cover it: those fixed the **take** (now a telekinetic lift from 1.48 m, HAND CLEAR 0 frames), but the **vision touch** before
+   it (rc34 walkthrough 04_mars.mp4 ~10:48-10:55: STAND SPOT 0.51 m from the tetrahedron's axis, her hand IK pulled +13 cm onto the
+   shape's face) still puts her right at the pedestal and reaches into it, and HAND CLEAR only measured the take. Fix:
+   - The vision touch uses the same rule as the take: she stands **outside the pedestal's whole visible footprint**, and **the crystal
+     rises to meet her hand** (a short float up off the pedestal in its own glow as she reaches, ~20-30 cm) so her fingers touch it in
+     open air above the stone, never down at the pedestal. It settles back after the vision (the take then lifts it as now).
+   - Same for **every chapter's vision touch** (they share the touch code): Chapter 1's Moon crystal (QF74 2), Venus, Europa, Mars, the
+     mothership, the asteroid, Cattalus.
+   - Extend **HAND CLEAR** (the footprint's vertical volume, every frame, both arms and fingers) to cover the **vision touch** too, in
+     every chapter; image-gate side frame of the Mars touch.
+2. **Mars, Viper's fight: she clips through the jail cell / cage** (Dan). Viper's "cage" attack (rc34 04_mars.mp4 ~9:16 and ~9:26:
+   "barriers slam up round her") puts bars through her body (and / or she walks through them). Check this first, and any other cell
+   in the chapter (Viper's cell after the fight). Fix:
+   - The cage forms **around** her with room to spare: its bars placed outside her body capsule (and Panther / anyone near), never
+     spawning through her; then the bars are **solid** - she can't walk or dodge through them (dodge stops at the bars) until they
+     drop.
+   - Check: log **CAGE CLEAR** = no bar inside her body at spawn or while it stands, and her position never crosses a bar; image-gate
+     frame of her inside the cage.
+
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,
    QF69 12) plays at 2:53 in the rc33 walkthrough, at the bulkhead, but her **first telekinesis is the fallen slab at 3:20**, so he
@@ -46,7 +67,7 @@
 - **Proof:** player-style run of Chapter 1 1/1, soft-locks 0; build checks all passed; release gate PASS (8 known baseline shots, no new or worse; one mothership test frame needed a second run, see the leftovers). Previews: `Docs/Previews/qf74/`.
 - **Walkthrough:** `Builds/Playthrough/rc34/`: Chapter 1 recorded on rc34, the other chapters reused from rc33's folder (README with every QF74 moment).
 
-## QF75: leftovers from QF74's checks (reported, not fixed - for Dan to triage)
+## QF74 leftovers (reported, not fixed - for Dan to triage; not part of Quick fix QF75)
 - Chapter 1's ruins and Moon chamber (checkpoints 1-5) are low-contrast fog: 25 of 57 and 15 of 37 test captures there fail the picture measures (range /
   edges). None is a QF74 shot, and the release gate doesn't cover that stretch (its Moon run starts at the mining cut).
 - BODY vs PROPS: her fingers go 3-8 cm into the ledge lips while hanging in Chapter 1 (bulkhead, shaft, terrace C).
