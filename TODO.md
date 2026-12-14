@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — Dan may add items — wait for the prompt
+## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — to do (items 1–6)
 1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan). At this point they're escaping and
    Tunneler's people are actively looking for her (s04_T1 "Find her."), so the line should be about getting out faster. Replace with
    CAT **"A pity. It would get us out of here a lot faster."** (dry, with a glance back the way they came; looking down at her from the
@@ -28,6 +28,15 @@
    - Check: log **BLAST CHASE** = the front's distance behind her every second (3-6 m, never over ~8 m) and the % of chase frames with
      it in view (>= 80 %); image-gate frames: the chase looking back, her face lit by the fire, and the fireball bursting out of the
      mouth behind her.
+4. **The walkthrough player still stands still in places** (QF75 leftover): 12 pauses of 8 s or more in rc35 - the longest 19 s aboard
+   the saucer, 13 s each on the way home from Mars and the mothership and at the asteroid's terminal, 8-9 s at the finale's light
+   crossing and at the archive. Look at each one: if a line is playing or a scene needs the beat, leave it; otherwise the player
+   moves on (walks to the next objective, or does the natural next thing). Log **PAUSES** with every still stretch over 5 s and why.
+5. **7 looks away from Panther in three seated talks** (QF75 leftover, LINE LOOK fails): VEN_C13_03, MAR_13C_02 and MAR_13C_04 - her
+   head 30-50 degrees off him while the line is about him. Turn her head / eyes to his face for those lines (the same look-at the
+   other seated talks use).
+6. **Mothership, BIA_07_N4 "There's a service opening above the glass"** (QF75 leftover; rc35 05_mothership.mp4 ~8:25): the opening is
+   in view for only half the line, then the shot cuts to Ratwing. Hold on the opening for the whole line (cut after it ends).
 
 ## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
