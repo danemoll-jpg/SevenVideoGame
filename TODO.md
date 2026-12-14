@@ -56,7 +56,7 @@
 
 ### QF75 status (2026-12-13)
 - **In plain words:** a **big round** (the touch, the pocket and the walkthrough player are used by every chapter), so: the full proof, whole-game runs A and B from a new save
-  plus the release gate. Released as **1.1.0-rc35** (build 2042, `game-2042`, Latest, + `starter-2042`). **Time: about 6 h 30 to publishing (15:44-22:10), then the recording. Full builds: 2** (+ about 22 short test builds): the first
+  plus the release gate. Released as **1.1.0-rc35** (build 2042, `game-2042`, Latest, + `starter-2042`). **Time: about 7 h 30 (15:44-23:15): 6 h 30 to publishing, then about an hour for the walkthrough. Full builds: 2** (+ about 22 short test builds): the first
   proof passed start to credits but caught her upper arm 7-9 mm in her side for a frame or two with the Venus cube, and one finale test picture with a chime in front of the lens;
   both fixed, then the proof was run again. Her hands never reach the pedestals now, the cell is solid, her arm bends like an arm, and the recorded game plays like a story.
 - **1 The vision touch (repeat):** she stands outside the whole footprint of the holder and the crystal rises about 20 cm and comes out to her hand, in all seven chapters; it
@@ -72,7 +72,7 @@
   boss to the objective as soon as it appears (**OBJECTIVE FOLLOWED**). In the game itself the camera now turns to what a line is about (**LINE LOOK**): the guide light at "What is that
   light?" (its first orb used to be behind a wall), the sentry drones, the fight controls, Ratwing's first pass.
 - **Proof:** the second build: runs A (Mars, asteroid first; the race won) and B (Europa, mothership first; the race lost) both PASS from a new save to the credits: 9 / 9 pieces, 0 soft-locks, no bad pixels; SELF CLIP 0 of 783 frames (deepest touch 3.8 mm), ELBOW NATURAL 0, HAND CLEAR 0 in every chapter, CELL SOLID 0, STUCK STOP longest 0.3 s. Release gate PASS (no new or worse shot; the 8 known ones). Previews: `Docs/Previews/qf75/`.
-- **Walkthrough:** `Builds/Playthrough/rc35/`: the whole game, recorded on rc35 (README with every QF75 moment).
+- **Walkthrough:** `Builds/Playthrough/rc35/`: the whole game, recorded on rc35: 8 files, 2 h 05 min, start to credits, nothing skipped (README with every QF75 moment). The player never ran in place for more than 0.5 s. Frames looked at: the guide light is in view at "What is that light?"; the drones are in view when mentioned and as they attack. The walk into Viper's bars is only in the check runs, not in the video (the video shows him shut in).
 
 ## QF76: leftovers from QF75's checks (reported, not fixed - for Dan to triage)
 - **The seated talks (repeats in the checks):** LINE LOOK (QF46 10) fails for VEN_C13_03, MAR_13C_02 and MAR_13C_04: 7's head is turned 30-50 degrees away from Panther while the line is about looking at him.
@@ -83,6 +83,7 @@
 - **CAT_09, the sphere in her hands:** her wrist bends 73-76 degrees while she holds it; over the whole run the deepest hold is the dodecahedron, 7 mm into her hand.
 - **SCREEN VIEW, FIN_08:** Europa's screen is behind the barrier control's light column from where she gets control.
 - **Venus, VEN_C05's push-in on the device:** a root arch stands in front of the glow (`qf50_08c`).
+- **The mothership, BIA_07_N4 (the walkthrough, mothership file 8:25):** "There's a service opening above the glass" shows the opening for only the first half of the line, then the shot cuts to Ratwing on a pedestal (LINE LOOK: in view 49 %). It passed in runs A and B, so it depends on timing.
 - **Flat-looking pictures:** about 215 of 1790 whole-game pictures are low in contrast (fight moments in the fog; the same kinds as before). The release gate itself is clean.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)

@@ -240,7 +240,7 @@ ITEMS_QF74 = [
 ITEMS_QF75 = [("1", r"TOUCH RISE \(QF75 1\) %s" % k, pre, "the vision touch: she stands clear of %s and the crystal rises out to her hand" % h) for k, pre, h in (
     ("moon", "01_", "the pedestal"), ("venus", "02_", "the cube's pedestal"), ("europa", "03_", "the holder"), ("mars", "04_", "the stone pedestal (the one you reported)"),
     ("biaveh", "05_", "the holder"), ("asteroid", "06_", "the mounting"), ("cattalus", "07_", "the trophy"))] + [
-    ("2", r"CELL SOLID \(QF75 2\) the test player", "04_", "Viper's cell: she walks, runs and jumps at the bars and stops (written as it ends: look ~15 s earlier)"),
+    ("2", r"LINE MAR_07_06\b", "04_", "Viper shut in the cell (the test of walking, running and jumping at the bars is only in the check runs, not in this video)"),
 ] + [("3", r"POCKETING \(QF73 1\) %s" % k, pre, "%s into her pocket: the new arm" % what) for k, pre, what in (
     ("dodecahedron", "01_", "the Moon's crystal"), ("cube", "02_", "Venus's"), ("icosahedron", "03_", "Europa's"), ("tetrahedron", "04_", "Mars's"), ("octahedron", "05_", "the mothership's"), ("cuboctahedron", "06_", "the asteroid's"), ("sphere", "07_", "Cattalus's"))] + [
     ("3", r"OUT OF HER POCKET \(QF73 1 / 3\): crystal %d" % i, "08_", "crystal %d of 7 out of her pocket (starts ~3 s earlier)" % (i + 1)) for i in range(7)] + [
