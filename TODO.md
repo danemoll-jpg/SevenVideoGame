@@ -84,6 +84,7 @@
 - **SCREEN VIEW, FIN_08:** Europa's screen is behind the barrier control's light column from where she gets control.
 - **Venus, VEN_C05's push-in on the device:** a root arch stands in front of the glow (`qf50_08c`).
 - **The mothership, BIA_07_N4 (the walkthrough, mothership file 8:25):** "There's a service opening above the glass" shows the opening for only the first half of the line, then the shot cuts to Ratwing on a pedestal (LINE LOOK: in view 49 %). It passed in runs A and B, so it depends on timing.
+- **The walkthrough player still stands still in places (not looked into; some may be lines or the beam home):** 12 pauses of 8 s or more, the longest 19 s aboard the saucer; 13 s each on the way home from Mars and the mothership and at the asteroid's terminal; 8-9 s three times at the finale's light crossing and twice at the archive (`_run/natural_idle.txt`).
 - **Flat-looking pictures:** about 215 of 1790 whole-game pictures are low in contrast (fight moments in the fog; the same kinds as before). The release gate itself is clean.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
