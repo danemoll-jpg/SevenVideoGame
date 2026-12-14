@@ -1,10 +1,10 @@
 # Active Development Plan — 7: The Observer
 
 ## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — Dan may add items — wait for the prompt
-1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan: unclear what he means). The idea is
-   that Panther ends up sitting at the top of every climb waiting for her. Say it plainly: CAT **"A pity. I do a lot of waiting at the
-   top of things."** (dry, looking down at her from the top of the bulkhead). Re-voice s03_C3 (Panther); update DIALOGUE.md,
-   VOICE-LINES.md and STORY.md's rule note.
+1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan). At this point they're escaping and
+   Tunneler's people are actively looking for her (s04_T1 "Find her."), so the line should be about getting out faster. Replace with
+   CAT **"A pity. It would get us out of here a lot faster."** (dry, with a glance back the way they came; looking down at her from the
+   top of the bulkhead). Re-voice s03_C3 (Panther); update DIALOGUE.md, VOICE-LINES.md and STORY.md's rule note.
 
 ## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
