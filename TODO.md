@@ -5,6 +5,13 @@
    Tunneler's people are actively looking for her (s04_T1 "Find her."), so the line should be about getting out faster. Replace with
    CAT **"A pity. It would get us out of here a lot faster."** (dry, with a glance back the way they came; looking down at her from the
    top of the bulkhead). Re-voice s03_C3 (Panther); update DIALOGUE.md, VOICE-LINES.md and STORY.md's rule note.
+2. **Venus, VEN_C09_03: "Someone was holding a seed. They were waiting for me to take it." is too knowing** (Dan): she can't know
+   yet that the vision is her own memory (she begins to understand on Cattalus; QF70 5 / QF71 2 softened the others). Replace with
+   7 **"Someone was holding out a seed… as if they were waiting for someone to take it."** (puzzled, quiet). The Guardian's "The
+   planting is in our record. That moment is not." and 7's "It felt like I knew them." follow unchanged. Re-voice VEN_C09_03 (7);
+   update CHAPTER2_VENUS.md and VENUS-LINES.md.
+   - While there, re-check every vision reaction before Cattalus once more for "me / I was / my" claims (QF70 5's audit missed this
+     one) and list any others in the report rather than changing them unasked.
 
 ## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
