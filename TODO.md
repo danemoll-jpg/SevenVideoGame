@@ -12,6 +12,22 @@
    update CHAPTER2_VENUS.md and VENUS-LINES.md.
    - While there, re-check every vision reaction before Cattalus once more for "me / I was / my" claims (QF70 5's audit missed this
      one) and list any others in the report rather than changing them unasked.
+3. **Europa escape: the explosion must chase her all the way out of the tunnel, action-movie style** (Dan). In rc35 (03_europa.mp4
+   ~8:12-8:31) the blast trails 12-33 m behind her and is in the frame in only 95 of 345 frames (28 %); then she leaves the tunnel
+   with nothing behind her. Dan wants the hero staying **just ahead of the fireball** the whole way. Fix (proposed):
+   - The fireball / blast front fills the tunnel and stays **close behind her, about 3-6 m**, gaining a little on the straights and
+     falling back a little when she speeds up, the whole length of the tunnel - **never lost**. Flames and debris licking past her,
+     the tunnel lights blowing out just behind her, the rumble and roar building.
+   - Camera: mostly the low **chase framing looking back past her** with the fire filling the tunnel behind her, plus quick cuts to the
+     front framing (her face lit by the fire behind) and one side shot; the blast in frame in at least ~80 % of the chase.
+   - **The exit**: she bursts out of the tunnel mouth and **the fireball blasts out of the mouth right behind her** a split second later
+     (a huge plume of fire / bubbles / debris), the shove of it jolting the bike forward, then it falls behind as she rides clear.
+     Then the existing payoff: she stops, turns, and the whole base goes up in the distance (QF69 10's flash, chain blasts, ring, boom).
+   - It stays fair: the chase is auto-driven as now (or if the player drives, the front matches her speed so it's always close but she
+     always makes it).
+   - Check: log **BLAST CHASE** = the front's distance behind her every second (3-6 m, never over ~8 m) and the % of chase frames with
+     it in view (>= 80 %); image-gate frames: the chase looking back, her face lit by the fire, and the fireball bursting out of the
+     mouth behind her.
 
 ## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
