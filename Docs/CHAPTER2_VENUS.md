@@ -776,8 +776,8 @@ VEN_C09_01 | 7
 VEN_C09_02 | Guardian  
 “You saw the first planting.”
 
-VEN_C09_03 | 7  
-“Someone was holding a seed. They were waiting for me to take it.”
+VEN_C09_03 | 7 — puzzled, quiet  
+“Someone was holding out a seed… as if they were waiting for someone to take it.”
 
 A pause.
 

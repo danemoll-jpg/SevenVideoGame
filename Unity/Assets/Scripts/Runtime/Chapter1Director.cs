@@ -946,14 +946,40 @@ namespace Seven
             if (_floatJokeDone || Seven.transform.position.y > 2.0f) yield break;
             _floatJokeDone = true;
             FloatJokeLog("at the bulkhead, the cat looking down from its top");
-            yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7", "s03_C3_cat");   // Couldn't you just float up there? / I move things. Not me. / A pity...
+            yield return FloatJokeLines();
         }
         IEnumerator FloatJokeAtWall()
         {
             if (_floatJokeDone) yield break;
             _floatJokeDone = true;
             FloatJokeLog("at the cracked wall (she was over the bulkhead first)");
-            yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7", "s03_C3_cat");
+            yield return FloatJokeLines();
+        }
+        /// <summary>QF76 (1): Couldn't you just float up there? / I move things. Not me. / A pity. It would get us out of here a lot faster. -
+        /// he looks down at her; on "out of here" a glance over her, back the way they came (they are being searched for), then her again.</summary>
+        IEnumerator FloatJokeLines()
+        {
+            var pose = Cat != null ? CatPose() : null; float up0 = 35f; bool talking = true;
+            Vector3 Her() => SevenHead; var back = new Vector3(2.0f, 1.1f, 1.2f); float c3 = -1f; float offBack = 999f;
+            IEnumerator Eyes()
+            {
+                pose.LookUpMax = 60f; pose.LookAbsolute = true;
+                while (talking)
+                {
+                    float t = c3 < 0f ? -1f : Time.time - c3; float g = t < 0f ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.7f, 1.15f, t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.1f, 2.6f, t)));
+                    var from = Cat.transform.position + Vector3.up * 0.3f; var a = Her() - from; var b = back - from;
+                    pose.LookAt = from + Vector3.Slerp(a.normalized, b.normalized, g) * 4f;
+                    if (t > 1.4f && t < 2.1f && pose.LookError >= 0f) offBack = Mathf.Min(offBack, pose.LookError);
+                    yield return null;
+                }
+                pose.LookAt = null; pose.LookAbsolute = false; pose.LookUpMax = up0;
+            }
+            if (pose != null) StartCoroutine(Eyes());
+            yield return Dlg.PlayIds("s03_C1_cat", "s03_C2_7");
+            c3 = Time.time;
+            yield return Dlg.PlayIds("s03_C3_cat");
+            talking = false;
+            if (pose != null && (Auto || DemoBoot.PlayerSim)) Cap?.Log($"GLANCE BACK (QF76 1): on s03_C3 his eyes went over her, back the way they came ({offBack:0} deg off it at the nearest, must be < 30), then down to her again - he is {Cat.transform.position.y - Seven.transform.position.y:0.0} m above her");
         }
 
         /// <summary>QF6: scene 5 is two checkpoints now - the old passage + ruins (up to the hall door), then the hall.</summary>

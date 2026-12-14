@@ -186,7 +186,7 @@ against them before voicing.
 - **Shown first, then said once, early, with a joke** (QF74 1, Dan: he can only ask because he has seen it). Her first telekinesis is in
   Chapter 1's cell corridor: a fallen grate blocks the way, she lifts it aside, and the cat watches - ears up, a slow look from the grate
   to her. Then, at the first climb (the bulkhead): CAT "Couldn't you just float up there?" - 7 "I move things. Not me." - CAT "A pity. It
-  would save us both a lot of watching."
+  would get us out of here a lot faster." (QF76 1, Dan: they are escaping and being searched for, so it is about getting out faster.)
 - **Every climb has a reason under this rule**, said or shown in one beat where it isn't obvious: the way itself goes up (she has to
   move herself), or the thing she needs is out of sight, too far, or anchored / powered so it needs her hands. Many climbs end with
   telekinesis on what she can now see.

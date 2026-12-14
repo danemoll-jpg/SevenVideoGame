@@ -117,7 +117,7 @@ grate to her. No line there. The fallen slab in the ruins is her second.)
 
 **7 [s03_C2]:** I move things. Not me.
 
-**CAT [s03_C3]:** A pity. It would save us both a lot of watching.
+**CAT [s03_C3]:** A pity. It would get us out of here a lot faster.
 
 ## 4  Finding an escape route
 

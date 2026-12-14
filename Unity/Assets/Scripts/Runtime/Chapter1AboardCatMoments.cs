@@ -88,7 +88,11 @@ namespace Seven
             yield return CatWalk(front, 0.28f);
             yield return CatTurnTo(PilotHead, 0.5f);
             CatAnim("sit", 0.25f);
-            yield return Wait(0.4f);
+            // QF76 (5): eye to eye for his line
+            CatFaces(true); _ik.LookPos = CatFacePos; _ik.LookW = 1f; yield return Wait(0.25f); _c13Sat = true;
+            for (float w = 0f; w < 9f && !_c13Said; w += Time.deltaTime) { _ik.LookPos = CatFacePos; yield return null; }
+            CatFaces(false);
+            yield return Wait(0.2f);
             // she leans sideways to see round him (her head and gaze move to the screen's edge)
             var edge = disp - right * 0.45f;
             _ik.LookPos = edge; _ik.LookW = 1f;
@@ -109,6 +113,10 @@ namespace Seven
             yield return MomentShot("c13_cat_moves_on", PilotHead - PilotFwd * 0.6f - right * 0.3f + Up * 0.25f, disp, 46f);
         }
         System.Action _leanHook;
+        bool _c13Sat, _c13Said;
+        Vector3 CatFacePos => Cat.transform.position + Up * 0.24f * Cat.transform.localScale.x + Cat.transform.forward * 0.12f * Cat.transform.localScale.x;
+        /// <summary>QF76 (5): his head really reaches her face (aimed from where the clip left it, as high as it takes).</summary>
+        void CatFaces(bool on) { if (_catPose == null) return; _catPose.LookAbsolute = on; _catPose.LookUpMax = on ? 65f : 35f; _catPose.LookAt = on ? SevenEyes : null; }
         bool _ambStarted;
         void LateUpdateCatMoments()
         {

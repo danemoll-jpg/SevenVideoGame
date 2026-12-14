@@ -259,7 +259,22 @@ ITEMS_QF75 = [("1", r"TOUCH RISE \(QF75 1\) %s" % k, pre, "the vision touch: she
     ("4", r"LINE FIN_08_P7", "08_", "the barrier's control: she goes for it as soon as it appears"),
     ("4", r"LINE FIN_08_P8", "08_", "the cut conduit and its control, shown, then done at once"),
 ]
-ROUNDS = {"qf75": ITEMS_QF75, "qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+# QF76: Europa's fireball, two re-voiced lines, the seated talks, the opening held, no idle pauses (Dan)
+ITEMS_QF76 = [
+    ("1", r"LINE s03_C3", "01_", '"A pity. It would get us out of here a lot faster." - new take, with a glance back the way they came'),
+    ("2", r"LINE VEN_C09_03", "02_", '"Someone was holding out a seed..." - new take'),
+    ("3", r"BLAST CHASE \(QF76 3\): the fireball on", "03_", "Europa: the fireball comes down the tunnel after her (the whole chase runs ~10 s)"),
+    ("3", r"cut to the face framing", "03_", "her face lit by the fire behind her"),
+    ("3", r"cut to the side framing", "03_", "the shot from the side"),
+    ("3", r"the fireball blasts out of the mouth", "03_", "she bursts out, the fireball blasts out right behind her and throws the bike forward"),
+    ("3", r"BLAST STAGING \(QF69 10\): she burst out", "03_", "she stops and looks back: the base goes (as before)"),
+    ("4", r"OBJECTIVE Get down to the junction", "08_", "the sneak past the light: she no longer stands waiting by the third cover or gets caught"),
+    ("5", r"LINE VEN_C13_03", "02_", '"Convenient. Everyone can argue over it..." - Panther sits down and says it to her face'),
+    ("5", r"LINE MAR_13C_02", "04_", '"Hmm. One moment." - said to her, then he turns to the display'),
+    ("5", r"LINE MAR_13C_04", "04_", '"They do. The Mars chart gives us the departure route..." - to her, then the records'),
+    ("6", r"LINE BIA_07_N4", "05_", '"There\'s a service opening above the glass." - the shot stays on the opening for the whole line'),
+]
+ROUNDS = {"qf76": ITEMS_QF76, "qf75": ITEMS_QF75, "qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):

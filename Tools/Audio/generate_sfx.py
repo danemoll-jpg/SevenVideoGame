@@ -151,6 +151,9 @@ SFX = [
     ("europa_pressure_wave", "A deep underwater pressure wave whoosh, a heavy surge of water passing, then calm.", 3, False, "Europa: the pressure wave after the escape"),
     ("europa_device_place", "A small device clamps onto metal with a magnetic clunk and a soft beep.", 1, False, "Europa: placing a demolition device"),
     ("europa_blast_far", "One enormous distant underwater explosion heard from far away: a very deep muffled boom that rolls on and on like thunder through water, low rumble fading slowly.", 7, False, "Europa (QF69 10): the base blowing up, heard from a safe distance"),
+    ("europa_fire_roar", "A huge wall of fire roaring down a long metal tunnel, close behind: deep continuous rumbling roar with fast crackling flames, heavy low end, steady, no explosions.", 8, True, "Europa (QF76 3): the fireball chasing her through the escape tunnel, building"),
+    ("europa_fireball_burst", "A colossal action movie fireball bursting out of a tunnel mouth: a tight sharp explosion crack, then a massive deep whooshing blast of fire rushing past and a long rumbling tail.", 5, False, "Europa (QF76 3): the fireball sets off after her / blasts out of the mouth"),
+    ("europa_lamp_burst", "A long glass light tube bursting from heat: a sharp electric pop and a small shower of glass and sparks.", 1, False, "Europa (QF76 3): the tunnel lamps blowing out just behind her"),
     # Round 15 (Mars - The Divided Kingdoms)
     ("mars_amb_wind", "Dry wind across a vast open stone plain, soft gusts, faint grit hissing over rock, distant hollow resonance.", 20, True, "Mars: the plains, the ravine, the temple approach"),
     ("mars_amb_market", "A calm busy market street of a stone town: many soft distant voices murmuring (no words), footsteps, carts rolling, light clatter of goods.", 20, True, "Mars: the settlements (crowd / market ambience)"),

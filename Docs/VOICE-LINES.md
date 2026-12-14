@@ -46,7 +46,7 @@ never shown in subtitles); cat lines have none.
 | `s03_13_7` | 3 | 7 | Tunneler. | quietly | 0.45 |
 | `s03_C1_cat` | 3 | CAT | Couldn't you just float up there? |  | 0.45 |
 | `s03_C2_7` | 3 | 7 | I move things. Not me. |  | 0.45 |
-| `s03_C3_cat` | 3 | CAT | A pity. It would save us both a lot of watching. |  | 0.45 |
+| `s03_C3_cat` | 3 | CAT | A pity. It would get us out of here a lot faster. |  | 0.45 |
 | `s04_01_7` | 4 | 7 | This wall is different. | observant | 0.45 |
 | `s04_02_cat` | 4 | CAT | Older. |  | 0.45 |
 | `s04_03_7` | 4 | 7 | The prison was built around it. | thoughtful | 0.45 |

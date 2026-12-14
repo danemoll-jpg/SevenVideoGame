@@ -159,6 +159,19 @@ namespace Seven
 
         // ------------------------------------------------------------------------------------------ the watch
         Vector3 _anchor; float _anchorT = -1f; string _anchorObj;
+        // QF76 (4): PAUSES - every still stretch over 5 s and why: the scene's own shot is running (camera staged, a clip, a fade), the player
+        // waits for something (Why), or nothing at all (the one kind that must not happen)
+        float _staged, _waited; string _why; static string _whyNow; static int _whyFrame = -9; int _pauses, _idlePauses;
+        public static void Why(string s) { _whyNow = s; _whyFrame = Time.frameCount; }
+        static bool Staged
+        {
+            get
+            {
+                var cam = Camera.main; if (cam == null) return true;
+                var cc = cam.GetComponent<ChapterCamera>(); if (cc != null && cc.isActiveAndEnabled) return cc.InShot;
+                var sc = cam.GetComponent<SaucerCamera>(); return sc == null || !sc.isActiveAndEnabled || sc.Hold || sc.Current != SaucerCamera.Mode.Walk;
+            }
+        }
         float _footMove, _footRun, _offAxis, _footMoveAll, _footRunAll, _offAxisAll;
         int _idles, _idlesAll; float _longest, _longestAll;
         Vector3 _prev; bool _hasPrev;
@@ -191,13 +204,20 @@ namespace Seven
             // idling: control, nothing going on, and she stays put
             bool control = her != null && (foot || ride) && !talk && !fight;
             if (!control) { EndIdle("lost control"); return; }
-            if (_anchorT < 0f || Flat(her.position - _anchor).magnitude > 0.35f) { EndIdle("moved"); _anchor = her.position; _anchorT = Time.time; _anchorObj = ui != null ? ui.Objective : null; }
+            if (_anchorT < 0f || Flat(her.position - _anchor).magnitude > 0.35f) { EndIdle("moved"); _anchor = her.position; _anchorT = Time.time; _anchorObj = ui != null ? ui.Objective : null; _staged = _waited = 0f; _why = null; }
+            if (Staged) _staged += dt; else if (Time.frameCount - _whyFrame <= 2) { _waited += dt; _why = _whyNow; }
         }
         void EndIdle(string why)
         {
             if (_anchorT >= 0f)
             {
                 float d = Time.time - _anchorT;
+                if (d > 5f)
+                {
+                    float idle = d - _staged - _waited; bool bad = idle > 5f; _pauses++; if (bad) _idlePauses++;
+                    string p = $"PAUSES (QF76 4): {SceneManager.GetActiveScene().name} {d:0.0} s still at {_anchor:0.0}, objective '{_anchorObj}' - " + (bad ? $"NOTHING GOING ON for {idle:0.0} s of it" : _waited > _staged ? $"the player waits: {_why}" : $"the scene's own shot is running ({_staged:0.0} s)");
+                    _idleLines.Add($"[{Time.time:0.0}] {p}"); ChapterCapture.I?.Log(p); Debug.Log("[Seven] " + p);
+                }
                 if (d > 3f)
                 {
                     _idles++; _longest = Mathf.Max(_longest, d);
@@ -223,9 +243,10 @@ namespace Seven
         void OnApplicationQuit()
         {
             SceneSummary(null);
+            string sum = $"PAUSES (QF76 4) SUMMARY: {_pauses} still stretches over 5 s, {_idlePauses} of them with nothing going on (must be 0)"; Debug.Log("[Seven] " + sum);
             string line = $"NATURAL (take 2) ALL: on foot moving {_footMoveAll:0} s, running {(_footMoveAll > 0f ? 100f * _footRunAll / _footMoveAll : 0f):0} %, camera off her heading {(_footMoveAll > 0f ? 100f * _offAxisAll / _footMoveAll : 0f):0} %, idle stretches > 3 s {_idlesAll} (longest {_longestAll:0.0} s)";
             Debug.Log("[Seven] " + line);
-            try { File.AppendAllText(Path.Combine(DemoBoot.CaptureDir, "natural_idle.txt"), line + "\n"); } catch { }
+            try { File.AppendAllText(Path.Combine(DemoBoot.CaptureDir, "natural_idle.txt"), sum + "\n" + line + "\n"); } catch { }
         }
     }
 }

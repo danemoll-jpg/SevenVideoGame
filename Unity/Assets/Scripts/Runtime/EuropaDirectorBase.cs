@@ -626,7 +626,6 @@ namespace Seven
             if (!Bike.Riding) Bike.Mount();
             StopAutoSwim(); Bike.ScriptDriven = true; Bike.ScriptSteer = 0f; Bike.ScriptThrottle = 0f; Bike.ScriptRise = 0f;
             FollowCamera(); Cam.SnapBehind();
-            float front = -34f;                                 // the blast front's distance along the path (behind her start)
             var pts = EuropaLayout.Escape;
             float total = 0f; var seg = new float[pts.Length]; for (int i = 1; i < pts.Length; i++) { seg[i] = Vector3.Distance(pts[i - 1], pts[i]); total += seg[i]; }
             Vector3 OnPath(float s) { if (s <= 0f) return pts[0] + (pts[0] - pts[1]).normalized * -s; for (int i = 1; i < pts.Length; i++) { if (s <= seg[i]) return Vector3.Lerp(pts[i - 1], pts[i], s / seg[i]); s -= seg[i]; } return pts[pts.Length - 1]; }
@@ -650,71 +649,8 @@ namespace Seven
             Vector3 RailAt(float s, out Vector3 dir) { int i = 1; while (i < rail.Count - 1 && racc[i] < s) i++; float u = Mathf.InverseLerp(racc[i - 1], racc[i], s); dir = (rail[i] - rail[i - 1]).normalized; return Vector3.Lerp(rail[i - 1], rail[i], u); }
             float worstSupport = float.MaxValue; foreach (var rp0 in rail) foreach (var sp in EuropaLayout.EscapeSupports) worstSupport = Mathf.Min(worstSupport, Vector3.Distance(rp0, sp));
             Log($"ESCAPE AUTODRIVE (QF38 4): control taken for the chase - the bike drives itself on the guide line ({rail.Count} rail points, {railLen:0} m, nearest support centre {worstSupport:0.0} m); the camera shows the blast behind her");
-            Bike.Rails = true;
-            float railS = 0f, railSpeed = Mathf.Max(8f, Bike.Speed);
-            var chaseBl = EscapeBlast; Light chaseLight = chaseBl != null ? chaseBl.GetComponentInChildren<Light>(true) : null;
-            if (chaseBl != null) { chaseBl.gameObject.SetActive(true); chaseBl.localScale = Vector3.one; }
-            var fell = new bool[EscapeSupports != null ? EscapeSupports.Length : 0];
-            if (EscapeSupports != null) foreach (var s in EscapeSupports) if (s != null) s.gameObject.SetActive(false);   // they fall in during the ride
-            bool saidJunction = false, saidNext = false, saidNarrow = false, saidKeep = false, lowShot = false;
-            float lastRupture = 0f, lastDebris = 0f; float t0 = Time.time;
-            string frame = "";
-            float minGap = 999f, maxGap = 0f; int inFrame = 0, frames = 0;
-            while (railS < railLen - 0.5f && Time.time - t0 < 60f)
-            {
-                float me = Along(Bike.transform.position);
-                float gap0 = me - front;
-                float fs = Mathf.Lerp(17f, 22.5f, Mathf.Clamp01(me / total)) + Mathf.Clamp(gap0 - 22f, 0f, 24f) * 0.5f;
-                front += fs * Time.deltaTime;
-                // the bike keeps a dramatic but safe lead of ~14 m ahead of the front
-                railSpeed = Mathf.MoveTowards(railSpeed, Mathf.Clamp(fs + (14f - gap0) * 0.6f, 12f, 25f), 14f * Time.deltaTime);
-                railS += railSpeed * Time.deltaTime;
-                var rp = RailAt(railS, out var rdir);
-                Bike.RailSpeed = railSpeed;
-                Bike.RailPitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(rdir.y, -1f, 1f)) * Mathf.Rad2Deg, -HoverBike.MaxPitchDeg, HoverBike.MaxPitchDeg);
-                var fl = Flat(rdir);
-                float yawNow = Bike.transform.eulerAngles.y, yawWant = fl.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(fl).eulerAngles.y : yawNow;
-                Bike.RailLean = Mathf.Clamp(-Mathf.DeltaAngle(yawNow, yawWant) * 6f, -18f, 18f);
-                Bike.transform.SetPositionAndRotation(rp, Quaternion.Euler(0f, Mathf.MoveTowardsAngle(yawNow, yawWant, 160f * Time.deltaTime), 0f));
-                var fp = OnPath(front); var fdir = (OnPath(front + 2f) - fp).normalized;
-                if (chaseBl != null) { chaseBl.position = fp; chaseBl.rotation = Quaternion.LookRotation(fp - Cam.transform.position); }
-                if (chaseLight != null) chaseLight.intensity = 9f + 3f * Mathf.PerlinNoise(Time.time * 6f, 0f);
-                if (Time.time - lastRupture > 0.18f && Ruptures != null) { lastRupture = Time.time; Ruptures.transform.position = fp + fdir * 2f; Ruptures.Emit(45); }
-                if (Time.time - lastDebris > 0.5f) { lastDebris = Time.time; ThrowDebris(fp + fdir * 3f + Vector3.up * 3f, 9f, 2); AudioKit.Play("europa_rupture", fp, 0.85f, 0.1f, AudioKit.Bus.Sfx, 80f); }
-                float gap = me - front; minGap = Mathf.Min(minGap, gap); maxGap = Mathf.Max(maxGap, gap);
-                // the supports fall in ahead of her, lit by the blast (she weaves past each one on its open side)
-                for (int i = 0; EscapeSupports != null && i < EscapeSupports.Length; i++)
-                    if (!fell[i] && EscapeSupports[i] != null && Vector3.Distance(Bike.transform.position, EuropaLayout.EscapeSupports[i]) < 48f) { fell[i] = true; StartCoroutine(SupportFalls(EscapeSupports[i])); }
-                // the chase framing by where she is along the tunnel (short cuts; the blast behind her is the show - she is not steering)
-                string want = me < 30f || (me > total * 0.72f && me < total * 0.8f) ? "front" : me > total * 0.42f && me < total * 0.56f ? "side" : "chase";
-                {
-                    var b = Bike.transform; Vector3 cp, lk; float fov;
-                    if (want == "front") { cp = b.position + b.forward * 6f + Vector3.up * 0.8f + b.right * 1.0f; lk = b.position + Vector3.up * 0.8f - b.forward * 8f; fov = 60f; }
-                    else if (want == "side")
-                    {
-                        var r1 = EuropaLayout.SwimClamp(b.position + b.right * 2.8f + Vector3.up * 1.0f - b.forward * 1.5f, 1.3f);
-                        var r2 = EuropaLayout.SwimClamp(b.position - b.right * 2.8f + Vector3.up * 1.0f - b.forward * 1.5f, 1.3f);
-                        cp = (r1 - b.position).magnitude >= (r2 - b.position).magnitude ? r1 : r2; lk = b.position + b.forward * 3f + Vector3.up * 0.5f; fov = 62f;
-                        if ((cp - b.position).magnitude < 2.2f) { cp = b.position - b.forward * 6.5f + Vector3.up * 1.8f; lk = b.position + b.forward * 6f + Vector3.up * 0.5f; fov = 60f; }
-                    }
-                    else { cp = b.position - b.forward * 6.5f + Vector3.up * 1.8f; lk = b.position + b.forward * 6f + Vector3.up * 0.5f; fov = 60f; }
-                    cp = EuropaLayout.SwimClamp(cp, 1.3f);
-                    Cam.Shot(cp, lk, frame != want ? 0.01f : 0.12f, frame != want, fov);
-                }
-                if (frame != want) { Log($"escape (QF13 14): cut to the {want} framing at {me:0} m (blast {gap:0} m behind her; auto-driven)"); StartCoroutine(Shot($"qf13_14d_chase_{want}_{me:000}m")); }
-                frame = want;
-                if (Shots && Time.time > _seqAt) { _seqAt = Time.time + 0.4f; StartCoroutine(Shot($"qf13_14s_{_seqN++:00}_chase_{want}")); }
-                frames++; if (chaseBl != null) { var vp = Cam.GetComponent<Camera>().WorldToViewportPoint(chaseBl.position); if (vp.z > 0f && vp.x > -0.2f && vp.x < 1.2f && vp.y > -0.2f && vp.y < 1.2f) inFrame++; }
-                if (!saidJunction && Vector3.Distance(Bike.transform.position, EuropaLayout.EscapeJunction) < 22f) { saidJunction = true; StartCoroutine(Say("EUR_12", 5, 6)); }   // Left at the junction / I see it.
-                if (!saidNext && me > total * 0.45f) { saidNext = true; StartCoroutine(Say("EUR_12", 7, 8)); }                                                         // The next opening- / I see it!
-                if (!saidNarrow && Vector3.Distance(Bike.transform.position, EuropaLayout.EscapeNarrow) < 14f) { saidNarrow = true; if (EscapeCollapse != null) StartCoroutine(Narrowing()); }
-                if (!lowShot && Vector3.Distance(Bike.transform.position, EuropaLayout.EscapeNarrow) < 4f) { lowShot = true; StartCoroutine(Shot("e25_low_tracking_bike_forks")); }
-                if (!saidKeep && me > total * 0.8f) { saidKeep = true; StartCoroutine(Say("EUR_12", 9, 9)); }                                                         // Keep going.
-                if (Shots && !_escShot && me > total * 0.25f) { _escShot = true; StartCoroutine(Shot("e25b_escape_ruptures_behind_her")); }
-                yield return null;
-            }
-            HideGuide();
-            Log($"escape (QF13 14): try {tries}, auto-driven: blast {minGap:0}..{maxGap:0} m behind her; the blast (or its light) in the frame in {inFrame} of {frames} frames; out at {Bike.transform.position} in {Time.time - t0:0.0} s");
+            // QF76 (3): the fireball right behind her the whole way, the camera looking back at it (EuropaDirectorQF76)
+            yield return FireChase(RailAt, railLen, OnPath, Along, total);
             // QF69 (10): she bursts out of the mouth and races well clear (still on rails), turns and looks back; then the base blows
             // (rc27: the fireball erupted out of the mouth right behind her - the blast was staged on top of her)
             yield return BurstOutAndClear();
@@ -722,7 +658,7 @@ namespace Seven
             Bike.Rails = false;
             Log($"escape ride: out in open water after {tries} try/tries ({Crashes} crash(es) in total) - clear of the base, it blew behind her, the ring passed her");
         }
-        bool _escShot; float _seqAt; int _seqN;
+        float _seqAt; int _seqN;
         Vector3[] SafeLine()
         {
             // the guide light's (and the autopilot's) line: the tunnel's centre, and past each support through the OPEN side of its
@@ -778,13 +714,6 @@ namespace Seven
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.75f) { float u = t * t; s.SetPositionAndRotation(Vector3.Lerp(p0, p1, u), Quaternion.Slerp(r0, r1, u)); yield return null; }
             s.SetPositionAndRotation(p1, r1);
             if (Ruptures != null) { Ruptures.transform.position = p1; Ruptures.Emit(40); }
-        }
-
-        IEnumerator Narrowing()
-        {
-            // a collapsing section narrows the route (a slab tilting in from the wall)
-            var t = EscapeCollapse; if (t == null) yield break;
-            yield break;
         }
 
         IEnumerator AfterTheNoise()

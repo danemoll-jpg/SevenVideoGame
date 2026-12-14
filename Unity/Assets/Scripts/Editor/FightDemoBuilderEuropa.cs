@@ -599,6 +599,7 @@ namespace Seven.EditorTools
                     var dg = new GameObject("EscapeDebris").transform; dg.SetParent(esc, false);
                     for (int i = 0; i < 16; i++) { var lv = new List<Vector3>(); var lt = new List<int>(); float ds = 0.5f + (float)rnd.NextDouble() * 1.3f; Shard(lv, lt, Vector3.down * ds * 0.8f, new Vector3(1.7f, 1.9f, 1.5f) * ds, Quaternion.identity, rnd.Next(1000)); var lg = MeshObject($"Debris{i}", SaveMesh(Finish(lv, lt), $"Europa_EscDebris{i}"), i % 3 == 0 ? m.metalDark : m.rock, dg, false); lg.SetActive(false); debris.Add(lg.transform); }
                 }
+                _qf76Fire = EuropaFireball(esc, m);                  // QF76 (3): the fireball that chases her out
                 ruptures = new GameObject("Ruptures").AddComponent<ParticleSystem>(); ruptures.transform.SetParent(esc, false);
                 { var mn = ruptures.main; mn.playOnAwake = false; mn.loop = false; mn.startLifetime = 2.2f; mn.startSpeed = new ParticleSystem.MinMaxCurve(2f, 7f); mn.startSize = new ParticleSystem.MinMaxCurve(0.5f, 2.6f); mn.maxParticles = 2000; mn.startColor = new Color(1f, 1f, 1f, 0.8f);
                   var sh = ruptures.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 4f; var em = ruptures.emission; em.rateOverTime = 0f;
@@ -731,7 +732,7 @@ namespace Seven.EditorTools
             d.Barriers = barriers.ToArray(); d.DoorHolding = doorHolding; d.DoorTransport = doorTransport; d.DoorMachine = doorMachine; d.WindowShutter = shutter;
             d.Scree = screeIn.ToArray(); d.Transports = transports.ToArray(); d.DeviceSlots = devSlots.ToArray(); d.BasePanels = panels.ToArray(); d.SchematicTerminal = schematicTerminal; d.CameraFixture = cameraFixture; d.CameraLens = cameraLens;
             d.EscapeSupports = supports.ToArray(); d.EscapeCollapse = collapse; d.Ruptures = ruptures; d.Bubbles = bubbles; hb.Streaks = streaks;
-            d.EscapeBlast = blast; d.EscapeDebris = debris.ToArray();
+            d.EscapeBlast = blast; d.EscapeDebris = debris.ToArray(); d.Fire = _qf76Fire; _qf76Fire = null;
             d.DockBore = _qf69DockBore; _qf69DockBore = null; d.BaseBlast = EuropaBaseExterior(m);   // QF69 (9, 10)
             d.Rune = rune; d.RuneHolder = runeHolderT; d.RecordIco = recordIco; d.BaseLights = baseLights.ToArray(); d.GuideLight = guideLight.transform;
             d.Vision3 = LoadVideoWebm("Assets/Video/vision_03_europa.mp4");

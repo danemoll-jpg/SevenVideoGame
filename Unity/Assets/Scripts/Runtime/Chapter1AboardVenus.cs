@@ -575,8 +575,15 @@ namespace Seven
             CutPilot("ots");
             yield return Wait(0.6f);
             yield return ShotV("c13_01_over_her_shoulder_display");
+            // QF76 (5): he strolls out in front of the screen, sits down facing her and says his line to her face, she looking at his (he was
+            // walking past with his head turned away for half of it); then she leans to see round him and he moves on
+            _c13Sat = false; _c13Said = false;
             var stroll = StartCoroutine(CatMomentC13());                         // QF16 (4): he strolls across the console in front of the screen
-            yield return SayV("VEN_C13", 2, 4);
+            yield return SayV("VEN_C13", 2, 2);                                  // A temple between divided kingdoms.
+            for (float w = 0f; w < 4f && !_c13Sat && _leanHook == null && _catScripted; w += Time.deltaTime) yield return null;
+            yield return SayV("VEN_C13", 3, 3);                                  // Convenient. Everyone can argue over it without travelling far.
+            _c13Said = true;
+            yield return SayV("VEN_C13", 4, 4);                                  // Perhaps we'll arrive on a quiet day.
             if (stroll != null) { float w0 = Time.time; while (_leanHook != null && Time.time - w0 < 8f) yield return null; }                                  // A temple between divided kingdoms. / Convenient... / Perhaps...
             // he lifts his head to look up at her
             Cat.LapNudge(-14f);

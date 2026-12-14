@@ -6,7 +6,7 @@ from the list in the script on every run — edit the script, not this file. Eve
 "Quiet, atmospheric, natural and realistic sound. No music, no voices.". Loops: generated with `loop: true`, then a 120 ms equal-power tail→head
 crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids by name — keep them exactly.
 
-227 sounds.
+230 sounds.
 
 | id | prompt | duration s | loop | where used |
 |---|---|---|---|---|
@@ -125,6 +125,9 @@ crossfade, peak -6 dBFS. One-shots: peak -3 dBFS. The game code loads these ids 
 | `europa_pressure_wave` | A deep underwater pressure wave whoosh, a heavy surge of water passing, then calm. | 3 |  | Europa: the pressure wave after the escape |
 | `europa_device_place` | A small device clamps onto metal with a magnetic clunk and a soft beep. | 1 |  | Europa: placing a demolition device |
 | `europa_blast_far` | One enormous distant underwater explosion heard from far away: a very deep muffled boom that rolls on and on like thunder through water, low rumble fading slowly. | 7 |  | Europa (QF69 10): the base blowing up, heard from a safe distance |
+| `europa_fire_roar` | A huge wall of fire roaring down a long metal tunnel, close behind: deep continuous rumbling roar with fast crackling flames, heavy low end, steady, no explosions. | 8 | yes | Europa (QF76 3): the fireball chasing her through the escape tunnel, building |
+| `europa_fireball_burst` | A colossal action movie fireball bursting out of a tunnel mouth: a tight sharp explosion crack, then a massive deep whooshing blast of fire rushing past and a long rumbling tail. | 5 |  | Europa (QF76 3): the fireball sets off after her / blasts out of the mouth |
+| `europa_lamp_burst` | A long glass light tube bursting from heat: a sharp electric pop and a small shower of glass and sparks. | 1 |  | Europa (QF76 3): the tunnel lamps blowing out just behind her |
 | `mars_amb_wind` | Dry wind across a vast open stone plain, soft gusts, faint grit hissing over rock, distant hollow resonance. | 20 | yes | Mars: the plains, the ravine, the temple approach |
 | `mars_amb_market` | A calm busy market street of a stone town: many soft distant voices murmuring (no words), footsteps, carts rolling, light clatter of goods. | 20 | yes | Mars: the settlements (crowd / market ambience) |
 | `mars_barrier_hum` | Steady low electric hum of a large energy barrier wall, with a faint crackle. | 5 | yes | Mars: the checkpoint barrier, Viper's barriers |

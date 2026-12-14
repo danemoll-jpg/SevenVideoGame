@@ -115,63 +115,7 @@ namespace Seven
         void RestoreDebris(List<(Renderer r, Material m)> l) { foreach (var (r, m) in l) if (r != null) r.sharedMaterial = m; }
 
         // ------------------------------------------------------------------------------------------ (10) clear of the base, then it blows
-        /// <summary>Out of the tunnel's mouth (the chase front dies in it behind her, the entrance caves in), racing away into open water
-        /// until the base is a distant shape (~300 m), slowing, turning to look back.</summary>
-        IEnumerator BurstOutAndClear()
-        {
-            var bb = BaseBlast; Vector3 core = bb != null ? bb.CorePos : EuropaLayout.BlastCore;
-            var mouth = EuropaLayout.EscapeMouth; var at = EuropaLayout.BlastWatchAt;
-            // the chase front dies in the mouth behind her: a burst of rubble and bubbles, the entrance caves in
-            if (EscapeBlast != null) EscapeBlast.gameObject.SetActive(false);
-            if (Ruptures != null) { Ruptures.transform.position = mouth; Ruptures.Emit(220); }
-            AudioKit.Play("europa_rupture", mouth, 1f, 0.05f, AudioKit.Bus.Sfx, 200f);
-            ThrowDebris(mouth, 8f, 6);
-            var p0 = Bike.transform.position; var t0d = Bike.transform.forward;
-            var awayEnd = Flat(at - core).normalized;
-            float chord = Vector3.Distance(p0, at);
-            Vector3 H(float u) { float u2 = u * u, u3 = u2 * u; return (2f * u3 - 3f * u2 + 1f) * p0 + (u3 - 2f * u2 + u) * chord * t0d + (-2f * u3 + 3f * u2) * at + (u3 - u2) * chord * awayEnd; }
-            var pts = new List<Vector3>(); var acc = new List<float>(); for (int i = 0; i <= 200; i++) { pts.Add(EuropaLayout.SwimClamp(H(i / 200f), 1.3f)); acc.Add(i == 0 ? 0f : acc[i - 1] + Vector3.Distance(pts[i - 1], pts[i])); }
-            float total = acc[acc.Count - 1];
-            Vector3 At(float s, out Vector3 dir) { int i = 1; while (i < pts.Count - 1 && acc[i] < s) i++; float u = Mathf.InverseLerp(acc[i - 1], acc[i], s); dir = (pts[i] - pts[i - 1]).normalized; return Vector3.Lerp(pts[i - 1], pts[i], u); }
-            // the way out is checked clear of the level (the rail ignores collision)
-            string blocked = null; for (int i = 1; i < pts.Count && blocked == null; i += 5) if (RideProbe.Crosses(pts[Mathf.Max(0, i - 5)] + Vector3.up * 0.6f, pts[i] + Vector3.up * 0.6f, HoverBike.IgnoreRoots, null, true, out var what)) blocked = what;
-            float s0 = 0f, speed = Mathf.Max(14f, Bike.RailSpeed), t0 = Time.time; string frame = null; bool caved = false, outShot = false, clearShot = false;
-            while (s0 < total - 0.05f && Time.time - t0 < 20f)
-            {
-                float left = total - s0;
-                speed = Mathf.MoveTowards(speed, left > 30f ? 23f : Mathf.Lerp(3f, 23f, left / 30f), 10f * Time.deltaTime);
-                s0 += speed * Time.deltaTime;
-                var p = At(s0, out var dir);
-                Bike.RailSpeed = speed; Bike.RailPitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg, -HoverBike.MaxPitchDeg, HoverBike.MaxPitchDeg);
-                var fl = Flat(dir); float yawNow = Bike.transform.eulerAngles.y, yawWant = fl.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(fl).eulerAngles.y : yawNow;
-                Bike.RailLean = Mathf.Clamp(-Mathf.DeltaAngle(yawNow, yawWant) * 6f, -18f, 18f);
-                Bike.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, Mathf.MoveTowardsAngle(yawNow, yawWant, 120f * Time.deltaTime), 0f));
-                if (!caved && Time.time - t0 > 0.6f) { caved = true; if (EscapeCollapse != null) EscapeCollapse.gameObject.SetActive(true); }
-                // the chase framing out of the mouth, then ahead of her looking back: the base falling away behind her
-                string want = s0 < total * 0.45f ? "chase" : "front";
-                var b = Bike.transform; Vector3 cp, lk;
-                if (want == "chase") { cp = b.position - b.forward * 6.5f + Vector3.up * 1.8f; lk = b.position + b.forward * 6f + Vector3.up * 0.5f; }
-                else { cp = b.position + b.forward * 9f + Vector3.up * 1.4f + b.right * 1.8f; lk = b.position + Vector3.up * 0.8f - b.forward * 2f; }
-                Cam.Shot(EuropaLayout.SwimClamp(cp, 1.3f), lk, frame != want ? 0.01f : 0.15f, frame != want, 58f);
-                if (frame != want) Log($"BLAST STAGING (QF69 10): {want} framing at {s0:0} m of {total:0} - {Vector3.Distance(b.position, core):0} m from the base's core");
-                frame = want;
-                if (!outShot && Time.time - t0 > 0.5f) { outShot = true; ImageGate.Expect(Seven.transform, "7 bursting out of the escape tunnel", 0f, "qf69_10_0"); StartCoroutine(Shot("qf69_10_00_out_of_the_tunnel")); }
-                if (!clearShot && s0 > total * 0.75f) { clearShot = true; ImageGate.Expect(Seven.transform, "7 racing clear, the base a distant shape behind her", 0f, "qf69_10_0"); StartCoroutine(Shot("qf69_10_01_racing_clear_of_the_base")); }
-                yield return null;
-            }
-            // she slows to a stop and turns to look back at the base
-            Bike.RailSpeed = 0f; Bike.RailLean = 0f; Bike.RailPitch = 0f;
-            float y0 = Bike.transform.eulerAngles.y, y1 = Quaternion.LookRotation(Flat(core - Bike.transform.position)).eulerAngles.y;
-            var her = Bike.transform.position; var away = Flat(her - core).normalized; var side = Vector3.Cross(Vector3.up, away);
-            Shoot(EuropaLayout.SwimClamp(her + away * 5.5f + Vector3.up * 1.7f + side * 1.6f, 1.3f), core + Vector3.up * 6f, 46f, 1.2f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.5f) { Bike.RailLean = Mathf.Sin(t * Mathf.PI) * -14f; Bike.transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(y0, y1, Mathf.SmoothStep(0f, 1f, t)), 0f); yield return null; }
-            Bike.transform.rotation = Quaternion.Euler(0f, y1, 0f); Bike.RailLean = 0f;
-            ImageGate.Expect(Seven.transform, "7 on the bike, looking back at the distant base", 0f, "qf69_10a");
-            yield return Wait(0.5f);
-            yield return Shot("qf69_10a_she_looks_back");
-            Log($"BLAST STAGING (QF69 10): she burst out of the tunnel and rode {total:0} m into open water in {Time.time - t0:0.0} s, stopped and turned to look back - {Vector3.Distance(Bike.transform.position, core):0} m from the base's core ({Flat(Bike.transform.position - core).magnitude:0} m across; rc27: ~6 m from the fireball at the mouth); the way out {(blocked == null ? "clear of the level" : $"CROSSES '{blocked}'")}");
-        }
-
+        // (out of the mouth and clear: BurstOutAndClear, now in EuropaDirectorQF76)
         /// <summary>The base blows, seen from where she stopped: the silence, the flash, the base breaking up, the ring passing her, quiet.</summary>
         IEnumerator BaseBlows()
         {

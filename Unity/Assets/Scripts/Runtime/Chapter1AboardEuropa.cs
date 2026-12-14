@@ -160,7 +160,7 @@ namespace Seven
             if (_strokeRoutine != null) { StopCoroutine(_strokeRoutine); _strokeRoutine = null; }
             _ik.ReleaseAll("the Europa debrief ends");
             yield return ExitStaging("the Europa debrief ends");
-            if (DemoBoot.CaptureDir != null)
+            if (DemoBoot.CaptureDir != null && !NaturalPad.On)                      // QF76 (4): not in a recording - the walk ends against the seat and she stood 19 s
             {
                 // QF13 (15) check: after standing up she walks off - her arms hang naturally (no hand still reaching for the cat)
                 Seven.Frozen = false; bool sd = Seven.ScriptDriven; Seven.ScriptDriven = true;

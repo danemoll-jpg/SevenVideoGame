@@ -243,16 +243,36 @@ namespace Seven
             // QF18 (2): the display SHOWS the two records side by side, their intervals lining up (no caption)
             var holo = HoloDisplay.Get();
             Coroutine recs = holo != null ? StartCoroutine(holo.Records()) : null;
+            // QF76 (5): "One moment" is said to her face (he was already batting at the display, his head away from her), then he sets to it
+            _catScripted = true; _ik.LookPos = CatFacePos; _ik.LookW = 1f; CatFaces(true);
+            yield return CatTurnTo(PilotHead, 0.45f);
+            CutPilot("two");
+            _ik.LookPos = CatFacePos;
+            yield return SayM("MAR_13C", 2, 2);                                  // Hmm. One moment.
+            CatFaces(false); _ik.LookW = 0f;
+            CutPilot("ots");
             Cat.LapNudge(-10f);                                                  // he turns toward the display
             StartCoroutine(CatMomentRouteBat(false));                            // QF16 (4): he bats at the route line
-            yield return SayM("MAR_13C", 2, 2);                                  // Hmm. One moment.
+            yield return Wait(1.5f);
             StartCoroutine(CatMomentRouteBat(true));                             // ... and sits with his paw still raised
             yield return SayM("MAR_13C", 3, 3);                                  // There. Those intervals match.
             CatPawDown();
             if (recs != null) yield return recs;
-            if (holo != null) Cut(holo.transform.position + PilotFwd * -0.9f + PilotRight * 0.3f + Up * 0.3f, holo.transform.position, 38f);
-            yield return ShotV("ma15_two_records_side_by_side");
-            yield return SayM("MAR_13C", 4, 5);                                  // They do... / They each kept a piece.
+            // QF76 (5): "They do." eye to eye, then the records he is talking about
+            _catScripted = true; CatFaces(true); _ik.LookPos = CatFacePos; _ik.LookW = 1f;
+            yield return CatTurnTo(PilotHead, 0.4f);
+            CutPilot("two"); _ik.LookPos = CatFacePos;
+            IEnumerator ToRecords()
+            {
+                yield return Wait(1.5f);
+                if (holo != null) Cut(holo.transform.position + PilotFwd * -0.9f + PilotRight * 0.3f + Up * 0.3f, holo.transform.position, 38f);
+                yield return ShotV("ma15_two_records_side_by_side");
+            }
+            var rec2 = StartCoroutine(ToRecords());
+            yield return SayM("MAR_13C", 4, 4);                                  // They do. The Mars chart gives us the departure route...
+            yield return rec2;
+            CatFaces(false); _ik.LookW = 0f; _catScripted = false;
+            yield return SayM("MAR_13C", 5, 5);                                  // They each kept a piece.
             if (holo != null) yield return holo.RouteCompletes();
             if (con != null) con.ShowMap("biaveh", "Biavian contact — Veyra  ·  beyond this solar system");
             WorldFlags.MarkCombined();

@@ -179,7 +179,7 @@ Camera: Over shoulder toward cube.; Hand approaches and touches.; Full-screen vi
 
 - `VEN_C09_01` **7** (spoken): That sapling… it was the great tree outside.
 - `VEN_C09_02` **Guardian** (spoken): You saw the first planting.
-- `VEN_C09_03` **7** (spoken): Someone was holding a seed. They were waiting for me to take it.
+- `VEN_C09_03` **7** (spoken): Someone was holding out a seed… as if they were waiting for someone to take it.
 - `VEN_C09_04` **Guardian** (spoken): The planting is in our record. That moment is not.
 - `VEN_C09_05` **7** (spoken): It felt like I knew them.
 

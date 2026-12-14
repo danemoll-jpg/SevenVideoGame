@@ -118,7 +118,7 @@ namespace Seven
                 // QF39 (1): the confrontation through the virtual pad (BossPilot's read of what a player sees, as real buttons) - it was
                 // played through 7's script flags, so the finale's switch presses were never proven on the real input path
                 if (BossFight.Active != null && !BossFight.Active.Over) { if (d.Seven.InFight) FightPad(BossFight.Active, d.Seven); else { _stick = Vector2.zero; } continue; }
-                if (d.WaitForLight) { _stick = Vector2.zero; stuckSince = Time.time; continue; }   // QF46 (18): behind cover until the light has passed, as a player would
+                if (d.WaitForLight) { _stick = Vector2.zero; stuckSince = Time.time; NaturalPad.Why("behind cover until the light has passed"); continue; }   // QF46 (18): behind cover until the light has passed, as a player would
                 var seven = d.Seven.transform.position;
                 if (!string.IsNullOrEmpty(d.Prompt) && _phase == 0 && _presses.Count == 0)
                 {
@@ -130,7 +130,9 @@ namespace Seven
                 if (d.WaitingFor != null && d.WaitingFor.StartsWith("resume the sharing")) { _stick = Vector2.zero; Press(X); _xs++; Log("X at the archive (no prompt in FIN_11)"); yield return WaitR(1.0f); continue; }
                 var m = d.NextMarker;
                 if (!m.HasValue) { _stick = Vector2.zero; continue; }
-                if (Flat(m.Value - seven).magnitude < 0.5f) { _stick = Vector2.zero; continue; }
+                // QF76 (4): while sneaking the marker only steps on at 0.45 m: stopping at 0.5 she stood in the open by the third cover until
+                // the light caught her, three times (rc35's longest pauses)
+                if (Flat(m.Value - seven).magnitude < (d.Sneaking ? 0.2f : 0.5f)) { _stick = Vector2.zero; continue; }
                 StickToward(m.Value, seven);
                 if (Time.time > _sideUntil)
                 {

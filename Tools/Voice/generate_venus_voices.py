@@ -56,6 +56,7 @@ TAGS = {
     "VEN_C13_21": "[laughing softly] That's not an answer.",   # QF63 4 (was "Fair point.", the same as VEN_B01_16)
     "VEN_B04_01": "[quietly, in awe, looking up] That tree's older than everything around it.",     # QF71 2
     "VEN_C09_01": "[slowly, realising] That sapling... it was the great tree outside.",               # QF71 2
+    "VEN_C09_03": "[puzzled, quietly] Someone was holding out a seed... as if they were waiting for someone to take it.",   # QF76 2
     "VEN_C09_05": "[puzzled, gently] It felt like I knew them.",                                       # QF71 2
     "VEN_C13_E2": "[warmly, a little dry] Of course you do. I'd expect nothing less.",
 }

@@ -89,6 +89,7 @@ namespace Seven
         }
         Vector3 SneakNext => _cover + 1 < L.Covers.Length ? L.Covers[_cover + 1].hide : L.CaughtAt;
         /// <summary>For a person at the pad it is the moment they would wait: in cover, the light on its way across (the player-style runs).</summary>
+        public bool Sneaking => _sneaking;                  // QF76 (4)
         public bool WaitForLight
         {
             get

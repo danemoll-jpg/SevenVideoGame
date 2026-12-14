@@ -577,9 +577,10 @@ namespace Seven
             SubjectLook.Set("BIA_07_N4", "the service opening above the glass", () => L.UpperOpening, 2f);
             var line = StartCoroutine(SayIds("BIA_07_N4"));       // There's a service opening above the glass. The control's beside you. (QF63: no longer answers BIA_07_07 before she asks)
             yield return Wait(1.6f);
-            yield return Shot("b24_the_upper_opening");
+            ImageGate.ExpectPoint(L.UpperOpening, "the service opening above the glass"); yield return Shot("b24_the_upper_opening");
+            yield return line;                                    // QF76 (6): the shot stays on the opening until she has finished saying it
             Shoot(L.OpeningControl + new Vector3(-1.6f, 1.4f, -1.8f), L.OpeningControl + Vector3.up * 1.0f, 36f, 0.4f);
-            while (Dlg.Busy) yield return null;
+            yield return Wait(1.0f);
             yield return Shot("b24b_the_control_beside_her_lit");
             // he glances up at the gap and gathers his feet under him (a clear close shot) - what Panther reads
             if (Ratwing != null) Shoot(Ratwing.position + Ratwing.forward * 3.2f + Ratwing.right * 1.4f + Vector3.up * 1.6f, Ratwing.position + Vector3.up * 1.4f, 34f, 0.01f);
