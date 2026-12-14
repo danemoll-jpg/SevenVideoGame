@@ -1,5 +1,11 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — Dan may add items — wait for the prompt
+1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan: unclear what he means). The idea is
+   that Panther ends up sitting at the top of every climb waiting for her. Say it plainly: CAT **"A pity. I do a lot of waiting at the
+   top of things."** (dry, looking down at her from the top of the bulkhead). Re-voice s03_C3 (Panther); update DIALOGUE.md,
+   VOICE-LINES.md and STORY.md's rule note.
+
 ## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
    didn't cover it: those fixed the **take** (now a telekinetic lift from 1.48 m, HAND CLEAR 0 frames), but the **vision touch** before
@@ -74,7 +80,7 @@
 - **Proof:** the second build: runs A (Mars, asteroid first; the race won) and B (Europa, mothership first; the race lost) both PASS from a new save to the credits: 9 / 9 pieces, 0 soft-locks, no bad pixels; SELF CLIP 0 of 783 frames (deepest touch 3.8 mm), ELBOW NATURAL 0, HAND CLEAR 0 in every chapter, CELL SOLID 0, STUCK STOP longest 0.3 s. Release gate PASS (no new or worse shot; the 8 known ones). Previews: `Docs/Previews/qf75/`.
 - **Walkthrough:** `Builds/Playthrough/rc35/`: the whole game, recorded on rc35: 8 files, 2 h 05 min, start to credits, nothing skipped (README with every QF75 moment). The player never ran in place for more than 0.5 s. Frames looked at: the guide light is in view at "What is that light?"; the drones are in view when mentioned and as they attack. The walk into Viper's bars is only in the check runs, not in the video (the video shows him shut in).
 
-## QF76: leftovers from QF75's checks (reported, not fixed - for Dan to triage)
+## QF75 leftovers (reported, not fixed - for Dan to triage; not part of Quick fix QF76)
 - **The seated talks (repeats in the checks):** LINE LOOK (QF46 10) fails for VEN_C13_03, MAR_13C_02 and MAR_13C_04: 7's head is turned 30-50 degrees away from Panther while the line is about looking at him.
 - **Cat cameras:** 16 of about 74 held shots of a cat film from more than 0.6 m above / below its eyes, most in the finale (FIN_02_06, FIN_03_S1, FIN_03_C2, FIN_03_06, FIN_04_02).
 - **Feet and knees off the floor (SEAT CONTACT):** aboard, 7 kneeling (left sole 3.7 cm up) and sitting in the chair at (0, 4.4) talking (soles 6 cm up); the finale's kneel (left knee 3 cm up).
