@@ -15,7 +15,31 @@ namespace Seven
     {
         Footprint _foot;                                           // QF70 (4): the holder's footprint volume (null = the meshes as in QF69)
         string _chapter, _what; Animator _an; SphereCollider _probe; readonly List<MeshCollider> _h = new List<MeshCollider>();
-        int _frames, _hitFrames; float _deepest; string _worst = "-";
+        int _frames, _hitFrames; float _deepest; string _worst = "-"; bool _arms; float _near = 9f;
+        /// <summary>QF75 (1): her forearms and elbows too (Mars: the hand was over the crystal, the forearm in the column).</summary>
+        bool ArmsInside()
+        {
+            bool hit = false;
+            foreach (bool right in new[] { true, false })
+            {
+                var lo = _an.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm); var ha = _an.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                if (lo == null || ha == null) continue;
+                for (int i = 0; i <= 5; i++)
+                {
+                    var p = Vector3.Lerp(lo.position, ha.position, i / 5f); float r = Mathf.Lerp(0.045f, 0.028f, i / 5f);
+                    if (_foot != null)
+                    {
+                        float sd = _foot.Signed(p) - r; if (p.y <= _foot.Floor - 0.05f) continue;
+                        _near = Mathf.Min(_near, sd);
+                        if (sd < 0f) { hit = true; if (-sd > _deepest) { _deepest = -sd; _worst = $"{(right ? "right" : "left")} forearm ({i * 20} % down) {(-sd * 100f):0.0} cm inside the footprint at {p.y - _foot.Floor:0.00} m"; } }
+                    }
+                    _probe.radius = r;                                  // (and the holder itself as it stands now: an opened cage's stems)
+                    foreach (var h in _h)
+                        if (h != null && Physics.ComputePenetration(_probe, p, Quaternion.identity, h, h.transform.position, h.transform.rotation, out _, out float d) && d > 0.003f) { hit = true; if (d > _deepest) { _deepest = d; _worst = $"{(right ? "right" : "left")} forearm in {h.name}"; } }
+                }
+            }
+            return hit;
+        }
         public static int Watched, Failed; static readonly List<string> _lines = new List<string>();
         static readonly HumanBodyBones[] Bones =
         {
@@ -52,11 +76,11 @@ namespace Seven
             return l;
         }
 
-        public static HandClearCheck Watch(string chapter, Animator an, Transform rune, Transform holder, string what, Footprint foot = null)
+        public static HandClearCheck Watch(string chapter, Animator an, Transform rune, Transform holder, string what, Footprint foot = null, bool arms = false)
         {
             if (an == null || rune == null) return null;
             var go = new GameObject("QF69_HandClearCheck"); go.layer = 2;
-            var c = go.AddComponent<HandClearCheck>(); c._chapter = chapter; c._what = what; c._an = an; c._foot = foot != null && foot.Count >= 3 ? foot : null;
+            var c = go.AddComponent<HandClearCheck>(); c._chapter = chapter; c._what = what; c._an = an; c._foot = foot != null && foot.Count >= 3 ? foot : null; c._arms = arms;
             c._probe = go.AddComponent<SphereCollider>(); c._probe.isTrigger = true; c._probe.radius = 0.012f;
             foreach (var mf in HolderMeshes(rune, holder))
             {
@@ -82,8 +106,9 @@ namespace Seven
                 {
                     // QF70 (4): the vertical volume over the holder's whole visible footprint (all heights over the floor)
                     float sd = _foot.Signed(t.position) - _probe.radius;
+                    if (t.position.y > _foot.Floor - 0.05f) _near = Mathf.Min(_near, sd);
                     if (t.position.y > _foot.Floor - 0.05f && sd < 0f) { hit = true; if (-sd > _deepest) { _deepest = -sd; _worst = $"{b} {(-sd * 100f):0.0} cm inside the footprint at {t.position.y - _foot.Floor:0.00} m"; } }
-                    continue;
+                    if (!_arms) continue;
                 }
                 foreach (var h in _h)
                 {
@@ -95,7 +120,15 @@ namespace Seven
                     }
                 }
             }
+            if (_arms && ArmsInside()) hit = true;
             if (hit) _hitFrames++;
+        }
+
+        public bool Blocks(Vector3 a, Vector3 b)
+        {
+            var d = b - a; float len = d.magnitude; if (len < 0.05f) return false; var ray = new Ray(a, d / len);
+            foreach (var h in _h) if (h != null && h.Raycast(ray, out var hit, len - 0.12f)) return true;
+            return false;
         }
 
         public bool Stop()

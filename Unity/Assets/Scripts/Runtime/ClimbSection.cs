@@ -426,9 +426,11 @@ namespace Seven
             var watch = StartCoroutine(Watch(r));
             IEnumerator WalkTo(Vector3 to, float tol, float timeout)
             {
+                float leg = Flat(to - s7.transform.position).magnitude;                              // QF75 (4): a long leg is run, as a person would
                 for (float t = 0f; t < timeout; t += Time.deltaTime)
                 {
                     var d = Flat(to - s7.transform.position); if (d.magnitude < tol) break;
+                    s7.ScriptRun = s7.Current == ChapterSeven.Mode.Free && d.magnitude > 2.5f && leg > 6f;
                     s7.ScriptMove = Err(d.normalized) * Mathf.Clamp01(d.magnitude * 1.5f + 0.25f); yield return null;
                 }
                 s7.ScriptMove = Vector3.zero;
@@ -504,7 +506,7 @@ namespace Seven
             if (s7.Current != ChapterSeven.Mode.Free || Mathf.Abs(s7.transform.position.y - O.y) > 0.3f) { r.FailedAt = "the let go"; goto done; }
             r.Ok = true;
         done:
-            s7.ScriptMove = Vector3.zero; s7.ScriptJump = s7.ScriptCrouch = s7.ScriptLetGo = false;
+            s7.ScriptMove = Vector3.zero; s7.ScriptRun = false; s7.ScriptJump = s7.ScriptCrouch = s7.ScriptLetGo = false;
             r.Seconds = Time.time - t0;
             StopCoroutine(watch);
         }

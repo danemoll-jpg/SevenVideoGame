@@ -129,7 +129,9 @@ namespace Seven
         public event System.Action<string> Moment;
         protected void Raise(string m) { try { Moment?.Invoke(m); } catch (System.Exception e) { Debug.LogWarning("[Seven] boss moment handler: " + e.Message); } }
         /// <summary>QF23 (19): his energy has reached this phase's mark but its objective is not done yet - the fight waits on it.</summary>
-        public bool WaitingOnObjective => Def != null && !Over && !ObjectiveDone && (Phase < Def.phases.Length - 1 ? P.endAt >= 0f && Energy <= P.endAt + 1e-4f : LastNeedsObjective && Energy <= Def.dazedAt + 1e-4f);
+        public bool WaitingOnObjective => Def != null && !Over && !ObjectiveDone && (Phase < Def.phases.Length - 1 ? P.endAt >= 0f && Energy <= P.endAt + 1e-4f : (LastNeedsObjective && Energy <= Def.dazedAt + 1e-4f || FinalObjectiveWaits));
+        /// <summary>QF75 (4): a last phase that ends only with its objective (Tunneler's conduit): true once only that is left - the mark pulses, the place is lit.</summary>
+        protected virtual bool FinalObjectiveWaits => false;
         // ---- QF45 (13): hooks for a fight whose phases end at something she makes happen
         /// <summary>The last phase ends with its objective too (the Machinist's third clamp), not with the daze.</summary>
         protected virtual bool LastNeedsObjective => false;
@@ -252,13 +254,14 @@ namespace Seven
         string PressLabel() { if (Paused) return null; _pressEval = true; try { return ObjectiveUseLabel(); } finally { _pressEval = false; } }
         bool UseIsNear() { if (Paused) return false; var o = PilotObjective(); return o.HasValue && o.Value.how == "use" && Flat(o.Value.at - Her).magnitude < UseNear; }
         /// <summary>QF19 (2): the camera eases a little toward a thing she just shut down (and a small shake).</summary>
-        protected void NudgeCamera(Vector3 at) { StartCoroutine(Nudge(at)); }
-        IEnumerator Nudge(Vector3 at)
+        protected void NudgeCamera(Vector3 at) { CameraShake.Quake(0.35f, 0.35f); StartCoroutine(Nudge(at)); }
+        /// <summary>QF75 (4): a line points at something during the fight - the camera turns most of the way to it.</summary>
+        public void LookToward(Vector3 at) { StartCoroutine(Nudge(at, 0.85f, 110f)); }
+        IEnumerator Nudge(Vector3 at, float part = 0.45f, float most = 40f)
         {
-            CameraShake.Quake(0.35f, 0.35f);
             if (Cam == null) yield break;
             var to = Flat(at - Her); if (to.sqrMagnitude < 0.01f) yield break;
-            float want = Quaternion.LookRotation(to).eulerAngles.y, off = Mathf.DeltaAngle(Cam.Yaw, want), turn = Mathf.Clamp(off * 0.45f, -40f, 40f), done = 0f;
+            float want = Quaternion.LookRotation(to).eulerAngles.y, off = Mathf.DeltaAngle(Cam.Yaw, want), turn = Mathf.Clamp(off * part, -most, most), done = 0f;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f) { float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t)); Cam.Yaw += turn * k - done; done = turn * k; yield return null; }
         }
         /// <summary>Things on the ground a player steps round (a surfaced creature).</summary>
@@ -360,6 +363,7 @@ namespace Seven
         {
             Log(StunSummary());
             Log(CombatSummary());
+            { var fo = BossPilot.FollowSummary(this); if (fo != null) Log(fo); }
             float len = Time.time - FightStart, min = Mathf.Max(0.01f, len / 60f);
             var per = new List<string>(); foreach (var kv in AttackCount) per.Add($"{kv.Key} {kv.Value}");
             return $"BOSS {Def.id}: fight length {Mathf.FloorToInt(len / 60f)}:{len % 60f:00} ({len:0} s), attacks {Attacks} ({Attacks / min:0.0}/min: {string.Join(", ", per)}), her presses: dodge {_herDodges}, jump {_herHops}, block {_herBlocks}, telekinesis {_herTk}, hits she took {HitsOnHer}, she went down {Knockdowns}x, " +

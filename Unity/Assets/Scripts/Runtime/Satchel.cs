@@ -26,6 +26,16 @@ namespace Seven
         const float Off = 0.0015f;
         public static readonly List<Satchel> All = new List<Satchel>();
         /// <summary>-oldstow (check runs): her left hand crosses to the right hip as it did in QF71 / QF72 - SELF CLIP must FAIL on it.</summary>
+        /// <summary>QF75 (3): QF73's arm (the elbow thrown out sideways), for proving ELBOW NATURAL.</summary>
+        public static readonly bool OldElbow = Array.IndexOf(Environment.GetCommandLineArgs(), "-oldelbow") >= 0;
+        /// <summary>-elbow back,out,downOut,turn,beside,rest,wrist,restOut,upright,fingersOut: where her elbow points (check runs; to tune without a build).</summary>
+        static readonly float[] Elb = ElbowArgs();
+        static float[] ElbowArgs()
+        {
+            var d = new[] { 0.50f, 0.46f, 0.30f, 10f, 0.0f, 0.0f, 35f, 0.08f, 22f, 0.25f }; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-elbow"); if (i < 0 || i + 1 >= a.Length) return d;
+            var p = a[i + 1].Split(','); for (int k = 0; k < d.Length && k < p.Length; k++) if (float.TryParse(p[k], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v)) d[k] = v;
+            return d;
+        }
         public static readonly bool OldStow = Array.IndexOf(Environment.GetCommandLineArgs(), "-oldstow") >= 0;
         public static Satchel Of(GameObject seven)
         {
@@ -244,21 +254,60 @@ namespace Seven
         Vector3 PalmNow => _palmAt + (transform.position - _palmRoot) * _palmRide;
         /// <summary>The crystal's centre from the palm: its own thickness along the palm's normal.</summary>
         float Reach(Vector3 n) => _surf != null ? _surf.Along(-n) + 0.004f : RuneSizes.R;
+        float _wider;                                                 // the cube (flat faces, her leaning into Venus's pose): the elbow a little further out, off her ribs
+        /// <summary>The crystal in her hand rides with her body when a wall moves her - before the hold's hands go to it (they reached for where it had been a frame ago).</summary>
+        public void RideCrystal() { if (_inHand != null && _crySet) _inHand.position = _cryAt + (transform.position - _cryRoot) * _cryRide; }
         void ArmLate()
         {
-            _lateRoot = transform.position; var palmAt = PalmNow;
-            if (_inHand != null && _crySet) _inHand.position = _cryAt + (transform.position - _cryRoot) * _cryRide;
-            if (_armW <= 0.001f || _an == null) return;
+            _lateRoot = transform.position; var palmAt = PalmNow; RideCrystal();
+            if (_armW <= 0.001f && _inHand == null || _an == null) return;
             var h = B(HumanBodyBones.RightHand); var sh = B(HumanBodyBones.RightUpperArm); if (h == null || sh == null) return;
             var fw = Flat(transform.forward).normalized; var rt = Vector3.Cross(Vector3.up, fw);
             // her other arm just hangs: the idle rests its fingers a few mm in her thigh - the whole arm a little out, eased back with the rest
             var lu = B(HumanBodyBones.LeftUpperArm); var lh = B(HumanBodyBones.LeftHand);
-            if (!OldStow && lu != null && lh != null) { float hang = Mathf.InverseLerp(0.30f, 0.45f, lu.position.y - lh.position.y); lu.rotation = Quaternion.AngleAxis(-5f * hang * Mathf.SmoothStep(0f, 1f, _armW), fw) * lu.rotation; }
+            if (!OldStow && lu != null && lh != null) { float hang = Mathf.InverseLerp(0.30f, 0.45f, lu.position.y - lh.position.y); lu.rotation = Quaternion.AngleAxis(-5f * hang * Mathf.SmoothStep(0f, 1f, _inHand != null ? 1f : _armW), fw) * lu.rotation; }
             // the elbow: out to the side while the crystal is still in front of her (clear of her ribs), back and low once her hand is down by her hip
             float down = Mathf.Clamp01(Mathf.InverseLerp(0.22f, 0.42f, sh.position.y - palmAt.y));
             var pole = sh.position - fw * Mathf.Lerp(0.25f, 0.6f, down) + rt * Mathf.Lerp(0.85f, 0.26f, down) - Vector3.up * 0.45f;
-            float w = Mathf.SmoothStep(0f, 1f, _armW);
-            for (int pass = 0; pass < 2; pass++)
+            float w = Mathf.SmoothStep(0f, 1f, _armW); ArmNatural.Owns = w > 0.5f;
+            var rig = OldElbow ? null : ArmNatural.Of(_an);
+            if (rig != null && rig.Ok)
+            {
+                // QF75 (3): her elbow behind her and a little out, folding only forward, the upper arm by her side; her chest turns a few
+                // degrees toward the pocket; her fingers follow her forearm
+                if (_spine != null) _spine.rotation = Quaternion.AngleAxis(-Elb[8] * w * down, rt) * _spine.rotation;       // she straightens up to reach it (her idle leans forward: the hand was behind her shoulder)
+                if (_chest != null) _chest.rotation = Quaternion.AngleAxis(Elb[3] * w * Mathf.Lerp(0.4f, 1f, down), Vector3.up) * _chest.rotation;
+                // while a big crystal is still in front of her, before it goes down: her elbow was only 16 degrees out, brushing her ribs as she breathed
+                var low = B(HumanBodyBones.RightLowerArm); float len = low != null ? Vector3.Distance(sh.position, low.position) + Vector3.Distance(low.position, h.position) : 0.5f;
+                float still = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.80f, 0.95f, Vector3.Distance(sh.position, palmAt) / len)) * (1f - down); ArmNatural.Note = $"down {down:0.00} reach {Vector3.Distance(sh.position, palmAt) / len:0.00} still {still:0.00}";
+                pole = sh.position - fw * Mathf.Lerp(0.3f, Elb[0], down) + rt * (Mathf.Lerp(Elb[1], Elb[2], down) + _wider * (1f - down * 0.5f) + (_wider - 0.04f) * 1.8f * still) - Vector3.up * (Mathf.Lerp(0.5f, 0.25f, down) - (_wider - 0.04f) * 1.8f * still);
+                // the big crystals (the cube, the sphere): the elbow a few cm further out while the pocket takes the arm over, eased in (rc35 run A: her upper arm 9 mm in her ribs for two frames)
+                float more = (_wider - 0.04f) * 0.35f * Mathf.SmoothStep(0f, 1f, _armW * 3.5f);
+                if (w < 0.999f) ArmNatural.Align(rig, 1f, rt, fw, more);             // where it starts from (the hold she had it in) is a natural arm too
+                Quaternion u0 = rig.U.localRotation, l0 = rig.L.localRotation, h0 = rig.H.localRotation; var finger = _finger; var q = h.rotation; var wrist = h.position;
+                for (int pass = 0; pass < 4; pass++)
+                {
+                    if (!HandHold.Palm(_an, true, out var pc, out _, out _)) return;
+                    // the fingers decide (they follow the forearm); the palm turns round them as near as it can to what it holds
+                    var n = Vector3.ProjectOnPlane(_palmN, finger).normalized; if (n.sqrMagnitude < 0.01f) n = _palmN;
+                    q = HandHold.HandRotation(_an, true, n, finger);
+                    var at = _surf != null && _glueW > 0f ? palmAt + (_palmN - n) * Reach(_palmN) : palmAt;          // (the crystal stays on its way)
+                    wrist = at - q * Quaternion.Inverse(h.rotation) * (pc - h.position);
+                    ArmNatural.Solve(rig, wrist, pole, q, 1f);
+                    var fore = (h.position - rig.L.position).normalized; finger = Vector3.RotateTowards(fore, _finger, Elb[6] * Mathf.Deg2Rad, 0f);      // a wrist bends this much at ease
+                }
+                if (w < 0.999f)
+                {
+                    // on its way there: the hand goes from where it was to where it is wanted and the arm is solved for it (turning the joints
+                    // half way between the two poses lifted the elbow over her shoulder or drew it into her ribs for a frame)
+                    rig.U.localRotation = u0; rig.L.localRotation = l0; rig.H.localRotation = h0;
+                    // (an empty hand leaves / comes back to the idle's place, its fingers brushing her thigh: a few mm further out on the way)
+                    var clear = _inHand == null ? rt * 0.012f * Mathf.Min(1f, w * 8f) * (1f - w) : Vector3.zero;
+                    ArmNatural.Solve(rig, Vector3.Lerp(h.position, wrist, w) + clear, pole, Quaternion.Slerp(h.rotation, q, w), 1f);
+                    ArmNatural.Align(rig, 1f - w, rt, fw, more);
+                }
+            }
+            else for (int pass = 0; pass < 2; pass++)
             {
                 if (!HandHold.Palm(_an, true, out var pc, out _, out _)) return;
                 var q = HandHold.HandRotation(_an, true, _palmN, _finger);
@@ -283,19 +332,19 @@ namespace Seven
 
         // the pocket's mouth as a plane the crystal goes through: leaning (it slips down and in), through the mouth
         Vector3 MouthN => (Normal * 0.86f + Vector3.up * 0.5f).normalized;
-        Vector3 Beside => Opening + Normal * 0.145f + Vector3.up * 0.10f;          // the crystal's centre, held beside her hip
+        Vector3 Beside => Opening + Normal * (OldElbow ? 0.145f : 0.12f) + Vector3.up * (OldElbow ? 0.10f : Elb[4]);          // the crystal's centre, held beside her hip
         Vector3 Within => Opening - Normal * 0.125f - Vector3.up * 0.06f;          // and inside, past the plane
         Vector3 PalmIn => (-Normal * 0.97f - Vector3.up * 0.12f).normalized;       // her palm faces her hip
-        Vector3 FingersDown => (Vector3.down + Flat(transform.forward).normalized * 0.16f).normalized;
-        Vector3 HandRest => Opening + Normal * 0.066f + Vector3.up * 0.025f;        // where her palm stops: flat by the pocket, not in her hip
+        Vector3 FingersDown => (Vector3.down + Flat(transform.forward).normalized * 0.16f + Normal * (OldElbow ? 0f : Elb[9])).normalized;
+        Vector3 HandRest => Opening + Normal * (OldElbow ? 0.066f : Elb[7]) + Vector3.up * (OldElbow ? 0.025f : Elb[5]);        // where her palm stops: flat by the pocket, not in her hip
         static Vector3 Bez(Vector3 a, Vector3 c, Vector3 b, float t) => Vector3.Lerp(Vector3.Lerp(a, c, t), Vector3.Lerp(c, b, t), t);
-        Vector3 Round(Vector3 rt, Vector3 fw) => Opening + rt * 0.24f + fw * 0.24f + Vector3.up * 0.18f;
+        Vector3 Round(Vector3 rt, Vector3 fw) => OldElbow ? Opening + rt * 0.24f + fw * 0.24f + Vector3.up * 0.18f : Opening + rt * 0.17f + fw * 0.25f + Vector3.up * 0.17f;
 
         /// <summary>QF73 (1): the crystal in her hands goes into her right hip pocket: her right hand alone takes it, carries it down beside her
         /// hip and slips it in; the look inside. ~2.2 s + the look. release: the caller's own carry lets go. cam: the scene's camera.</summary>
         public IEnumerator Stow(Transform crystal, int index, ChapterCamera cam, string prefix, Action release = null, bool closeUp = true)
         {
-            index = Mathf.Clamp(index, 0, RecordSet.All.Length - 1); var rec = RecordSet.All[index];
+            index = Mathf.Clamp(index, 0, RecordSet.All.Length - 1); var rec = RecordSet.All[index]; _wider = index == 1 ? 0.15f : index == 6 ? 0.12f : 0.04f;
             if (!_ready) { for (float w = 0f; w < 1f && !_ready; w += Time.deltaTime) yield return null; }
             if (!_ready && TryFit()) Log($"POCKET (QF73 1): fitted at the {rec.Name}'s take (it had not been yet)");
             if (!_ready || crystal == null) { if (crystal != null) crystal.gameObject.SetActive(false); Log($"IN POCKET (QF73 1) {rec.Name}: FAIL - the pocket was not ready"); yield break; }
@@ -315,7 +364,7 @@ namespace Seven
             bool letGo = false;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
             {
-                _armW = 1f; _palmN = side; _finger = (fw + Vector3.up * 0.1f).normalized; PalmTo(p0 - side * Reach(side), 1f); CryTo(p0, 1f); _glueW = Mathf.Clamp01((t - 0.7f) / 0.3f);
+                _armW = OldElbow ? 1f : Mathf.Clamp01(t / 0.35f); _palmN = side; _finger = (fw + Vector3.up * 0.1f).normalized; PalmTo(p0 - side * Reach(side), 1f); CryTo(p0, 1f); _glueW = Mathf.Clamp01((t - 0.7f) / 0.3f);
                 // the hold before it lets go only once the pocket arm has the whole arm (its elbow drew into her ribs in between: SELF CLIP)
                 if (t > 0.4f && !letGo) { letGo = true; hold.Release($"the {rec.Name}: her right hand takes it, down to her pocket"); ik.RightW = 0f; ik.RightPalmW = 0f; ik.LeftW = 0f; ik.LeftPalmW = 0f; }
                 if (OldStow) OldLeft(ik); yield return null;
@@ -380,6 +429,13 @@ namespace Seven
                 yield return null;
             }
             PortalOff(swap); PortalPlane(false);
+            if (DemoBoot.CaptureDir != null && ChapterCapture.I != null)
+            {   // QF75 (3): mid-take-out from her side and her front
+                var l75 = transform.position + Vector3.up * 1.17f + rt * 0.08f; string n75 = $"qf75_03_out_{index + 1}"; ChapterCapture.I.Log("QF75 3: " + nm + " coming out of her pocket - side and front frames");
+                SeeHer(rt, fw);
+                ImageGate.ExpectSide(n75 + "_side", transform, $"7 taking the {nm} out of her pocket (side)"); yield return ChapterCapture.I.ShotFrom(n75 + "_side", ClearCam(l75, l75 + rt * 1.75f + fw * 0.35f + Vector3.up * 0.12f, l75 + rt * 1.5f + fw * 0.8f + Vector3.up * 0.12f), l75, 42f);
+                ImageGate.ExpectSide(n75 + "_front", transform, $"7 taking the {nm} out of her pocket (front)"); yield return ChapterCapture.I.ShotFrom(n75 + "_front", FrontCam(l75, rt, fw), l75, 42f);
+            }
             var to = transform.position + Vector3.up * 1.12f + fw * 0.34f + rt * 0.08f; var side = (-rt * 0.9f - fw * 0.1f - Vector3.up * 0.15f).normalized; ik.LookPos = to;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.65f)
             {
@@ -429,6 +485,18 @@ namespace Seven
         static readonly List<Vector3> _alsoSee = new List<Vector3>();              // (her head, her elbow and the pocket: a rib column hid her arm in Venus)
         static bool Sees(Vector3 c, Vector3 look) { if (!ChapterCamera.ClearLine(c, look)) return false; foreach (var p in _alsoSee) if (!ChapterCamera.ClearLine(c, p)) return false; return true; }
         void SeeHer(Vector3 rt, Vector3 fw) { _alsoSee.Clear(); _alsoSee.Add(transform.position + Vector3.up * 1.62f); _alsoSee.Add(Opening + Normal * 0.22f + Vector3.up * 0.12f); _alsoSee.Add(Opening + rt * 0.36f + Vector3.up * 0.3f); }
+        /// <summary>QF75 (3): in front of her with her head, her chest, her elbow and her hand all in the clear (over a pedestal if one stands there).</summary>
+        Vector3 FrontCam(Vector3 look, Vector3 rt, Vector3 fw)
+        {
+            var el = B(HumanBodyBones.RightLowerArm); var ha = B(HumanBodyBones.RightHand); var hd = B(HumanBodyBones.Head); Vector3 best = look + fw * 1.65f; int bestN = -1;
+            foreach (float up in new[] { 0.12f, 0.5f, 0.9f, 1.3f }) foreach (float m in new[] { 1.7f, 1.4f, 2.1f }) foreach (float a in new[] { 50f, 58f, 42f, 28f, 12f })
+            {
+                var c = look + Quaternion.AngleAxis(a, Vector3.up) * fw * m + Vector3.up * up; if (RideProbe.Overlap(c, 0.2f, null, null, false)) continue;
+                int n = 0; foreach (var p in new[] { look, hd.position, el.position, ha.position, ha.position - Vector3.up * 0.12f, look - Vector3.up * 0.35f }) if (Sees(c, p)) n++;
+                if (n == 6) return c; if (n > bestN) { bestN = n; best = c; }
+            }
+            return best;
+        }
         public static Vector3 ClearCam(Vector3 look, params Vector3[] cands)
         {
             foreach (var c in cands) if (Sees(c, look) && !RideProbe.Overlap(c, 0.2f, null, null, false)) return c;

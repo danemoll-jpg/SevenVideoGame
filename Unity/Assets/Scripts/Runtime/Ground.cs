@@ -22,6 +22,24 @@ namespace Seven
         public static float DeckRadius = 7.5f;                         // walkable radius along the curved wall
         public static readonly List<Sector> DeckSectors = new List<Sector>();   // angle range (deg, atan2(z,x)) -> max radius
         public static readonly List<Circle> Obstacles = new List<Circle>();    // furniture footprints
+        /// <summary>QF75 (2): solid boxes (walls, bars) in world X / Z. Every way of moving goes through <see cref="ClampToArena"/> (walk, run,
+        /// dodge, jump, a fight step), so nothing that uses it can be inside one; out again by the side she came from.</summary>
+        public struct Box { public string Name; public float X0, X1, Z0, Z1; public Box(string n, float x0, float x1, float z0, float z1) { Name = n; X0 = x0; X1 = x1; Z0 = z0; Z1 = z1; } public bool Has(Vector3 p, float pad = 0f) => p.x > X0 - pad && p.x < X1 + pad && p.z > Z0 - pad && p.z < Z1 + pad; }
+        public static readonly List<Box> Boxes = new List<Box>();
+        /// <summary>The same for a body in the air (a jump has no floor to be clamped to).</summary>
+        public static Vector3 OutOfBoxes(Vector3 p, float r) { if (Boxes.Count == 0) return p; var q = OutOfBoxes(new Vector2(p.x, p.z), r); return new Vector3(q.x, p.y, q.y); }
+        static Vector2 OutOfBoxes(Vector2 q, float r)
+        {
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var b in Boxes)
+                {
+                    float x0 = b.X0 - r, x1 = b.X1 + r, z0 = b.Z0 - r, z1 = b.Z1 + r;
+                    if (q.x <= x0 || q.x >= x1 || q.y <= z0 || q.y >= z1) continue;
+                    float l = q.x - x0, rr = x1 - q.x, d = q.y - z0, u = z1 - q.y, m = Mathf.Min(Mathf.Min(l, rr), Mathf.Min(d, u));
+                    if (m == l) q.x = x0; else if (m == rr) q.x = x1; else if (m == d) q.y = z0; else q.y = z1;
+                }
+            return q;
+        }
         /// <summary>Temporarily ignored obstacle (7's chair while she walks into it to sit).</summary>
         public static int IgnoreObstacle = -1;
 
@@ -130,6 +148,7 @@ namespace Seven
                     float min = o.R + bodyRadius;
                     if (d.sqrMagnitude < min * min) q = o.C + (d.sqrMagnitude > 1e-8f ? d.normalized : Vector2.right) * min;
                 }
+                if (Boxes.Count > 0) q = OutOfBoxes(q, bodyRadius);
                 bool inside = false;
                 foreach (var zn in Zones) if (zn.Usable && zn.Contains(q.x, q.y, bodyRadius)) { inside = true; break; }
                 if (!inside)
@@ -150,6 +169,7 @@ namespace Seven
                         if (d < best) { best = d; bq = c; }
                     }
                     q = bq;
+                    if (Boxes.Count > 0) q = OutOfBoxes(q, bodyRadius);
                 }
                 p.x = q.x; p.z = q.y;
             }

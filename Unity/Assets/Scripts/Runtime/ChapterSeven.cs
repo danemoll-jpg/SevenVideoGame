@@ -22,6 +22,7 @@ namespace Seven
 
         public enum Mode { Free, Locked, Touch, Gesture, Look, Float, Air, Hang, Climb, Land, Fight, Ride }
         public Mode Current { get; private set; } = Mode.Free;
+        SpotWatch.Held _held;                                          // QF75 (4)
         /// <summary>QF30: the 7 in the active scene (the check-run watchers read her).</summary>
         public static ChapterSeven Live { get { if (_live == null || !_live.isActiveAndEnabled) _live = FindFirstObjectByType<ChapterSeven>(); return _live; } }
         static ChapterSeven _live;
@@ -325,6 +326,9 @@ namespace Seven
                     if (State == clip) SetSpeed(animSpeed);
                 }
                 _idleFor = 0f;
+                // QF75 (4): something holds her - she stands against it (the clip used to run on, on the spot) and goes on the moment she moves
+                if (_held.Tick(transform.position, step.magnitude)) { Speed = 0f; if (State != "idle") Play("idle", 0.2f, 1f, false); }
+                else
                 if (State != clip) Play(clip, analog ? 0.22f : 0.15f, animSpeed, false);
                 FaceTowards(transform.position + v, 540f);
             }

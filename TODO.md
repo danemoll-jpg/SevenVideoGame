@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — to do (items 1–4)
+## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
    didn't cover it: those fixed the **take** (now a telekinetic lift from 1.48 m, HAND CLEAR 0 frames), but the **vision touch** before
    it (rc34 walkthrough 04_mars.mp4 ~10:48-10:55: STAND SPOT 0.51 m from the tetrahedron's axis, her hand IK pulled +13 cm onto the
@@ -53,6 +53,37 @@
      these framings part of the game itself (a short camera turn to the subject on such lines) so players see them too.
    - Check: in the new recording, frames at s04_G1 (the light in view) and the Mars drones' attack (the drones in view); logs STUCK STOP
      (0 seconds of running in place), OBJECTIVE FOLLOWED per boss.
+
+### QF75 status (2026-12-13)
+- **In plain words:** a **big round** (the touch, the pocket and the walkthrough player are used by every chapter), so: the full proof, whole-game runs A and B from a new save
+  plus the release gate. Released as **1.1.0-rc35** (build 2042, `game-2042`, Latest, + `starter-2042`). **Time: about 6 h 30 to publishing (15:44-22:10), then the recording. Full builds: 2** (+ about 22 short test builds): the first
+  proof passed start to credits but caught her upper arm 7-9 mm in her side for a frame or two with the Venus cube, and one finale test picture with a chime in front of the lens;
+  both fixed, then the proof was run again. Her hands never reach the pedestals now, the cell is solid, her arm bends like an arm, and the recorded game plays like a story.
+- **1 The vision touch (repeat):** she stands outside the whole footprint of the holder and the crystal rises about 20 cm and comes out to her hand, in all seven chapters; it
+  settles back afterwards. **Why the earlier fixes didn't cover it:** QF69 14 and QF70 4 changed and measured only the **take**; the touch before it has its own code, still stood her
+  at the stone, and HAND CLEAR never ran there. It also tested only her hand bones: her forearm is what went through the column. HAND CLEAR covers the touch, both arms and fingers now.
+- **2 Viper's cell:** solid from every side, for her, Panther and people on foot: walking, running, jumping, dodging. **Cause:** the cell's collision was copied while its gate was
+  still raised, and jumps ignored it altogether. Check **CELL SOLID**: 24 dashes from all round, 0 through; she stops 0.25 m short of the bars.
+- **3 Her elbow, in and out of the pocket (repeat):** the elbow now bends only about its own hinge, behind her and a little out; the turn the hand needs is shared between forearm and
+  wrist; she straightens up a little to reach. **Why QF73 didn't cover it:** it checked only that the arm didn't go through her body, never how it bent: the elbow was thrown out
+  sideways and the forearm folded across its hinge (the old arm fails the new check in 56 of 62 frames). Check **ELBOW NATURAL**: 0 frames past range; SELF CLIP 0. It is solved in
+  code from her own skeleton's hinge, not a Mixamo clip (none of the clips here is a pocketing).
+- **4 The walkthrough player:** it stops at once when something is in its way and goes round (**STUCK STOP**); runs every long stretch on foot except the talk-walks; plans a way round a
+  boss to the objective as soon as it appears (**OBJECTIVE FOLLOWED**). In the game itself the camera now turns to what a line is about (**LINE LOOK**): the guide light at "What is that
+  light?" (its first orb used to be behind a wall), the sentry drones, the fight controls, Ratwing's first pass.
+- **Proof:** the second build: runs A (Mars, asteroid first; the race won) and B (Europa, mothership first; the race lost) both PASS from a new save to the credits: 9 / 9 pieces, 0 soft-locks, no bad pixels; SELF CLIP 0 of 783 frames (deepest touch 3.8 mm), ELBOW NATURAL 0, HAND CLEAR 0 in every chapter, CELL SOLID 0, STUCK STOP longest 0.3 s. Release gate PASS (no new or worse shot; the 8 known ones). Previews: `Docs/Previews/qf75/`.
+- **Walkthrough:** `Builds/Playthrough/rc35/`: the whole game, recorded on rc35 (README with every QF75 moment).
+
+## QF76: leftovers from QF75's checks (reported, not fixed - for Dan to triage)
+- **The seated talks (repeats in the checks):** LINE LOOK (QF46 10) fails for VEN_C13_03, MAR_13C_02 and MAR_13C_04: 7's head is turned 30-50 degrees away from Panther while the line is about looking at him.
+- **Cat cameras:** 16 of about 74 held shots of a cat film from more than 0.6 m above / below its eyes, most in the finale (FIN_02_06, FIN_03_S1, FIN_03_C2, FIN_03_06, FIN_04_02).
+- **Feet and knees off the floor (SEAT CONTACT):** aboard, 7 kneeling (left sole 3.7 cm up) and sitting in the chair at (0, 4.4) talking (soles 6 cm up); the finale's kneel (left knee 3 cm up).
+- **PANTHER GAZE, the meal:** he looks over 60 degrees away from her for 4 frames (first proof).
+- **VEHICLE PATH:** the Mars transport 5 degrees off the slope in 1 frame (first proof).
+- **CAT_09, the sphere in her hands:** her wrist bends 73-76 degrees while she holds it; over the whole run the deepest hold is the dodecahedron, 7 mm into her hand.
+- **SCREEN VIEW, FIN_08:** Europa's screen is behind the barrier control's light column from where she gets control.
+- **Venus, VEN_C05's push-in on the device:** a root arch stands in front of the glow (`qf50_08c`).
+- **Flat-looking pictures:** about 215 of 1790 whole-game pictures are low in contrast (fight moments in the fog; the same kinds as before). The release gate itself is clean.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)
 1. **Chapter 1: Panther's "Couldn't you just float up there?" comes before he has seen her telekinesis** (Dan). The joke (s03_C1-C3,

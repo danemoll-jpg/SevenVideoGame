@@ -125,6 +125,7 @@ namespace Seven
                 for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(g - P7)), 300f * Time.deltaTime); yield return null; }
                 Shoot(Head7 - Flat(g - P7).normalized * 2.2f + Vector3.Cross(Vector3.up, Flat(g - P7).normalized) * 0.9f + Vector3.up * 0.4f, g, 48f, 0.01f);
                 AudioKit.Play("stone_door", L.RootGateIn, 0.6f, 0.1f, AudioKit.Bus.Sfx, 40f);
+                SubjectLook.Set("VEN_C05_P1", "the jammed root gate", () => L.RootGate + Vector3.up * 2f, 4f);
                 yield return SayDescent(1);                                      // That's not opening from this side.
                 var wall = new Vector3(75f, -9f, 131f);
                 Shoot(new Vector3(75.4f, -3.0f, 138.2f), new Vector3(75.0f, -11.5f, 127.5f), 56f, 0.01f);      // the root wall going down beside it (from the lookout, down into the slot)
@@ -271,7 +272,7 @@ namespace Seven
             DescentBotActive = true; _descentT0 = Time.time;
             var s7 = Seven; s7.ScriptDriven = true; var rnd = new System.Random(human ? 43 : 7);
             float J() => human ? (float)(rnd.NextDouble() * 0.5 - 0.15) : 0f;
-            IEnumerator Walk(Vector3 to, float tol = 0.3f, float max = 12f) { for (float t = 0f; t < max; t += Time.deltaTime) { var d = Flat(to - P7); if (d.magnitude < tol) break; s7.ScriptMove = s7.Current == ChapterSeven.Mode.Free ? d.normalized * Mathf.Clamp01(d.magnitude * 1.5f + 0.25f) : Vector3.zero; yield return null; } s7.ScriptMove = Vector3.zero; }
+            IEnumerator Walk(Vector3 to, float tol = 0.3f, float max = 12f) { float leg = Flat(to - P7).magnitude; for (float t = 0f; t < max; t += Time.deltaTime) { var d = Flat(to - P7); if (d.magnitude < tol) break; s7.ScriptRun = s7.Current == ChapterSeven.Mode.Free && d.magnitude > 1.2f && leg > 2.5f; s7.ScriptMove = s7.Current == ChapterSeven.Mode.Free ? d.normalized * Mathf.Clamp01(d.magnitude * 1.5f + 0.25f) : Vector3.zero; yield return null; } s7.ScriptMove = Vector3.zero; }
             IEnumerator Face(Vector3 dir) { for (float t = 0f; t < 0.4f; t += Time.deltaTime) { s7.transform.rotation = Quaternion.RotateTowards(s7.transform.rotation, Quaternion.LookRotation(dir), 400f * Time.deltaTime); yield return null; } }
             IEnumerator Late() { float l = J(); if (l > 0f) yield return new WaitForSeconds(l); }
             int retries = 0;
@@ -334,7 +335,7 @@ namespace Seven
             yield return Late(); _leverHit = true;
             while (!_released) yield return null;
             while (_cut) yield return null;
-            s7.ScriptMove = Vector3.zero; s7.ScriptJump = s7.ScriptCrouch = s7.ScriptLetGo = false;
+            s7.ScriptMove = Vector3.zero; s7.ScriptRun = false; s7.ScriptJump = s7.ScriptCrouch = s7.ScriptLetGo = false;
             if (!Auto) s7.ScriptDriven = false;
             DescentBotActive = false;
             Log($"DESCENT (QF43 14) [{(human ? "human-timed bot" : "precise bot")}]: done in {Time.time - _descentT0:0} s, retries {retries}, pulses during it {_pulsesFired}");

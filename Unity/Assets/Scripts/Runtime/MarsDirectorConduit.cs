@@ -183,7 +183,7 @@ namespace Seven
             _pierBotActive = true; float t0 = Time.time; int retries = 0;
             var s7 = Seven; s7.ScriptDriven = true; var rnd = new System.Random(human ? 44 : 4);
             float J() => human ? (float)(rnd.NextDouble() * 0.5 - 0.15) : 0f;
-            IEnumerator Walk(Vector3 to, float tol = 0.3f, float max = 14f) { for (float t = 0f; t < max; t += Time.deltaTime) { var d = Flat(to - P7); if (d.magnitude < tol) break; s7.ScriptMove = s7.Current == ChapterSeven.Mode.Free ? d.normalized * Mathf.Clamp01(d.magnitude * 1.5f + 0.25f) : Vector3.zero; yield return null; } s7.ScriptMove = Vector3.zero; }
+            IEnumerator Walk(Vector3 to, float tol = 0.3f, float max = 14f) { float leg = Flat(to - P7).magnitude; for (float t = 0f; t < max; t += Time.deltaTime) { var d = Flat(to - P7); if (d.magnitude < tol) break; s7.ScriptRun = s7.Current == ChapterSeven.Mode.Free && d.magnitude > 2.5f && leg > 6f; s7.ScriptMove = s7.Current == ChapterSeven.Mode.Free ? d.normalized * Mathf.Clamp01(d.magnitude * 1.5f + 0.25f) : Vector3.zero; yield return null; } s7.ScriptMove = Vector3.zero; }
             IEnumerator Face(Vector3 dir) { for (float t = 0f; t < 0.4f; t += Time.deltaTime) { s7.transform.rotation = Quaternion.RotateTowards(s7.transform.rotation, Quaternion.LookRotation(dir), 400f * Time.deltaTime); yield return null; } }
             IEnumerator Late() { float l = J(); if (l > 0f) yield return new WaitForSeconds(l); }
             while (_cut || Dlg.Busy) yield return null;
@@ -249,7 +249,7 @@ namespace Seven
             // steps) / the autopilot takes over from here
             yield return Walk(L.PierConduitView, 0.3f);
             yield return Face(Flat(L.PierConduit - P7).normalized);
-            s7.ScriptMove = Vector3.zero; s7.ScriptJump = s7.ScriptCrouch = s7.ScriptLetGo = false;
+            s7.ScriptMove = Vector3.zero; s7.ScriptRun = false; s7.ScriptJump = s7.ScriptCrouch = s7.ScriptLetGo = false;
             if (!Auto) s7.ScriptDriven = false;
             _pierBotActive = false;
             Log($"PIER ROUTE BOT (QF44 4) [{(human ? "human-timed bot" : "precise bot")}]: {(OnPierZone("PierCap") || OnPierZone("PierBackStair") ? "PASS" : "FAIL")} in {Time.time - t0:0} s, retries {retries}, falls {_pierFalls}");

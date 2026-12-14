@@ -51,6 +51,8 @@ namespace Seven
         }
 
         // ---------------------------------------------------------------- QF48 (8): a trail of orbs that stay where they are
+        /// <summary>QF75 (4): the light she sees next (null = none lit).</summary>
+        public static Vector3? Lead { get; private set; }
         public float Lift = 1.25f, MinScale = 0.6f, ScalePerM = 0.03f;
         /// <summary>The route the director is following right now (its waypoints), or null = the trail finds its own way.</summary>
         static Vector3[] _route;
@@ -229,6 +231,7 @@ namespace Seven
 
             // the next two ahead are lit; everything else fades where it is
             int a = -1, b = -1; if (want) for (int i = 0; i < _spots.Count; i++) { if (_spots[i].Passed) continue; if (a < 0) a = i; else { b = i; break; } }
+            Lead = a >= 0 && a < _spots.Count ? _spots[a].P : (Vector3?)null;
             int litNow = 0;
             foreach (int k in new[] { a, b })
             {

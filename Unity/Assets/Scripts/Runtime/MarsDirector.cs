@@ -452,6 +452,7 @@ namespace Seven
             foreach (var sa in MarketStalls) { var sp = MarsLayout.MarketAt + new Vector3(Mathf.Cos(sa * Mathf.Deg2Rad), 0f, Mathf.Sin(sa * Mathf.Deg2Rad)) * 12.5f; Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(sp.x, sp.z), R = 2.0f }); }   // QF17 (6): the stalls are solid
             // QF18 (16): the props with low plinths she must walk round (the body sweep sits above a 0.3 m flange)
             foreach (var (c, r) in PropCircles) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(c.x, c.z), R = r });
+            CellTick();                                                   // QF75 (2)
             if (Dais != null && Dais.position.y > -2.5f) Ground.Obstacles.Add(new Ground.Circle { C = new Vector2(Dais.position.x, Dais.position.z), R = 3.0f });   // QF17: his raised platform
         }
 

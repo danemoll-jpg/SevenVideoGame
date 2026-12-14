@@ -121,6 +121,7 @@ namespace Seven
 
         /// <summary>The way she is steered (the furniture may slide her along it): for WALK FACING.</summary>
         public Vector3 WantMove { get; private set; }
+        SpotWatch.Held _held;
         void UpdateFree()
         {
             if (OnSofa || Cutscene) return;
@@ -134,7 +135,8 @@ namespace Seven
                 var v = fwd * m.y + right * m.x;
                 if (v.sqrMagnitude > 1f) v.Normalize(); WantMove = v;
                 transform.position += v * WalkSpeed * Time.deltaTime;
-                if (State != "walk") Play("walk", 0.15f, WalkSpeed / 1.6f, false);
+                if (_held.Tick(transform.position, WalkSpeed * v.magnitude * Time.deltaTime)) { if (State != "idle") Play("idle", 0.2f, 1f, false); }      // QF75 (4)
+                else if (State != "walk") Play("walk", 0.15f, WalkSpeed / 1.6f, false);
                 FaceTowards(transform.position + v, 540f);
             }
             else if (State != "idle") Play("idle", 0.2f, 1f, false);

@@ -225,8 +225,10 @@ namespace Seven
             Win(false);
             for (float t = 0f; t < 2.6f; t += Time.deltaTime) { ExteriorTick(); Cut(_veyra.EggPos - toEgg * 1900f + side * 500f + n * 160f, _veyra.EggPos, 40f); yield return null; }
             yield return ShotV("ba04_three_orbs_round_the_white_mothership", _egg, "the white mothership and its orbs");
+            // QF75 (4): her question plays over the three of them
+            { bool asked = false; IEnumerator Ask() { yield return DialogueFraming.Over("the three orbs round the mothership", SayB("BIA_01", 7, 7)); asked = true; } StartCoroutine(Ask()); for (float t = 0f; t < 12f && !asked; t += Time.deltaTime) { ExteriorTick(); yield return null; } }
             Win(true); CutPilot("two");
-            yield return SayB("BIA_01", 7, 8);                   // And those three things moving around it? / Let's wait to be invited...
+            yield return SayB("BIA_01", 8, 8);                   // And those three things moving around it? / Let's wait to be invited...
             // QF51 (2), Dan: "she sits petting Panther the whole time, and we never show her actually flying" - the vanish effect ends
             // with BIA_01's talk (the hull back round them in the cabin), and from BIA_02 on the WHOLE approach is shown from outside
             // the saucer: the orb guiding them, the hull, the seam, the iris, the slip through, the reverse shot, the route of lights to

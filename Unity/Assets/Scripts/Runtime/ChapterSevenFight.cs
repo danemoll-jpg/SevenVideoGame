@@ -329,7 +329,8 @@ namespace Seven
                 for (int i = 0; i < n; i++) { transform.position += step / n; ClampToArena(); }
                 if (keepR > 0f) KeepRadius(keepR);              // QF55 (36): locked on, sideways on the stick circles him
                 string clip = spd > 3.2f && HasState("run") ? "run" : "walk";
-                if (State != clip) Play(clip, 0.1f, clip == "run" ? 1f : 1.25f, false);
+                if (_held.Tick(transform.position, step.magnitude)) { if (State != "fight_idle") Play("fight_idle", 0.15f, 1f, false); }      // QF75 (4)
+                else if (State != clip) Play(clip, 0.1f, clip == "run" ? 1f : 1.25f, false);
                 if (_target != null && !FreeFacing) FaceTarget(FightTurn); else FaceTowards(transform.position + v, FightTurn);
             }
             else

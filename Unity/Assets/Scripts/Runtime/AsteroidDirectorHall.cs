@@ -383,6 +383,7 @@ namespace Seven
         {
             var st = _fight != null ? _fight.LureStation : null;
             yield return Wait(0.5f);
+            if (st != null && st.Grip != null && _fight != null) _fight.LookToward(st.Grip.position);      // QF75 (4)
             if (st != null && st.Grip != null) LineTarget.Check("AST_07_10", "the lit clamp station", st.Grip, true);
             if (DemoBoot.CaptureDir != null && Cap != null && st != null) { ImageGate.ExpectSide("qf45_13_the_first", st.transform, "the lit station"); StartCoroutine(Cap.ShotFrom("qf45_13_the_first_station_lights", st.StandAt(8f) + Vector3.up * 2.6f + Vector3.Cross(Vector3.up, st.Front) * 3f, st.transform.position + Vector3.up * 2f, 50f)); }
             yield return SayIds("AST_07_10", "AST_07_11", "AST_07_12");   // QF63: That one's lit. Bring him to it. / Bring him? He's bringing himself! / Then step aside at the last moment. (AST_07_13 cut)
@@ -461,7 +462,7 @@ namespace Seven
             yield return Until(() => Flat(P7 - L.RuneView).magnitude < 1.4f || P7.x < L.RuneView.x, "reach the rune", 60f, "The glowing cuboctahedron at the heart of the archive", L.RuneView, () => Seven.Place(L.RuneView, Vector3.left));
             HideGuide();
             yield return Cutscene(true);
-            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(rf + Vector3.right * 0.95f, Vector3.left); Seven.Lock(true); }   // QF45 (15): the slimmer pedestal (0.42 m foot)
+            { var rf = new Vector3(L.RuneAt.x, 0f, L.RuneAt.z); Seven.Place(Rune != null ? VisionTouch.TouchSpot("asteroid", Rune, RuneHolder(), Vector3.right, P7.y, RuneSizes.R) : rf + Vector3.right * 0.95f, Vector3.left); Seven.Lock(true); }   // QF45 (15): the slimmer pedestal (0.42 m foot)
             Shoot(L.RuneView + new Vector3(0.6f, 1.6f, 2.2f), L.RuneAt, 38f, 0.01f);
             yield return Wait(0.5f);
             yield return OpenMechanism(2.0f);                    // QF45 (9/15): the turning rings give the rune free before she touches it (her hand landed on a ring)
@@ -469,6 +470,8 @@ namespace Seven
             // QF24 (20): no Stop before the vision - the shared sequence suspends and resumes the music
             System.Action<float> runeGlow = k => { if (Rune != null) foreach (var rr in Rune.GetComponentsInChildren<Renderer>()) if (rr.name == "Edges") Glow(rr, 1.1f * k); };
             var runeAt = Rune != null ? Rune.position : L.RuneAt;
+            yield return VisionTouch.Rise("asteroid", Seven, Cam, Rune, RuneHolder(), RuneSizes.R, 0.22f);
+            if (Rune != null) runeAt = Rune.position;
             yield return VisionTouch.Into("asteroid", Seven, Cam, UI, runeAt, RuneSizes.CuboR * 0.78f, runeGlow);
             yield return Vision5Play();
             yield return VisionTouch.Back("asteroid", Seven, Cam, runeAt, RuneSizes.CuboR * 0.78f, runeGlow);

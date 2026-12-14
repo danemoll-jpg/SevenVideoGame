@@ -290,7 +290,8 @@ namespace Seven
             if (Mathf.Abs(dYaw) + Mathf.Abs(dPitch) > 0.01f) { _recentering = false; _lastUserTurn = Time.time; _swinging = false; }
             if (Input != null && Input.Recenter.WasPressedThisFrame()) _recentering = true;
             Yaw += dYaw; Pitch = Mathf.Clamp(Pitch + dPitch, MinPitch, MaxPitch);
-            if ((_recentering || AutoBehind) && !_swinging && (_occluded < 0.15f || RaceMode))
+            if (GlanceStep(dt, Mathf.Abs(dYaw) + Mathf.Abs(dPitch) > 0.01f)) { _recentering = false; _swinging = false; }       // QF75 (4)
+            else if ((_recentering || AutoBehind) && !_swinging && (_occluded < 0.15f || RaceMode))
             {
                 float target = Target.eulerAngles.y;
                 if (RaceMode && RaceAim.HasValue && Time.time < RaceAimUntil)

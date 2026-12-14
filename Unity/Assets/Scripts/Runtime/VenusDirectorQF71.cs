@@ -45,6 +45,7 @@ namespace Seven
             yield return Shot("qf71_02b_the_camera_lifts_up_the_trunk");
             yield return Wait(Auto ? 0.6f : 1.4f);
             bool inView = InFrame(TreeTrunk) || InFrame(TreeCrown);
+            SubjectLook.Set("VEN_B04_01", "the great tree", () => TreeTrunk + Vector3.up * 5f, 12f);
             yield return Say("VEN_B04", 1, 1, false);                    // That tree's older than everything around it.
             // Panther (telepathic, from the ship): her profile looking up, the tree beyond
             Shoot(head + r * 2.4f - toT * 2.4f - Vector3.up * 0.35f, Vector3.Lerp(head, TreeTrunk + Vector3.up * 4f, 0.16f), 58f, 0.01f);

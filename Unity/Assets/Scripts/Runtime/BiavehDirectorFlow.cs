@@ -536,6 +536,7 @@ namespace Seven
             yield return Shot("b20_the_overlapping_garden_a_remembered_doorway");
             while (Dlg.Busy) yield return null;
             yield return SayIds("BIA_07_N3");                    // QF23 (12): the second relay is behind the garden wall - its old door was sealed
+            SubjectLook.Set("BIA_07_01", "the remembered doorway in the wall", () => L.EchoDoor, 2.6f);
             yield return Say("BIA_07", 1, 1);                    // QF63: I can see it. The old door, right through the wall. (the echo shows where it was)
             Shoot(P7 + new Vector3(1.6f, 1.2f, -1.4f), L.SeamAt, 36f, 0.5f);
             yield return Say("BIA_07", 2, 2);                    // There's a seam. Lower down.
@@ -573,6 +574,7 @@ namespace Seven
             // QF23 (15b): set the threat up - the service opening above the glass (a beat on it), the control beside her (lit)
             Shoot(P7 + new Vector3(-1.6f, 1.3f, -2.8f), L.UpperOpening, 40f, 0.5f);
             Glow(OpeningLamp, 1.4f);
+            SubjectLook.Set("BIA_07_N4", "the service opening above the glass", () => L.UpperOpening, 2f);
             var line = StartCoroutine(SayIds("BIA_07_N4"));       // There's a service opening above the glass. The control's beside you. (QF63: no longer answers BIA_07_07 before she asks)
             yield return Wait(1.6f);
             yield return Shot("b24_the_upper_opening");

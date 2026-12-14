@@ -186,13 +186,15 @@ namespace Seven
             LinesStarted++; if (PlaythroughRecorder.On) PlaythroughRecorder.Mark("LINE " + line.Id);
             LineStarted?.Invoke(line);
             ClipRecorder.OnLine(line.Id);       // QF34 (2): a memory clip may start on this line
+            SubjectLook.Begin(line);                 // QF75 (4): a line about a thing shows the thing
             DialogueFraming.Check(line);          // QF18 (7): the speaker must be visible in a dialogue shot
             float len = line.Clip != null ? line.Clip.length : 1.2f + line.Text.Length * 0.06f;
             if (line.Clip != null) { VoiceLevel.For(src, line); src.clip = line.Clip; src.Play(); }      // QF48 (9): at its measured level
             _skip = false;
             float wait = AutoSkipAfter >= 0f && !DemoBoot.NoSkips ? Mathf.Min(len, AutoSkipAfter) : len;      // (-noskips / -record: the scripted check runs play every line in full too)
             _speakUntil = Time.time + wait + 0.25f;
-            for (float t = 0f; t < wait && !_skip; t += Time.deltaTime) { DialogueFraming.During(line, t); yield return null; }      // QF48 (19)
+            for (float t = 0f; t < wait && !_skip; t += Time.deltaTime) { DialogueFraming.During(line, t); SubjectLook.During(); yield return null; }      // QF48 (19)
+            SubjectLook.End();
             bool skipped = _skip || wait < len - 0.01f;   // skipped by the player or cut short by a check run's auto-skip
             if (_skip || skipped) src.Stop();             // QF24 (3): a skipped line's audio stops (check runs' auto-skip too)
             _skip = false;

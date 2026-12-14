@@ -168,7 +168,10 @@ namespace Seven
             if (ChapterSeven.BladeFrames > 0) Log(ChapterSeven.BladeSummary());   // QF21 (9)
             if (ChapterSeven.EdgeOuter + ChapterSeven.EdgeInner + ChapterSeven.EdgeFlat > 0) Log(ChapterSeven.EdgeSummary());   // QF69 (19)
             if (TkAudit.Done > 0) Log(TkAudit.Summary());                          // QF24 (14)
+            Log(SpotWatch.Summary());
+            if (SubjectLook.Lines > 0) Log(SubjectLook.Summary());
             if (SelfClip.Any) Log(SelfClip.Summary());                             // QF73 (1)
+            if (ArmNatural.Any) Log(ArmNatural.Summary());
             if (SatchelInside.Any) Log(SatchelInside.Summary());                   // QF73 (2)
             Log(Satchel.LookSummary());                                            // QF73 (4)
             if (FinaleDirector.HandlingLine != null) Log(FinaleDirector.HandlingLine);   // QF73 (3)

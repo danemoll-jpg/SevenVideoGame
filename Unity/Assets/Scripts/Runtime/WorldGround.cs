@@ -53,7 +53,7 @@ namespace Seven
             }
             Ground.Zones.Clear();
             Ground.DeckSectors.Clear();
-            Ground.Obstacles.Clear();
+            Ground.Obstacles.Clear(); Ground.Boxes.Clear();
             Ground.IgnoreObstacle = -1;
             if (Shape == Ground.Shape.Zones)
             {

@@ -236,7 +236,30 @@ ITEMS_QF74 = [
     ("2", r"LINE s06_A3_cat", "01_", '"I\'d prefer you didn\'t touch it." - then she reaches out, slowly'),
     ("2", r"vision touch \(QF74 2\) moon: a slow reach", "01_", "the touch takes her by surprise (a small start), and the vision begins"),
 ]
-ROUNDS = {"qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+# QF75: the vision touches, Viper's cell, the pocketing arm, the watchable walkthrough (Dan)
+ITEMS_QF75 = [("1", r"TOUCH RISE \(QF75 1\) %s" % k, pre, "the vision touch: she stands clear of %s and the crystal rises out to her hand" % h) for k, pre, h in (
+    ("moon", "01_", "the pedestal"), ("venus", "02_", "the cube's pedestal"), ("europa", "03_", "the holder"), ("mars", "04_", "the stone pedestal (the one you reported)"),
+    ("biaveh", "05_", "the holder"), ("asteroid", "06_", "the mounting"), ("cattalus", "07_", "the trophy"))] + [
+    ("2", r"CELL SOLID \(QF75 2\) the test player", "04_", "Viper's cell: she walks, runs and jumps at the bars and stops (written as it ends: look ~15 s earlier)"),
+] + [("3", r"POCKETING \(QF73 1\) %s" % k, pre, "%s into her pocket: the new arm" % what) for k, pre, what in (
+    ("dodecahedron", "01_", "the Moon's crystal"), ("cube", "02_", "Venus's"), ("icosahedron", "03_", "Europa's"), ("tetrahedron", "04_", "Mars's"), ("octahedron", "05_", "the mothership's"), ("cuboctahedron", "06_", "the asteroid's"), ("sphere", "07_", "Cattalus's"))] + [
+    ("3", r"OUT OF HER POCKET \(QF73 1 / 3\): crystal %d" % i, "08_", "crystal %d of 7 out of her pocket (starts ~3 s earlier)" % (i + 1)) for i in range(7)] + [
+    ("4", r"LINE s04_G1_cat", "01_", '"What is that light?" - the guide light is in view, and the camera stays on it'),
+    ("4", r"LINE s07_L1_cat", "01_", "the clamp's release lever, shown as he speaks of it"),
+    ("4", r"LINE VEN_B04_01", "02_", "the great tree, shown as they speak of it"),
+    ("4", r"LINE VEN_C05_P1", "02_", "the jammed root gate, shown"),
+    ("4", r"OBJECTIVE Back up the old steps", "04_", "Mars, the long way back on foot: she runs"),
+    ("4", r"OBJECTIVE Cross the aligned bridge", "04_", "Mars, the long bridge on foot: she runs"),
+    ("4", r"LINE MAR_06_D2", "04_", "the sentry drones: the camera turns to them as they are mentioned and as they attack"),
+    ("4", r"BOSS wormmaster: the fight begins", "02_", "the Wormmaster: straight to each control device"),
+    ("4", r"BOSS viper: the fight begins", "04_", "Viper: straight to each pylon"),
+    ("4", r"BOSS ratwing: the fight begins", "05_", "Ratwing: straight to each partition station"),
+    ("4", r"BOSS machinist: the fight begins", "06_", "the Machinist: the clamps, one after the other"),
+    ("4", r"BOSS tunneler: the fight begins", "08_", "the Tunneler's fight"),
+    ("4", r"LINE FIN_08_P7", "08_", "the barrier's control: she goes for it as soon as it appears"),
+    ("4", r"LINE FIN_08_P8", "08_", "the cut conduit and its control, shown, then done at once"),
+]
+ROUNDS = {"qf75": ITEMS_QF75, "qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):

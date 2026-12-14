@@ -335,7 +335,7 @@ namespace Seven
                     deck = true;
                     // (staged for the capture, check runs only: the autopilot strikes from the floor; a player jumps up)
                     var at = Rig.DeckC + f * Mathf.Min(0.7f, Rig.DeckR - 0.1f);
-                    Seven.Place(at, -f);
+                    Seven.transform.SetPositionAndRotation(new Vector3(at.x, Ground.Height(at.x, at.z), at.z), Quaternion.LookRotation(-f));      // QF75: not Place(): it took her out of the fight for good (the pilot's throws and blows did nothing from here on)
                     yield return Wait(0.3f);
                     bool up = P7.y > L.Y + 0.3f;
                     Log($"ONE RIG (QF69 25): 7 on its deck (staged for the capture) - {(up ? $"standing {P7.y - L.Y:0.00} m up on it" : "NOT on it (the deck zone did not take her)")}");

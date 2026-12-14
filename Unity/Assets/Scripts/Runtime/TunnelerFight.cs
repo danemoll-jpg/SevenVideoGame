@@ -99,6 +99,7 @@ namespace Seven
 
         // ---------------------------------------------------------------- the objectives (X at the barrier control, X at the junction box)
         protected override bool ObjectiveDone => Phase == 1 ? BarrierOpen : Phase == 2 ? ConduitRestored : true;
+        protected override bool FinalObjectiveWaits => Phase == 2 && ConduitCut && !ConduitRestored && Energy <= 0.02f;
         Vector3 ObjSpot => Phase == 1 ? L.BarrierControl : L.ConduitAt;
         protected override string ObjectiveUseLabel()
         {

@@ -147,6 +147,7 @@ namespace Seven
             Shoot(new Vector3(-4f, 2.2f, 6f), new Vector3(6f, 0.6f, L.ConveyorZ), 52f, 0.5f);
             yield return Shot("a05_the_conveyor_to_sorting");
             TwoShot(P7 + Vector3.forward * 1.2f, Vector3.right, 3.0f, 1.3f, 1.3f, 44f, 0.5f);
+            SubjectLook.Set("AST_02_08", "the service entrance", () => new Vector3(-18f, 1.6f, -4f), 4f);
             yield return Say("AST_02", 7, 8);                     // Mm. Don't like that bit. / There's a service entrance to your left.
             // the puzzle's reason: the scanner keeps its eye on her (the cone of light on her) - give it the marked container
             Shoot(P7 + new Vector3(1.6f, 1.6f, -2.4f), L.ScannerAt, 50f, 0.5f);

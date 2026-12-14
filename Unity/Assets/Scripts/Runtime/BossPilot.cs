@@ -37,7 +37,33 @@ namespace Seven
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         static Vector3 boss0(BossFight f) => f.transform.position;
 
+        // QF75 (4): OBJECTIVE FOLLOWED - how long from an objective appearing to the test player going for it, and to it being done
+        static readonly bool Trace = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pilottrace") >= 0; static float _trAt;      // (check runs: what the pilot is doing, twice a second)
+        static BossFight _foFor; static Vector3? _foAt; static float _foT0, _foStart, _foWorst, _foWorstDone; static int _foN; static bool _foGone; static readonly System.Collections.Generic.List<string> _fo = new System.Collections.Generic.List<string>();
         public static Intent Think(BossFight f, ChapterSeven s)
+        {
+            var I = Think0(f, s);
+            if (Trace && f != null && s != null && Time.time > _trAt) { _trAt = Time.time + 0.5f; ChapterCapture.I?.Log($"PILOT {f.State} open {f.Open} out {f.IsOut} d {Flat(f.transform.position - s.transform.position).magnitude:0.0} her {s.transform.position:0.0} {s.Current} '{s.State}' move {I.Move:0.0} run {I.Run} why '{I.Why}' debris near {f.DebrisNear} nearest {(f.NearestDebrisAt.HasValue ? Flat(f.NearestDebrisAt.Value - s.transform.position).magnitude.ToString("0.0") : "-")}"); }
+            if (f == null || f.Paused && _foAt == null) return I;
+            if (_foFor != f) { _foFor = f; _foAt = null; _foN = 0; _foWorst = _foWorstDone = 0f; _fo.Clear(); }
+            var o = f.Over ? null : f.PilotObjective();
+            if (_foAt.HasValue && (!o.HasValue || Flat(o.Value.at - _foAt.Value).magnitude > 1f)) EndFollow();
+            if (o.HasValue && !_foAt.HasValue && !f.Paused) { _foAt = o.Value.at; _foT0 = Time.time; _foGone = false; }
+            if (_foAt.HasValue && !_foGone && I.Why != null && (I.Why.StartsWith("objective") || I.Why.StartsWith("X ") || I.Why.StartsWith("waits "))) { _foGone = true; _foStart = Time.time - _foT0; }
+            return I;
+        }
+        static void EndFollow()
+        {
+            float done = Time.time - _foT0, st = _foGone ? _foStart : done; _foN++; _foWorst = Mathf.Max(_foWorst, st); _foWorstDone = Mathf.Max(_foWorstDone, done);
+            _fo.Add($"went for it after {st:0.0} s, done after {done:0.0} s"); _foAt = null;
+        }
+        public static string FollowSummary(BossFight f)
+        {
+            if (_foFor != f) return null; if (_foAt.HasValue) EndFollow();
+            return $"OBJECTIVE FOLLOWED (QF75 4) {f.Def.id}: {_foN} objective(s): {string.Join(" | ", _fo)}; slowest start {_foWorst:0.0} s (must be under 6 s: an attack may have to be answered first), slowest done {_foWorstDone:0.0} s (must be under 45 s) - {(_foN > 0 && _foWorst < 6f && _foWorstDone < 45f ? "PASS" : "FAIL")}";
+        }
+
+        static Intent Think0(BossFight f, ChapterSeven s)
         {
             var I = new Intent();
             if (f == null || s == null || f.Over || f.Paused || s.FightDown || DemoBoot.BossIdle) return I;
@@ -121,7 +147,8 @@ namespace Seven
             }
             // 4b) QF29: his bar waits at its mark for an objective (it pulses, the place is lit, a companion calls it) - a player goes
             // there now instead of stunning him again and again (the Moon finale's run stalled here: 1400 stuns, never the barrier)
-            if (f.WaitingOnObjective && f.PilotObjective().HasValue && !StunTestMode) goto objective;
+            // QF75 (4): not only when his bar waits - as soon as it is given (Dan: he watched her hit Tunneler at 0 % for 25 s beside a cut conduit)
+            if (f.PilotObjective().HasValue && !StunTestMode && !f.Paused) goto objective;
             // 5) staggered: press the advantage (strikes)
             if (f.State == BossFight.St.Staggered && !f.IsOut)
             {
@@ -170,7 +197,10 @@ namespace Seven
                     I.Why = "waits after the press"; return I;
                 }
                 if (how == "bait" && od < 0.6f) { I.Move = Vector3.zero; I.Why = "waits in the lit ring for his swing"; return I; }      // QF45 (13)
-                I.Move = how == "bait" ? Around(her, at) : to.normalized; I.Run = od > 4f; return I;
+                // QF75 (4): he keeps getting between her and it (Tunneler's rig in front of the barrier's control: 257 s of walking into him) - once
+                // she has been at it a while, his next opening is a throw: stunned, he stands still and she goes round him
+                if (_foAt.HasValue && Time.time - _foT0 > 7f && f.Open && !f.IsOut && f.State != BossFight.St.Staggered && f.DebrisNear && od > 4f && Time.time - _tkAt > 1.2f) { I.Tk = true; _tkAt = Time.time; I.Why = "objective: stuns him out of the way"; return I; }
+                I.Move = how == "bait" ? Around(her, at) : Steer(her, at, f.transform.position, f.ReachPad + 0.9f); I.Run = od > 2.5f; return I;
             }
             // 8) otherwise: keep his distance, circle him, stay near something to throw
             {
@@ -231,6 +261,43 @@ namespace Seven
         /// <summary>Check runs: the intent through 7's script flags.</summary>
         /// <summary>QF31 (10): the way to <paramref name="to"/>, steering round any ground obstacle (the light well, a prop) that the straight line
         /// would run into - a player walks round it; the straight line pinned her against the well's rim.</summary>
+        // QF75 (4): the way to an objective round him and the props, as a player sees it: the shortest way over a half-metre grid of the arena
+        // (planned again three times a second, he moves); if he stands right on the way in, closer past him, then past his very edge
+        static float _wayAt = -9f; static Vector3 _wayTo; static readonly System.Collections.Generic.List<Vector3> _way = new System.Collections.Generic.List<Vector3>();
+        static Vector3 Steer(Vector3 her, Vector3 to, Vector3 boss, float pad)
+        {
+            if (Time.time - _wayAt > 0.33f || Time.time < _wayAt || (_wayTo - to).sqrMagnitude > 0.04f)
+            {
+                _wayAt = Time.time; _wayTo = to; _way.Clear();
+                foreach (float p in new[] { pad, pad - 0.6f, pad - 1.2f }) if (Plan(her, to, boss, Mathf.Max(0f, p))) break;
+            }
+            while (_way.Count > 1 && Flat(_way[0] - her).magnitude < 0.6f) _way.RemoveAt(0);
+            return _way.Count > 0 ? Flat(_way[0] - her).normalized : Around(her, to);
+        }
+        static bool Plan(Vector3 her, Vector3 to, Vector3 boss, float pad)
+        {
+            const float C = 0.5f; const int N = 81; int mid = N / 2; var from = new int[N * N]; var cost = new float[N * N]; var open = new System.Collections.Generic.List<int>(); var shut = new bool[N * N];
+            for (int i = 0; i < cost.Length; i++) { cost[i] = 1e9f; from[i] = -1; }
+            Vector3 At(int i) => new Vector3(her.x + (i % N - mid) * C, her.y, her.z + (i / N - mid) * C);
+            float nowB = Flat(her - boss).magnitude; int start = mid * N + mid, goal = -1; cost[start] = 0f; open.Add(start);
+            while (open.Count > 0)
+            {
+                int k = 0; float best = 1e9f; for (int i = 0; i < open.Count; i++) { float f = cost[open[i]] + Flat(At(open[i]) - to).magnitude; if (f < best) { best = f; k = i; } }
+                int n = open[k]; open[k] = open[open.Count - 1]; open.RemoveAt(open.Count - 1); if (shut[n]) continue; shut[n] = true; var pn = At(n);
+                if (Flat(pn - to).magnitude < 2.2f) { goal = n; break; }                        // (the switch's own reach: the prompt shows from 3 m)
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (dx == 0 && dz == 0) continue; int x = n % N + dx, z = n / N + dz; if (x < 0 || z < 0 || x >= N || z >= N) continue; int m = z * N + x; if (shut[m]) continue;
+                    float c = cost[n] + C * (dx != 0 && dz != 0 ? 1.414f : 1f); if (c >= cost[m]) continue; var q = At(m);
+                    float bn = Flat(q - boss).magnitude; if (bn < pad && bn < Mathf.Max(nowB, Flat(pn - boss).magnitude)) continue;
+                    if (Flat(Ground.ClampToArena(q) - q).magnitude > 0.12f) continue;
+                    cost[m] = c; from[m] = n; open.Add(m);
+                }
+            }
+            if (goal < 0) return false;
+            for (int n = goal; n >= 0 && n != start; n = from[n]) _way.Insert(0, At(n));
+            _way.Add(to); return true;
+        }
         public static Vector3 Around(Vector3 her, Vector3 to)
         {
             var dir = Flat(to - her); float len = dir.magnitude; if (len < 0.01f) return Vector3.forward; dir /= len;

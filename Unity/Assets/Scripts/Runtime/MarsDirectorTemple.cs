@@ -289,6 +289,7 @@ namespace Seven
             SetEncounter(true);
             if (Viper != null) Viper.Play("dazed");
             yield return Cutscene(false);
+            yield return CellTest();                              // QF75 (2), check runs only
             if (DemoBoot.BossCheck && DemoBoot.CaptureDir != null) Cap.Finish("boss check (QF17): Viper's fight done - " + (_viperFight != null ? _viperFight.Summary() : ""));
         }
 
@@ -354,12 +355,14 @@ namespace Seven
             HideGuide();
             yield return Cutscene(true);
             // QF18 (20): the shared touch -> vision -> return - she steps to arm's reach and touches the rune
-            StandAtRuneQF69("the touch");                       // QF69 (14): from the pedestal's real shape (was a fixed 0.62 m)
+            if (Rune != null) { Seven.Place(VisionTouch.TouchSpot("mars", Rune, RuneHolder, Vector3.back, P7.y, RuneSizes.R), Vector3.forward); Seven.Lock(true); }   // QF75 (1): outside the pedestal's whole footprint
+            else StandAtRuneQF69("the touch");
             Shoot(L.RuneView + new Vector3(2.2f, 1.6f, 0.6f), L.RuneAt, 38f, 0.01f);
             yield return Wait(0.5f);
             yield return Shot("m34_she_touches_the_rune");
             System.Action<float> runeGlow = k => { if (Rune != null) foreach (var rr in Rune.GetComponentsInChildren<Renderer>()) if (rr.name == "Edges") Glow(rr, 1.1f * k); };
-            yield return VisionTouch.Into("mars", Seven, Cam, UI, L.RuneAt, RuneSizes.TetraR * 0.356f, runeGlow);
+            yield return VisionTouch.Rise("mars", Seven, Cam, Rune, RuneHolder, RuneSizes.R, 0.22f);
+            yield return VisionTouch.Into("mars", Seven, Cam, UI, Rune != null ? Rune.position : L.RuneAt, RuneSizes.TetraR * 0.356f, runeGlow);
             yield return Vision4Play();
             // RETURN - her hand still on the rune as the white clears, the glow settling, the insert of her hand leaving it
             yield return VisionTouch.Back("mars", Seven, Cam, L.RuneAt, RuneSizes.TetraR * 0.356f, runeGlow);
@@ -526,7 +529,7 @@ namespace Seven
         bool _runeHere;
         IEnumerator Home()
         {
-            RuneTake.Exit("Mars", MarsState.RecordAwarded, _runeHere, Rune);        // QF45 (9) / QF50 (2): its pedestal must be empty
+            CellReport("to the way home"); RuneTake.Exit("Mars", MarsState.RecordAwarded, _runeHere, Rune);        // QF45 (9) / QF50 (2): its pedestal must be empty
             yield return Cutscene(true);
             Checkpoint(L.CpHome);
             var land = L.SaucerAt;

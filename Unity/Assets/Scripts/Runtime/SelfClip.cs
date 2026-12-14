@@ -36,11 +36,12 @@ namespace Seven
         {
             if (_on) Close();
             if (an != _an || _skins.Count == 0 || _skins[0].R == null) Classify(an);
+            ArmNatural.Open(what);
             _what = what; _on = true; _frames = _clip = 0; _worst = 0f; _worstAt = "-"; _t0 = Time.time; _firstAt = -1f; _trace = "";
         }
         void Close()
         {
-            if (!_on) return; _on = false; _stows++; _allFrames += _frames; _allClip += _clip;
+            if (!_on) return; _on = false; _stows++; Log(ArmNatural.Close()); _allFrames += _frames; _allClip += _clip;
             bool ok = _clip == 0 && _frames > 0 && _skins.Count > 0; if (!ok) { _failed++; _fails.Add($"{_what}: {_clip} frame(s), {_worst * 1000f:0} mm, {_worstAt}"); }
             if (_worst > _allWorst) { _allWorst = _worst; _allWhere = $"{_what}: {_worstAt}"; }
             Log($"SELF CLIP (QF73 1) {_what}: {_frames} frames, her arm inside her own body in {_clip} (must be 0){(_worst > 0f ? $"; deepest {_worst * 1000f:0.0} mm ({_worstAt}; under {Deep * 1000f:0} mm = touching)" : "; never touching")}{(_clip > 0 ? $", {_firstAt:0.00}-{_lastAt:0.00} s in [{_trace.Trim()}]" : "")} - {(ok ? "PASS" : "FAIL")}");
@@ -89,6 +90,7 @@ namespace Seven
         void LateUpdate()
         {
             if (!_on || _an == null) return;
+            ArmNatural.Tick(_an, Time.time - _t0);
             _frames++; _headOf.Clear(); _next.Clear(); _bv.Clear(); _bn.Clear(); _bs.Clear(); _av.Clear(); _as.Clear();
             foreach (var s in _skins)
             {

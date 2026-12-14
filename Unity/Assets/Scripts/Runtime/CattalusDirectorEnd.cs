@@ -217,6 +217,7 @@ namespace Seven
             yield return Cutscene(true);
             // QF46 (12): the reason first - the crowd round the podium, then the screened corner he means
             TwoShot((P7 + (Cat != null ? Cat.transform.position : P7)) * 0.5f, Vector3.right, 2.4f, 0.9f, 0.8f, 42f, 0.01f);
+            SubjectLook.Set("CAT_09_P1", "the corner behind the planters", () => L.QuietCorner + new Vector3(0f, 1.2f, 3.5f), 4f);
             yield return SayIds("CAT_09_P1", "CAT_09_P2");        // Not out here, with everyone watching. Over there, behind the planters... / Away from prying eyes. Got it.
             if (Shots)
             {
@@ -234,7 +235,7 @@ namespace Seven
             var ledge = L.TrophyLedge;
             yield return SetTheTrophyDown(ledge);
             var sp = Sphere != null ? Sphere.position : ledge + Vector3.up * 1.2f;
-            Seven.Place(Flat(sp) + new Vector3(-0.05f, 0f, -0.85f), Vector3.forward); Seven.Lock(true);
+            Seven.Place(Sphere != null ? VisionTouch.TouchSpot("cattalus", Sphere, Trophy, new Vector3(-0.05f, 0f, -0.85f), P7.y, RuneSizes.SphereR) : Flat(sp) + new Vector3(-0.05f, 0f, -0.85f), Vector3.forward); Seven.Lock(true);
             if (Cat != null) { Cat.Place(Flat(sp) + new Vector3(-0.9f, 0f, -0.6f), Vector3.forward); Cat.Hold(sp, "sit"); }
             Shoot(sp + new Vector3(-1.9f, 0.25f, 0.35f), sp + Vector3.down * 0.15f, 40f, 0.01f);   // from the side: the sphere in its setting, her in profile, Panther below
             yield return Wait(0.8f);
@@ -247,7 +248,10 @@ namespace Seven
                 yield return Cap.ShotFrom("q46_12_3_behind_the_planters", sp + new Vector3(-3.2f, 1.0f, -3.4f), sp + Vector3.down * 0.2f, 48f);
             }
             _noVocals = true;                                      // QF46 (13): nothing over the vision
-            yield return VisionTouch.Into("cattalus", Seven, Cam, UI, sp, RuneSizes.SphereR, glow, true);
+            // QF75 (1): the prongs part, the sphere comes up and out to her hand; after the vision it settles back and they close on it
+            System.Action<float> prongs = k => { if (Prongs != null) foreach (var p in Prongs) if (p != null) p.localRotation = Quaternion.Euler(-Mathf.SmoothStep(0f, 22f, k), 0f, 0f); };
+            yield return VisionTouch.Rise("cattalus", Seven, Cam, Sphere, Trophy, RuneSizes.SphereR, 0.2f, null, prongs);
+            yield return VisionTouch.Into("cattalus", Seven, Cam, UI, Sphere != null ? Sphere.position : sp, RuneSizes.SphereR, glow, true);
             AudioKit.Play("sphere_lines", sp, 0.9f);
             yield return Vision7Play();
             yield return VisionTouch.Back("cattalus", Seven, Cam, sp, RuneSizes.SphereR, glow);
@@ -298,7 +302,8 @@ namespace Seven
             // QF71 (3): QF73: she puts the sphere away in her pocket beside the others (the look inside)
             LogHold("CAT_09 the sphere, left palm", hold);
             RuneSizes.Report("Cattalus", size0, size1, RuneSizes.Measure(Sphere));   // QF50 (9): put away as it is
-            tik.RightW = 0f;
+            // QF75 (3): her hand comes back from tracing the tree to the sphere first (the pocketing used to start with it still up in the air)
+            if (Sphere != null) { tik.Ease = 0.6f; tik.RightPos = Sphere.position + r * (RuneSizes.SphereR + 0.05f); yield return Wait(0.8f); } else tik.RightW = 0f;
             if (Sphere != null) yield return Satchel.Of(Seven.gameObject).Stow(Sphere, 6, Cam, "c44_satchel");
             hold.Release("CAT_09 the sphere put away"); tik.ReleaseAll("CAT_09 the sphere put away");
             if (Sphere != null) Sphere.gameObject.SetActive(false);

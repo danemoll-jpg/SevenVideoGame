@@ -26,7 +26,7 @@ namespace Seven
         }
         public void Release(string why) { if (_want > 0f) Debug.Log($"[Seven] hold released ({why})"); _want = 0f; }
         bool _dropRight; float _drop; Vector3 _dropAt, _lastL, _lastR;
-        float _freeFor; SevenTableIK _ik;
+        float _freeFor; SevenTableIK _ik; Satchel _sat;
         void LateUpdate()
         {
             if (_an == null) _an = GetComponentInChildren<Animator>();
@@ -37,7 +37,9 @@ namespace Seven
             _w = Mathf.MoveTowards(_w, Target != null && Target.gameObject.activeInHierarchy ? _want : 0f, Time.deltaTime * 2.5f);
             if (Target == null) _s = null;                   // QF45: what she held is gone (put away)
             if (_an == null || _s == null || _w <= 0.001f) return;
+            if (_sat == null) _sat = GetComponent<Satchel>(); if (_sat != null) _sat.RideCrystal();      // QF75 (3)
             HandHold.Cup(_an, transform, _s, Left, Right, Mathf.SmoothStep(0f, 1f, _w));
+            if (!Satchel.OldElbow) { if (Right) ArmNatural.Align(ArmNatural.Of(_an, true), Mathf.SmoothStep(0f, 1f, _w), transform.right, transform.forward); if (Left) ArmNatural.Align(ArmNatural.Of(_an, false), Mathf.SmoothStep(0f, 1f, _w), -transform.right, transform.forward); }      // QF75 (3)
             if (_drop > 0f)
             {
                 _drop = Mathf.MoveTowards(_drop, 0f, Time.deltaTime / 0.9f);

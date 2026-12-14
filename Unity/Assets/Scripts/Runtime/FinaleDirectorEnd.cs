@@ -74,7 +74,9 @@ namespace Seven
                     // QF69 (25, Dan): ONE vehicle - the rig itself lifts off the breach (its thrusters) and carries him on into the chamber:
                     // it is his fighting platform from here to the barrier (QF64 parked it here and he fought on the old built rig)
                     MountDrillRig(true); a = TunnelerCraft.position;
-                    Shoot(new Vector3(L.BayX + 3.0f, L.Y + 1.6f, L.BayFrontZ - 0.9f), a + Vector3.up * 1.5f, 58f, 0.01f);
+                    // (rc35's gate: the old spot stood among the swinging chimes - one in front of the lens hid him; now between the curtain and the rig)
+                    var rigKey = new GameObject("QF75_RigKey").AddComponent<Light>(); rigKey.type = LightType.Point; rigKey.color = Color.white; rigKey.range = 8f; rigKey.intensity = 4f; rigKey.shadows = LightShadows.None; rigKey.transform.position = a + new Vector3(2.6f, 3.4f, 1.2f);
+                    Destroy(rigKey.gameObject, 2.5f); PickShot(a + Vector3.up * 1.5f, new Vector3(1f, 0f, 0.1f), 62f, new[] { 5.4f, 6.2f }, "q69_25 the rig lifts off");
                     yield return Wait(0.7f);
                     ImageGate.Expect(DrillRig.transform, "Tunneler's drill rig lifting off the breach (his fighting platform)");
                     yield return Shot("q69_25_his_drill_rig_lifts_off_the_breach");
@@ -240,6 +242,7 @@ namespace Seven
                 LineTarget.Check("FIN_08_P4", "the cut conduit (dark)", L.ConduitAt + Vector3.up * 2f, _fight.ConduitCut);
                 yield return SayIds("FIN_08_P4");                       // He's cut the conduit. The light's gone out on the left.
                 _conduitBeacon = Highlight("the conduit's control", L.ConduitAt, null, ConduitNode);
+                SubjectLook.Set("FIN_08_P8", "the cut conduit and its control", () => L.ConduitAt + Vector3.up * 1.2f, 2.4f);
                 yield return DialogueFraming.Over("the cut conduit, its control lit (QF48 10: why it matters)", SayIds("FIN_08_P8"));   // That's the archive's link to everyone out there. Restore it, or nothing gets through.
                 FollowCamera();
             }

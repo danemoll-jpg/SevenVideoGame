@@ -338,12 +338,13 @@ namespace Seven
             Shoot(EuropaLayout.DaisRune + new Vector3(2.6f, 1.9f, 2.4f), runeAt + Vector3.up * 0.1f, 46f, 0.01f);
             Bike.DismountTo(EuropaLayout.DaisLand, Vector3.back); Seven.Place(EuropaLayout.DaisLand, Vector3.back); Seven.Lock(true);
             Bike.Place(EuropaLayout.DaisBike, 200f);
-            yield return WalkSeven(EuropaLayout.DaisRune + Vector3.forward * 0.25f, 5f);
+            yield return WalkSeven(Rune != null ? VisionTouch.TouchSpot("europa", Rune, RuneHolder, Vector3.forward, EuropaLayout.DaisY, RuneSizes.R) : EuropaLayout.DaisRune + Vector3.forward * 0.25f, 5f);
             Seven.Lock(true);
             ImageGate.Expect(Rune != null ? Rune : Seven.transform, "the rune on its pedestal", 0f, "e31_");
             yield return Shot("e31_the_rune_icosahedron");
             Action<float> eGlow = k => { if (Rune != null) foreach (var rr in Rune.GetComponentsInChildren<Renderer>()) if (rr.name == "Edges") { var m = rr.material; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.white * 0.6f * k); } };
-            yield return VisionTouch.Into("europa", Seven, Cam, UI, runeAt, RuneSizes.IcoR * 0.83f, eGlow);
+            yield return VisionTouch.Rise("europa", Seven, Cam, Rune, RuneHolder, RuneSizes.R, 0.22f);
+            yield return VisionTouch.Into("europa", Seven, Cam, UI, Rune != null ? Rune.position : runeAt, RuneSizes.IcoR * 0.83f, eGlow);
             // while the vision plays the keeper comes to its place across the rune, facing her
             StartCoroutine(StageKeeper(Vector3.back, true, 0f, EuropaLayout.KeeperRuneNose));
             yield return Vision3Play();

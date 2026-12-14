@@ -844,6 +844,7 @@ namespace Seven
             yield return Wait(0.6f);
             ImageGate.ExpectPoint(L.PierConduitRest, "the loose conduit section on the old pier", 0f, "m17b_");
             yield return Shot("m17b_the_power_stops_under_the_bridge");
+            SubjectLook.Set("MAR_06_P1", "the loose conduit under the bridge", () => L.PierConduitRest, 2.4f);
             yield return SayIds("MAR_06_P1");                    // The power stops under the bridge. Something down there's knocked loose.
             if (ChannelWA != null) ChannelWA.Set(ChannelWA.Count - 1);
             yield return Cutscene(false);
@@ -918,19 +919,26 @@ namespace Seven
             yield return Wait(1.2f);
             yield return Shot("m18b_his_sentries_drop_in");
             if (Worker != null) { Worker.Face(L.JammerFrom[0]); Worker.Play("point"); }
+            // QF75 (4), Dan: the sentries attacked off screen. The lines about them play over them - the control in front, the three coming at it
+            Vector3? Pack() { var c = Vector3.zero; int n = 0; foreach (var s in sentries) if (!s.Out) { c += s.transform.position; n++; } return n > 0 ? c / n : (Vector3?)null; }
+            SubjectLook.Set("MAR_06_D2", "the three sentries", Pack, 3f); SubjectLook.Set("MAR_06_D3", "the three sentries at the control", Pack, 3f);
+            StartCoroutine(SentryFrame(Pack));
+            SentriesComing(sentries);                                 // QF75 (4): the three of them coming at the camera over the control
+            yield return DialogueFraming.Over("Viper's three sentries coming at the worker's control", SayIds("MAR_06_D2", "MAR_06_D3"));   // Those are his sentries ... / Three of them ...
             { var wq = Worker != null ? Worker.transform.position : L.WestControl; var md = (P7 + wq) * 0.5f; TwoShot(md, Vector3.Cross(Vector3.up, Flat(wq - P7).normalized), 4f, 1.4f, 1.5f, 48f, 0.01f); }
-            yield return SayIds("MAR_06_D2", "MAR_06_D3", "MAR_06_D4");   // Those are his sentries ... / Three of them ... / Not if I can help it.
+            yield return SayIds("MAR_06_D4");                        // Not if I can help it.
             yield return Cutscene(false);
             Objective("Viper's sentries are attacking the worker's control - knock them aside with telekinesis (RT)  ·  0 / 3");
             if (Auto) StartCoroutine(WalkPath(new[] { L.WestControl + new Vector3(-6f, 0f, -4f) }, 30f));
             float wear = 0f; bool failing = false; int down = 0;
+            Cam.Glance(Pack, 2.6f); StartCoroutine(SentryFrameInPlay(Pack));
             while (down < sentries.Count)
             {
                 // the nearest one still flying
                 MarsSentry next = null; float bd = 1e9f;
                 foreach (var s in sentries) if (!s.Out) { float d = Flat(s.transform.position - P7).magnitude; if (d < bd) { bd = d; next = s; } }
                 if (next == null) break;
-                var nt = next;
+                var nt = next; if (down > 0) Cam.Glance(() => nt != null && !nt.Out ? nt.transform.position : (Vector3?)null, 1.6f);      // QF75 (4): the next one
                 bool hit = false;
                 IEnumerator Pressure() { while (!hit) { float w2 = 0f; foreach (var s in sentries) if (!s.Out && s.Attacking) w2 += Time.deltaTime; wear += w2; if (!failing && wear > 9f) { failing = true; UI.Hint("The control is failing - knock the sentries off it!", 4f); Log("the sentries' attack is wearing the control down (pressure)"); } Glow(ControlW, failing ? (Random.value < 0.5f ? 0.2f : 1.2f) : 1.4f); yield return null; } }
                 StartCoroutine(Pressure());
@@ -1010,6 +1018,7 @@ namespace Seven
             yield return Shot("m19b_a_section_jams_out_of_line");
             Log($"SPAN JAM (QF44 6): the sections locked part-way round one jammed out of line at {jam:0} deg (grinding) - shown before her line");
             OverHerShoulderUp(L.SwingSegment);
+            SubjectLook.Set("MAR_06_H4", "the jammed span section", () => seg != null ? seg.position : L.SwingSegment, 8f);
             yield return SayIds("MAR_06_H4", "MAR_06_H5");       // That section's stuck. Let me fix it. / Carefully. If it snaps, the whole span goes with it. (QF70 7)
             yield return Cutscene(false);
             Objective("Turn the jammed section into line with telekinesis (RT)");

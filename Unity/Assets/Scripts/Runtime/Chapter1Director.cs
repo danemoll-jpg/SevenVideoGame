@@ -416,7 +416,7 @@ namespace Seven
 
         IEnumerator Shot(string name)
         {
-            if (!Auto && !(DemoBoot.PlayerSim && (name.StartsWith("qf7_") || name.StartsWith("qf12_") || name.StartsWith("qf74_")) && Cap != null)) yield break;
+            if (!Auto && !(DemoBoot.PlayerSim && (name.StartsWith("qf7_") || name.StartsWith("qf12_") || name.StartsWith("qf74_") || name.StartsWith("qf75_")) && Cap != null)) yield break;
             ShotFrameCheck(name);
             if (Dlg.Busy && Cat != null && Cat.gameObject.activeInHierarchy && Cam.InShot)
             {
@@ -963,7 +963,7 @@ namespace Seven
             // QF40 (6): the guide light's first appearance. QF55 (2, Dan): it is NOT his - a small mystery (she is the Observer):
             // he questions it, she trusts where it goes, he agrees to follow it
             _guideOn = true;
-            yield return Dlg.PlayIds("s04_G1_cat", "s04_G2_7", "s04_G3_cat");   // What is that light? / I don't know... / Then I suppose we follow it.
+            yield return FirstLight();                               // QF75 (4): What is that light? / I don't know... / Then I suppose we follow it.
             if (!_floatJokeDone) StartCoroutine(FloatJokeAtWall());   // QF69 12: she went over the bulkhead too fast for it - say it at the cracked wall
             Objective("Follow the old passage");
             // Round 9: up the cracked wall, along the shaft lip over the dark drop, down into the ruins, across the broken
@@ -1204,7 +1204,9 @@ namespace Seven
             yield return Cutscene(true);
             Cam.Subjects.Clear();
             Cat.GoTo(MoonLayout.ShapeSpot + new Vector3(-0.9f, 0f, 1.0f), Cat.StrollSpeed, Seven.transform.position);
-            if (Dist7(MoonLayout.ShapeSpot) > 0.15f) yield return WalkSeven(MoonLayout.ShapeSpot, 2.5f);
+            // QF75 (1): outside the pedestal's whole footprint - the crystal comes out to her (QF8 walked her up to 0.55 m, against the stone)
+            var touchSpot = VisionTouch.TouchSpot("moon", Shape, null, Vector3.left, MoonLayout.Lower, MoonLayout.ShapeRadius);
+            if (Dist7(touchSpot) > 0.08f) yield return WalkSeven(touchSpot, 2.5f);
             Seven.Lock(true);
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(MoonLayout.ShapeAt - Seven.transform.position)), 400f * Time.deltaTime); yield return null; }
             // a medium side shot: her upper body reaching into the alcove, the shape in view (no face close-up)
@@ -1212,7 +1214,6 @@ namespace Seven
             // QF8: arm's reach (her shoulder ~0.55 m from the shape) - she used to reach from a metre away
             {
                 var to = Flat(MoonLayout.ShapeAt - Seven.transform.position); float dd = to.magnitude;
-                if (dd > 0.62f) yield return WalkSeven(Seven.transform.position + to.normalized * (dd - 0.55f), 1.5f);
                 Seven.Lock(true);
                 for (float t = 0f; t < 0.3f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(MoonLayout.ShapeAt - Seven.transform.position)), 500f * Time.deltaTime); yield return null; }
                 if (Auto) Cap.Log($"touch: she reaches from {Dist7(MoonLayout.ShapeAt):0.00} m (horizontal) to the shape");
@@ -1235,6 +1236,7 @@ namespace Seven
             }
             // her fingers on it: QF18 (20) the shared touch -> vision lead-in - the edges flare, light runs up her arm, her
             // forehead point lights, the push-in to her eyes, the bloom to white (she keeps the shape after the vision)
+            yield return VisionTouch.Rise("moon", Seven, Cam, Shape, null, MoonLayout.ShapeRadius, 0.2f, p => _shapeDrift = p - MoonLayout.ShapeAt);
             yield return VisionTouch.Into("moon", Seven, Cam, UI, MoonLayout.ShapeAt + _shapeDrift, MoonLayout.ShapeRadius, k => { if (_nearOn) CrystalQuiet(0.6f); _shapeGlow = Mathf.Max(ShapeGlowIdle, k); }, true, p => _shapeDrift = p - MoonLayout.ShapeAt, surprise: true); CrystalQuiet(0.4f); _guideOn = guideWas;   // QF23 (22): it floats to meet her fingers
             yield return Shot("s06_shape_touch_flare");
             // Wash to white; the vision (Dan, 2026-11-17): the video of this doorway long ago - the lock beside it intact,
@@ -1293,7 +1295,7 @@ namespace Seven
             VisionWhole.SetActive(false); VisionRuins.SetActive(true); ShowRubble(true);
             Show(Cat.gameObject, true);
             // ... and when it ends she is holding it: she took it in that moment (still under the white)
-            _shapeTaken = true;
+            _shapeTaken = true; VisionTouch.EndLift(false);           // QF75 (1): watched to here, under the white; she keeps it
             if (ShapeLight != null) ShapeLight.enabled = false;
             Seven.Release(); Seven.Lock(true);
             _carry = CarriedShape.Attach(Seven.gameObject, Shape);
@@ -2418,6 +2420,7 @@ namespace Seven
             ImageGate.ExpectPoint(MoonLayout.Lever + Vector3.up * 1.2f, "the release lever up on the gantry, out of reach", 0f, "s07L_");
             yield return Shot("s07L_release_lever_out_of_reach");
             if (Auto || DemoBoot.PlayerSim) Cap?.Log($"CLAMP RELEASE (QF40 10): the lever {lv.y - MoonLayout.Bay:0.0} m above the bay floor on its gantry (7's reach ~2.2 m, the cat's ~1 m): telekinesis is the only way; cables run from it to the four clamps");
+            SubjectLook.Set("s07_L1_cat", "the release lever up on its gantry", () => lv, 1.6f);
             yield return DialogueFraming.Over("the release lever up on its gantry", Dlg.PlayIds("s07_L1_cat"));   // There's the release. Up on the gantry. Neither of us can reach that.
             FaceCam(36f);
             yield return Wait(0.25f);

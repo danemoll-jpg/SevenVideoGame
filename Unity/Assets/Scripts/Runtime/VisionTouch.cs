@@ -15,7 +15,7 @@ namespace Seven
     ///  - back (<see cref="Back"/>): the white fades back to her standing with her hand still on the shape, the glow settling,
     ///    then the insert of her hand leaving it.
     /// </summary>
-    public static class VisionTouch
+    public static partial class VisionTouch
     {
         static ChapterCapture Cap => ChapterCapture.I;
         static void Log(string s) { Debug.Log("[Seven] " + s); if (DemoBoot.CaptureDir != null) Cap?.Log(s); }
@@ -54,6 +54,7 @@ namespace Seven
             Open = tag; Opened++;                                                       // QF38 (2): closed by Finish (Back calls it)
             var fwd = Flat(shape - s.transform.position).normalized; if (fwd.sqrMagnitude < 0.01f) fwd = s.transform.forward;
             var side = Vector3.Cross(Vector3.up, fwd);
+            if (_lift != null && floatTo == null) floatTo = _lift.Move;                  // QF75 (1): risen, it hovers: the last centimetres are its own
             var tik = reach ? (s.GetComponent<SevenTableIK>() ?? s.gameObject.AddComponent<SevenTableIK>()) : null;
             var surf = RuneMesh(shape);                                                 // QF24 (20): the rune's REAL mesh (its surface, not a radius)
             var touch = shape - fwd * (radius + 0.07f) + Vector3.up * 0.01f;            // the wrist placed so the palm / fingers meet the near face
@@ -178,6 +179,7 @@ namespace Seven
             }
             Log($"vision touch (QF18 20 / QF23 22) {tag}: her fingertips {gap * 100f:+0.0;-0.0} cm from the shape's face (before the correction {gap0 * 100f:+0.0;-0.0} cm; must end within 1 cm){(reach ? "" : " - a reach from the bike")}; hand IK weight held (the net did not let go: {(SevenTableIK.LastNet ?? "none")}){(tik != null ? $"; lean {tik.LeanNow:0} deg, hand {Vector3.Distance(hand.position, tik.RightNowPos) * 100f:0.0} cm from its target" : "")}");
             yield return Shot($"vision_{tag}_1_the_reach");
+            yield return SideFrame(tag, s, fwd, side);                                  // QF75 (1)
             if (surprise) { yield return TakenBySurprise(tag, s, cam, ui, shape, radius, fwd, side, tik, glow); yield break; }
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) yield return null;     // a breath
             // the shape answers: glow surges, light runs up her arm, her forehead point lights, a rising tone
@@ -246,7 +248,7 @@ namespace Seven
             {
                 var c = look + Quaternion.AngleAxis(a * sg, Vector3.up) * side * sg * r + Vector3.up * h;       // + a = toward her back
                 if (Vector3.Dot(c - hp, fwd) > 0.75f) continue;
-                if (ChapterCamera.ClearLine(c, hp) && ChapterCamera.ClearLine(c, shape)) l.Add(c);
+                if (ChapterCamera.ClearLine(c, hp) && ChapterCamera.ClearLine(c, shape) && !HolderBetween(c, hp) && !HolderBetween(c, shape)) l.Add(c);
             }
             if (l.Count == 0) { Log($"vision touch (QF74 2): no clear side view for {what}"); return ClearCam(look, look + side * 1.45f - fwd * 0.5f, look - side * 1.45f - fwd * 0.5f, look - fwd * 1.8f + Vector3.up * 0.4f); }
             if (l.Count > 16) l.RemoveRange(16, l.Count - 16);
@@ -303,6 +305,7 @@ namespace Seven
         public static IEnumerator Back(string tag, ChapterSeven s, ChapterCamera cam, Vector3 shape, float radius, System.Action<float> glow, bool reach = true)
         {
             MusicBack(tag);
+            if (_lift != null && _lift.Rune != null) shape = _lift.Rune.position;        // QF75 (1): where it met her hand
             var fwd = Flat(shape - s.transform.position).normalized; if (fwd.sqrMagnitude < 0.01f) fwd = s.transform.forward;
             var side = Vector3.Cross(Vector3.up, fwd);
             // QF26 (2): back from the vision - her hand still on the shape, seen from a clear side (0.18.0 shot this from the push-in's
@@ -323,6 +326,7 @@ namespace Seven
             var tik = reach ? s.GetComponent<SevenTableIK>() : null;
             if (tik != null) { tik.RightPos = touch - fwd * 0.25f + Vector3.down * 0.12f; for (float t = 0f; t < 0.5f; t += Time.deltaTime) yield return null; yield return Shot($"vision_{tag}_5_her_hand_leaves_it"); tik.ReleaseAll("the vision touch ends"); }
             for (float t = 0f; t < 0.6f; t += Time.deltaTime) yield return null;
+            yield return SettleBack(fwd, side);                                          // QF75 (1): and it goes back to its holder
             Log($"vision touch (QF18 20) {tag}: back - her hand on the shape as the white clears, the glow settling, the insert of her hand leaving it");
             Finish(tag, s);
         }
@@ -333,7 +337,7 @@ namespace Seven
         /// match cut - calls it when its return is over): every hand / gaze / lean the touch set is released (eased), her head life
         /// is back on, the touch's pose state (touch_wall / gesture) goes back to idle. Logs what was still on.</summary>
         public static void Finish(string tag, ChapterSeven s)
-        { QuietTime.Vision(false);
+        { QuietTime.Vision(false); EndLift(true);
             if (s == null) { Open = null; return; }
             var tik = s.GetComponent<SevenTableIK>();
             string left = tik != null ? $"right {tik.RightW:0.00} / left {tik.LeftW:0.00} / look {tik.LookW:0.00}, lean {Mathf.Max(tik.Lean, tik.LeanNow):0} deg, head life {(tik.Alive ? "on" : "OFF")}" : "no hand IK";

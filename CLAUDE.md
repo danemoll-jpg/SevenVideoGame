@@ -681,6 +681,14 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF75 (2026-12-13): 1.1.0-rc35 (build 2042, `game-2042`) PUBLISHED, Latest + `starter-2042` - the vision touch from outside the holder's footprint in every
+chapter (`VisionTouchRise.cs`, `HandClearCheck` on the touch, forearms and fingers), Viper's cell solid (`MarsDirectorQF75.cs`, `CELL SOLID`), her elbow on its own hinge in and out of
+the pocket (`ArmNatural.cs`, `ELBOW NATURAL`), the camera turns to what a line is about (`SubjectLook.cs`, `LINE LOOK (QF75 4)`), and the walkthrough player (`NaturalPad.cs`:
+`STUCK STOP`, runs long stretches; `BossPilot`: `OBJECTIVE FOLLOWED`; on with `-record` or `-natural`). Status + "QF76: leftovers" in `TODO.md`.**
+Rules learned: **a repeat usually means the check watched the wrong moment or the wrong part**: the pedestal clip was in the touch while only the take was measured, in her forearm
+while only the hand bones were tested. "Doesn't clip" is not "looks natural": check the joint's own range too. A pass that changes from run to run is not a fix: her idle sway decides
+it, so read the trace for the cause. Collision copied at load is copied in the pose the thing has at load (the raised gate). Never put a held camera among things that
+swing. After a fix that changes a pose or a shot, test every crystal and run the whole finale before the second full build, so the proof repeats only once.
 **QF74 (2026-12-13): 1.1.0-rc34 (build 2041, `game-2041`) PUBLISHED, Latest + `starter-2041` - Chapter 1: the fallen grate, her first telekinesis, in front of the cat before the
 float joke (`Chapter1DirectorQF74.cs` `GrateInTheWay`, log `FLOAT JOKE`), and the Moon crystal that brightens, hums and draws her (`CrystalAnswers` / `CrystalCallsHer`, logs
 `CRYSTAL ANSWERS` / `CRYSTAL DIMS`; `VisionTouch.Into(..., surprise: true)` = a slow reach, a start, no vision pose). Status + "QF75: leftovers" in `TODO.md`.**

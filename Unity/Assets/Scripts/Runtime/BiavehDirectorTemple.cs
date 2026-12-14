@@ -120,6 +120,7 @@ namespace Seven
             if (RRig != null) { RRig.Now = RatwingRig.Mode.Fly; }
             StartCoroutine(FlyRat(new Vector3(175f, 0f, 135f), 9f, 1.8f, RatwingRig.Mode.Fly));
             Shoot(L.CoverRight + new Vector3(2.4f, 1.2f, -2.6f), L.OuterBarrier + Vector3.up * 2.5f, 46f, 0.01f);
+            SubjectLook.Set("BIA_09_05", "the opening on her right", () => L.OuterBarrier + Vector3.up * 2f, 4f); SubjectLook.Set("BIA_09_08", "Ratwing coming back", () => Ratwing != null ? Ratwing.position + Vector3.up : (Vector3?)null, 3f);
             yield return Say("BIA_09", 5, 7);                    // Don't follow him. Watch the opening on your right. / I thought following him was the plan. / It was an early draft.
             yield return Shot("b37_the_opening_on_her_right_the_empty_compartment");
             Seven.Release();
@@ -134,6 +135,7 @@ namespace Seven
                 // circle the shaft (high), then come back down toward the opening, in, a moment inside, out again
                 // QF23 (19): the closed partitions leave him very little room - his only way runs past the compartment, so he
                 // goes there within a few seconds (one short arc, not laps of the shaft)
+                if (cycle == 1 && Cam != null) Cam.Glance(() => Ratwing != null ? Ratwing.position + Vector3.up : (Vector3?)null, 9f);      // QF75 (4): the camera is on him when Panther says it
                 yield return FlyRat(cycle == 1 ? new Vector3(172f, 0f, 132f) : new Vector3(166f, 0f, 128f), 6f, 1.3f, RatwingRig.Mode.Fly);
                 if (!spokeBack) { spokeBack = true; StartCoroutine(SayIds("BIA_09_08", "BIA_09_09")); }      // There. He's coming back. / Ready. (QF51 5)
                 // the doorway (the barrier must not close now)
@@ -305,12 +307,13 @@ namespace Seven
             yield return Until(() => Flat(P7 - L.OctaView).magnitude < 1.2f, "reach the octahedron", 60f, "The octahedron at the centre of the chamber", L.OctaView, () => Seven.Place(L.OctaView, Vector3.forward));
             HideGuide();
             yield return Cutscene(true);
-            Seven.Place(L.OctaView, Vector3.forward); Seven.Lock(true);
+            Seven.Place(Octa != null ? VisionTouch.TouchSpot("biaveh", Octa, null, Vector3.back, P7.y, RuneSizes.R) : L.OctaView, Vector3.forward); Seven.Lock(true);
             Shoot(L.OctaView + new Vector3(1.6f, 1.6f, -1.2f), L.OctaAt, 38f, 0.01f);
             yield return Wait(0.4f);
             yield return Shot("b45_she_touches_the_octahedron");
             // QF24 (20): no MusicSystem.Stop here any more - the shared vision sequence fades the music down and brings it back
             System.Action<float> glow = k => { if (Octa != null) foreach (var rr in Octa.GetComponentsInChildren<Renderer>()) if (rr.name == "Edges") Glow(rr, 1.1f * k); };
+            yield return VisionTouch.Rise("biaveh", Seven, Cam, Octa, null, RuneSizes.R, 0.22f);
             yield return VisionTouch.Into("biaveh", Seven, Cam, UI, Octa != null ? Octa.position : L.OctaAt, OctaFace, glow, true, p => { if (Octa != null) Octa.position = p; });   // QF24 (20): the hovering octahedron drifts the last centimetres to meet her fingers (it answers her), measured on its mesh   // QF23 (22): the face distance of the 0.45 m octahedron
             yield return Vision6Play();
             yield return VisionTouch.Back("biaveh", Seven, Cam, Octa != null ? Octa.position : L.OctaAt, OctaFace, glow);

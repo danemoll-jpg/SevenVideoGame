@@ -59,7 +59,7 @@ namespace Seven
         {
             if (cam == null) return false;
             var cc = cam.GetComponent<ChapterCamera>();
-            if (cc != null) return cc.isActiveAndEnabled && !cc.InShot && cc.Rig == null && Her != null && cc.Target == Her;
+            if (cc != null) return cc.isActiveAndEnabled && !cc.InShot && !cc.Glancing && cc.Rig == null && Her != null && cc.Target == Her;
             var sc = cam.GetComponent<SaucerCamera>();
             if (sc != null) return sc.isActiveAndEnabled && !sc.Hold && sc.Current == SaucerCamera.Mode.Walk;
             return false;
@@ -72,6 +72,7 @@ namespace Seven
         /// <summary>The state a bot is about to send, made to play like a person (no change unless <see cref="On"/>).</summary>
         public static GamepadState Shape(GamepadState s)
         {
+            s = Unstick(s);                                              // QF75 (4): every test player, recording or not
             if (!On) return s;
             var ls = s.leftStick; float mag = ls.magnitude;
             if (mag < 0.2f) return s;                                   // (another pad's idle state, or a bot standing still)
@@ -102,6 +103,58 @@ namespace Seven
             }
             s.rightStick = new Vector2(_sx, _sy);
             return s;
+        }
+
+        // ------------------------------------------------------------------------------------------ QF75 (4): never run against a thing
+        // pushing but not getting anywhere for a moment: let go of the stick (she stands), look where there is room, go round it
+        static Vector3 _uLast, _uDir, _uFrom; static float _uSlow, _uHalt, _uGo, _uA, _uTryT; static int _uFrame = -1, _uTries, _uSide = 1;
+        static GamepadState Unstick(GamepadState s)
+        {
+            if ((s.buttons & (1u << (int)GamepadButton.South)) != 0) _uA = Time.time;                // a jump / a climb: pushing at a wall is right
+            float mag = s.leftStick.magnitude;
+            if (mag < 0.2f) { if (_uFrame != Time.frameCount && Time.time > _uHalt) _uSlow = 0f; return s; }
+            Find(); var her = Her; var cam = Camera.main;
+            if (her == null || cam == null || !OnFootFree || BossFight.Active != null && !BossFight.Active.Over || Time.time - _uA < 1.2f || _s7 != null && _s7.Crouched) { _uSlow = 0f; _uGo = _uHalt = 0f; _uFrame = -1; return s; }
+            var f = Flat(cam.transform.forward); if (f.sqrMagnitude < 1e-4f) return s; f.Normalize(); var r = new Vector3(f.z, 0f, -f.x);
+            if (_uFrame != Time.frameCount)
+            {
+                float dt = Time.deltaTime; bool run = _uFrame >= Time.frameCount - 2;
+                if (run && dt > 0f && Time.time >= _uHalt)
+                {
+                    if (Flat(her.position - _uLast).magnitude / dt < 0.3f) _uSlow += dt; else _uSlow = 0f;
+                    if (_uSlow > 0.35f)
+                    {
+                        _uSlow = 0f; SpotWatch.Stops++; _uHalt = Time.time + 0.35f;
+                        if (Time.time - _uTryT > 8f || Flat(her.position - _uFrom).magnitude > 4f) _uTries = 0;
+                        _uTryT = Time.time; _uFrom = her.position; _uTries++;
+                        var want = (f * s.leftStick.y + r * s.leftStick.x).normalized; _uDir = RoomToward(her.position, want, _uTries);
+                        _uGo = _uHalt + 0.55f + 0.3f * Mathf.Min(_uTries, 4); SpotWatch.Detours++;
+                        Debug.Log($"[Seven] STUCK STOP (QF75 4): held at {her.position:0.0} - she stops, then goes round ({Vector3.SignedAngle(want, _uDir, Vector3.up):0} deg, try {_uTries})");
+                    }
+                }
+                _uLast = her.position; _uFrame = Time.frameCount;
+            }
+            if (Time.time < _uHalt) { s.leftStick = Vector2.zero; return s; }
+            if (Time.time < _uGo) s.leftStick = new Vector2(Vector3.Dot(_uDir, r), Vector3.Dot(_uDir, f)).normalized * mag;
+            return s;
+        }
+        static Vector3 RoomToward(Vector3 p, Vector3 want, int tries)
+        {
+            var best = -want; float bs = -1f; if (tries % 2 == 0) _uSide = -_uSide;
+            foreach (float a in new[] { 35f, 60f, 85f, 115f, 150f, 180f }) foreach (int sg in new[] { _uSide, -_uSide })
+            {
+                if (a < 35f + 25f * (tries - 1) && a < 115f) continue;                           // the last way round was not enough: wider
+                var d = Quaternion.Euler(0f, a * sg, 0f) * want; var q = p; float got = 0f;
+                for (int i = 0; i < 10; i++)
+                {
+                    var n = q + d * 0.15f; var c = Ground.ClampToArena(n); c.y = q.y; if (Flat(c - q).magnitude < 0.08f) break;
+                    if (CameraOccluders.Ready && CameraOccluders.AnyRay(q + Vector3.up * 0.9f, d, 0.4f, CameraOccluders.SolidMask, out _)) break;
+                    got += Flat(c - q).magnitude; q = c;
+                }
+                float sc = got * (1f + 0.5f * Mathf.Cos(a * Mathf.Deg2Rad)) + (sg == _uSide ? 0.05f : 0f);
+                if (sc > bs) { bs = sc; best = d; }
+            }
+            return best;
         }
 
         // ------------------------------------------------------------------------------------------ the watch

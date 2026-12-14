@@ -880,7 +880,8 @@ namespace Seven
             _talkPrompt = null;
             yield return Cutscene(true);
             Seven.Lock(true);
-            if (Flat(CubeTouchSpot - P7).magnitude > 0.6f) yield return WalkSeven(CubeTouchSpot, 3f);
+            var touchSpot = Cube != null ? VisionTouch.TouchSpot("venus", Cube, CubeCage, Vector3.back, P7.y, RuneSizes.CubeSide * 0.6f) : CubeTouchSpot;      // QF75 (1)
+            if (Flat(touchSpot - P7).magnitude > 0.08f) yield return WalkSeven(touchSpot, 3f);
             Seven.Lock(true);
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Seven.transform.rotation = Quaternion.RotateTowards(Seven.transform.rotation, Quaternion.LookRotation(Flat(VenusLayout.CubeAt - P7)), 400f * Time.deltaTime); yield return null; }
             // over her shoulder toward the cube; her hand approaches and touches the protected structure
@@ -906,7 +907,9 @@ namespace Seven
             // stem; RuneHolderCheck measures the cube against the stems every frame of the touch.
             yield return OpenCage(1.1f);
             var rhc = Cube != null && CubeCage != null ? RuneHolderCheck.Watch(Cube, CubeCage, "Venus: the cube vs its cage") : null;
+            yield return VisionTouch.Rise("venus", Seven, Cam, Cube, CubeCage, RuneSizes.CubeSide * 0.6f, 0.18f);      // QF75 (1): up out of its cup and out through the open cage to her hand
             yield return VisionTouch.Into("venus", Seven, Cam, UI, Cube != null ? Cube.position : VenusLayout.CubeAt, RuneSizes.CubeSide * 0.5f, null, true, p => { if (Cube != null) Cube.position = p; });
+            VisionTouch.EndLift(true);
             if (Cube != null) Cube.position = VenusLayout.CubeAt;
             // the vision: full screen (skippable; a still if the video can't play). Under it her hand comes back and opens,
             // palm up in front of her at chest height (ready for the match cut)

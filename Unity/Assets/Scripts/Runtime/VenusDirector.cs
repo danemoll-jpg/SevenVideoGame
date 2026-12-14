@@ -1939,6 +1939,7 @@ namespace Seven
             if (HerdSourceLamp != null) StartCoroutine(LampFlash(HerdSourceLamp, 3.5f, 4.5f));
             yield return Wait(1.0f);
             yield return Shot("qf50_08c_c05_push_in_on_the_device");
+            SubjectLook.Set("VEN_C05_03", "the device pulsing in the opening", () => dev, 2.4f);
             yield return SayInGameplay("VEN_C05", 3, 4);                    // That. Every time it pulses, they move toward it. / Someone down there is calling them.
             _coverage = cov;
             Shoot(OverShoulder(), Vector3.Lerp(herd, src, 0.5f) + Vector3.up * 0.4f, 48f, 1.0f);

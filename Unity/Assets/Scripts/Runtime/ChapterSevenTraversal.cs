@@ -250,6 +250,7 @@ namespace Seven
                 _vel.y -= G * h;
                 var hp = new Vector3(np.x, p.y, np.z);
                 if ((new Vector3(_vel.x, 0f, _vel.z)).sqrMagnitude > 0f && Blocked(hp)) { np.x = p.x; np.z = p.z; _vel.x = 0f; _vel.z = 0f; }
+                np = Ground.OutOfBoxes(np, 0.25f);                  // QF75 (2): a jump never carries her into a solid wall or through bars
                 _peakY = Mathf.Max(_peakY, np.y);
                 if (_vel.y < 0f)
                 {

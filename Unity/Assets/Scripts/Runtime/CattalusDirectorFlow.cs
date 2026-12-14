@@ -270,6 +270,7 @@ namespace Seven
             }
             // she stops; Panther steps closer
             HerFaceCloseUp();
+            SubjectLook.Set("CAT_04_04", "the trophy on the Cat-a-tron", () => L.ScreenAt, 8f);
             yield return Say("CAT_04", 3, 4);                     // Panther. / I see it.
             if (Cat != null) Cat.GoTo(L.ScreenView + new Vector3(1.2f, 0f, 1.6f), 0.6f, L.ScreenAt);
             if (Screen != null) Screen.Show(CatatronScreen.Mode.Mark);
