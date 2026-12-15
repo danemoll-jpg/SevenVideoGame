@@ -58,6 +58,7 @@ TAGS = {
     "VEN_C09_01": "[slowly, realising] That sapling... it was the great tree outside.",               # QF71 2
     "VEN_C09_03": "[puzzled, quietly] Someone was holding out a seed... as if they were waiting for someone to take it.",   # QF76 2
     "VEN_C09_05": "[puzzled, gently] It felt like I knew them.",                                       # QF71 2
+    "VEN_C11_07": "[quietly, puzzled] Someone offering a seed. Like they'd been waiting a long time.",   # QF77 1
     "VEN_C13_E2": "[warmly, a little dry] Of course you do. I'd expect nothing less.",
 }
 V3_CAT = {"stability": 0.5, "similarity_boost": 0.8, "use_speaker_boost": True}

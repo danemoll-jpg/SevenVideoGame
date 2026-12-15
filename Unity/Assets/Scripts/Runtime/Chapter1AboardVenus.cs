@@ -153,7 +153,7 @@ namespace Seven
             Cut(TableCentre - TableOut * 2.0f + Up * (TableTopY + 0.32f) + TableAlong * 0.1f, TableCentre + Up * (TableTopY + 0.35f) + TableAlong * 0.1f, 46f);
             yield return SayV("VEN_C11", 3, 5);                                  // And the others you saw? / I didn't ask. There wasn't time... (QF63 4) / something else
             yield return ShotV("c11_04_table_height_two_shot");
-            yield return SayV("VEN_C11", 6, 7);                                  // What did you see? / Someone giving me a seed.
+            yield return SayV("VEN_C11", 6, 7);                                  // What did you see? / Someone offering a seed.
             // open-hand insert: her hand open, palm up on the table
             _ik.RightPos = TableCentre + TableAlong * 0.32f + Up * (TableTopY + 0.04f) + TableOut * 0.05f; _ik.RightW = 1f; _ik.LookPos = _ik.RightPos; _ik.LookW = 0.7f;
             yield return Wait(0.7f);
@@ -501,7 +501,7 @@ namespace Seven
             CutPilot("side");
             yield return SayV("VEN_C11", 3, 5);                                  // And the others you saw? / I didn't ask. There wasn't time... (QF63 4) / ...
             yield return ShotV("c11_04_side_two_shot");
-            yield return SayV("VEN_C11", 6, 7);                                  // What did you see? / Someone giving me a seed.
+            yield return SayV("VEN_C11", 6, 7);                                  // What did you see? / Someone offering a seed.
             // open-hand insert: her right hand open, palm up on the chair's arm (in the chair staging; on the sofa: her face)
             if (LapChair(CurrentStage))
             {

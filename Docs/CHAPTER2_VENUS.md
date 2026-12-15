@@ -951,8 +951,10 @@ VEN_C11_05 | 7
 VEN_C11_06 | Cat, telepathic
 “What did you see?”
 
-VEN_C11_07 | 7
-“Someone giving me a seed.”
+VEN_C11_07 | 7 — quiet, puzzled
+“Someone offering a seed. Like they’d been waiting a long time.”
+
+*(QF77: was “Someone giving me a seed.” - too knowing: she can’t know yet that the vision is her own memory.)*
 
 Pause.
 

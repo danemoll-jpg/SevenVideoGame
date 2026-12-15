@@ -683,6 +683,9 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF77 (2026-12-14): 1.1.0-rc37 (build 2044, `game-2044`) PUBLISHED, Latest + `starter-2044` - VEN_C11_07 re-voiced: 7 "Someone offering a seed. Like they'd been
+waiting a long time." (the Venus debrief). Status in `TODO.md`.** Rule learned: `Publish-LauncherRelease.py` hit the unlisted-draft `StopIteration` on both the game and the starter
+this time - `--resume-draft` each time (check the draft with `gh release list` first).
 **QF76 (2026-12-14): 1.1.0-rc36 (build 2043, `game-2043`) PUBLISHED, Latest + `starter-2043` - Europa's escape: the fireball fills the tunnel 4-5 m behind her the whole way
 and bursts out of the mouth after her (`EscapeFireball.cs`, `EuropaDirectorQF76.cs`, `SevenFireball.shader`, `FightDemoBuilderEuropaQF76.cs`, log `BLAST CHASE (QF76 3)`; switch
 `-escapeseq` = a capture every few frames of it), s03_C3 + VEN_C09_03 re-voiced, the seated talks (`CatFaces`), BIA_07_N4 held, the player's pauses (`NaturalPad.Why`, `PAUSES (QF76 4)`).

@@ -1,11 +1,27 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF77: one Venus line (Dan, 2026-12-14) — to do (item 1)
+## Quick fix QF77: one Venus line (Dan, 2026-12-14) — done, rc37 (status below)
 1. **Venus debrief, VEN_C11_07 "Someone giving me a seed." is too knowing** (found by QF76 2's audit; Dan wants it changed like
    VEN_C09_03). Replace with 7 **"Someone offering a seed. Like they'd been waiting a long time."** (quiet, puzzled) - VEN_C11_08 "I
    wish I could have seen their face." follows unchanged. Re-voice VEN_C11_07 (7); update CHAPTER2_VENUS.md and VENUS-LINES.md.
    - Standing note: when an audit finds a line with the **same problem** as one Dan just asked to fix, fix it the same way in that
      round and say so in the report (Dan can still undo it) - don't only list it.
+
+### QF77 status (2026-12-14)
+- **In plain words:** a **small round** (one line in one chapter), so: one full build, a short check of the Venus debrief, the release gate, publish - no whole-game
+  runs. Released as **1.1.0-rc37** (build 2044, `game-2044`, Latest, + `starter-2044` with the install artwork in its `Seven` folder; the GameHub card points at it, pushed).
+  **Time: about 1 h 15 (22:50-00:05): 50 min to publishing (the build 25 min, the gate 9 min), then 25 min for the Venus recording. Full builds: 1** (no test builds).
+- **1 VEN_C11_07:** 7 "Someone offering a seed. Like they'd been waiting a long time." (quiet, puzzled) - re-voiced (Eleven v3, "[quietly, puzzled]"); transcribed back: the same
+  words (match 1.00). 4.7 s (the old take was 1.4 s). In the debrief check (`-venusselect C11 -noskips`) it plays in full (4.72 s of 4.70 s) between "What did you see?" and
+  "I wish I could have seen their face."; VOICE OVERLAP 0, VOICE REPEAT 0, DIALOGUE FRAMING still blocked 0. Docs: CHAPTER2_VENUS.md (with the old line noted), VENUS-LINES.md;
+  `venus_dialogue.json`, `voice_levels.json`.
+- **Same problem, same fix (the new rule):** every line before Cattalus was searched again for a vision told as her own ("giving / showing me", "waiting for me", "my memory",
+  "I remember", "I was there"): **none left.** VEN_C04_05 "...something that felt like a memory?" and the "It felt like I knew them" kind are feelings, not claims, so they
+  stay (QF76 2's list, which Dan has seen). "I remember things" (CAT_12_14) and "I was there." (FIN_06_04) come after Cattalus, where she knows.
+- **Release gate:** PASS (no new or worse shot, the 8 known ones, no NaN). Build checks passed.
+- **Walkthrough:** `Builds/Playthrough/rc37/` - **new on rc37:** 02_venus.mp4 (one run from a new save on the published build, stopped when Europa began);
+  **reused:** 01, 03, 04, 05, 08 from rc36 and 06, 07 from rc35 (as in rc36). The new line: **02_venus.mp4 at 14:29** (the debrief aboard, after "What did you see?"). README +
+  `source.txt` say which file is from which rc.
 
 ## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — done, rc36 (status below)
 1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan). At this point they're escaping and

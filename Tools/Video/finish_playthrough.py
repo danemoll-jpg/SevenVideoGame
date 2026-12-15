@@ -274,7 +274,11 @@ ITEMS_QF76 = [
     ("5", r"LINE MAR_13C_04", "04_", '"They do. The Mars chart gives us the departure route..." - to her, then the records'),
     ("6", r"LINE BIA_07_N4", "05_", '"There\'s a service opening above the glass." - the shot stays on the opening for the whole line'),
 ]
-ROUNDS = {"qf76": ITEMS_QF76, "qf75": ITEMS_QF75, "qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
+# QF77: one Venus line re-voiced (Dan)
+ITEMS_QF77 = [
+    ("1", r"LINE VEN_C11_07", "02_", '"Someone offering a seed. Like they\'d been waiting a long time." - new take (the debrief aboard, after "What did you see?")'),
+]
+ROUNDS = {"qf77": ITEMS_QF77, "qf76": ITEMS_QF76, "qf75": ITEMS_QF75, "qf74": ITEMS_QF74, "qf73": ITEMS_QF73, "qf72": ITEMS_QF72, "qf71": ITEMS_QF71, "qf48": ITEMS, "qf50": ITEMS_QF50, "qf51": ITEMS_QF51, "qf61": ITEMS_QF61, "qf63": ITEMS_QF63, "qf65": ITEMS_QF65, "qf69": ITEMS_QF69, "qf70": ITEMS_QF70}
 
 
 def seconds(f):
