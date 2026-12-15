@@ -320,8 +320,8 @@ Circuit races** (no race videos, no racer-select clips) unless Dan asks for one 
   `StopWorldAudio`); check runs log `AUDIO CARRY (QF30 22)` at every scene change and `AUDIO AUDIT (QF30 22)` in the ending
   (anything not on its list fails).
 - **The credits are a sequence of their own:** on an opaque black layer, the game camera rendering nothing; a frame a second is
-  checked (`CREDITS (QF30 23)`). Kyle's closing-lines credit shows only after 7's sign-off and never in any public text (release
-  notes, README, launcher, Log / Field Guide, loading tips; build check `SURPRISE (QF30 24)`) - call it "the ending" in public notes.
+  checked (`CREDITS (QF30 23)`). Kyle's closing-lines credit shows only after 7's sign-off in the game. (Dan, 2026-12-14: Kyle now knows about the quote and the
+  Grand Circuit, so it no longer has to be kept out of release notes / public text; the `SURPRISE (QF30 24)` check can just report.)
 - **Memory and montage stills come from the current build and pass the image gate** - no character floating, cut off, clipping, or
   somewhere they cannot be at that moment (FIN_12's Cattalus stills no longer show 7 and Panther in the square).
 
@@ -829,7 +829,7 @@ combat overhaul). Status, the Panther tone list and "QF56: leftovers from QF55's
 hidden code only). Status, numbers and "QF54: leftovers from QF53's checks" in `TODO.md`; the mode's rules in `Docs/RACING_MODE.md`.**
 - **Code:** `GcGameQF53.cs` (pickups by place / gap, Seeker / Bolt / Slick, boost pads, shortcut signs + posts, the press gate boost),
   `GcRacer` (Comet, wobble / slide, `ResetToTrack` + the automatic resets), `GcCam` (far / close / cockpit, look back, streaks), `GcShowroom`
-  (racer select turntable), `GcIcons`, `GcUnlockCode` (developer-only: never in public text), `GcCaptureRunQF53.cs`.
+  (racer select turntable), `GcIcons`, `GcUnlockCode` (developer-only; Dan 2026-12-14: no longer secret from Kyle - keeping it out of public notes is optional), `GcCaptureRunQF53.cs`.
 - **Install artwork (item 11):** `python Tools/make_install_art.py` -> `Art/Launcher/Install/` (from the posters); Build everything copies it
   to the build's `Artwork` folder; `InstallArtwork` (game, launcher starts only) copies it into the main Seven folder; the starter packager
   puts it in the zip. Starter rc14: `https://github.com/danemoll-jpg/seven-releases/releases/download/starter-2021/Seven-Starter-1.1.0-rc14.zip`.
