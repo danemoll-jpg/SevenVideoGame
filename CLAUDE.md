@@ -36,6 +36,8 @@ QF46 / QF48 take 15+ hours.
   size you picked and why at the start of the plain-words summary.
 - **Time box (Dan, 2026-12-12):** if a small round reaches about 3 hours, stop chasing: publish what works and list the rest as
   leftovers.
+- **Same problem, same fix (Dan, 2026-12-14).** When a check or audit finds another line / spot with the same problem as one of Dan's items
+  in this round, fix it the same way in this round and say so in the report (Dan can undo it). Don't only list it.
 - **Never rebuild after publishing (Dan, 2026-12-12).** Once the rc is published and the walkthrough has started, the round is
   finished except for delivering the video: anything the walkthrough's checks find goes in the leftovers list for the next round,
   never into another build in this round.

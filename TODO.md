@@ -1,5 +1,12 @@
 # Active Development Plan — 7: The Observer
 
+## Quick fix QF77: one Venus line (Dan, 2026-12-14) — to do (item 1)
+1. **Venus debrief, VEN_C11_07 "Someone giving me a seed." is too knowing** (found by QF76 2's audit; Dan wants it changed like
+   VEN_C09_03). Replace with 7 **"Someone offering a seed. Like they'd been waiting a long time."** (quiet, puzzled) - VEN_C11_08 "I
+   wish I could have seen their face." follows unchanged. Re-voice VEN_C11_07 (7); update CHAPTER2_VENUS.md and VENUS-LINES.md.
+   - Standing note: when an audit finds a line with the **same problem** as one Dan just asked to fix, fix it the same way in that
+     round and say so in the report (Dan can still undo it) - don't only list it.
+
 ## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — done, rc36 (status below)
 1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan). At this point they're escaping and
    Tunneler's people are actively looking for her (s04_T1 "Find her."), so the line should be about getting out faster. Replace with
@@ -68,7 +75,7 @@
   08_finale_and_credits (the finale on its own, from the console, like the whole game's file 08); **reused from rc35:** 06_asteroid, 07_cattalus (nothing in them changed). README with every QF76
   moment, file and time; `source.txt` says which file is from which rc.
 
-## QF77: leftovers from QF76's checks (reported, not fixed - for Dan to triage)
+## QF76 leftovers (reported, not fixed - for Dan to triage; not part of Quick fix QF77)
 - **Mars, the maintenance route (the walkthrough, 04_mars.mp4 2:43):** the bike stood 6 s against a guard standing in the route (NPC VS VEHICLE: 'Guard' inside the bike, 6 samples) - PAUSES's one real pause.
 - **Europa's escape, her riding pose:** RIDE POSE OFF in 11-13 of 208 samples: at the turn to look back (palms / feet ~10 cm off for a moment) and her head 7-20 cm low while the blast rocks the bike.
 - **Europa, the frames after the blast:** `qf69_10a_she_looks_back` (edges 5 %) and `qf69_10d_the_ring_passes_her` (range 0.25) fail the gate's measures in a start-at-checkpoint run (not in the release gate's runs); EUR_14's keeper shots fail them too when started at checkpoint 6 (lines skipped; the recording passes KEEPER FACING).
