@@ -1,6 +1,6 @@
 # Active Development Plan — 7: The Observer
 
-## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — to do (items 1–6)
+## Quick fix QF76: Dan's next fixes (Dan, 2026-12-14) — done, rc36 (status below)
 1. **Chapter 1, s03_C3: "A pity. It would save us both a lot of watching." doesn't land** (Dan). At this point they're escaping and
    Tunneler's people are actively looking for her (s04_T1 "Find her."), so the line should be about getting out faster. Replace with
    CAT **"A pity. It would get us out of here a lot faster."** (dry, with a glance back the way they came; looking down at her from the
@@ -37,6 +37,44 @@
    other seated talks use).
 6. **Mothership, BIA_07_N4 "There's a service opening above the glass"** (QF75 leftover; rc35 05_mothership.mp4 ~8:25): the opening is
    in view for only half the line, then the shot cuts to Ratwing. Hold on the opening for the whole line (cut after it ends).
+
+### QF76 status (2026-12-14)
+- **In plain words:** a **small round** (six fixes, each in one or two places: two re-voiced lines, Europa's escape, three seated talks, one mothership shot, the walkthrough player), so: fast tests on
+  the chapters it touched, **one full build**, the release gate, publish - no whole-game runs. Released as **1.1.0-rc36** (build 2043, `game-2043`, Latest, + `starter-2043`, the GameHub card
+  points at it). **Time: about 2 h 45 (17:14-19:58): 1 h 36 to publishing, then about 1 h 05 for the walkthrough. Full builds: 1** (+ 4 short test builds). Europa's fireball now chases her down the
+  whole tunnel and blasts out of the mouth just behind her; the two lines say what Dan wrote; Panther looks at her in the three talks; the mothership's opening stays in the shot.
+- **1 s03_C3:** CAT "A pity. It would get us out of here a lot faster." - re-voiced (transcribed back: the same words), with a glance back the way they came from the top of the bulkhead
+  (`Chapter1Director.FloatJokeLines`, log **GLANCE BACK**: his eyes 0 deg off the way back, then down to her). Docs: DIALOGUE.md, VOICE-LINES.md, STORY.md.
+- **2 VEN_C09_03:** 7 "Someone was holding out a seed… as if they were waiting for someone to take it." - re-voiced (puzzled, quiet; transcribed back: the same words). Docs: CHAPTER2_VENUS.md,
+  VENUS-LINES.md. **The other "I / me" vision reactions before Cattalus (not changed, for Dan):** Venus VEN_C04_05 "Then why did it show me something that felt like a memory?", VEN_C09_05
+  "It felt like I knew them.", VEN_C11_07 "Someone giving me a seed." (the debrief: the same knowing as the old C09_03), VEN_C04_03 "Is this one like mine?" (the crystal); Europa EUR_15_04
+  "I knew what came next.", EUR_17_03 "I heard a call in the vision. I knew the answer before it came."; the asteroid AST_08_07 "I knew what it would sound like. Before it moved."; the
+  mothership BIA_11_09 "It felt like I was waiting with them."; Chapter 1 s10_28 "Maybe they can explain what I saw." (mild). Mars: none. None says the vision is her own memory outright;
+  **VEN_C11_07 is the closest** (the same claim as the line just changed, in the Venus debrief).
+- **3 Europa's escape:** a fireball that fills the tunnel (`EscapeFireball`: billows, tongues of flame licking past her, shards, a white glow that lights her and the walls, `SevenFireball`
+  shader) runs **4-5 m behind her every second** (3.4-7.2 m overall) for the 210 m tunnel; 25 of the 26 strip lamps burst just behind her; the roar builds (`europa_fire_roar`, `europa_lamp_burst`,
+  `europa_fireball_burst`, new SFX). The camera: the low chase framing looking back past her, cuts to her face lit by the fire, one side shot - **the fire in view in 89 % of the chase** (rc35: 28 %).
+  At the mouth the fireball **blasts out 0.17 s after her, 4.4 m behind**, the shove throws the bike to 35 m/s, it stays 3.4-4.2 m behind for a second, then falls behind; then QF69's payoff
+  (she stops 288 m out, the base goes). New tunnel ribs and conduits so the speed reads. Log **BLAST CHASE** PASS (whole-game recording and check runs). Previews `Docs/Previews/qf76/3a-3e`.
+- **4 The walkthrough player's pauses:** the 19 s aboard was the QF13 arms-walk check waiting for her to stand still (skipped while the natural player drives); the finale's sneak stood still
+  at the third cover because the player stopped 0.3 m short of where the marker moves on (now 0.2 m while sneaking; sneak 39 s, caught 0x, was 76 s and 3x); the rest were the scene's own
+  shots (the rides home, the vision, the archive). Log **PAUSES (QF76 4)**: every still stretch over 5 s and why. In the recording: 26 still stretches over 5 s, 25 of them the scene's own shot or a line; one real one (Mars, below). The finale's sneak: 39 s, the light caught her 0x.
+- **5 The seated talks (VEN_C13_03, MAR_13C_02, MAR_13C_04):** **note for Dan:** the head the check measured is **Panther's** (he speaks these lines, sitting on the console) - it was his head
+  that faced the display. Now he sits, turns to her face for his line, then to the display; 7 looks back at him (`Chapter1AboardCatMoments.CatFaces`). LINE LOOK: 128 / 128, 31 / 31 and 157 / 157
+  frames within 30 deg (2-7 deg on average) in the recording.
+- **6 BIA_07_N4:** the shot waits for the whole line before cutting to Ratwing; the opening is the declared gate subject. LINE LOOK in view 95 % of the line (rc35 49 %).
+- **Release gate:** PASS (no new or worse shot, the 8 known ones, no NaN). Build checks all passed.
+- **Walkthrough:** `Builds/Playthrough/rc36/` - **new on rc36:** 01_chapter1, 02_venus, 03_europa, 04_mars, 05_mothership (one run from a new save, stopped when the asteroid began) and
+  08_finale_and_credits (the finale on its own, from the console, like the whole game's file 08); **reused from rc35:** 06_asteroid, 07_cattalus (nothing in them changed). README with every QF76
+  moment, file and time; `source.txt` says which file is from which rc.
+
+## QF77: leftovers from QF76's checks (reported, not fixed - for Dan to triage)
+- **Mars, the maintenance route (the walkthrough, 04_mars.mp4 2:43):** the bike stood 6 s against a guard standing in the route (NPC VS VEHICLE: 'Guard' inside the bike, 6 samples) - PAUSES's one real pause.
+- **Europa's escape, her riding pose:** RIDE POSE OFF in 11-13 of 208 samples: at the turn to look back (palms / feet ~10 cm off for a moment) and her head 7-20 cm low while the blast rocks the bike.
+- **Europa, the frames after the blast:** `qf69_10a_she_looks_back` (edges 5 %) and `qf69_10d_the_ring_passes_her` (range 0.25) fail the gate's measures in a start-at-checkpoint run (not in the release gate's runs); EUR_14's keeper shots fail them too when started at checkpoint 6 (lines skipped; the recording passes KEEPER FACING).
+- **The Moon gate run:** RUN IN PLACE once, 1.2 s (STUCK STOP over 1 s: 1).
+- **Still from QF75:** cat cameras in the finale (16 of ~74 held shots), SEAT CONTACT aboard (soles 6 cm up in the chair talk), the asteroid's parked bike through a guide light (BIKE PARK CLEAR, AST_03_P3), FIN_08's Europa screen behind the barrier's light column, HOLD wrist bend 93 deg (the octahedron), the Grand Circuit's Seeker a smooth ball (BLOB PROPS).
+- **Item 2's list:** VEN_C11_07 "Someone giving me a seed." (the Venus debrief) says what the old VEN_C09_03 said - Dan to decide.
 
 ## Quick fix QF75: Mars clipping, the elbow, a watchable walkthrough (Dan, 2026-12-13) — done, rc35 (status below)
 1. **Mars: her hands STILL clip through the pedestal - at the vision touch** (Dan; third time for this pedestal). Why QF69 14 / QF70 4
@@ -113,7 +151,7 @@
 - **Walkthrough:** `Builds/Playthrough/rc35/`: the whole game, recorded on rc35: 8 files, 2 h 05 min, start to credits, nothing skipped (README with every QF75 moment). The player never ran in place for more than 0.5 s. Frames looked at: the guide light is in view at "What is that light?"; the drones are in view when mentioned and as they attack. The walk into Viper's bars is only in the check runs, not in the video (the video shows him shut in).
 
 ## QF75 leftovers (reported, not fixed - for Dan to triage; not part of Quick fix QF76)
-- **The seated talks (repeats in the checks):** LINE LOOK (QF46 10) fails for VEN_C13_03, MAR_13C_02 and MAR_13C_04: 7's head is turned 30-50 degrees away from Panther while the line is about looking at him.
+- *(done in QF76)* **The seated talks (repeats in the checks):** LINE LOOK (QF46 10) fails for VEN_C13_03, MAR_13C_02 and MAR_13C_04: 7's head is turned 30-50 degrees away from Panther while the line is about looking at him.
 - **Cat cameras:** 16 of about 74 held shots of a cat film from more than 0.6 m above / below its eyes, most in the finale (FIN_02_06, FIN_03_S1, FIN_03_C2, FIN_03_06, FIN_04_02).
 - **Feet and knees off the floor (SEAT CONTACT):** aboard, 7 kneeling (left sole 3.7 cm up) and sitting in the chair at (0, 4.4) talking (soles 6 cm up); the finale's kneel (left knee 3 cm up).
 - **PANTHER GAZE, the meal:** he looks over 60 degrees away from her for 4 frames (first proof).
@@ -121,8 +159,8 @@
 - **CAT_09, the sphere in her hands:** her wrist bends 73-76 degrees while she holds it; over the whole run the deepest hold is the dodecahedron, 7 mm into her hand.
 - **SCREEN VIEW, FIN_08:** Europa's screen is behind the barrier control's light column from where she gets control.
 - **Venus, VEN_C05's push-in on the device:** a root arch stands in front of the glow (`qf50_08c`).
-- **The mothership, BIA_07_N4 (the walkthrough, mothership file 8:25):** "There's a service opening above the glass" shows the opening for only the first half of the line, then the shot cuts to Ratwing on a pedestal (LINE LOOK: in view 49 %). It passed in runs A and B, so it depends on timing.
-- **The walkthrough player still stands still in places (not looked into; some may be lines or the beam home):** 12 pauses of 8 s or more, the longest 19 s aboard the saucer; 13 s each on the way home from Mars and the mothership and at the asteroid's terminal; 8-9 s three times at the finale's light crossing and twice at the archive (`_run/natural_idle.txt`).
+- *(done in QF76)* **The mothership, BIA_07_N4 (the walkthrough, mothership file 8:25):** "There's a service opening above the glass" shows the opening for only the first half of the line, then the shot cuts to Ratwing on a pedestal (LINE LOOK: in view 49 %). It passed in runs A and B, so it depends on timing.
+- *(done in QF76)* **The walkthrough player still stands still in places (not looked into; some may be lines or the beam home):** 12 pauses of 8 s or more, the longest 19 s aboard the saucer; 13 s each on the way home from Mars and the mothership and at the asteroid's terminal; 8-9 s three times at the finale's light crossing and twice at the archive (`_run/natural_idle.txt`).
 - **Flat-looking pictures:** about 215 of 1790 whole-game pictures are low in contrast (fight moments in the fog; the same kinds as before). The release gate itself is clean.
 
 ## Quick fix QF74: Chapter 1 - the float joke, finding the Moon crystal (Dan, 2026-12-13) — done, rc34 (status below)

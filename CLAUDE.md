@@ -681,6 +681,15 @@ Dan: "So far every boss 'fight' is me pushing buttons and the boss just standing
   Bold (SIL OFL) only if a font must ship.
 
 ## Where things stand
+**QF76 (2026-12-14): 1.1.0-rc36 (build 2043, `game-2043`) PUBLISHED, Latest + `starter-2043` - Europa's escape: the fireball fills the tunnel 4-5 m behind her the whole way
+and bursts out of the mouth after her (`EscapeFireball.cs`, `EuropaDirectorQF76.cs`, `SevenFireball.shader`, `FightDemoBuilderEuropaQF76.cs`, log `BLAST CHASE (QF76 3)`; switch
+`-escapeseq` = a capture every few frames of it), s03_C3 + VEN_C09_03 re-voiced, the seated talks (`CatFaces`), BIA_07_N4 held, the player's pauses (`NaturalPad.Why`, `PAUSES (QF76 4)`).
+Status + "QF77: leftovers" in `TODO.md`.**
+Rules learned: **a coroutine that moves the bike must re-seat her after the move** (`Seven.RideSeat(Bike)`): at 20 m/s one frame's lag puts her 40 cm off the saddle. A mesh built in
+world space has its origin at 0: find it by its renderer's `bounds.center`. A marker that moves on when she is within r m needs a player that walks closer than r (the finale's sneak stood
+still 0.3 m short). A fireball in an empty dark tunnel reads as a ball: give the tunnel ribs and lamps that rush past. A look-at fix: check WHOSE head the log line measures (the speaker's,
+here Panther's). Walkthrough of some chapters only: record from a new save and stop at the first reused chapter; the finale alone = `-finplay -natural -record` (starts at the console, like the
+whole game's file 08).
 **QF75 (2026-12-13): 1.1.0-rc35 (build 2042, `game-2042`) PUBLISHED, Latest + `starter-2042` - the vision touch from outside the holder's footprint in every
 chapter (`VisionTouchRise.cs`, `HandClearCheck` on the touch, forearms and fingers), Viper's cell solid (`MarsDirectorQF75.cs`, `CELL SOLID`), her elbow on its own hinge in and out of
 the pocket (`ArmNatural.cs`, `ELBOW NATURAL`), the camera turns to what a line is about (`SubjectLook.cs`, `LINE LOOK (QF75 4)`), and the walkthrough player (`NaturalPad.cs`:
